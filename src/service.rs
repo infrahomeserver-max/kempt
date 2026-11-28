@@ -146,9 +146,27 @@ pub fn hand_over(i: &Instance, files: &[String], as_tabs: bool, view: Option<&st
 /// Best effort (Linux, X11): bring Kempt's browser tab to the front. A web page cannot do this itself, so this uses xdotool/wmctrl:
 /// raise a window whose current tab is Kempt, otherwise activate a browser window and step through its tabs (Ctrl+Tab) until the title is Kempt's.
 /// Silently does nothing without those tools, or when the browser runs natively on Wayland.
+/// From `wmctrl -lx` output: the window id of a browser window whose title ends in "— Kempt" (the page title). Windows of other programs
+/// whose title happens to contain those words are left alone.
+pub fn pick_kempt_window(listing: &str) -> Option<String> {
+    for line in listing.lines() {
+        let low = line.to_lowercase();
+        // the class column can contain spaces (profile paths), so look at the whole line rather than splitting it into columns
+        let browser = ["chrom", "brave", "edge", "vivaldi", "firefox"].iter().any(|b| low.contains(b));
+        if browser && line.contains(" \u{2014} Kempt") {
+            if let Some(id) = line.split_whitespace().next().filter(|i| i.starts_with("0x")) {
+                return Some(id.to_string());
+            }
+        }
+    }
+    None
+}
+
+/// After a file was added to the open Kempt window: ask the window manager to bring that browser window to the front (a web page cannot
+/// raise itself). Linux/X11 only, needs `wmctrl` or `xdotool`; sends no key presses. `KEMPT_RAISE=0` switches it off.
 pub fn raise_window() {
-    if std::env::var_os("KEMPT_RAISE").is_none() {
-        return;   // experimental: off unless KEMPT_RAISE=1
+    if std::env::var("KEMPT_RAISE").is_ok_and(|v| v == "0") {
+        return;
     }
     #[cfg(target_os = "linux")]
     {
@@ -160,39 +178,23 @@ pub fn raise_window() {
             }
             Some(String::from_utf8_lossy(&o.stdout).trim().to_string())
         }
-        fn is_kempt(t: &str) -> bool {
-            t.contains(" \u{2014} Kempt") || t.starts_with("Kempt - ") || t.starts_with("\u{25cf} Opened")
-        }
-        std::thread::sleep(Duration::from_millis(350));   // let the page set its title first
-        if run("wmctrl", &["-a", " \u{2014} Kempt"]).is_some() {
-            return;
-        }
-        if run("xdotool", &["version"]).is_none() {
-            return;
-        }
-        let mut found = None;
-        for class in ["google-chrome", "chromium", "brave-browser", "microsoft-edge", "Google-chrome", "Chromium", "Brave-browser", "Microsoft-edge"] {
-            if let Some(ids) = run("xdotool", &["search", "--onlyvisible", "--class", class]) {
-                if let Some(id) = ids.lines().last() {
-                    found = Some(id.to_string());
-                    break;
+        for wait in [150u64, 450] {   // the page may still be setting its title
+            std::thread::sleep(Duration::from_millis(wait));
+            if let Some(list) = run("wmctrl", &["-lx"]) {
+                if let Some(id) = pick_kempt_window(&list) {
+                    if run("wmctrl", &["-i", "-a", &id]).is_some() {
+                        return;
+                    }
                 }
+            } else if let Some(ids) = run("xdotool", &["search", "--onlyvisible", "--name", " \u{2014} Kempt"]) {
+                if let Some(id) = ids.lines().last() {
+                    if run("xdotool", &["windowactivate", id]).is_some() {
+                        return;
+                    }
+                }
+            } else {
+                return;   // neither tool is installed
             }
-        }
-        let Some(id) = found else { return };
-        let _ = run("xdotool", &["windowactivate", "--sync", &id]);
-        std::thread::sleep(Duration::from_millis(150));
-        for _ in 0..40 {
-            let Some(title) = run("xdotool", &["getactivewindow", "getwindowname"]) else { return };
-            if is_kempt(&title) {
-                return;
-            }
-            let class = run("xdotool", &["getactivewindow", "getwindowclassname"]).unwrap_or_default().to_lowercase();
-            if !(class.contains("chrom") || class.contains("brave") || class.contains("edge")) {
-                return;   // focus is somewhere else: never send keys to another program
-            }
-            let _ = run("xdotool", &["key", "--clearmodifiers", "ctrl+Tab"]);
-            std::thread::sleep(Duration::from_millis(80));
         }
     }
 }
@@ -737,4 +739,19 @@ pub fn update_check(chosen: &str) -> Result<serde_json::Value, String> {
     let cur = env!("CARGO_PKG_VERSION");
     let page = if page.starts_with("https://") { page } else { String::new() };
     Ok(serde_json::json!({"current": cur, "latest": tag.trim_start_matches(['v', 'V']), "newer": is_newer(&tag, cur), "url": page}))
+}
+
+#[cfg(test)]
+mod raise_tests {
+    use super::pick_kempt_window;
+    #[test]
+    fn picks_the_browser_window_with_kempt_in_the_title() {
+        let l = "0x01e00003  0 N/A                   nix Desktop\n\
+0x04a00003  0 google-chrome.Google-chrome  nix huge1GB.log \u{2014} Kempt - Google Chrome\n\
+0x05000003  0 code.Code            nix notes \u{2014} Kempt \u{2014} Visual Studio Code";
+        assert_eq!(pick_kempt_window(l).as_deref(), Some("0x04a00003"));
+        assert_eq!(pick_kempt_window("0x05000003  0 code.Code nix a \u{2014} Kempt"), None);
+        assert_eq!(pick_kempt_window(""), None);
+        assert_eq!(pick_kempt_window("garbage"), None);
+    }
 }

@@ -46,6 +46,9 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- Kempt now raises the browser window when a double-clicked file opens in it while another program covers it (Linux/X11 with wmctrl or xdotool; no key presses are sent; KEMPT_RAISE=0 turns it off).
+
 ## [0.2.10] - 2026-11-28
 
 ### Fixed
