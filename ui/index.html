@@ -805,6 +805,31 @@ html[data-no~="paste"] #btn-paste, html[data-no~="paste"] .w-paste { display: no
 html[data-no~="notes"] #btn-notes { display: none !important; }
 html[data-no~="cal"] #btn-cal { display: none !important; }
 html[data-no~="clock"] #btn-clock { display: none !important; }
+html[data-no~="decode"] #btn-decode, html[data-no~="redact"] #btn-redact, html[data-no~="query"] #btn-query, html[data-no~="folders"] #btn-folders { display: none !important; }
+.modal.wide { width:min(840px,94vw); }
+.dc-in { width:100%; min-height:90px; max-height:40vh; resize:vertical; font:13px/1.45 var(--mono); }
+.dc-row { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:8px 0 2px; color:var(--fg-dim); font-size:12px; }
+.dc-card { border:1px solid var(--border); border-radius:6px; margin-top:8px; background:var(--bg); }
+.dc-card .dh { display:flex; align-items:center; gap:8px; padding:4px 8px; background:var(--bg2); border-bottom:1px solid var(--border); border-radius:6px 6px 0 0; font-weight:600; }
+.dc-card .dh .sp { flex:1; }
+.dc-card pre { margin:0; padding:8px 10px; max-height:260px; overflow:auto; font:12.5px/1.5 var(--mono); white-space:pre-wrap; word-break:break-all; }
+.dc-none { color:var(--fg-dim); padding:10px 2px; }
+.rd-list { columns:2; column-gap:18px; margin:6px 0 10px; } .rd-list label { display:flex; gap:7px; align-items:flex-start; margin:3px 0; break-inside:avoid; }
+.rd-res { margin-top:10px; padding:8px 10px; border:1px solid var(--border); border-radius:6px; background:var(--bg2); font-size:12.5px; white-space:pre-line; }
+.jq-ex { display:flex; flex-wrap:wrap; gap:5px; margin:8px 0; } .jq-ex button { font:12px var(--mono); }
+.jq-res { margin-top:8px; border:1px solid var(--border); border-radius:6px; background:var(--bg); max-height:42vh; overflow:auto; }
+.jq-sum { padding:6px 10px; background:var(--bg2); border-bottom:1px solid var(--border); font-weight:600; position:sticky; top:0; }
+.jq-row { display:flex; gap:10px; padding:3px 10px; font:12.5px/1.5 var(--mono); border-bottom:1px solid var(--border); } .jq-row .ln { color:var(--fg-dim); min-width:70px; cursor:pointer; } .jq-row code { white-space:pre-wrap; word-break:break-all; }
+.jq-help { font-size:12.5px; color:var(--fg-dim); } .jq-help code { color:var(--fg); }
+.fo-chips { display:flex; flex-wrap:wrap; gap:6px; } .fo-chips button.on { background:var(--accent); color:var(--accent-fg,#fff); border-color:var(--accent); }
+.fo-list { flex:1; min-height:0; overflow:auto; border:1px solid var(--border); border-radius:6px; background:var(--bg); }
+.fo-row { display:grid; grid-template-columns:92px minmax(0,1fr) 170px 170px; gap:10px; align-items:center; padding:4px 10px; border-bottom:1px solid var(--border); cursor:pointer; font-size:12.5px; }
+.fo-row:hover { background:var(--bg2); } .fo-row .p { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family:var(--mono); } .fo-row .m { color:var(--fg-dim); font-size:11.5px; }
+.fo-row.head { position:sticky; top:0; background:var(--bg2); font-weight:600; cursor:default; z-index:1; }
+.fo-tag { display:inline-block; padding:1px 7px; border-radius:9px; font-size:11px; font-weight:600; border:1px solid var(--border); }
+.fo-tag.diff { color:#d9a441; border-color:#d9a441; } .fo-tag.left { color:#d96a6a; border-color:#d96a6a; } .fo-tag.right { color:#4fae6a; border-color:#4fae6a; } .fo-tag.same { color:var(--fg-dim); }
+.fo-pick { display:flex; gap:6px; flex:1; min-width:260px; } .fo-pick input { flex:1; min-width:0; }
+
 
 .modal.settings { width:min(980px,95vw); height:min(700px,90vh); }
 .s-head { gap:12px; } .s-head h3 { flex:none; padding-right:8px; }
@@ -832,6 +857,53 @@ html[data-no~="clock"] #btn-clock { display: none !important; }
 .tour h2 { margin:0 0 8px; font-size:22px; letter-spacing:-.2px; } .tour-p { margin:0 0 12px; color:var(--fg-dim); line-height:1.55; font-size:14.5px; }
 .tour ul { margin:0 0 16px; padding:0; list-style:none; display:grid; gap:7px; } .tour li { padding-left:22px; position:relative; font-size:13.5px; } .tour li::before { content:"✓"; position:absolute; left:2px; color:var(--accent); font-weight:700; }
 .tour-dots { display:flex; gap:7px; justify-content:center; margin:6px 0 16px; } .tour-dots i { width:7px; height:7px; border-radius:50%; background:var(--border); } .tour-dots i.on { background:var(--accent); width:20px; border-radius:4px; }
+
+/* Introduction: small looping scenes. Only transform/opacity are animated (compositor, no layout), they exist only while the tour is open,
+   and they stop for people who asked their system for less motion. */
+.tour { overflow:hidden; }
+.tour-stage { height:132px; margin:-4px 0 16px; border-radius:12px; background:var(--bg); border:1px solid var(--border); position:relative; overflow:hidden; }
+.tour-stage * { box-sizing:border-box; }
+.tour-body { animation:tourIn .38s cubic-bezier(.2,.8,.2,1) both; } .tour.back .tour-body { animation-name:tourInBack; }
+@keyframes tourIn { from { opacity:0; transform:translateX(26px); } to { opacity:1; transform:none; } }
+@keyframes tourInBack { from { opacity:0; transform:translateX(-26px); } to { opacity:1; transform:none; } }
+.tour li { opacity:0; animation:tourLi .4s ease-out forwards; } .tour li:nth-child(1) { animation-delay:.12s; } .tour li:nth-child(2) { animation-delay:.24s; } .tour li:nth-child(3) { animation-delay:.36s; }
+@keyframes tourLi { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+.tour-dots i { transition:width .3s, background .3s; }
+.sc { position:absolute; inset:0; } .sc .ch { position:absolute; font:700 11px var(--mono); font-style:normal; padding:3px 8px; border-radius:6px; background:var(--bg2); border:1px solid var(--border); color:var(--fg-dim); }
+.sc0 .lg { position:absolute; left:50%; top:50%; margin:-28px 0 0 -28px; width:56px; height:56px; animation:scPulse 2.6s ease-in-out infinite; } .sc0 .lg img { border-radius:13px; }
+.sc0 .ch { animation:scFloat 3.2s ease-in-out infinite; } .sc0 .c1 { left:18%; top:24%; } .sc0 .c2 { right:17%; top:20%; animation-delay:-1s; } .sc0 .c3 { left:30%; bottom:16%; animation-delay:-2s; } .sc0 .c4 { right:26%; bottom:20%; animation-delay:-.5s; }
+@keyframes scPulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.1); } } @keyframes scFloat { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-9px); } }
+.sc1 .win { position:absolute; right:12%; top:20px; width:46%; height:92px; border:2px solid var(--border); border-radius:8px; background:var(--bg2); }
+.sc1 .tb { position:absolute; left:8px; top:8px; width:34px; height:10px; border-radius:3px; background:var(--accent); opacity:.45; } .sc1 .t2 { left:48px; opacity:1; transform-origin:left; animation:scTab 4s ease-in-out infinite; }
+.sc1 .ln { position:absolute; left:10px; height:6px; border-radius:3px; background:var(--border); } .sc1 .ln.a { top:34px; width:70%; } .sc1 .ln.b { top:50px; width:52%; } .sc1 .ln.c { top:66px; width:62%; }
+.sc1 .fly { left:6%; top:52px; color:var(--fg); animation:scFly 4s ease-in-out infinite; }
+@keyframes scFly { 0% { transform:translate(0,0); opacity:0; } 10% { opacity:1; } 55% { transform:translate(120px,-12px) scale(.92); opacity:1; } 70%,100% { transform:translate(132px,-12px) scale(.5); opacity:0; } }
+@keyframes scTab { 0%,55% { transform:scaleX(0); } 70%,92% { transform:scaleX(1); } 100% { transform:scaleX(0); } }
+.sc2 .box { position:absolute; left:8%; right:8%; top:12px; height:26px; border:1.5px solid var(--accent); border-radius:7px; background:var(--bg2); font:600 12px var(--mono); padding:5px 10px; color:var(--fg); }
+.sc2 .typed { display:inline-block; overflow:hidden; white-space:nowrap; vertical-align:top; width:0; animation:scType 4.4s steps(5) infinite; border-right:2px solid var(--accent); }
+@keyframes scType { 0% { width:0; } 25%,100% { width:5.4ch; } }
+.sc2 .ln { position:absolute; left:8%; height:7px; border-radius:3px; background:var(--border); } .sc2 .l1 { top:52px; width:55%; } .sc2 .l2 { top:68px; width:70%; } .sc2 .l3 { top:84px; width:42%; } .sc2 .l4 { top:100px; width:60%; }
+.sc2 .hit { position:absolute; left:8%; height:9px; border-radius:3px; background:#e5b83c; opacity:0; animation:scHit 4.4s infinite; transform-origin:left; } .sc2 .h1 { top:67px; width:18%; left:30%; animation-delay:.1s; } .sc2 .h2 { top:99px; width:18%; left:22%; animation-delay:.35s; } .sc2 .h3 { top:51px; width:18%; left:38%; animation-delay:.6s; }
+@keyframes scHit { 0%,22% { opacity:0; transform:scaleX(0); } 32%,88% { opacity:.9; transform:scaleX(1); } 100% { opacity:0; } }
+.sc2 .rul { position:absolute; right:3%; top:50px; bottom:12px; width:4px; border-radius:2px; background:var(--border); } .sc2 .rul i { position:absolute; left:0; width:4px; height:4px; border-radius:2px; background:#e5b83c; opacity:0; animation:scHit 4.4s infinite; } .sc2 .rul i:nth-child(1) { top:6px; animation-delay:.1s; } .sc2 .rul i:nth-child(2) { top:22px; animation-delay:.35s; } .sc2 .rul i:nth-child(3) { top:36px; animation-delay:.6s; }
+.sc3 code { position:absolute; left:50%; top:46px; transform:translateX(-50%); font:600 17px var(--mono); white-space:nowrap; padding:8px 14px; border-radius:8px; background:var(--bg2); border:1px solid var(--border); }
+.sc3 .bad { color:#d96a6a; animation:scBad 4s ease-in-out infinite; } .sc3 .good { color:#4fae6a; animation:scGood 4s ease-in-out infinite; }
+.sc3 .sweep { position:absolute; top:34px; bottom:34px; width:26px; left:0; background:linear-gradient(90deg,transparent,var(--accent),transparent); opacity:0; animation:scSweep 4s ease-in-out infinite; }
+@keyframes scBad { 0%,38% { opacity:1; } 50%,100% { opacity:0; } } @keyframes scGood { 0%,45% { opacity:0; } 58%,92% { opacity:1; } 100% { opacity:0; } }
+@keyframes scSweep { 0%,28% { opacity:0; transform:translateX(30px); } 38% { opacity:.8; } 52% { opacity:0; transform:translateX(260px); } 100% { opacity:0; } }
+.sc4 .pn { position:absolute; top:14px; bottom:14px; width:39%; border:1.5px solid var(--border); border-radius:8px; background:var(--bg2); padding:10px 10px; } .sc4 .l { left:7%; } .sc4 .r { right:7%; }
+.sc4 .pn u { display:block; height:7px; border-radius:3px; background:var(--border); margin:0 0 11px; text-decoration:none; } .sc4 .pn u:nth-child(2) { width:70%; } .sc4 .pn u:nth-child(4) { width:55%; }
+.sc4 .l u.d { background:#d96a6a; animation:scBlink 2.4s ease-in-out infinite; } .sc4 .r u.d { background:#4fae6a; animation:scBlink 2.4s ease-in-out infinite; } .sc4 .r u.d.copied { animation:none; }
+.sc4 .ar { position:absolute; left:50%; top:47px; margin-left:-8px; font:700 18px var(--mono); color:var(--accent); animation:scArrow 2.4s ease-in-out infinite; }
+@keyframes scBlink { 0%,100% { opacity:.45; } 50% { opacity:1; } } @keyframes scArrow { 0%,100% { transform:translateX(-5px); opacity:.4; } 50% { transform:translateX(5px); opacity:1; } }
+.sc5 .cd { position:absolute; top:26px; width:26%; height:80px; border-radius:10px; background:var(--bg2); border:1px solid var(--border); display:grid; place-items:center; font-size:30px; animation:scPop 3.6s ease-in-out infinite; } .sc5 .c1 { left:6%; } .sc5 .c2 { left:37%; animation-delay:.25s; } .sc5 .c3 { right:6%; animation-delay:.5s; }
+@keyframes scPop { 0%,6% { opacity:0; transform:translateY(18px) scale(.85); } 18%,80% { opacity:1; transform:none; } 90%,100% { opacity:0; transform:translateY(-8px); } }
+.sc6 .sw { position:absolute; top:26px; width:44px; height:44px; border-radius:12px; animation:scTheme 5s linear infinite; } .sc6 .s1 { left:12%; } .sc6 .s2 { left:12%; margin-left:56px; animation-delay:-1.6s; } .sc6 .s3 { left:12%; margin-left:112px; animation-delay:-3.2s; }
+.sc6 .sam { position:absolute; right:9%; top:24px; width:34%; height:84px; border-radius:10px; border:1.5px solid var(--border); background:var(--bg2); } .sc6 .sam i { position:absolute; left:10px; height:6px; border-radius:3px; background:var(--accent); animation:scTheme 5s linear infinite; } .sc6 .sam i:nth-child(1) { top:16px; width:60%; } .sc6 .sam i:nth-child(2) { top:34px; width:40%; opacity:.6; } .sc6 .sam i:nth-child(3) { top:52px; width:52%; opacity:.6; }
+.sc6 .tg { position:absolute; left:12%; bottom:20px; width:46px; height:22px; border-radius:11px; background:var(--border); animation:scTgBg 3s ease-in-out infinite; } .sc6 .tg::after { content:""; position:absolute; left:3px; top:3px; width:16px; height:16px; border-radius:50%; background:#fff; animation:scTg 3s ease-in-out infinite; }
+@keyframes scTheme { 0% { background:#5b8def; } 25% { background:#4fae6a; } 50% { background:#d9a441; } 75% { background:#d96a6a; } 100% { background:#5b8def; } }
+@keyframes scTg { 0%,35% { transform:none; } 50%,85% { transform:translateX(24px); } 100% { transform:none; } } @keyframes scTgBg { 0%,35% { background:var(--border); } 50%,85% { background:var(--accent); } 100% { background:var(--border); } }
+@media (prefers-reduced-motion:reduce) { .tour-body, .tour li, .tour-stage *, .sc * { animation:none !important; opacity:1; } .sc2 .typed { width:5.4ch; } .sc3 .bad, .sc3 .sweep, .sc1 .fly, .sc2 .hit { opacity:0; } .sc1 .t2 { transform:none; } }
 .tour-foot { display:flex; gap:8px; align-items:center; } .tour-foot .sp { flex:1; } .tour-foot button { height:34px; padding:0 16px; border-radius:8px; }
 </style>
 </head>
@@ -849,6 +921,10 @@ html[data-no~="clock"] #btn-clock { display: none !important; }
       <button id="btn-cal" role="menuitem" title="Calendar (Alt+L)" aria-label="Calendar"><i data-ic="cal"></i><span class="tl">Calendar</span><kbd class="tk" data-k="cal"></kbd></button>
       <button id="btn-paste" role="menuitem" title="Paste text to beautify JSON/XML and compare, no file needed (Alt+P)" aria-label="Paste and compare"><i data-ic="columns"></i><span class="tl">Paste &amp; compare</span><kbd class="tk" data-k="paste"></kbd></button>
       <button id="btn-notes" role="menuitem" title="Checklist &amp; notes with reminders (Alt+J)" aria-label="Checklist and notes"><i data-ic="notes"></i><span class="tl">Checklist &amp; notes</span><kbd class="tk" data-k="notes"></kbd><em class="nb" hidden></em></button>
+      <button id="btn-decode" role="menuitem" title="Decode base64, JWT, URL-encoded text, hex or a timestamp (select text first to decode it)" aria-label="Decode"><i data-ic="hash"></i><span class="tl">Decode…</span></button>
+      <button id="btn-redact" role="menuitem" title="Make a copy of this file with emails, addresses, tokens and passwords masked" aria-label="Redact a copy"><i data-ic="eyeoff"></i><span class="tl">Redact a copy…</span></button>
+      <button id="btn-query" role="menuitem" title="Filter this JSON file with a path such as .items[?(@.price > 10)].name" aria-label="JSON query"><i data-ic="braces"></i><span class="tl">JSON query…</span></button>
+      <button id="btn-folders" role="menuitem" title="Compare two folders: what is only on one side, what differs" aria-label="Compare folders"><i data-ic="folder"></i><span class="tl">Compare folders</span></button>
       </div></div>
       <span class="vsep"></span>
       <button id="btn-help" class="icon" title="Help &amp; shortcuts" aria-label="Help"><i data-ic="help"></i><span class="lbl">Help</span></button>
@@ -966,7 +1042,8 @@ const prefs = {
 // welcome screen and shortcuts, and parts that are off are not started (no checklist / calendar loading, no timers).
 const Features = {
   ALL: [['files', 'Open and edit files', 'Open, New, recent files, drag and drop'], ['compare', 'Compare', 'Compare two files or tabs'], ['paste', 'Paste & compare', 'Paste text without a file'],
-    ['notes', 'Checklist & notes', 'Reminders'], ['cal', 'Calendar', ''], ['clock', 'World clock', '']],
+    ['notes', 'Checklist & notes', 'Reminders'], ['cal', 'Calendar', ''], ['clock', 'World clock', ''],
+    ['decode', 'Decode', 'base64, JWT, URL, hex, timestamps'], ['redact', 'Redact a copy', 'Mask private data before sharing'], ['query', 'JSON query', 'Filter JSON with a path'], ['folders', 'Compare folders', 'Two folders side by side']],
   off() { const f = prefs.get('features', {}); return this.ALL.map(a => a[0]).filter(k => f[k] === false); },
   on(k) { return !this.off().includes(k); },
   set(k, v) { const f = { ...prefs.get('features', {}) }; if (v) delete f[k]; else f[k] = false; prefs.set('features', f); this.apply(); },
@@ -1157,7 +1234,7 @@ function openSettings() {
         const c = document.createElement('input'); c.type = 'checkbox'; c.checked = Features.on(k); c.setAttribute('aria-label', name); c.onchange = () => { Features.set(k, c.checked); Tabs.updateWelcome && Tabs.updateWelcome(); draw(); };
         l.append(t, c); box.appendChild(l); } };
     const preset = (label, keep) => { const b = document.createElement('button'); b.textContent = label; b.onclick = () => { const f = {}; for (const [k] of Features.ALL) if (!keep.includes(k)) f[k] = false; prefs.set('features', f); Features.apply(); Tabs.updateWelcome && Tabs.updateWelcome(); draw(); }; pre.appendChild(b); };
-    if (box && pre) { preset('Everything', Features.ALL.map(a => a[0])); preset('Files only', ['files', 'compare', 'paste']); preset('Just the clock', ['clock']); preset('Clock + calendar', ['clock', 'cal']); preset('Checklist only', ['notes']); draw(); } }
+    if (box && pre) { preset('Everything', Features.ALL.map(a => a[0])); preset('Files only', ['files', 'compare', 'paste', 'decode', 'redact', 'query', 'folders']); preset('Just the clock', ['clock']); preset('Clock + calendar', ['clock', 'cal']); preset('Checklist only', ['notes']); draw(); } }
   const dfs = q('#set-dfmt'); dfs.value = DF.cur(); dfs.onchange = () => { prefs.set('dfmt', dfs.value); for (const t of Tabs.list) { if (t.kind === 'clock') t.holidays(); if (t.kind === 'notes') t.render(); } };
   const mo = q('#set-mono'); mo.value = prefs.get('mono', ''); mo.onchange = () => { prefs.set('mono', mo.value); applyMono(); };
   const accHost = q('#set-acc'), cur = prefs.get('accent', '');
@@ -1723,7 +1800,7 @@ const Tabs = {
   renderBar() {
     const bar = $('#tabs'); bar.innerHTML = '';
     for (const t of this.list) {
-      const d = el('div', 'tab' + (t === this.active ? ' active' : '') + (['notes', 'cal', 'clock', 'paste'].includes(t.kind) ? ' tool' : '')); d.title = t.tooltip ? t.tooltip() : t.title();
+      const d = el('div', 'tab' + (t === this.active ? ' active' : '') + (['notes', 'cal', 'clock', 'paste', 'folders'].includes(t.kind) ? ' tool' : '')); d.title = t.tooltip ? t.tooltip() : t.title();
       d.innerHTML = `<span class="ico">${t.icon}</span><span class="tt">${esc(t.kind === 'doc' ? t.info.name : t.title())}</span>${t.dirty && t.dirty() ? '<span class="dot" title="Unsaved changes">●</span>' : ''}<button class="x" title="Close tab" aria-label="Close tab">${ic('x', 12)}</button>`;
       const mi = this.marks.indexOf(t); if (mi >= 0) { d.classList.add('mk'); d.insertAdjacentHTML('afterbegin', `<span class="mkn" title="Selected for compare">${mi + 1}</span>`); }
       d.onclick = e => { if (e.target.closest('.x')) this.close(t); else if ((e.ctrlKey || e.metaKey || e.shiftKey) && t.kind === 'doc') this.toggleMark(t); else this.activate(t); };
@@ -1732,8 +1809,8 @@ const Tabs = {
       if (t.kind === 'doc') { d.ondblclick = e => { if (!e.target.closest('.x')) { e.preventDefault(); this.startRename(t); } }; d.title += '\nDouble-click (or F2) to rename' + (t.info.dropped ? '\nA copy of a file dragged into Kempt: Save asks where to put it' : ''); }
       bar.appendChild(d);
     }
-    for (const [id, kind] of [['#btn-clock', 'clock'], ['#btn-cal', 'cal'], ['#btn-paste', 'paste'], ['#btn-notes', 'notes']]) { const b = $(id), t = this.list.find(x => x.kind === kind); if (b) { b.classList.toggle('on', !!t && t === this.active); b.classList.toggle('open', !!t && t !== this.active); b.setAttribute('aria-pressed', String(!!t && t === this.active)); } }
-    const tb = $('#btn-tools'); if (tb) { tb.classList.toggle('on', !!this.active && ['clock', 'cal', 'notes', 'paste'].includes(this.active.kind)); tb.classList.toggle('open', this.list.some(x => ['clock', 'cal', 'notes'].includes(x.kind)) && !tb.classList.contains('on')); }
+    for (const [id, kind] of [['#btn-clock', 'clock'], ['#btn-cal', 'cal'], ['#btn-paste', 'paste'], ['#btn-notes', 'notes'], ['#btn-folders', 'folders']]) { const b = $(id), t = this.list.find(x => x.kind === kind); if (b) { b.classList.toggle('on', !!t && t === this.active); b.classList.toggle('open', !!t && t !== this.active); b.setAttribute('aria-pressed', String(!!t && t === this.active)); } }
+    const tb = $('#btn-tools'); if (tb) { tb.classList.toggle('on', !!this.active && ['clock', 'cal', 'notes', 'paste', 'folders'].includes(this.active.kind)); tb.classList.toggle('open', this.list.some(x => ['clock', 'cal', 'notes', 'folders'].includes(x.kind)) && !tb.classList.contains('on')); }
   },
   toggleMark(t) { const i = this.marks.indexOf(t); if (i >= 0) this.marks.splice(i, 1); else this.marks.push(t); this.renderBar(); this.markBar(); },
   clearMarks() { this.marks = []; this.renderBar(); this.markBar(); },
@@ -3415,7 +3492,273 @@ class DiffTab {
 }
 
 /* ───────────── actions ───────────── */
+
+/* ------------------------------------------------------------------ Decode: base64, JWT, URL, hex, escapes, timestamps (all in the page; nothing is sent anywhere) */
+const Decode = {
+  b64(t, min = 8) {
+    const s = t.replace(/\s+/g, '');
+    if (s.length < min || !/^[A-Za-z0-9+/_-]+={0,2}$/.test(s) || (/[+/]/.test(s) && /[-_]/.test(s))) return null;
+    const std = s.replace(/-/g, '+').replace(/_/g, '/').replace(/=+$/, '');
+    if (std.length % 4 === 1) return null;
+    try { const bin = atob(std + '='.repeat((4 - std.length % 4) % 4)); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return { bytes: u, url: /[-_]/.test(s), padded: s.includes('=') }; } catch (_) { return null; }
+  },
+  utf8(b) { try { const t = new TextDecoder('utf-8', { fatal: true }).decode(b); return /[\x00-\x08\x0e-\x1f\x7f]/.test(t) ? null : t; } catch (_) { return null; } },
+  hexdump(b) {
+    const n = Math.min(b.length, 512); let o = '';
+    for (let i = 0; i < n; i += 16) { const r = [...b.slice(i, i + 16)]; o += i.toString(16).padStart(6, '0') + '  ' + r.map(x => x.toString(16).padStart(2, '0')).join(' ').padEnd(47) + '  ' + r.map(x => x >= 32 && x < 127 ? String.fromCharCode(x) : '.').join('') + '\n'; }
+    return o + (b.length > n ? `… ${b.length - n} more bytes\n` : '');
+  },
+  pretty(t) { const s = t.trim(); if (!/^[\[{]/.test(s)) return null; try { return JSON.stringify(JSON.parse(s), null, 2); } catch (_) { return null; } },
+  when(sec) {
+    const d = new Date(sec * 1000); if (isNaN(d)) return '';
+    const diff = Math.round((Date.now() - d.getTime()) / 1000), a = Math.abs(diff);
+    const u = a < 90 ? a + ' s' : a < 5400 ? Math.round(a / 60) + ' min' : a < 129600 ? Math.round(a / 3600) + ' h' : Math.round(a / 86400) + ' days';
+    return d.toISOString().replace('T', ' ').slice(0, 19) + ' UTC  ·  ' + (diff >= 0 ? u + ' ago' : 'in ' + u);
+  },
+  jwt(s) {
+    const [h, p, sig] = s.split('.'), hb = Decode.b64(h, 2), pb = Decode.b64(p, 2); if (!hb || !pb) return null;
+    const ht = Decode.utf8(hb.bytes), pt = Decode.utf8(pb.bytes); if (ht === null || pt === null) return null;
+    let hj, pj; try { hj = JSON.parse(ht); pj = JSON.parse(pt); } catch (_) { return null; }
+    if (!hj || typeof hj !== 'object') return null;
+    let o = 'Header\n' + JSON.stringify(hj, null, 2) + '\n\nPayload\n' + JSON.stringify(pj, null, 2);
+    const times = ['iat', 'nbf', 'exp'].filter(k => pj && typeof pj[k] === 'number').map(k => `  ${k}: ${Decode.when(pj[k])}`);
+    if (times.length) o += '\n\nTimes\n' + times.join('\n');
+    return o + '\n\nSignature: ' + (sig ? sig.slice(0, 24) + (sig.length > 24 ? '…' : '') : '(none)') + '   — not verified here';
+  },
+  detect(raw, depth = 0) {
+    const s = raw.trim(), out = []; if (!s) return out;
+    const push = (label, text) => {
+      out.push({ label, text });
+      if (depth < 2 && text !== s) for (const x of Decode.detect(text, depth + 1)) if (x.text !== text) out.push({ label: label + ' → ' + x.label, text: x.text });
+    };
+    if (/^eyJ[\w-]*\.[\w-]+\.[\w-]*$/.test(s)) { const j = Decode.jwt(s); if (j) { out.push({ label: 'JWT (header, payload, times)', text: j }); return out; } }
+    const pj = Decode.pretty(s); if (pj && pj !== s && depth === 0) out.push({ label: 'JSON, formatted', text: pj });
+    if (/\\u[0-9a-fA-F]{4}|\\x[0-9a-fA-F]{2}|\\[nrt"\\]/.test(s)) {
+      try { const t = JSON.parse('"' + s.replace(/\\x([0-9a-fA-F]{2})/g, '\\u00$1').replace(/\r?\n/g, '\\n').replace(/(?<!\\)"/g, '\\"') + '"'); if (t !== s) push('Escaped text', t); } catch (_) { }
+    }
+    if (/%[0-9A-Fa-f]{2}/.test(s)) { try { const t = decodeURIComponent(s.replace(/\+/g, ' ')); if (t !== s) push('URL-encoded', t); } catch (_) { } }
+    const hx = s.replace(/^0x/i, '').replace(/[\s:,-]/g, '');
+    if (/^[0-9a-fA-F]+$/.test(hx) && hx.length >= 4 && hx.length % 2 === 0 && hx.length <= 4e6) {
+      const b = new Uint8Array(hx.length / 2); for (let i = 0; i < b.length; i++) b[i] = parseInt(hx.substr(i * 2, 2), 16);
+      const t = Decode.utf8(b);
+      if (t !== null && t.trim()) push('Hex → text', Decode.pretty(t) || t);
+      else if (/[a-fA-F]/.test(hx) && hx.length >= 8) out.push({ label: `Hex → ${b.length} bytes (not text)`, text: Decode.hexdump(b) });
+    }
+    if (!/^[0-9a-fA-F]+$/.test(s)) {
+      const r = Decode.b64(s);
+      if (r) {
+        const t = Decode.utf8(r.bytes);
+        if (t !== null && t.trim()) push('Base64' + (r.url ? ' (URL-safe)' : ''), Decode.pretty(t) || t);
+        else if (r.bytes.length >= 4 && (r.padded || /[+/_-]/.test(s) || s.length >= 24)) out.push({ label: `Base64 → ${r.bytes.length} bytes (not text)`, text: Decode.hexdump(r.bytes) });
+      }
+    }
+    if (/^\d{10}(\.\d+)?$/.test(s)) out.push({ label: 'Unix time (seconds)', text: Decode.when(parseFloat(s)) });
+    else if (/^\d{13}$/.test(s)) out.push({ label: 'Unix time (milliseconds)', text: Decode.when(Number(s) / 1000) });
+    return out;
+  },
+  b64u(bytes) { let bin = ''; for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode(...bytes.subarray(i, i + 8192)); return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); },
+  async hmac(alg, secret, data) {
+    const h = { HS256: 'SHA-256', HS384: 'SHA-384', HS512: 'SHA-512' }[alg]; if (!h) return null;
+    if (!(window.crypto && crypto.subtle)) return null;
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: h }, false, ['sign']);
+    return new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(data)));
+  },
+  // Build a token from the JSON in the box (the payload). With a secret it is signed HS256; without one it is unsigned ("alg":"none").
+  async makeJwt(text, secret) {
+    let pj; try { pj = JSON.parse(text); } catch (_) { return { err: 'The text must be a JSON object, for example {"sub":"42","name":"Ravi"}.' }; }
+    if (!pj || typeof pj !== 'object' || Array.isArray(pj)) return { err: 'The text must be a JSON object, for example {"sub":"42","name":"Ravi"}.' };
+    const enc = o => Decode.b64u(new TextEncoder().encode(JSON.stringify(o)));
+    const head = enc({ alg: secret ? 'HS256' : 'none', typ: 'JWT' }), body = enc(pj), data = head + '.' + body;
+    if (!secret) return { text: data + '.', note: 'Unsigned (alg none). Type a secret above to sign it with HS256.' };
+    const sig = await Decode.hmac('HS256', secret, data); if (!sig) return { err: 'Signing is not available in this browser.' };
+    return { text: data + '.' + Decode.b64u(sig), note: 'Signed with HS256 using the secret above.' };
+  },
+  // For a pasted token and a secret: does the signature match?
+  async checkJwt(token, secret) {
+    const [h, p, sig] = token.trim().split('.'); const hb = Decode.b64(h, 2); if (!hb) return null;
+    let alg; try { alg = JSON.parse(Decode.utf8(hb.bytes) || '{}').alg; } catch (_) { return null; }
+    if (alg === 'none') return 'Token says alg “none”: it has no signature, so anyone could have made it.';
+    const mac = await Decode.hmac(alg, secret, h + '.' + p);
+    if (!mac) return `Signature check supports HS256, HS384 and HS512 with a shared secret. This token uses ${alg}.`;
+    return Decode.b64u(mac) === (sig || '') ? `Signature is valid (${alg}) for this secret.` : `Signature does NOT match (${alg}) this secret.`;
+  },
+  encode(kind, t) {
+    const bytes = new TextEncoder().encode(t);
+    if (kind === 'url') return encodeURIComponent(t);
+    if (kind === 'hex') return [...bytes].map(x => x.toString(16).padStart(2, '0')).join('');
+    let bin = ''; for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode(...bytes.subarray(i, i + 8192));
+    const b = btoa(bin); return kind === 'base64url' ? b.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') : b;
+  },
+};
+const lastModal = () => { const m = $$('#modals .modal'); return m[m.length - 1]; };
+function selectedText() {
+  const t = Tabs.active;
+  if (t && t.kind === 'doc' && t.mode === 'edit' && t.ce && t.ce.ta) { const ta = t.ce.ta, v = ta.value.slice(ta.selectionStart, ta.selectionEnd); if (v) return v; }
+  return getSelection().toString();
+}
+const copyText = async txt => { try { await navigator.clipboard.writeText(txt); toast('Copied', 'ok', 1200); } catch (_) { const ta = el('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('Copied', 'ok', 1200); } };
+
+/* ------------------------------------------------------------------ Compare folders */
+class FolderTab {
+  constructor() {
+    this.kind = 'folders'; this.icon = ic('folder', 14); this.rows = []; this.filter = 'changes'; this.q = '';
+    this.panel = el('div', 'panel');
+    this.panel.innerHTML = `<div class="pc">
+      <div class="bar"><div class="fo-pick"><input class="f-l" type="text" placeholder="Left folder" spellcheck="false" aria-label="Left folder"><button class="flat f-bl">Browse…</button></div>
+        <button class="flat f-sw" title="Swap left and right">⇄</button>
+        <div class="fo-pick"><input class="f-r" type="text" placeholder="Right folder" spellcheck="false" aria-label="Right folder"><button class="flat f-br">Browse…</button></div></div>
+      <div class="bar"><button class="primary f-go">Compare</button>
+        <label style="display:flex;align-items:center;gap:5px" title="Read files of the same size to see whether they really match. Off: same size and time count as the same."><input type="checkbox" class="f-c" checked> Compare contents</label>
+        <label style="display:flex;align-items:center;gap:5px" title="Folder or file names that are ignored everywhere, separated by commas">Ignore <input type="text" class="f-skip" style="width:260px" spellcheck="false"></label>
+        <span class="sp"></span><span class="f-sum" style="color:var(--fg-dim)"></span></div>
+      <div class="bar"><div class="fo-chips"></div><input type="text" class="f-q" placeholder="Filter by name…" style="width:220px" spellcheck="false"></div>
+      <div class="fo-list" tabindex="0"><div class="dc-none">Choose two folders and press Compare.</div></div>
+      <p class="hint">Click a changed file to compare the two versions line by line. Click a file that exists on one side only to open it. Nothing is changed on disk.</p></div>`;
+    const q = x => $(x, this.panel); this.L = q('.f-l'); this.R = q('.f-r'); this.skip = q('.f-skip'); this.chk = q('.f-c');
+    this.L.value = prefs.get('foL', ''); this.R.value = prefs.get('foR', ''); this.skip.value = prefs.get('foSkip', '.git, node_modules, target, __pycache__, .DS_Store'); this.chk.checked = prefs.get('foContent', true) !== false;
+    q('.f-bl').onclick = guard(async () => { const p = await pickFile(this.L.value || null, 'Left folder', false, true); if (p) this.L.value = p; });
+    q('.f-br').onclick = guard(async () => { const p = await pickFile(this.R.value || null, 'Right folder', false, true); if (p) this.R.value = p; });
+    q('.f-sw').onclick = () => { const t = this.L.value; this.L.value = this.R.value; this.R.value = t; };
+    q('.f-go').onclick = guard(() => this.run());
+    for (const i of [this.L, this.R, this.skip]) i.addEventListener('keydown', e => { if (e.key === 'Enter') guard(() => this.run())(); });
+    q('.f-q').oninput = e => { this.q = e.target.value.toLowerCase(); this.draw(); };
+    this.chips();
+  }
+  title() { return 'Compare folders'; }
+  onShow() { (this.L.value ? $('.f-go', this.panel) : this.L).focus(); }
+  setFolders(l, r) { this.L.value = l || ''; this.R.value = r || ''; }
+  async run() {
+    const l = this.L.value.trim(), r = this.R.value.trim(); if (!l || !r) return toast('Choose both folders.', 'info');
+    prefs.set('foL', l); prefs.set('foR', r); prefs.set('foSkip', this.skip.value); prefs.set('foContent', this.chk.checked);
+    const go = $('.f-go', this.panel); go.disabled = true; $('.f-sum', this.panel).textContent = 'Comparing…';
+    try { this.data = await api('dir/compare', { left: l, right: r, skip: this.skip.value, content: this.chk.checked }); }
+    catch (e) { $('.f-sum', this.panel).textContent = ''; throw e; } finally { go.disabled = false; }
+    this.rows = this.data.rows; const c = this.data.counts;
+    $('.f-sum', this.panel).textContent = `${fmtNum(this.rows.length)} files · ${fmtNum(c.diff)} different · ${fmtNum(c.left)} only left · ${fmtNum(c.right)} only right · ${fmtNum(c.same)} same`;
+    this.chips(); this.draw();
+  }
+  chips() {
+    const c = this.data ? this.data.counts : { same: 0, diff: 0, left: 0, right: 0 }, box = $('.fo-chips', this.panel);
+    const defs = [['changes', 'Changes', c.diff + c.left + c.right], ['diff', 'Different', c.diff], ['left', 'Only left', c.left], ['right', 'Only right', c.right], ['same', 'Same', c.same], ['all', 'All', c.same + c.diff + c.left + c.right]];
+    box.innerHTML = defs.map(([k, n, v]) => `<button class="flat ${this.filter === k ? 'on' : ''}" data-k="${k}">${n} (${fmtNum(v)})</button>`).join('');
+    box.querySelectorAll('button').forEach(b => b.onclick = () => { this.filter = b.dataset.k; this.chips(); this.draw(); });
+  }
+  draw() {
+    const box = $('.fo-list', this.panel); if (!this.data) return;
+    const f = this.filter, want = r => f === 'all' || (f === 'changes' ? r.s !== 'same' : r.s === f);
+    const rows = this.rows.filter(r => want(r) && (!this.q || r.p.toLowerCase().includes(this.q)));
+    const when = m => m ? new Date(m * 1000).toISOString().slice(0, 16).replace('T', ' ') : '';
+    const side = (sz, m) => sz == null ? '<span class="m">—</span>' : `<span class="m">${fmtSize(sz)} · ${when(m)}</span>`;
+    const lab = { diff: 'Different', left: 'Only left', right: 'Only right', same: 'Same' };
+    const MAX = 1500, shown = rows.slice(0, MAX);
+    box.innerHTML = `<div class="fo-row head"><span>Status</span><span>File</span><span>Left</span><span>Right</span></div>` +
+      (shown.length ? shown.map((r, i) => `<div class="fo-row" data-i="${i}" title="${esc(r.s === 'diff' ? 'Click to compare the two versions' + (r.n ? ' (' + r.n + ')' : '') : 'Click to open')}"><span><span class="fo-tag ${r.s}">${lab[r.s]}</span></span><span class="p">${esc(r.p)}</span>${side(r.ls, r.lm)}${side(r.rs, r.rm)}</div>`).join('') : '<div class="dc-none">Nothing to show here.</div>') +
+      (rows.length > MAX ? `<div class="dc-none">Showing the first ${fmtNum(MAX)} of ${fmtNum(rows.length)}. Type in the filter box to narrow it down.</div>` : '');
+    box.querySelectorAll('.fo-row[data-i]').forEach(d => d.onclick = guard(() => this.openRow(shown[+d.dataset.i])));
+  }
+  join(root, rel) { const sep = root.includes('\\') && !root.includes('/') ? '\\' : '/'; return root.replace(/[\\/]$/, '') + sep + (sep === '\\' ? rel.replace(/\//g, '\\') : rel); }
+  async openRow(r) {
+    const l = this.join(this.data.left, r.p), rr = this.join(this.data.right, r.p);
+    if (r.s === 'diff') await actions.newDiff({ path: l }, { path: rr });
+    else await actions.openPath(r.s === 'right' ? rr : l);
+  }
+}
+
 const actions = {
+  folders(l, r) {
+    if (!Features.on('folders')) return;
+    let t = Tabs.list.find(x => x.kind === 'folders'); if (t) { Tabs.activate(t); } else { t = new FolderTab(); Tabs.add(t); }
+    if (l || r) t.setFolders(l, r);
+  },
+  decode(seed) {
+    if (!Features.on('decode')) return;
+    const text = (seed != null ? seed : selectedText()).slice(0, 400000);
+    modal('Decode', `<textarea class="dc-in" id="dc-in" spellcheck="false" placeholder="Paste or type here: base64, a JWT, %20-encoded text, hex, \\u00e9 escapes, a Unix timestamp…">${esc(text)}</textarea>
+      <div class="dc-row"><span>Encode this text as:</span><button class="flat" data-e="base64">Base64</button><button class="flat" data-e="base64url">Base64 URL-safe</button><button class="flat" data-e="url">URL</button><button class="flat" data-e="hex">Hex</button><button class="flat" data-e="jwt" title="Turn the JSON in the box into a JWT">JWT</button><input type="text" id="dc-secret" placeholder="Secret (optional): signs a JWT, checks a pasted one" spellcheck="false" autocomplete="off" style="flex:1;min-width:200px;margin-left:6px"></div>
+      <div id="dc-out"></div>
+      <p style="color:var(--fg-dim);font-size:12px;margin:8px 0 0">Everything is decoded in this page; nothing is sent anywhere. A JWT’s signature is not checked.</p>`, [{ label: 'Close', value: null }]);
+    const m = lastModal(); m.classList.add('wide'); const inp = $('#dc-in', m), out = $('#dc-out', m);
+    const cards = (items, none) => { out.innerHTML = items.length ? items.map((c, i) => `<div class="dc-card"><div class="dh"><span>${esc(c.label)}</span><span class="sp"></span><button class="flat" data-c="${i}">Copy</button></div><pre>${esc(c.text.length > 200000 ? c.text.slice(0, 200000) + '\n…' : c.text)}</pre></div>`).join('') : `<div class="dc-none">${none}</div>`; out.querySelectorAll('[data-c]').forEach(b => b.onclick = () => copyText(items[+b.dataset.c].text)); };
+    const sec = $('#dc-secret', m);
+    const run = () => {
+      const v = inp.value; if (!v.trim()) { out.innerHTML = ''; return; }
+      cards(Decode.detect(v), 'Nothing here looks encoded. It may be plain text already.');
+      if (sec.value && /^eyJ[\w-]*\.[\w-]+\.[\w-]*$/.test(v.trim())) Decode.checkJwt(v, sec.value).then(r => { if (r && inp.value === v) out.insertAdjacentHTML('afterbegin', `<div class="dc-card"><div class="dh"><span>Signature check</span></div><pre>${esc(r)}</pre></div>`); });
+    };
+    sec.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(run, 250); });
+    let tm = null; inp.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(run, 150); });
+    m.querySelectorAll('[data-e]').forEach(b => b.onclick = async () => {
+      clearTimeout(tm); const v = inp.value; if (!v) return;
+      if (b.dataset.e === 'jwt') { const r = await Decode.makeJwt(v, sec.value); cards(r.err ? [] : [{ label: 'Encoded: JWT. ' + r.note, text: r.text }], r.err || ''); return; }
+      cards([{ label: 'Encoded: ' + b.textContent, text: Decode.encode(b.dataset.e, v) }], ''); });
+    run(); inp.focus(); inp.setSelectionRange(0, 0);
+  },
+  async redact() {
+    if (!Features.on('redact')) return;
+    const t = Tabs.active; if (!t || t.kind !== 'doc') return toast('Open a file first, then use Redact a copy.', 'info');
+    await t.ready();
+    const RULES = [['email', 'Email addresses'], ['ipv4', 'IPv4 addresses'], ['ipv6', 'IPv6 addresses'], ['secrets', 'Passwords and secrets (password=…, token: …)'], ['bearer', 'Bearer / Basic credentials'], ['jwt', 'JWT tokens'], ['keys', 'Cloud and service keys (AWS, GitHub, Slack, private keys)'], ['urlcreds', 'Passwords inside web addresses'], ['card', 'Card numbers (valid ones only)']];
+    const saved = prefs.get('redactRules', {}), p = t.info.path || '', sep = p.includes('\\') && !p.includes('/') ? '\\' : '/';
+    const nm = t.info.name, dot = nm.lastIndexOf('.'), stem = dot > 0 ? nm.slice(0, dot) : nm, ext = dot > 0 ? nm.slice(dot) : '';
+    const outDef = (p ? p.slice(0, p.lastIndexOf(sep) + 1) : '~/') + stem + '.redacted' + ext, big = (t.info.size || 0) > 200 * 1048576;
+    modal('Redact a copy of ' + nm, `<p style="margin:0 0 6px;color:var(--fg-dim);font-size:12.5px">Makes a copy with private data replaced by labels such as [EMAIL] or [IP]. The original file is not changed. Works on the text as it is in Kempt now.</p>
+      <div class="rd-list">${RULES.map(([k, n]) => `<label><input type="checkbox" data-r="${k}" ${saved[k] === false ? '' : 'checked'}> <span>${esc(n)}</span></label>`).join('')}</div>
+      <label>Also mask these words or patterns (one per line; wrap a regular expression in /slashes/)</label>
+      <textarea id="rd-custom" rows="3" spellcheck="false" style="width:100%;font-family:var(--mono)" placeholder="Project Falcon&#10;/acct-\\d{4}/">${esc(prefs.get('redactCustom', ''))}</textarea>
+      <div style="margin:10px 0 4px"><label style="display:flex;gap:6px;align-items:center"><input type="radio" name="rd-to" value="tab" ${big ? '' : 'checked'}> Open the masked copy in a new tab</label>
+      <label style="display:flex;gap:6px;align-items:center;margin-top:4px"><input type="radio" name="rd-to" value="file" ${big ? 'checked' : ''}> Save it straight to a file${big ? ' (recommended: this file is big)' : ''}:</label>
+      <input type="text" id="rd-out" value="${esc(outDef)}" spellcheck="false" style="width:100%;margin-top:4px"></div>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:10px"><button class="primary" id="rd-go">Mask</button><span id="rd-wait" style="color:var(--fg-dim)"></span></div>
+      <div class="rd-res" id="rd-res" hidden></div>
+      <p style="color:var(--fg-dim);font-size:12px;margin:8px 0 0">Patterns are a safety net, not a guarantee: look through the copy before you share it.</p>`, [{ label: 'Close', value: null }]);
+    const m = lastModal(); m.classList.add('wide'); const res = $('#rd-res', m), go = $('#rd-go', m);
+    go.onclick = guard(async () => {
+      const rules = {}; m.querySelectorAll('[data-r]').forEach(c => { rules[c.dataset.r] = c.checked; });
+      const custom = $('#rd-custom', m).value, to = m.querySelector('[name=rd-to]:checked').value;
+      prefs.set('redactRules', rules); prefs.set('redactCustom', custom);
+      go.disabled = true; $('#rd-wait', m).textContent = 'Masking…'; res.hidden = true;
+      try {
+        const r = await api('redact', { id: t.info.id, rules, custom, out: to === 'file' ? $('#rd-out', m).value.trim() : '' });
+        const by = (r.by || []).map(x => `  ${fmtNum(x.count)}  ${x.rule}`).join('\n');
+        if (r.info) { Tabs.add(new DocTab(r.info, false)); toast(`Masked ${fmtNum(r.total)} item${r.total === 1 ? '' : 's'} in a new tab. Use Save As to keep it.`, 'ok'); $('.foot button', m).click(); return; }
+        res.hidden = false; res.textContent = `Masked ${fmtNum(r.total)} item${r.total === 1 ? '' : 's'} in ${fmtNum(r.lines)} lines.\n${by}\nSaved to ${r.saved}`;
+        const b = el('button'); b.textContent = 'Open it'; b.style.marginTop = '8px'; b.onclick = guard(async () => { await actions.openPath(r.saved); $('.foot button', m).click(); }); res.appendChild(el('div')).appendChild(b);
+      } finally { go.disabled = false; $('#rd-wait', m).textContent = ''; }
+    });
+  },
+  async query() {
+    if (!Features.on('query')) return;
+    const t = Tabs.active; if (!t || t.kind !== 'doc') return toast('Open a JSON file first.', 'info');
+    await t.ready();
+    const EX = ['.', '.items[*].name', '.items[?(@.price > 10)]', '..id', '.items[0:5]', '.items[*].price | sum'];
+    modal('JSON query', `<div style="display:flex;gap:6px"><input type="text" id="jq-q" style="flex:1;font-family:var(--mono)" spellcheck="false" autocomplete="off" placeholder=".items[?(@.price > 10)].name"><button class="primary" id="jq-run">Run</button></div>
+      <div class="jq-ex" id="jq-ex"></div>
+      <div id="jq-out"></div>
+      <div style="display:flex;gap:8px;margin-top:8px"><button id="jq-open" disabled>Open all results in a new tab</button></div>
+      <details style="margin-top:10px" class="jq-help"><summary>Query syntax</summary>
+        <p><code>.a.b[0]</code> keys and positions (negative counts from the end) · <code>[*]</code> every element · <code>[1:3]</code> a slice · <code>..name</code> that key at any depth · <code>["odd key"]</code></p>
+        <p><code>[?(@.price &gt; 10 &amp;&amp; @.name =~ "^b")]</code> keep matching elements: <code>== != &lt; &lt;= &gt; &gt;= =~</code> (regex) <code>&amp;&amp; || !</code> and <code>length(@.tags)</code>; <code>@.key</code> alone means “has a value”.</p>
+        <p><code>| count | length | keys | first | last | unique | sort | sum | min | max | avg | flatten</code> work on the list of results.</p>
+        <p>A JSON file up to 48 MB is read whole. A JSON Lines file (one JSON value per line, e.g. a log) can be any size: the query runs on every line.</p></details>`, [{ label: 'Close', value: null }]);
+    const m = lastModal(); m.classList.add('wide'); const q = $('#jq-q', m), out = $('#jq-out', m), ex = $('#jq-ex', m), op = $('#jq-open', m);
+    const hist = prefs.get('jqHist', []);
+    const chips = [...hist.slice(0, 6), ...EX.filter(x => !hist.includes(x))].slice(0, 9);
+    ex.innerHTML = chips.map(x => `<button class="flat" data-x="${esc(x)}">${esc(x)}</button>`).join(''); ex.querySelectorAll('button').forEach(b => b.onclick = () => { q.value = b.dataset.x; run(); });
+    let last = '';
+    const run = guard(async () => {
+      const v = q.value.trim(); if (!v) return; op.disabled = true; out.innerHTML = '<div class="dc-none">Running…</div>';
+      let r; try { r = await api('json/query', { id: t.info.id, q: v }); } catch (e) { out.innerHTML = `<div class="rd-res">${esc(e.message)}</div>`; return; }
+      last = v; prefs.set('jqHist', [v, ...hist.filter(x => x !== v)].slice(0, 12));
+      const n = r.count; op.disabled = n === 0;
+      const rows = r.preview.map((x, i) => `<div class="jq-row">${r.lines && r.lines[i] ? `<span class="ln" data-l="${r.lines[i]}" title="Go to this line">line ${fmtNum(r.lines[i])}</span>` : ''}<code>${esc(x)}</code></div>`).join('');
+      out.innerHTML = `<div class="jq-res"><div class="jq-sum">${n === 0 ? 'No matches' : `${fmtNum(n)} result${n === 1 ? '' : 's'}${r.truncated ? ' (first 50 shown)' : ''}`}${r.mode === 'lines' ? ` · read line by line${r.skipped ? ', ' + fmtNum(r.skipped) + ' line' + (r.skipped === 1 ? '' : 's') + ' skipped (not JSON)' : ''}` : ''}</div>${rows}</div>`;
+      out.querySelectorAll('.ln').forEach(s => s.onclick = () => { t.jump(+s.dataset.l - 1); });
+    });
+    $('#jq-run', m).onclick = run; q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); run(); } });
+    op.onclick = guard(async () => { const r = await api('json/query', { id: t.info.id, q: last || q.value.trim(), open: true }); if (r.info) { Tabs.add(new DocTab(r.info, false)); toast(`Opened ${fmtNum(r.count)} result${r.count === 1 ? '' : 's'} in a new tab`, 'ok'); $('.foot button', m).click(); } });
+    q.value = prefs.get('jqLast', ''); q.focus(); q.select();
+    q.addEventListener('change', () => prefs.set('jqLast', q.value));
+  },
   async open() { const p = await pickFile(null, 'Open file', true); if (p) await this.openPath(p, pickFile.openAs); },
   async openPath(path, how) {
     const ex = Tabs.list.find(t => t.kind === 'doc' && t.info.path === path); if (ex) { Tabs.activate(ex); return; }
@@ -3527,6 +3870,10 @@ $('#btn-help').onclick = () => actions.help();
   tb.onclick = e => { e.stopPropagation(); tm.hidden = !tm.hidden; tb.setAttribute('aria-expanded', String(!tm.hidden)); if (!tm.hidden) fillKeys(); };
   document.addEventListener('mousedown', e => { if (!tm.hidden && !tm.contains(e.target) && e.target !== tb && !tb.contains(e.target)) shut(); }); tm.addEventListener('click', shut); document.addEventListener('keydown', e => { if (e.key === 'Escape' && !tm.hidden) shut(); }); }
 $('#btn-clock').onclick = () => actions.clock();
+$('#btn-decode').onclick = () => actions.decode();
+$('#btn-redact').onclick = () => actions.redact();
+$('#btn-query').onclick = () => actions.query();
+$('#btn-folders').onclick = () => actions.folders();
 $('#btn-paste').onclick = () => actions.paste();
 $('#btn-notes').onclick = () => actions.notes();
 $('#btn-cal').onclick = () => actions.calendar();
@@ -4695,19 +5042,19 @@ const SAME = (() => {
 /* ---- first-run introduction: what Kempt is and how to use it. Shown once (no tabs open, not an existing user), and from the welcome screen, Help and Settings. ---- */
 const Tour = {
   SLIDES: [
-    { ic: 'K', t: 'Welcome to Kempt', p: 'Open, search, fix, format and compare big JSON, XML and log files. Everything runs on this computer: nothing is uploaded and no account is needed.',
+    { ic: 'K', sc: '<div class="sc sc0"><i class="ch c1">JSON</i><i class="ch c2">XML</i><i class="ch c3">LOG</i><i class="ch c4">CSV</i><span class="lg"><img class="logo logo-d" src="/logo-dark.png" width="56" height="56" alt=""><img class="logo logo-l" src="/logo-light.png" width="56" height="56" alt=""></span></div>', t: 'Welcome to Kempt', p: 'Open, search, fix, format and compare big JSON, XML and log files. Everything runs on this computer: nothing is uploaded and no account is needed.',
       b: ['Opens files of hundreds of MB in a second or two', 'Works offline, in your browser or its own window', 'One small program: GUI, terminal viewer and command line'] },
-    { ic: '📂', t: 'Open anything, any size', p: 'Drag a file onto the window, press Ctrl+O, or run kempt gui file.log. Every file gets its own tab; opening another file while Kempt runs adds a tab here.',
+    { ic: '📂', sc: '<div class="sc sc1"><div class="win"><span class="tb"></span><span class="tb t2"></span><span class="ln a"></span><span class="ln b"></span><span class="ln c"></span></div><i class="ch fly">big.log</i></div>', t: 'Open anything, any size', p: 'Drag a file onto the window, press Ctrl+O, or run kempt gui file.log. Every file gets its own tab; opening another file while Kempt runs adds a tab here.',
       b: ['Recent and pinned files are on the welcome screen', 'Ctrl+Tab switches tabs, Ctrl+W closes one', '.gz, Excel and CSV files open as readable tables'] },
-    { ic: '🔍', t: 'Find what matters', p: 'Press Ctrl+F and type. Several words search at once and each gets its own colour; the ruler on the right shows where the matches are.',
+    { ic: '🔍', sc: '<div class="sc sc2"><div class="box"><span class="typed">error</span></div><span class="ln l1"></span><span class="ln l2"></span><span class="ln l3"></span><span class="ln l4"></span><span class="hit h3"></span><span class="hit h1"></span><span class="hit h2"></span><div class="rul"><i></i><i></i><i></i></div></div>', t: 'Find what matters', p: 'Press Ctrl+F and type. Several words search at once and each gets its own colour; the ruler on the right shows where the matches are.',
       b: ['Enter / Shift+Enter step through matches, F3 too', 'OR, AND, exclude (-word) and "exact phrase"', 'Ctrl+H replaces; Ctrl+G jumps to a line'] },
-    { ic: '🛠', t: 'Fix and format', p: 'Format indents JSON or XML. Fix repairs broken JSON (single quotes, comments, trailing commas, missing brackets) and tells you what it changed.',
+    { ic: '🛠', sc: '<div class="sc sc3"><div class="sweep"></div><code class="bad">{\'a\': 1,}</code><code class="good">{"a": 1}</code></div>', t: 'Fix and format', p: 'Format indents JSON or XML. Fix repairs broken JSON (single quotes, comments, trailing commas, missing brackets) and tells you what it changed.',
       b: ['Every change can be undone with Ctrl+Z', 'Edit in place, then Save or Save As', 'Python, shell, C and more format with optional helper tools'] },
-    { ic: '⇄', t: 'Compare', p: 'Compare two files, or Ctrl+click two open tabs. Paste & compare (Alt+P) works on text you paste, with no file at all.',
+    { ic: '⇄', sc: '<div class="sc sc4"><div class="pn l"><u></u><u></u><u class="d"></u><u></u></div><span class="ar">›</span><div class="pn r"><u></u><u></u><u class="d"></u><u></u></div></div>', t: 'Compare', p: 'Compare two files, or Ctrl+click two open tabs. Paste & compare (Alt+P) works on text you paste, with no file at all.',
       b: ['Changes are highlighted word by word', 'Copy a change from one side to the other', 'Beautify first, so only real differences show'] },
-    { ic: '🧰', t: 'More in the toolbar', p: 'A private checklist with reminders (stored encrypted), a calendar with a meeting finder, and a world clock with a time converter.',
+    { ic: '🧰', sc: '<div class="sc sc5"><div class="cd c1">✓</div><div class="cd c2">📅</div><div class="cd c3">🕐</div></div>', t: 'More in the toolbar', p: 'A private checklist with reminders (stored encrypted), a calendar with a meeting finder, and a world clock with a time converter.',
       b: ['Checklist & notes, Calendar and World clock open as tabs', 'Reminders can pop up as desktop notifications', 'None of them slow down opening files'] },
-    { ic: '⚙', t: 'Make it yours', p: 'Settings has themes, fonts, date formats and more. Features (lite mode) switches off what you do not use, for example a clock-only Kempt.',
+    { ic: '⚙', sc: '<div class="sc sc6"><i class="sw s1"></i><i class="sw s2"></i><i class="sw s3"></i><div class="tg"></div><div class="sam"><i></i><i></i><i></i></div></div>', t: 'Make it yours', p: 'Settings has themes, fonts, date formats and more. Features (lite mode) switches off what you do not use, for example a clock-only Kempt.',
       b: ['F1 shows every shortcut', 'Settings has a search box', 'You can show this introduction again from Settings → About'] },
   ],
   i: 0, back: null,
@@ -4717,10 +5064,10 @@ const Tour = {
   open(at = 0) {
     if (this.back) this.back.remove();
     this.i = at; const back = this.back = el('div', 'modal-back tour-back'); back.setAttribute('role', 'dialog'); back.setAttribute('aria-modal', 'true'); back.setAttribute('aria-label', 'Introduction to Kempt');
-    back.innerHTML = '<div class="tour"><div class="tour-ic"></div><h2></h2><p class="tour-p"></p><ul></ul><div class="tour-dots"></div><div class="tour-foot"><button class="t-skip flat">Skip</button><span class="sp"></span><button class="t-back">Back</button><button class="t-next primary">Next</button></div></div>';
+    back.innerHTML = '<div class="tour"><div class="tour-body"><div class="tour-stage"></div><h2></h2><p class="tour-p"></p><ul></ul></div><div class="tour-dots"></div><div class="tour-foot"><button class="t-skip flat">Skip</button><span class="sp"></span><button class="t-back">Back</button><button class="t-next primary">Next</button></div></div>';
     $('#modals').appendChild(back);
     const close = () => { this.done(); back.remove(); this.back = null; };
-    const go = n => { if (n >= this.SLIDES.length) return close(); this.i = Math.max(0, n); this.draw(); };
+    const go = n => { if (n >= this.SLIDES.length) return close(); this.rev = n < this.i; this.i = Math.max(0, n); this.draw(); };
     $('.t-skip', back).onclick = close; $('.t-back', back).onclick = () => go(this.i - 1); $('.t-next', back).onclick = () => go(this.i + 1);
     back.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } else if (e.key === 'ArrowRight') go(this.i + 1); else if (e.key === 'ArrowLeft') go(this.i - 1); });
     back.addEventListener('mousedown', e => { if (e.target === back) close(); });
@@ -4728,7 +5075,8 @@ const Tour = {
   },
   draw() {
     const b = this.back, s = this.SLIDES[this.i], last = this.i === this.SLIDES.length - 1;
-    $('.tour-ic', b).textContent = s.ic; $('h2', b).textContent = s.t; $('.tour-p', b).textContent = s.p;
+    const tb = $('.tour-body', b), tr = $('.tour', b); tr.classList.toggle('back', !!this.rev); tb.style.animation = 'none'; void tb.offsetWidth; tb.style.animation = '';   // restart the slide-in
+    $('.tour-stage', b).innerHTML = s.sc || ''; $('h2', b).textContent = s.t; $('.tour-p', b).textContent = s.p;
     $('ul', b).innerHTML = s.b.map(x => `<li>${esc(x)}</li>`).join('');
     $('.tour-dots', b).innerHTML = this.SLIDES.map((_, k) => `<i class="${k === this.i ? 'on' : ''}"></i>`).join('');
     $('.t-back', b).style.visibility = this.i ? 'visible' : 'hidden'; $('.t-skip', b).style.visibility = last ? 'hidden' : 'visible';

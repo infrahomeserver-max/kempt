@@ -114,3 +114,8 @@ jobs:
           python3 tests/test_ui_v2.py
           python3 tests/test_ui_v3.py
           python3 tests/test_tui.py
+          python3 tests/test_redact.py
+          python3 tests/test_query.py
+          python3 tests/test_dircmp.py
+          python3 tests/test_ui_batch.py
+          python3 tests/test_winget_scoop.py

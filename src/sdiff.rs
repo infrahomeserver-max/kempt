@@ -47,9 +47,13 @@ pub fn diff(a: &Value, b: &Value) -> Vec<Change> {
 fn walk(path: &str, a: &Value, b: &Value, out: &mut Vec<Change>) {
     match (a, b) {
         (Value::Object(x), Value::Object(y)) => {
-            // serde_json maps are ordered by key (BTreeMap), so merge-walk
-            let mut xi = x.iter().peekable();
-            let mut yi = y.iter().peekable();
+            // maps keep file order (preserve_order), so sort by key and merge-walk: key order never counts as a difference
+            let mut xs: Vec<(&String, &Value)> = x.iter().collect();
+            let mut ys: Vec<(&String, &Value)> = y.iter().collect();
+            xs.sort_by(|p, q| p.0.cmp(q.0));
+            ys.sort_by(|p, q| p.0.cmp(q.0));
+            let mut xi = xs.into_iter().peekable();
+            let mut yi = ys.into_iter().peekable();
             loop {
                 match (xi.peek(), yi.peek()) {
                     (None, None) => break,
@@ -159,7 +163,9 @@ fn feed<H: Hasher>(v: &Value, h: &mut H) {
         Value::Object(m) => {
             h.write_u8(5);
             h.write_usize(m.len());
-            for (k, x) in m {
+            let mut kv: Vec<(&String, &Value)> = m.iter().collect();
+            kv.sort_by(|p, q| p.0.cmp(q.0));
+            for (k, x) in kv {
                 h.write_usize(k.len());
                 h.write(k.as_bytes());
                 feed(x, h)

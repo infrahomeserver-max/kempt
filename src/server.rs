@@ -1016,6 +1016,176 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
             app.docs.lock().unwrap().insert(doc.id, doc.clone());
             Ok(json!({"info": info_json(&doc.info()), "path": "", "lines": e0 - s0}))
         }
+        // run a query (see jq.rs) on the document: a whole JSON file (up to 48 MB), or a JSON Lines file of any size, line by line
+        "json/query" => {
+            let d = app.doc(p)?;
+            let qs = gs(p, "q").unwrap_or("").trim();
+            if qs.is_empty() {
+                return bad("Type a query, for example  .items[*].name  or  .items[?(@.price > 10)]");
+            }
+            let query = crate::jq::parse(qs).map_err(|e| ApiError { status: 400, msg: e })?;
+            let open = gb(p, "open") == Some(true);
+            let c = d.current();
+            let bytes = c.bytes();
+            let bytes = bytes.strip_prefix(&[0xEF, 0xBB, 0xBF][..]).unwrap_or(bytes);
+            const WHOLE_MAX: usize = 48 << 20;
+            const LINE_MAX: usize = 16 << 20;
+            let mut results: Vec<serde_json::Value> = Vec::new();
+            let mut at: Vec<usize> = Vec::new();
+            let mut skipped = 0usize;
+            let mode;
+            let whole = if bytes.len() <= WHOLE_MAX { Some(serde_json::from_slice::<serde_json::Value>(bytes)) } else { None };
+            match whole {
+                Some(Ok(v)) => {
+                    mode = "document";
+                    query.run_into(&v, &mut results, crate::jq::MAX_RESULTS).map_err(|e| ApiError { status: 400, msg: e })?;
+                }
+                other => {
+                    // not one JSON value: maybe one per line (JSON Lines / logs written as JSON)
+                    mode = "lines";
+                    let n = c.count();
+                    let mut seen = 0usize;
+                    for i in 0..n {
+                        let l = c.line(i);
+                        let t = l.trim_ascii();
+                        if t.is_empty() {
+                            continue;
+                        }
+                        if t.len() > LINE_MAX {
+                            return bad("This file has a line larger than 16 MB, and is not a single JSON value of 48 MB or less, so it cannot be queried without using too much memory. Use Find, or split it first.");
+                        }
+                        match serde_json::from_slice::<serde_json::Value>(t) {
+                            Ok(v) => {
+                                seen += 1;
+                                let before = results.len();
+                                query.run_into(&v, &mut results, crate::jq::MAX_RESULTS).map_err(|e| ApiError { status: 400, msg: e })?;
+                                for _ in before..results.len() {
+                                    at.push(i + 1);
+                                }
+                            }
+                            Err(_) => {
+                                if seen == 0 && skipped >= 3 {
+                                    let why = match other {
+                                        Some(Err(e)) => format!(" ({e})"),
+                                        _ => " (it is too big to read as one value)".into(),
+                                    };
+                                    return bad(format!("This is not valid JSON, and its first lines are not JSON Lines either{why}."));
+                                }
+                                skipped += 1;
+                            }
+                        }
+                    }
+                    if seen == 0 {
+                        let why = match other {
+                            Some(Err(e)) => format!(" ({e})"),
+                            _ => " (it is bigger than 48 MB and its lines are not JSON)".into(),
+                        };
+                        return bad(format!("This is not valid JSON{why}. Fix it first (the Fix button) or use Find."));
+                    }
+                }
+            }
+            let plain = query.is_plain();
+            let results = query.finish(results);
+            let count = results.len();
+            let short = |v: &serde_json::Value| {
+                let t = v.to_string();
+                if t.chars().count() > 600 { format!("{}…", t.chars().take(600).collect::<String>()) } else { t }
+            };
+            let preview: Vec<String> = results.iter().take(50).map(short).collect();
+            let lines: Vec<usize> = if mode == "lines" && plain { at.iter().take(50).copied().collect() } else { vec![] };
+            let mut info = None;
+            if open && count > 0 {
+                let f = tempfile::tempfile().map_err(|e| ApiError { status: 500, msg: e.to_string() })?;
+                let mut w = std::io::BufWriter::with_capacity(1 << 20, f);
+                let werr = |e: std::io::Error| ApiError { status: 500, msg: format!("write failed: {e}") };
+                if mode == "document" {
+                    serde_json::to_writer_pretty(&mut w, &results).map_err(|e| ApiError { status: 500, msg: e.to_string() })?;
+                    std::io::Write::write_all(&mut w, b"\n").map_err(werr)?;
+                } else {
+                    for v in &results {
+                        serde_json::to_writer(&mut w, v).map_err(|e| ApiError { status: 500, msg: e.to_string() })?;
+                        std::io::Write::write_all(&mut w, b"\n").map_err(werr)?;
+                    }
+                }
+                let f = w.into_inner().map_err(|e| ApiError { status: 500, msg: e.to_string() })?;
+                let base = d.info().name.rsplit_once('.').map_or(d.info().name.clone(), |x| x.0.to_string());
+                let doc = Arc::new(Doc::untitled_file(app.id(), &format!("{base} query.{}", if mode == "document" { "json" } else { "jsonl" }), f).map_err(|e| ApiError { status: 500, msg: e.to_string() })?);
+                app.docs.lock().unwrap().insert(doc.id, doc.clone());
+                info = Some(info_json(&doc.info()));
+            }
+            Ok(json!({"count": count, "mode": mode, "preview": preview, "truncated": count > 50, "lines": lines, "skipped": skipped, "info": info}))
+        }
+        // two folders side by side: only on the left, only on the right, different, same
+        "dir/compare" => {
+            let (Some(l), Some(r)) = (gs(p, "left").filter(|x| !x.trim().is_empty()), gs(p, "right").filter(|x| !x.trim().is_empty())) else { return bad("Choose both folders.") };
+            let (l, r) = (expand(l.trim()), expand(r.trim()));
+            let skip: Vec<String> = gs(p, "skip").unwrap_or(".git, node_modules, target, __pycache__, .DS_Store").split([',', '\n']).map(|x| x.trim().to_string()).filter(|x| !x.is_empty()).collect();
+            let content = gb(p, "content") != Some(false);
+            let (lc, rc) = (crate::plat::canonical(&l).map_err(|e| ApiError { status: 400, msg: format!("cannot open {}: {e}", l.display()) })?, crate::plat::canonical(&r).map_err(|e| ApiError { status: 400, msg: format!("cannot open {}: {e}", r.display()) })?);
+            let v = crate::dircmp::compare(&lc, &rc, content, &skip).map_err(|e| ApiError { status: 400, msg: e })?;
+            let mut counts = [0u64; 4];
+            let rows: Vec<Value> = v
+                .iter()
+                .map(|e| {
+                    use crate::dircmp::Status::*;
+                    let (c, k) = match e.status { Same => (0, "same"), Diff => (1, "diff"), Left => (2, "left"), Right => (3, "right") };
+                    counts[c] += 1;
+                    json!({"p": e.path, "s": k, "ls": e.ls, "rs": e.rs, "lm": e.lm, "rm": e.rm, "n": e.note})
+                })
+                .collect();
+            Ok(json!({"left": lc.display().to_string(), "right": rc.display().to_string(), "rows": rows, "counts": {"same": counts[0], "diff": counts[1], "left": counts[2], "right": counts[3]}}))
+        }
+        // a masked copy of the document (emails, addresses, tokens, passwords, cards, your own words), streamed so size does not matter
+        "redact" => {
+            let d = app.doc(p)?;
+            let r = p.get("rules");
+            let on = |k: &str| r.and_then(|r| r.get(k)).and_then(|v| v.as_bool()).unwrap_or(true);
+            let opts = crate::redact::Options {
+                urlcreds: on("urlcreds"), jwt: on("jwt"), bearer: on("bearer"), secrets: on("secrets"), keys: on("keys"), email: on("email"),
+                card: on("card"), ipv4: on("ipv4"), ipv6: on("ipv6"),
+                custom: gs(p, "custom").unwrap_or("").lines().map(|l| l.to_string()).collect(),
+            };
+            let red = match crate::redact::Redactor::new(&opts) {
+                Ok(x) => x,
+                Err(e) => return bad(e),
+            };
+            if red.names().is_empty() {
+                return bad("Nothing is switched on to mask.");
+            }
+            let c = d.current();
+            let n = c.count();
+            let name = d.info().name;
+            let (stem, ext) = name.rsplit_once('.').map_or((name.clone(), String::new()), |(a, b)| (a.to_string(), format!(".{b}")));
+            let label = format!("{stem}.redacted{ext}");
+            let counts;
+            let mut opened = None;
+            let mut saved_to = None;
+            if let Some(out) = gs(p, "out").filter(|o| !o.trim().is_empty()) {
+                let target = expand(out);
+                if d.path().is_some_and(|src| crate::plat::canonical(&src).ok() == crate::plat::canonical(&target).ok() && target.exists()) {
+                    return bad("That is the file being masked. Choose another name.");
+                }
+                if target.exists() && gb(p, "overwrite") != Some(true) {
+                    return bad(format!("{} already exists.", target.display()));
+                }
+                let f = std::fs::File::create(&target).map_err(|e| ApiError { status: 400, msg: format!("cannot write {}: {e}", target.display()) })?;
+                let mut w = std::io::BufWriter::with_capacity(1 << 20, f);
+                counts = crate::redact::stream(n, |i| c.raw(i), &red, &mut w).map_err(|e| ApiError { status: 400, msg: format!("write failed: {e}") })?;
+                std::io::Write::flush(&mut w).map_err(|e| ApiError { status: 400, msg: format!("write failed: {e}") })?;
+                saved_to = Some(target.display().to_string());
+            } else {
+                let f = tempfile::tempfile().map_err(|e| ApiError { status: 500, msg: e.to_string() })?;
+                let mut w = std::io::BufWriter::with_capacity(1 << 20, f);
+                counts = crate::redact::stream(n, |i| c.raw(i), &red, &mut w).map_err(|e| ApiError { status: 400, msg: format!("write failed: {e}") })?;
+                let f = w.into_inner().map_err(|e| ApiError { status: 500, msg: e.to_string() })?;
+                let doc = Arc::new(Doc::untitled_file(app.id(), &label, f).map_err(|e| ApiError { status: 500, msg: e.to_string() })?);
+                app.docs.lock().unwrap().insert(doc.id, doc.clone());
+                opened = Some(info_json(&doc.info()));
+            }
+            let names = red.names();
+            let by: Vec<Value> = names.iter().zip(&counts).filter(|(_, c)| **c > 0).map(|(n, c)| json!({"rule": n, "count": c})).collect();
+            Ok(json!({"info": opened, "saved": saved_to, "lines": n, "total": counts.iter().sum::<u64>(), "by": by}))
+        }
         "lines" => {
             let d = app.doc(p)?;
             let m = matcher_from(p)?;
@@ -1760,6 +1930,7 @@ pub fn run(o: GuiOpts) -> Result<()> {
             if !o.no_open {
                 let own = o.app_window || crate::state::Store::new().get()["appwin"] == true;
                 crate::service::open_ui(&url, own);
+                crate::service::raise_until(6000);   // a browser that was just started needs a moment before its window exists
             }
         }
         return Ok(());
@@ -1815,6 +1986,7 @@ pub fn run(o: GuiOpts) -> Result<()> {
         println!("Press Ctrl+C to stop.  (Remote machine? forward the port: ssh -L {port}:127.0.0.1:{port} <host>)");
         if !o.no_open {
             crate::service::open_ui(&o.view.as_ref().map_or(url.clone(), |v| format!("{url}&view={v}")), app.own_window);
+            std::thread::spawn(|| crate::service::raise_until(6000));
         }
     }
     {

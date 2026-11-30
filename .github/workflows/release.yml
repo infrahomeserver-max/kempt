@@ -64,6 +64,12 @@ jobs:
         with: { path: dist, merge-multiple: true }   # each build job uploads differently named files, so nothing overwrites anything
       - name: Installer script
         run: bash -n packaging/install.sh && cp packaging/install.sh dist/install.sh && cp packaging/install.ps1 dist/install.ps1
+      - name: Scoop and winget manifests
+        run: |
+          VER=${GITHUB_REF_NAME#v}
+          packaging/windows/make-manifests.sh "$VER" "$GITHUB_REPOSITORY" dist manifests
+          cp manifests/scoop/kempt.json dist/kempt.scoop.json
+          tar czf "dist/kempt-$VER-winget-manifests.tar.gz" -C manifests/winget manifests
       - name: Checksums (files only)
         run: cd dist && ls -l && sha256sum *.tar.gz *.zip *.deb > SHA256SUMS && cat SHA256SUMS
       - name: Verify packages before publishing
@@ -77,6 +83,7 @@ jobs:
             dist/*.tar.gz
             dist/*.zip
             dist/*.deb
+            dist/kempt.scoop.json
             dist/install.sh
             dist/install.ps1
             dist/SHA256SUMS

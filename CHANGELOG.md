@@ -46,6 +46,28 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- The introduction is now animated: a small looping scene for each step, and slides that glide in. Motion is limited to cheap transforms, exists only while the introduction is open, and is off when the system asks for reduced motion.
+
+### Fixed
+- Starting Kempt from the applications menu now brings its browser window to the front (Linux/X11 with wmctrl or xdotool): it keeps trying while the browser starts, checks that the window really got the focus, and logs what it did to launch.log. It no longer picks another browser window that merely has a page titled “Kempt”.
+
+### Fixed
+- The Debian/Ubuntu one-line installer no longer looks frozen on a slow connection: it shows a live “Contacting GitHub 12s” line and gives up with a clear message after a time limit.
+
+### Added
+- Decode can also encode a JSON object as a JWT, signed (HS256) when a secret is given, and checks a pasted token's signature against a secret.
+
+### Added
+- **Decode** (Tools menu): paste or select text and see it decoded as base64, JWT (header, payload, times), URL-encoding, hex, escapes or a Unix timestamp. Runs in the page; nothing is sent anywhere.
+- **Redact a copy**: makes a copy of a file with emails, IP addresses, passwords, tokens, keys, card numbers and your own words masked. Streams, so a huge file does not grow memory. The original is never changed.
+- **JSON query**: filter a JSON file with a path such as `.items[?(@.price > 10)].name`; JSON Lines files of any size are queried line by line.
+- **Compare folders**: two folders side by side, showing what differs and what exists on one side only; click a file to compare or open it.
+- winget and Scoop manifests are generated for every release and attached to it.
+
+### Changed
+- JSON key order is kept as in the file when results are shown (the structural compare still ignores key order).
+
 ## [0.2.11] - 2026-11-28
 
 ### Fixed
