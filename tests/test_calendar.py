@@ -33,7 +33,10 @@ with sync_playwright() as pw:
     pg.click(".kc-btn.add"); pg.wait_for_selector(".kc-dlg")
     pg.fill("#kc-t", "Standup"); pg.select_option("#kc-r", "d"); pg.check(".rem[value='10']")
     pg.click(".kc-dlg button[type=submit]"); pg.wait_for_timeout(300)
-    check("repeating event shows many times in month", pg.locator(".kc-chip", has_text="Standup").count() >= 8, pg.locator(".kc-chip", has_text="Standup").count())
+    # the event starts today, so the month view shows it from today on: expect as many chips as there are days left in the month (at most 8)
+    import datetime, calendar as _cal
+    _t = datetime.date.today(); need = min(8, _cal.monthrange(_t.year, _t.month)[1] - _t.day + 1)
+    check("repeating event shows many times in month", pg.locator(".kc-chip", has_text="Standup").count() >= need, (pg.locator(".kc-chip", has_text="Standup").count(), need))
     for v, sel in [("Week", ".kc-cols"), ("Day", ".kc-cols"), ("Year", ".kc-year"), ("Schedule", ".kc-sched"), ("Month", ".kc-month")]:
         pg.click(f".kc-seg button:text-is('{v}')"); pg.wait_for_timeout(200)
         check(f"{v} view draws", pg.locator(sel).count() == 1)
