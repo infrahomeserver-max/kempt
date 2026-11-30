@@ -229,6 +229,11 @@ impl Doc {
         let mut f = tempfile::tempfile()?;
         f.write_all(data)?;
         f.flush()?;
+        Doc::untitled_file(id, name, f)
+    }
+
+    /// like `untitled`, from a file that already holds the text (nothing is copied through memory)
+    pub fn untitled_file(id: u64, name: &str, f: std::fs::File) -> Result<Doc> {
         let copy = Arc::new(Copy::from_file(&f)?);
         Ok(Doc {
             id,

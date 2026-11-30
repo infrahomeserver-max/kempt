@@ -95,6 +95,28 @@ download() {
   printf '\r%s  100%%  %s in %ss  (%s/s)\033[K\n\033[?25h' "$(bar 10000 "$w")" "$(human "$size")" "$secs" "$(human "$avg")" >&2
 }
 
+# ---- waiting feedback ----------------------------------------------------------------------------------
+# waitrun LABEL OUTFILE curl-args...   runs curl (output goes to OUTFILE) and, on a terminal, shows a live "Contacting GitHub  12s" line,
+# so a slow connection or DNS never looks like a hang. Every request has a time limit, so it ends with an error instead of waiting forever.
+waitrun() {
+  local label="$1" out="$2" rc=0 t0 t k=0 hint spin='|/-'$'\\'; shift 2
+  if [ "$TTY" != 1 ]; then
+    curl --connect-timeout 20 --max-time 120 --retry 2 "$@" > "$out" 2>/dev/null || return $?
+    return 0
+  fi
+  curl --connect-timeout 20 --max-time 120 --retry 2 "$@" > "$out" 2>/dev/null & CURL_PID=$!
+  t0=$SECONDS; printf '\033[?25l' >&2
+  while kill -0 "$CURL_PID" 2>/dev/null; do
+    sleep 0.2; k=$((k + 1)); t=$((SECONDS - t0)); hint=""
+    if [ "$t" -ge 8 ]; then hint="   slow connection or name lookup; Ctrl+C cancels"; fi
+    printf '\r%s  %s  %ss%s\033[K' "${spin:$((k % 4)):1}" "$label" "$t" "$hint" >&2
+  done
+  wait "$CURL_PID" || rc=$?; CURL_PID=""
+  printf '\r\033[K\033[?25h' >&2
+  return "$rc"
+}
+reach_hint() { [ "$1" = 28 ] && echo "timed out talking to GitHub (slow network or DNS). Try again, or download the .deb from the release page." || echo "$2"; }
+
 # ---- 1. preflight --------------------------------------------------------------------------------------
 for c in curl dpkg dpkg-deb sha256sum tar awk stat; do command -v "$c" >/dev/null 2>&1 || die "'$c' is required (this installer is for Debian and Ubuntu)"; done
 if [ "$(id -u)" -eq 0 ]; then SUDO=""; else command -v sudo >/dev/null 2>&1 || die "run as root or install sudo"; SUDO="sudo"; fi
@@ -108,7 +130,10 @@ case "$ARCH" in amd64|arm64) ;; *) die "unsupported CPU architecture '$ARCH' (Ke
 BASE="${KEMPT_BASE_URL:-}"      # test hook: a URL that serves the release files
 if [ -z "$BASE" ]; then
   if [ -z "$TAG" ]; then
-    url="$(curl -fsSIL -o /dev/null -w '%{url_effective}' "https://github.com/$REPO/releases/latest")" || die "cannot reach github.com/$REPO"
+    LT="$(mktemp)"; rc=0
+    waitrun "Contacting GitHub" "$LT" -fsSIL -o /dev/null -w '%{url_effective}' "https://github.com/$REPO/releases/latest" || rc=$?
+    url="$(cat "$LT")"; rm -f "$LT"
+    [ "$rc" -eq 0 ] || die "$(reach_hint "$rc" "cannot reach github.com/$REPO")"
     TAG="${url##*/}"
     case "$TAG" in v[0-9]*) ;; *) die "$REPO has no published release yet" ;; esac
   fi
@@ -120,8 +145,10 @@ say "Kempt $VER for $ARCH"
 
 # ---- 4. download ---------------------------------------------------------------------------------------
 TMP="$(mktemp -d)"
-curl -fsSL "$BASE/SHA256SUMS" -o "$TMP/SHA256SUMS" 2>/dev/null || die "release ${TAG:-$VER} not found (no SHA256SUMS at $BASE)"
-curl -fsSIL -o /dev/null "$BASE/$DEB" 2>/dev/null || die "release ${TAG:-$VER} has no $DEB (no package for $ARCH?)"
+rc=0; waitrun "Checking the release" "$TMP/SHA256SUMS" -fsSL "$BASE/SHA256SUMS" || rc=$?
+[ "$rc" -eq 0 ] || die "$(reach_hint "$rc" "release ${TAG:-$VER} not found (no SHA256SUMS at $BASE)")"
+rc=0; waitrun "Checking the package" /dev/null -fsSIL -o /dev/null "$BASE/$DEB" || rc=$?
+[ "$rc" -eq 0 ] || die "$(reach_hint "$rc" "release ${TAG:-$VER} has no $DEB (no package for $ARCH?)")"
 download "$BASE/$DEB" "$TMP/$DEB" "$DEB" || exit 1
 
 # ---- 5. verify before anything is installed ------------------------------------------------------------

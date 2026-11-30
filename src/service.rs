@@ -149,13 +149,31 @@ pub fn hand_over(i: &Instance, files: &[String], as_tabs: bool, view: Option<&st
 /// From `wmctrl -lx` output: the window id of a browser window whose title ends in "— Kempt" (the page title). Windows of other programs
 /// whose title happens to contain those words are left alone.
 pub fn pick_kempt_window(listing: &str) -> Option<String> {
-    for line in listing.lines() {
-        let low = line.to_lowercase();
-        // the class column can contain spaces (profile paths), so look at the whole line rather than splitting it into columns
-        let browser = ["chrom", "brave", "edge", "vivaldi", "firefox"].iter().any(|b| low.contains(b));
-        if browser && line.contains(" \u{2014} Kempt") {
-            if let Some(id) = line.split_whitespace().next().filter(|i| i.starts_with("0x")) {
-                return Some(id.to_string());
+    // what a browser appends to the page title; anything else after "Kempt" means it is some other page (a chat named "Kempt", say)
+    const SUFFIX: [&str; 9] = ["google chrome", "chrome for testing", "chromium", "brave", "microsoft edge", "vivaldi", "opera", "mozilla firefox", "firefox"];
+    // true when `rest` (the title after the word Kempt) is empty or just the browser's own name
+    let browser_only = |rest: &str| {
+        let r = rest.trim_start_matches([' ', '-', '\u{2013}', '\u{2014}']).to_lowercase();
+        rest.trim().is_empty() || ((rest.starts_with(' ') || rest.starts_with('-')) && SUFFIX.iter().any(|b| r.starts_with(b)))
+    };
+    // two passes: a window showing an open document ("name — Kempt") beats one showing the welcome page ("Kempt - Google Chrome")
+    for welcome in [false, true] {
+        for line in listing.lines() {
+            let low = line.to_lowercase();
+            // the class column can contain spaces (profile paths), so look at the whole line rather than splitting it into columns
+            if !["chrom", "brave", "edge", "vivaldi", "firefox", "opera"].iter().any(|b| low.contains(b)) {
+                continue;
+            }
+            let hit = if welcome {
+                // the title starts with Kempt (right after the host column, so there is a space before it)
+                line.match_indices(" Kempt").any(|(k, _)| !line[..k].trim_end().ends_with('\u{2014}') && browser_only(&line[k + 6..]) && line[..k].split_whitespace().count() >= 4)
+            } else {
+                line.match_indices(" \u{2014} Kempt").any(|(k, m)| browser_only(&line[k + m.len()..]))
+            };
+            if hit {
+                if let Some(id) = line.split_whitespace().next().filter(|i| i.starts_with("0x")) {
+                    return Some(id.to_string());
+                }
             }
         }
     }
@@ -165,12 +183,17 @@ pub fn pick_kempt_window(listing: &str) -> Option<String> {
 /// After a file was added to the open Kempt window: ask the window manager to bring that browser window to the front (a web page cannot
 /// raise itself). Linux/X11 only, needs `wmctrl` or `xdotool`; sends no key presses. `KEMPT_RAISE=0` switches it off.
 pub fn raise_window() {
+    raise_until(1000)
+}
+
+/// Like `raise_window`, but keeps trying for up to `total_ms`: right after the browser was started its window does not exist yet.
+pub fn raise_until(total_ms: u64) {
     if std::env::var("KEMPT_RAISE").is_ok_and(|v| v == "0") {
         return;
     }
     #[cfg(target_os = "linux")]
     {
-        use std::time::Duration;
+        use std::time::{Duration, Instant};
         fn run(cmd: &str, args: &[&str]) -> Option<String> {
             let o = Command::new(cmd).args(args).stdin(Stdio::null()).stderr(Stdio::null()).output().ok()?;
             if !o.status.success() {
@@ -178,25 +201,69 @@ pub fn raise_window() {
             }
             Some(String::from_utf8_lossy(&o.stdout).trim().to_string())
         }
-        for wait in [150u64, 450] {   // the page may still be setting its title
+        // the id of the window that has the focus now, as a number (None when the window manager cannot tell)
+        fn active() -> Option<u64> {
+            let o = run("xprop", &["-root", "_NET_ACTIVE_WINDOW"])?;
+            let h = o.rsplit("0x").next()?;
+            u64::from_str_radix(h.trim(), 16).ok()
+        }
+        let num = |id: &str| u64::from_str_radix(id.trim_start_matches("0x"), 16).ok();
+        let start = Instant::now();
+        let mut wait = 150u64;
+        let mut tries = 0;
+        let session = format!("session={} display={} wayland={}", std::env::var("XDG_SESSION_TYPE").unwrap_or_default(), std::env::var("DISPLAY").unwrap_or_default(), std::env::var("WAYLAND_DISPLAY").unwrap_or_default());
+        loop {
             std::thread::sleep(Duration::from_millis(wait));
+            wait = 400;   // the page may still be setting its title
+            tries += 1;
             if let Some(list) = run("wmctrl", &["-lx"]) {
                 if let Some(id) = pick_kempt_window(&list) {
-                    if run("wmctrl", &["-i", "-a", &id]).is_some() {
-                        return;
+                    // try the ways a window manager may accept, and check each time whether the window really got the focus
+                    let methods: [(&str, &[&str]); 3] = [("wmctrl -a", &["-i", "-a"]), ("wmctrl -R", &["-i", "-R"]), ("wmctrl -a again", &["-i", "-a"])];
+                    for (k, (name, a)) in methods.iter().enumerate() {
+                        let mut args: Vec<&str> = a.to_vec();
+                        args.push(&id);
+                        let ok = run("wmctrl", &args).is_some();
+                        std::thread::sleep(Duration::from_millis(250));
+                        let now = active();
+                        if now.is_some() && now == num(&id) {
+                            log_launch(&format!("raised {id} with {name} (try {tries}, {} ms)", start.elapsed().as_millis()));
+                            return;
+                        }
+                        if k == 0 {
+                            // not in front yet: xdotool asks in another way, which some window managers honour when wmctrl is ignored
+                            if run("xdotool", &["windowactivate", &id]).is_some() {
+                                std::thread::sleep(Duration::from_millis(250));
+                                if active().is_some() && active() == num(&id) {
+                                    log_launch(&format!("raised {id} with xdotool windowactivate (try {tries})"));
+                                    return;
+                                }
+                            }
+                        }
+                        log_launch(&format!("asked for {id} with {name} (accepted={ok}) but the focus is on {:?}; {session}", now));
                     }
+                    return;
+                } else if tries == 1 || start.elapsed() >= Duration::from_millis(total_ms) {
+                    let shown: Vec<&str> = list.lines().filter(|l| { let low = l.to_lowercase(); ["chrom", "brave", "edge", "vivaldi", "firefox", "kempt"].iter().any(|b| low.contains(b)) }).collect();
+                    log_launch(&format!("no Kempt browser window in wmctrl yet (try {tries}); browser windows: {:?}; {session}", shown));
                 }
-            } else if let Some(ids) = run("xdotool", &["search", "--onlyvisible", "--name", " \u{2014} Kempt"]) {
+            } else if let Some(ids) = run("xdotool", &["search", "--onlyvisible", "--name", " \u{2014} Kempt|^Kempt - "]) {
                 if let Some(id) = ids.lines().last() {
                     if run("xdotool", &["windowactivate", id]).is_some() {
                         return;
                     }
                 }
             } else {
+                log_launch("could not raise the window: neither wmctrl nor xdotool is installed or the display is not reachable");
                 return;   // neither tool is installed
+            }
+            if start.elapsed() >= Duration::from_millis(total_ms) {
+                return;
             }
         }
     }
+    #[cfg(not(target_os = "linux"))]
+    let _ = total_ms;
 }
 
 pub fn pct(s: &str) -> String {
@@ -751,6 +818,17 @@ mod raise_tests {
 0x05000003  0 code.Code            nix notes \u{2014} Kempt \u{2014} Editor";
         assert_eq!(pick_kempt_window(l).as_deref(), Some("0x04a00003"));
         assert_eq!(pick_kempt_window("0x05000003  0 code.Code nix a \u{2014} Kempt"), None);
+        assert_eq!(pick_kempt_window("0x04a00003  0 google-chrome.Google-chrome  nix Kempt - Google Chrome").as_deref(), Some("0x04a00003"));
+        assert_eq!(pick_kempt_window("0x05000003  0 gnome-terminal.Gnome-terminal nix Kempt - bash"), None);
+        // a Brave window with a Claude chat called "Kempt" is not Kempt; the Chrome window with the document is
+        let both = "0x02c00004 -1 brave-browser.Brave-browser  nix Kempt - Claude - Brave\n0x03600003 -1 google-chrome.Google-chrome  nix huge1GB.log \u{2014} Kempt - Google Chrome\n";
+        assert_eq!(pick_kempt_window(both).as_deref(), Some("0x03600003"));
+        assert_eq!(pick_kempt_window("0x02c00004 -1 brave-browser.Brave-browser  nix Kempt - Claude - Brave"), None);
+        assert_eq!(pick_kempt_window("0x02c00004 -1 brave-browser.Brave-browser  nix Kempt - Brave").as_deref(), Some("0x02c00004"));
+        assert_eq!(pick_kempt_window("0x04a00003  0 google-chrome.Google-chrome  nix a.log \u{2014} Kempt - Google Chrome \u{2013} Work").as_deref(), Some("0x04a00003"));
+        // welcome page and a document window together: the document wins
+        let two = "0x01 0 google-chrome.Google-chrome nix Kempt - Google Chrome\n0x02 0 google-chrome.Google-chrome nix x.log \u{2014} Kempt - Google Chrome\n";
+        assert_eq!(pick_kempt_window(two).as_deref(), Some("0x02"));
         assert_eq!(pick_kempt_window(""), None);
         assert_eq!(pick_kempt_window("garbage"), None);
     }
