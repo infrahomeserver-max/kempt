@@ -284,8 +284,19 @@ with sync_playwright() as pw:
 
     mini = P("mini.json"); json.dump({"items": [{"id": i, "name": "x" * 20} for i in range(300)]}, open(mini, "w"), separators=(",", ":"))
     pg = new_page(g.url); pg.wait_for_selector("#welcome")
-    pg.keyboard.press("Control+o"); pg.wait_for_selector(".pick-list"); pg.fill(".pp", mini); pg.keyboard.press("Enter")
-    pg.wait_for_selector(".banner:visible", timeout=8000)
+    def open_mini():
+        pg.keyboard.press("Control+o"); pg.wait_for_selector(".pick-list"); pg.fill(".pp", mini); pg.wait_for_timeout(300); pg.keyboard.press("Enter")
+        for _ in range(60):
+            if "mini.json" in pg.inner_text("#tabs"): return True
+            pg.wait_for_timeout(250)
+        return False
+    if not open_mini():                       # a slow runner can lose the first Enter; try the picker once more
+        if pg.locator(".pick-list").count(): pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
+        open_mini()
+    try:
+        pg.wait_for_selector(".banner:visible", timeout=20000)
+    except Exception:
+        print("  (banner never appeared) tabs:", repr(pg.inner_text("#tabs"))[:200], "toasts:", repr(pg.inner_text("#toasts"))[:200]); raise
     check("minified file shows a Format banner", "minified" in pg.inner_text(".banner"))
     check("a one-line file shows its first part (long line handled)", pg.locator(".vs-row:visible").count() >= 1)
     pg.click(".banner button.primary"); pg.wait_for_timeout(900)
