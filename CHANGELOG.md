@@ -46,6 +46,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.12] - 2026-11-30
+
 ### Changed
 - The introduction is now animated: a small looping scene for each step, and slides that glide in. Motion is limited to cheap transforms, exists only while the introduction is open, and is off when the system asks for reduced motion.
 
