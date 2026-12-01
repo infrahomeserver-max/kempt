@@ -46,6 +46,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.15] - 2026-12-02
+
 ### Added
 - **Find bar redesigned**: a wider box; with two or more words an "Any word / All words" switch appears (Alt+A) and the words show as chips (click a chip to drop that word); the Aa / ab / .* / "" options sit together and light up when on. Short tips appear under the box when nothing is found, or when regex is on with plain words, each with a button that fixes it (Match any word, Turn off regex, Turn off Whole word or Match case).
 - **Log tools (go to time, extract range) read more log layouts**: nginx/Apache `27/Nov/2026:10:30:15`, syslog `Nov 27 10:30:15`, day-first `27.11.2026 10:30:15`, a Unix time in seconds or milliseconds, and an ISO time after a level, host or thread name (`INFO 2026-11-27 10:30:15`).
