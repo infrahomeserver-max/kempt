@@ -46,6 +46,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.13] - 2026-12-01
+
 ### Fixed
 - Starting Kempt again from the Apps menu while it is already open no longer opens another tab on every click: it uses the open one and brings its browser window to the front.
 - The header icons (Open, Tools, Help, Settings) are one size and shape, flat, in one line with the same hover; the Tools button lost its drop-down arrow and square outline.
