@@ -614,13 +614,15 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
                 let mut sg = app.seen.lock().unwrap();
                 if sg.len() > 200 { sg.retain(|_, b| *b + 86_400_000 > now_ms); }
             }
+            crate::service::note_alive();
             let wait = p["wait"].as_u64().unwrap_or(0).min(15);
             let vis = p["vis"].as_bool();
             {
                 let mut g = app.pages.lock().unwrap();
                 g.retain(|_, t| t.0 > Instant::now());
                 let e = g.entry(cid.clone()).or_insert((Instant::now(), false, Instant::now() - Duration::from_secs(3600)));
-                e.0 = Instant::now() + Duration::from_secs(wait + 4);
+                // a quick "touch" (the tab came to the front) must not cut short the lifetime set by the long poll that is still waiting
+                e.0 = e.0.max(Instant::now() + Duration::from_secs(wait + 4));
                 if let Some(v) = vis {
                     e.1 = v;
                     if v {
@@ -966,7 +968,7 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
             let n = c.count();
             let line = |i: usize| c.line(i).to_vec();
             let Some((a, b)) = crate::logtime::span(n, &line) else {
-                return bad("No timestamps found at the start of the lines (expected 2026-11-27 10:30:15 or 2026-11-27T10:30:15Z).");
+                return bad("No timestamps found at the start of the lines (for example 2026-11-27 10:30:15, 27/Nov/2026:10:30:15 or Nov 27 10:30:15).");
             };
             let span = json!([crate::logtime::show(a), crate::logtime::show(b)]);
             let Some(at) = gs(p, "at").filter(|t| !t.trim().is_empty()) else {
@@ -1918,9 +1920,15 @@ pub fn run(o: GuiOpts) -> Result<()> {
             }
             // started again with nothing to open (the Apps menu): bring the window that is already open to the front instead of opening
             // another tab. Only when no window can be found is a fresh tab opened (which comes to the front by itself).
-            if !o.no_open && abs.is_empty() && o.view.is_none() && crate::service::hand_over(&i, &[], o.as_tabs, None, true).is_ok() {   // any=true: a browser window that is fully covered counts as hidden, but it is still the one to bring forward
+            let found = if !o.no_open && abs.is_empty() && o.view.is_none() {
+                match crate::service::hand_over(&i, &[], o.as_tabs, None, true) {
+                    Ok(()) => true,
+                    Err(why) => { crate::service::log_launch(&format!("no open Kempt tab answered ({why}); opening a new one")); false }
+                }
+            } else { false };
+            if found {   // any=true: a browser window that is fully covered counts as hidden, but it is still the one to bring forward
                 use crate::service::Raise;
-                match crate::service::raise_until(2500) {
+                match crate::service::raise_until(800) {   // the tab already has its title, so a long wait only slows the Kempt-behind-another-tab case
                     Raise::Raised | Raise::Found => {
                         println!("Kempt is already open; brought it to the front.");
                         return Ok(());
@@ -1974,6 +1982,8 @@ pub fn run(o: GuiOpts) -> Result<()> {
     }
     .map_err(|e| anyhow::anyhow!("cannot start the server: {e}"))?;
     let port = server.server_addr().to_ip().map(|a| a.port()).unwrap_or(o.port);
+    // the same address again: a Kempt tab that was open before the restart finds this server by itself
+    let reused = saved.as_ref().is_some_and(|(p, _)| *p == port);
     let token = saved.map(|(_, t)| t).unwrap_or_else(random_token);
     if stable {
         crate::service::write_address(port, &token);
@@ -2011,8 +2021,31 @@ pub fn run(o: GuiOpts) -> Result<()> {
         println!("kempt GUI is running:\n\n    {url}\n");
         println!("Press Ctrl+C to stop.  (Remote machine? forward the port: ssh -L {port}:127.0.0.1:{port} <host>)");
         if !o.no_open {
-            crate::service::open_ui(&o.view.as_ref().map_or(url.clone(), |v| format!("{url}&view={v}")), app.own_window);
-            std::thread::spawn(|| { let _ = crate::service::raise_until(6000); });
+            // Kempt was restarted while a tab was open: that tab reconnects within a few seconds (same address), so give it a moment
+            // before opening another one beside it. Nothing came back (browser closed, tab discarded): open the tab as usual.
+            let wait_old = reused && o.view.is_none() && crate::service::tabs_may_return();
+            if wait_old {
+                crate::service::mark_opening();
+            }
+            let (a, u, own) = (app.clone(), o.view.as_ref().map_or(url.clone(), |v| format!("{url}&view={v}")), app.own_window);
+            std::thread::spawn(move || {
+                if wait_old {
+                    let came_back = (0..40).any(|_| {
+                        std::thread::sleep(std::time::Duration::from_millis(100));
+                        a.pages.lock().unwrap().values().any(|v| v.0 > Instant::now())
+                    });
+                    if came_back {
+                        crate::service::log_launch("restarted: the Kempt tab that was open reconnected, so no new tab was opened");
+                        if matches!(crate::service::raise_until(2500), crate::service::Raise::NotFound) {
+                            crate::service::step_to_kempt();
+                        }
+                        return;
+                    }
+                    crate::service::log_launch("restarted: no open Kempt tab came back; opening a new one");
+                }
+                crate::service::open_ui(&u, own);
+                let _ = crate::service::raise_until(6000);
+            });
         }
     }
     {

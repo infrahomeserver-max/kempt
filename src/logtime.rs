@@ -2,13 +2,34 @@
 //! Recognised: `2026-11-27 10:30:15`, `2026-11-27T10:30:15.123Z`, `[2026-11-27 10:30]`, with `-` or `/` between date parts.
 //! Lines without a timestamp of their own (stack traces, wrapped text) belong to the timestamped line before them.
 
-/// Sortable key `YYYYMMDDHHMMSSmmm` of the timestamp that starts `line` (after an optional `[`, `(` or spaces).
+/// Sortable key `YYYYMMDDHHMMSSmmm` of the timestamp that starts `line` (after an optional `[`, `(` or spaces),
+/// or, failing that, one that sits in the first 64 bytes after a level, host or thread name (`INFO 2026-11-27 10:30:15`).
+/// Other layouts: `27/Nov/2026:10:30:15` (nginx, Apache), `Nov 27 10:30:15` (syslog, the year is taken from today),
+/// `27.11.2026 10:30:15`, and a Unix time in seconds or milliseconds at the start of the line.
 pub fn key(line: &[u8]) -> Option<u64> {
     let mut i = 0;
     while i < line.len() && i < 4 && matches!(line[i], b' ' | b'[' | b'(' | b'\t') {
         i += 1;
     }
     let l = &line[i..];
+    if let Some(k) = iso_at(l).or_else(|| other_at(l)).or_else(|| dmy_at(l)) {
+        return Some(k);
+    }
+    // a timestamp after a short prefix: needs a time part, and must not be glued to a longer number
+    let head = &line[..line.len().min(64)];
+    for p in 1..head.len() {
+        if head[p - 1].is_ascii_digit() || !head[p].is_ascii_digit() {
+            continue;
+        }
+        let r = &head[p..];
+        if let Some(k) = iso_at(r).filter(|_| matches!(r.get(10), Some(b'T') | Some(b' ')) && r.get(13) == Some(&b':')).or_else(|| dmy_at(r)) {
+            return Some(k);
+        }
+    }
+    None
+}
+
+fn iso_at(l: &[u8]) -> Option<u64> {
     let d = |p: usize, n: usize| -> Option<u64> {
         let s = l.get(p..p + n)?;
         s.iter().all(u8::is_ascii_digit).then(|| s.iter().fold(0u64, |a, b| a * 10 + (b - b'0') as u64))
@@ -36,6 +57,111 @@ pub fn key(line: &[u8]) -> Option<u64> {
         }
     }
     Some((((((y * 100 + mo) * 100 + da) * 100 + h) * 100 + mi) * 100 + s) * 1000 + ms)
+}
+
+fn num(l: &[u8], p: usize, n: usize) -> Option<u64> {
+    let s = l.get(p..p + n)?;
+    s.iter().all(u8::is_ascii_digit).then(|| s.iter().fold(0u64, |a, b| a * 10 + (b - b'0') as u64))
+}
+
+const MONTHS: [&[u8]; 12] = [b"jan", b"feb", b"mar", b"apr", b"may", b"jun", b"jul", b"aug", b"sep", b"oct", b"nov", b"dec"];
+fn month(l: &[u8]) -> Option<u64> {
+    let m = l.get(..3)?.to_ascii_lowercase();
+    MONTHS.iter().position(|x| *x == &m[..]).map(|i| i as u64 + 1)
+}
+
+/// `HH:MM[:SS[.fff]]` at `l[0..]` -> (h, m, s, ms, length)
+fn clock(l: &[u8]) -> Option<(u64, u64, u64, u64, usize)> {
+    let (h, m) = (num(l, 0, 2)?, num(l, 3, 2)?);
+    if l.get(2) != Some(&b':') || h > 23 || m > 59 {
+        return None;
+    }
+    let (mut s, mut ms, mut n) = (0, 0, 5);
+    if l.get(5) == Some(&b':') {
+        if let Some(ss) = num(l, 6, 2) {
+            s = ss.min(60);
+            n = 8;
+            if matches!(l.get(8), Some(b'.') | Some(b',')) {
+                let f: Vec<u64> = l[9..].iter().take_while(|c| c.is_ascii_digit()).take(3).map(|c| (c - b'0') as u64).collect();
+                ms = f.iter().enumerate().fold(0, |a, (k, v)| a + v * [100, 10, 1][k]);
+            }
+        }
+    }
+    Some((h, m, s, ms, n))
+}
+
+fn pack(y: u64, mo: u64, d: u64, t: (u64, u64, u64, u64)) -> u64 {
+    (((((y * 100 + mo) * 100 + d) * 100 + t.0) * 100 + t.1) * 100 + t.2) * 1000 + t.3
+}
+
+/// The current year (UTC), for logs that do not write one (syslog).
+fn this_year() -> u64 {
+    let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+    civil((secs / 86_400) as i64).0
+}
+
+/// days since 1970-01-01 -> (year, month, day)
+fn civil(z: i64) -> (u64, u64, u64) {
+    let z = z + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z.rem_euclid(146_097);
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = (doy - (153 * mp + 2) / 5 + 1) as u64;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 } as u64;
+    let y = (yoe + era * 400) as u64 + u64::from(m <= 2);
+    (y, m, d)
+}
+
+/// `27/Nov/2026:10:30:15`, `Nov 27 10:30:15` (also `Nov  7`), or a Unix time, at the start of `l`.
+fn other_at(l: &[u8]) -> Option<u64> {
+    // nginx / Apache
+    if let (Some(d), Some(y)) = (num(l, 0, 2), num(l, 7, 4)) {
+        if l.get(2) == Some(&b'/') && l.get(6) == Some(&b'/') && l.get(11) == Some(&b':') && (1..=31).contains(&d) {
+            let (mo, c) = (month(&l[3..])?, clock(l.get(12..)?)?);
+            return Some(pack(y, mo, d, (c.0, c.1, c.2, c.3)));
+        }
+    }
+    // syslog
+    if let Some(mo) = month(l) {
+        if l.get(3) == Some(&b' ') {
+            let mut p = 4;
+            while l.get(p) == Some(&b' ') {
+                p += 1;
+            }
+            let dl = if num(l, p, 2).is_some() { 2 } else { 1 };
+            let d = num(l, p, dl)?;
+            if l.get(p + dl) == Some(&b' ') && (1..=31).contains(&d) {
+                let c = clock(l.get(p + dl + 1..)?)?;
+                return Some(pack(this_year(), mo, d, (c.0, c.1, c.2, c.3)));
+            }
+        }
+        return None;
+    }
+    // Unix seconds (10 digits) or milliseconds (13 digits), alone at the start
+    let n = l.iter().take_while(|c| c.is_ascii_digit()).count();
+    if (n == 10 || n == 13) && !matches!(l.get(n), Some(c) if c.is_ascii_alphanumeric()) {
+        let v = num(l, 0, n)?;
+        let (secs, ms) = if n == 13 { (v / 1000, v % 1000) } else { (v, if l.get(n) == Some(&b'.') { num(l, n + 1, 3).unwrap_or(0) } else { 0 }) };
+        if (946_684_800..4_102_444_800).contains(&secs) {
+            let (y, mo, d) = civil((secs / 86_400) as i64);
+            let r = secs % 86_400;
+            return Some(pack(y, mo, d, (r / 3600, r / 60 % 60, r % 60, ms)));
+        }
+    }
+    None
+}
+
+/// `27.11.2026 10:30:15`, `27-11-2026 10:30`, `27/11/2026 10:30` (day first), or nginx style, after a prefix.
+fn dmy_at(l: &[u8]) -> Option<u64> {
+    if let (Some(d), Some(mo), Some(y)) = (num(l, 0, 2), num(l, 3, 2), num(l, 6, 4)) {
+        if matches!(l.get(2), Some(b'.') | Some(b'-') | Some(b'/')) && l.get(5) == l.get(2) && (1..=31).contains(&d) && (1..=12).contains(&mo) && l.get(10) == Some(&b' ') {
+            let c = clock(l.get(11..)?)?;
+            return Some(pack(y, mo, d, (c.0, c.1, c.2, c.3)));
+        }
+    }
+    other_at(l).filter(|_| num(l, 0, 2).is_some())
 }
 
 /// What the person typed: `2026-11-27`, `2026-11-27 10:30`, `2026-11-27T10:30:15.5`, or just `10:30` / `10:30:15` (the date of the log).
@@ -153,6 +279,23 @@ mod tests {
         assert_eq!(key(b"2026-13-27 10:30:15"), None);
         assert_eq!(key(b"12345 2026-11-27"), None);
         assert_eq!(key(b""), None);
+    }
+
+    #[test]
+    fn reads_other_layouts() {
+        assert_eq!(key(b"27/Nov/2026:10:30:15 +0000 GET /"), Some(20261127103015000));
+        assert_eq!(key(b"10.0.0.1 - - [27/Nov/2026:10:30:15 +0000] \"GET /\""), Some(20261127103015000));   // after an address, as in an access log
+        assert_eq!(key(b"INFO 2026-11-27 10:30:15 started"), Some(20261127103015000));
+        assert_eq!(key(b"[main] 2026-11-27T10:30:15.250Z started"), Some(20261127103015250));
+        assert_eq!(key(b"27.11.2026 10:30:15 x"), Some(20261127103015000));
+        assert_eq!(key(b"1796121015 hello"), Some(20261201103015000));
+        assert_eq!(key(b"1796121015123 hello"), Some(20261201103015123));
+        let y = this_year();
+        assert_eq!(key(b"Nov  7 10:30:15 host sshd[1]: x"), Some(pack(y, 11, 7, (10, 30, 15, 0))));
+        assert_eq!(key(b"Dec 12 01:02:03 host x"), Some(pack(y, 12, 12, (1, 2, 3, 0))));
+        assert_eq!(key(b"November is long"), None);
+        assert_eq!(key(b"12345678901234 x"), None);
+        assert_eq!(key(b"request id 20261127 took 10:30"), None);
     }
 
     #[test]
