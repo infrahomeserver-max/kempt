@@ -46,6 +46,9 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- Starting Kempt again from the Apps menu while it is already open no longer opens another tab on every click: it uses the open one and brings its browser window to the front.
+
 ## [0.2.14] - 2026-12-01
 
 ### Fixed
