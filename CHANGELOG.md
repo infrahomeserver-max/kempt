@@ -46,6 +46,10 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- Open file dialog: a folder opens with a double-click on every desktop (a click no longer rebuilds the list, so the second click is not lost). Select a folder and press Enter, or press Open, to go into it.
+
+
 ## [0.2.13] - 2026-12-01
 
 ### Fixed
