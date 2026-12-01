@@ -239,7 +239,7 @@ pub fn step_to_kempt() -> bool {
             return false;
         }
         let _ = run("wmctrl", &["-i", "-a", &id]);
-        std::thread::sleep(Duration::from_millis(220));
+        std::thread::sleep(Duration::from_millis(300));
         for n in 0..40 {
             let Some(title) = run("xdotool", &["getwindowname", &id]) else { return false };
             if title_is_kempt(&title) {
@@ -440,34 +440,6 @@ pub fn opening_lock() -> PathBuf {
 
 fn lock_age() -> Option<u64> {
     std::fs::metadata(opening_lock()).ok()?.modified().ok()?.elapsed().ok().map(|d| d.as_secs())
-}
-
-fn alive_path() -> PathBuf {
-    plat::config_dir().join("alive")
-}
-
-/// Called whenever a Kempt tab talks to the server (at most one write every 20 s). The file's age tells the next start whether tabs
-/// were open a moment ago: such a tab finds the restarted Kempt by itself (same address), so no new tab should be opened beside it.
-pub fn note_alive() {
-    use std::sync::atomic::{AtomicU64, Ordering};
-    static LAST: AtomicU64 = AtomicU64::new(0);
-    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
-    if now.saturating_sub(LAST.load(Ordering::Relaxed)) < 20 {
-        return;
-    }
-    LAST.store(now, Ordering::Relaxed);
-    let _ = std::fs::create_dir_all(plat::config_dir());
-    let _ = std::fs::write(alive_path(), b"");
-}
-
-/// True if a Kempt tab was talking to the server within the last half hour (so it may come back by itself after a restart).
-pub fn tabs_may_return() -> bool {
-    std::fs::metadata(alive_path()).ok().and_then(|m| m.modified().ok()).and_then(|t| t.elapsed().ok()).is_some_and(|d| d.as_secs() < 30 * 60)
-}
-
-/// Mark that a tab is being opened (or looked for) right now, so a second launch waits for it instead of opening its own.
-pub fn mark_opening() {
-    let _ = std::fs::write(opening_lock(), b"");
 }
 
 /// True if a browser tab for Kempt was opened by a `kempt gui` launch within the last 20 seconds.
