@@ -182,14 +182,86 @@ pub fn pick_kempt_window(listing: &str) -> Option<String> {
 
 /// After a file was added to the open Kempt window: ask the window manager to bring that browser window to the front (a web page cannot
 /// raise itself). Linux/X11 only, needs `wmctrl` or `xdotool`; sends no key presses. `KEMPT_RAISE=0` switches it off.
+/// What `raise_until` found: the window is now in front, it was found but the desktop kept the focus elsewhere, no Kempt browser window
+/// exists (yet), or neither wmctrl nor xdotool is installed (so nothing can be done from here).
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
+pub enum Raise {
+    Raised,
+    Found,
+    NotFound,
+    NoTools,
+}
+
+/// The browser window that last held Kempt, remembered so that the Kempt tab can be found again when another tab of that window is in front.
+fn window_file() -> std::path::PathBuf {
+    plat::config_dir().join("window")
+}
+fn remember_window(id: &str) {
+    let _ = std::fs::write(window_file(), id);
+}
+
+/// True when a browser window titled `title` is showing a Kempt page.
+fn title_is_kempt(title: &str) -> bool {
+    pick_kempt_window(&format!("0x1 0 google-chrome.Google-chrome host {title}")).is_some()
+}
+
+/// Linux/X11: Kempt's tab is not the one showing in its browser window (another tab is in front, so the window title does not say Kempt).
+/// Step through that window's tabs with Ctrl+Tab until the title does. Needs xdotool. True when the Kempt tab is now in front.
+/// It only presses keys after the window was brought forward and only for as many tabs as it takes (at most 40).
+pub fn step_to_kempt() -> bool {
+    #[cfg(target_os = "linux")]
+    {
+        use std::process::{Command, Stdio};
+        use std::time::Duration;
+        fn run(cmd: &str, args: &[&str]) -> Option<String> {
+            let o = Command::new(cmd).args(args).stdin(Stdio::null()).stderr(Stdio::null()).output().ok()?;
+            if !o.status.success() {
+                return None;
+            }
+            Some(String::from_utf8_lossy(&o.stdout).trim().to_string())
+        }
+        if std::env::var("KEMPT_RAISE").is_ok_and(|v| v == "0") {
+            return false;
+        }
+        let Ok(id) = std::fs::read_to_string(window_file()) else { return false };
+        let id = id.trim().to_string();
+        if !id.starts_with("0x") {
+            return false;
+        }
+        if run("xdotool", &["version"]).is_none() {
+            log_launch("cannot look for the Kempt tab in its window: xdotool is not installed (sudo apt install xdotool)");
+            return false;
+        }
+        // the remembered window must still exist and still be a browser window
+        let Some(list) = run("wmctrl", &["-lx"]) else { return false };
+        let low = list.lines().find(|l| l.split_whitespace().next().is_some_and(|w| w.trim_start_matches("0x").trim_start_matches('0') == id.trim_start_matches("0x").trim_start_matches('0'))).map(|l| l.to_lowercase());
+        if !low.is_some_and(|l| ["chrom", "brave", "edge", "vivaldi", "firefox", "opera"].iter().any(|b| l.contains(b))) {
+            return false;
+        }
+        let _ = run("wmctrl", &["-i", "-a", &id]);
+        std::thread::sleep(Duration::from_millis(220));
+        for n in 0..40 {
+            let Some(title) = run("xdotool", &["getwindowname", &id]) else { return false };
+            if title_is_kempt(&title) {
+                log_launch(&format!("found the Kempt tab in window {id} after {n} Ctrl+Tab"));
+                return true;
+            }
+            let _ = run("xdotool", &["key", "--clearmodifiers", "ctrl+Tab"]);
+            std::thread::sleep(Duration::from_millis(150));
+        }
+        log_launch(&format!("no Kempt tab found in window {id} after 40 Ctrl+Tab"));
+    }
+    false
+}
+
 pub fn raise_window() {
-    raise_until(1000)
+    let _ = raise_until(1000);
 }
 
 /// Like `raise_window`, but keeps trying for up to `total_ms`: right after the browser was started its window does not exist yet.
-pub fn raise_until(total_ms: u64) {
+pub fn raise_until(total_ms: u64) -> Raise {
     if std::env::var("KEMPT_RAISE").is_ok_and(|v| v == "0") {
-        return;
+        return Raise::Found;   // switched off by the user: behave as if nothing more can be done
     }
     #[cfg(target_os = "linux")]
     {
@@ -228,7 +300,8 @@ pub fn raise_until(total_ms: u64) {
                         let now = active();
                         if now.is_some() && now == num(&id) {
                             log_launch(&format!("raised {id} with {name} (try {tries}, {} ms)", start.elapsed().as_millis()));
-                            return;
+                            remember_window(&id);
+                            return Raise::Raised;
                         }
                         if k == 0 {
                             // not in front yet: xdotool asks in another way, which some window managers honour when wmctrl is ignored
@@ -236,13 +309,14 @@ pub fn raise_until(total_ms: u64) {
                                 std::thread::sleep(Duration::from_millis(250));
                                 if active().is_some() && active() == num(&id) {
                                     log_launch(&format!("raised {id} with xdotool windowactivate (try {tries})"));
-                                    return;
+                                    remember_window(&id);
+                                    return Raise::Raised;
                                 }
                             }
                         }
                         log_launch(&format!("asked for {id} with {name} (accepted={ok}) but the focus is on {:?}; {session}", now));
                     }
-                    return;
+                    return Raise::Found;
                 } else if tries == 1 || start.elapsed() >= Duration::from_millis(total_ms) {
                     let shown: Vec<&str> = list.lines().filter(|l| { let low = l.to_lowercase(); ["chrom", "brave", "edge", "vivaldi", "firefox", "kempt"].iter().any(|b| low.contains(b)) }).collect();
                     log_launch(&format!("no Kempt browser window in wmctrl yet (try {tries}); browser windows: {:?}; {session}", shown));
@@ -250,20 +324,23 @@ pub fn raise_until(total_ms: u64) {
             } else if let Some(ids) = run("xdotool", &["search", "--onlyvisible", "--name", " \u{2014} Kempt|^Kempt - "]) {
                 if let Some(id) = ids.lines().last() {
                     if run("xdotool", &["windowactivate", id]).is_some() {
-                        return;
+                        return Raise::Raised;
                     }
                 }
             } else {
-                log_launch("could not raise the window: neither wmctrl nor xdotool is installed or the display is not reachable");
-                return;   // neither tool is installed
+                log_launch("could not raise the window: neither wmctrl nor xdotool is installed (sudo apt install wmctrl) or the display is not reachable");
+                return Raise::NoTools;
             }
             if start.elapsed() >= Duration::from_millis(total_ms) {
-                return;
+                return Raise::NotFound;
             }
         }
     }
     #[cfg(not(target_os = "linux"))]
-    let _ = total_ms;
+    {
+        let _ = total_ms;
+        Raise::Found   // other systems bring the browser forward themselves
+    }
 }
 
 pub fn pct(s: &str) -> String {
@@ -363,6 +440,34 @@ pub fn opening_lock() -> PathBuf {
 
 fn lock_age() -> Option<u64> {
     std::fs::metadata(opening_lock()).ok()?.modified().ok()?.elapsed().ok().map(|d| d.as_secs())
+}
+
+fn alive_path() -> PathBuf {
+    plat::config_dir().join("alive")
+}
+
+/// Called whenever a Kempt tab talks to the server (at most one write every 20 s). The file's age tells the next start whether tabs
+/// were open a moment ago: such a tab finds the restarted Kempt by itself (same address), so no new tab should be opened beside it.
+pub fn note_alive() {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    static LAST: AtomicU64 = AtomicU64::new(0);
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
+    if now.saturating_sub(LAST.load(Ordering::Relaxed)) < 20 {
+        return;
+    }
+    LAST.store(now, Ordering::Relaxed);
+    let _ = std::fs::create_dir_all(plat::config_dir());
+    let _ = std::fs::write(alive_path(), b"");
+}
+
+/// True if a Kempt tab was talking to the server within the last half hour (so it may come back by itself after a restart).
+pub fn tabs_may_return() -> bool {
+    std::fs::metadata(alive_path()).ok().and_then(|m| m.modified().ok()).and_then(|t| t.elapsed().ok()).is_some_and(|d| d.as_secs() < 30 * 60)
+}
+
+/// Mark that a tab is being opened (or looked for) right now, so a second launch waits for it instead of opening its own.
+pub fn mark_opening() {
+    let _ = std::fs::write(opening_lock(), b"");
 }
 
 /// True if a browser tab for Kempt was opened by a `kempt gui` launch within the last 20 seconds.

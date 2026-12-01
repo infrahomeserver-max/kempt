@@ -30,8 +30,9 @@
 .kc-bar { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--kc-line); flex-wrap: wrap; }
 .kc-title { font-size: 18px; font-weight: 600; letter-spacing: -.01em; min-width: 11ch; }
 .kc-sp { flex: 1; }
-.kc-btn { border: 1px solid var(--kc-line); background: var(--kc-bg2); border-radius: 8px; padding: 5px 12px; cursor: pointer; line-height: 1.3; }
-.kc-btn:hover { background: var(--kc-bg3); } .kc-btn:focus-visible, .kc-cell:focus-visible, .kc-chip:focus-visible, .kc-seg button:focus-visible { outline: 2px solid var(--kc-accent); outline-offset: 1px; }
+.kc-btn { border: 1px solid var(--kc-line); background: var(--kc-bg2); border-radius: var(--r, 6px); padding: 5px 12px; cursor: pointer; line-height: 1.3; }
+.kc-btn { transition: background-color .12s ease, border-color .12s ease, color .12s ease; }
+.kc-btn:hover { background: var(--kc-bg3); border-color: color-mix(in srgb, var(--kc-accent) 45%, var(--kc-line)); } .kc-btn:focus-visible, .kc-cell:focus-visible, .kc-chip:focus-visible, .kc-seg button:focus-visible { outline: 2px solid var(--kc-accent); outline-offset: 1px; }
 .kc-btn.pri { background: var(--kc-accent); border-color: var(--kc-accent); color: var(--accent-fg, #fff); font-weight: 600; } .kc-btn.pri:hover { filter: brightness(1.1); background: var(--kc-accent); }
 .kc-btn.danger { color: var(--kc-danger); }
 .kc-nav { display: inline-flex; gap: 4px; } .kc-nav .kc-btn { padding: 5px 10px; }
@@ -92,6 +93,7 @@
 .kc-dlg { width: min(480px, 100%); max-height: 100%; overflow: auto; background: var(--kc-bg); border: 1px solid var(--kc-line); border-radius: 14px; box-shadow: 0 18px 60px rgba(0,0,0,.45); padding: 14px 16px; }
 .kc-dlg h3 { margin: 0 0 8px; font-size: 15px; } .kc-tabs { display: flex; gap: 2px; margin: 0 0 10px; border-bottom: 1px solid var(--kc-line); } .kc-tabs button { border: 0; background: transparent; padding: 6px 12px; cursor: pointer; font: inherit; font-size: 12.5px; color: var(--kc-dim); border-bottom: 2px solid transparent; margin-bottom: -1px; } .kc-tabs button.on { color: var(--kc-fg); border-bottom-color: var(--kc-accent); font-weight: 600; } .kc-find { min-height: 120px; } .kc-f { display: grid; grid-template-columns: 84px 1fr; gap: 8px 10px; align-items: center; margin-bottom: 6px; } .kc-f > label { color: var(--kc-dim); font-size: 12px; }
 .kc-f input[type=text], .kc-f input[type=date], .kc-f input[type=time], .kc-f input[type=number], .kc-f select, .kc-f textarea { width: 100%; padding: 6px 8px; border: 1px solid var(--kc-line); border-radius: 8px; background: var(--kc-bg2); }
+.kc-f select { height: auto; min-height: 34px; line-height: 1.4; transition: border-color .12s ease; } .kc-f input:hover, .kc-f select:hover, .kc-f textarea:hover { border-color: color-mix(in srgb, var(--kc-accent) 45%, var(--kc-line)); }
 .kc-f textarea { min-height: 60px; resize: vertical; } .kc-f input:focus, .kc-f select:focus, .kc-f textarea:focus { outline: 2px solid var(--kc-accent); outline-offset: 0; }
 .kc-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } .kc-row input[type=number] { width: 70px !important; } .kc-row label { display: inline-flex; gap: 5px; align-items: center; color: var(--kc-fg); font-size: 12.5px; }
 .kc-dows { display: flex; gap: 4px; } .kc-dows button { width: 30px; height: 30px; border-radius: 15px; border: 1px solid var(--kc-line); background: var(--kc-bg2); cursor: pointer; font-size: 11.5px; } .kc-dows button[aria-pressed=true] { background: var(--kc-accent); color: var(--accent-fg, #fff); border-color: var(--kc-accent); }
@@ -221,12 +223,11 @@
     // ---- toolbar
     function drawBar() {
       const bar = document.createElement('div'); bar.className = 'kc-bar';
-      bar.innerHTML = `<button class="kc-btn today" type="button">Today</button><span class="kc-nav"><button class="kc-btn prev" type="button" aria-label="Previous">‹</button><button class="kc-btn next" type="button" aria-label="Next">›</button></span><span class="kc-title" role="heading" aria-level="2" aria-live="polite">${esc(head())}</span><span class="kc-sp"></span><span class="kc-seg" role="group" aria-label="View">${VIEWS.map(([v, n]) => `<button type="button" data-v="${v}" aria-pressed="${S.view === v}">${n}</button>`).join('')}</span><button class="kc-btn exp" type="button" title="Download all events as an .ics file (Google Calendar, Apple Calendar, Outlook)">Export</button><button class="kc-btn meet" type="button" title="Schedule a meeting: find a time that suits everyone">+ Meeting</button><button class="kc-btn pri add" type="button">+ New</button>`;
+      bar.innerHTML = `<button class="kc-btn today" type="button">Today</button><span class="kc-nav"><button class="kc-btn prev" type="button" aria-label="Previous">‹</button><button class="kc-btn next" type="button" aria-label="Next">›</button></span><span class="kc-title" role="heading" aria-level="2" aria-live="polite">${esc(head())}</span><span class="kc-sp"></span><span class="kc-seg" role="group" aria-label="View">${VIEWS.map(([v, n]) => `<button type="button" data-v="${v}" aria-pressed="${S.view === v}">${n}</button>`).join('')}</span><button class="kc-btn exp" type="button" title="Download all events as an .ics file (Google Calendar, Apple Calendar, Outlook)">Export</button><button class="kc-btn pri add" type="button">+ New</button>`;
       bar.querySelector('.today').onclick = () => goto(Date.now());
       bar.querySelector('.prev').onclick = () => move(-1); bar.querySelector('.next').onclick = () => move(1);
       bar.querySelectorAll('.kc-seg button').forEach(b => b.onclick = () => setView(b.dataset.v));
       bar.querySelector('.exp').onclick = () => { const b = new Blob([toICS(S.events)], { type: 'text/calendar;charset=utf-8' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'kempt-calendar.ics'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
-      bar.querySelector('.meet').onclick = () => edit(null, S.view === 'month' || S.view === 'year' || S.view === 'schedule' ? at(sod(S.cur), 9, 0) : at(sod(S.cur), Math.max(8, new Date().getHours() + 1), 0), null, false, { k: 'm', tab: 'find' });
       bar.querySelector('.add').onclick = () => edit(null, S.view === 'month' || S.view === 'year' || S.view === 'schedule' ? at(sod(S.cur), 9, 0) : at(sod(S.cur), Math.max(8, new Date().getHours() + 1), 0));
       return bar;
     }

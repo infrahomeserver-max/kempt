@@ -46,6 +46,44 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- Starting Kempt again from the Apps menu while it is already open no longer opens another tab on every click: it uses the open one and brings its browser window to the front.
+- The header icons (Open, Tools, Help, Settings) are one size and shape, flat, in one line with the same hover; the Tools button lost its drop-down arrow and square outline.
+
+### Fixed
+- Starting Kempt again from the Apps menu while it is already open no longer opens another tab on every click: it uses the open one and brings its browser window to the front.
+- **Reopen closed tab**: right-click a tab to bring back the file (or tool) you closed last, or pick from the recently closed list. The list is kept between runs.
+- The calendar has one **+ New** button; the separate **+ Meeting** button opened the same dialog (choose the type there).
+- Menus, drop-downs, dialogs and buttons share one look: the same corners, hover colour and focus ring; the lists of drop-downs follow the dark or light theme.
+
+### Fixed
+- Starting Kempt again from the Apps menu while it is already open no longer opens another tab on every click: it uses the open one and brings its browser window to the front.
+- A click in the empty space below the last line of the editor puts the cursor at the very end of the text.
+- Drop-down lists in the calendar's event dialog no longer cut off the bottom of their text.
+
+### Fixed
+- Starting Kempt again from the Apps menu while it is already open no longer opens another tab on every click: it uses the open one and brings its browser window to the front.
+- **Wrap** now wraps long lines inside the editor for small files (the line numbers follow the wrapped rows); big files keep the panel under the file that shows the current line wrapped.
+- The New file button is a “+” right after the last tab. Header icons (Tools, Help, Settings) no longer show words. The About page shows the real Kempt logo.
+- **Close all tabs** (and Close other tabs): right-click a tab, or press Alt+Shift+W. One question lists the tabs with unsaved changes.
+
+### Fixed
+- Starting Kempt again from the Apps menu while it is already open no longer opens another tab on every click: it uses the open one and brings its browser window to the front.
+- A double-click on a tab's close button no longer dismisses the “Unsaved changes” question the instant it appears, and a double-click on New (or a held Alt+N) makes one file, not several.
+- Hover text on the toolbar icons is shorter (for example “New file (Alt+N)”, “Find & replace (Ctrl+F)”).
+- Clicking Kempt in the Apps menu while another app covers a browser whose front tab is not Kempt is quicker (about 1.4 s instead of 3.7 s).
+
+### Fixed
+- Starting Kempt again from the Apps menu while it is already open no longer opens another tab on every click: it uses the open one and brings its browser window to the front.
+- Restarting Kempt while its tab is open no longer opens a second tab beside it: the open tab reconnects by itself (same address), so a new tab is opened only if none comes back within a few seconds.
+- Clicking Kempt in the Apps menu right after the Kempt tab came to the front no longer opens a new tab (the server forgot the tab for a few seconds after a quick “tab is visible” signal).
+
+### Fixed
+- Starting Kempt again from the Apps menu while it is already open no longer opens another tab on every click: it uses the open one and brings its browser window to the front.
+- When Kempt's tab is behind another tab of the same browser window, Kempt now steps through that window's tabs (Ctrl+Tab, needs xdotool) to the Kempt tab instead of opening a second one.
+- A Kempt tab that has unsaved changes is no longer closed or wiped when Kempt moves to a newer tab (that triggered the “Leave site?” box); it stays as it is with a note.
+- The Debian package now recommends wmctrl and xdotool, which Kempt needs on Linux/X11 to bring its window to the front.
+
 ## [0.2.12] - 2026-11-30
 
 ### Changed

@@ -37,6 +37,7 @@ Section: utils
 Priority: optional
 Architecture: $ARCH
 Depends: libc6 (>= 2.34)
+Recommends: wmctrl, xdotool
 Suggests: shfmt, clang-format, nodejs, npm, pipx
 Installed-Size: $SIZE
 Maintainer: Kempt contributors <noreply@example.com>
