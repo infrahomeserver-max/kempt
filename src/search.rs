@@ -99,8 +99,22 @@ fn build(pattern: &str, case: bool) -> Result<Regex> {
     })?)
 }
 
+/// A literal term as a pattern. A run of spaces or tabs inside it matches any run of white space, so text copied from a
+/// column-aligned log ("Payload    8837 bytes") still finds "Payload 8837 bytes" and the other way round.
 fn literal_pattern(term: &str, word: bool) -> String {
-    let mut p = regex::escape(term);
+    let mut p = String::new();
+    let mut in_ws = false;
+    for ch in term.chars() {
+        if ch.is_whitespace() {
+            if !in_ws {
+                p.push_str(r"\s+");
+            }
+            in_ws = true;
+        } else {
+            in_ws = false;
+            p.push_str(&regex::escape(ch.encode_utf8(&mut [0; 4])));
+        }
+    }
     if word {
         if term.chars().next().is_some_and(is_word) {
             p = format!(r"\b{p}");
@@ -403,9 +417,22 @@ mod tests {
         let p = Matcher::parse(&json!({"q": r#"error -x "q" a  b"#, "phrase": true})).unwrap();
         assert!(p.line_matches(br#"an error -x "q" a  b here"#));
         assert!(!p.line_matches(b"error"));
-        assert!(!p.line_matches(br#"error -x "q" a b"#)); // the double space counts
+        assert!(p.line_matches(br#"error -x "q" a b"#)); // white space runs match each other
         let esc = Matcher::parse(&json!({"q": r#"\"status\": "ok""#})).unwrap();
         assert!(esc.line_matches(br#"{"status": "ok"}"#) || esc.line_matches(b"\"status\":"));
+    }
+
+    #[test]
+    fn phrase_ignores_how_many_spaces() {
+        let p = Matcher::parse(&json!({"q": "Payload    8837 bytes", "phrase": true})).unwrap();
+        assert!(p.line_matches(b"Payload 8837 bytes"));
+        assert!(p.line_matches(b"Payload\t8837   bytes"));
+        assert!(!p.line_matches(b"Payload: 8837 bytes"));
+        let r = p.ranges(b"x Payload   8837 bytes y");
+        assert_eq!((r[0].start, r[0].end), (2, 22));
+        let w = Matcher::parse(&json!({"q": "8837 bytes", "phrase": true, "word": true})).unwrap();
+        assert!(w.line_matches(b"got 8837 bytes."));
+        assert!(!w.line_matches(b"got 18837 bytes."));
     }
 
     #[test]
@@ -424,7 +451,9 @@ mod tests {
         let x = m(r#""connection reset" -debug"#, "or");
         assert!(x.line_matches(b"WARN connection reset by peer"));
         assert!(!x.line_matches(b"DEBUG connection reset by peer"));
-        assert!(!x.line_matches(b"connection  reset")); // phrase is literal
+        assert!(x.line_matches(b"connection  reset")); // a run of spaces matches one space
+        assert!(x.line_matches(b"WARN connection\treset"));
+        assert!(!x.line_matches(b"connectionreset"));
         let only_neg = m("-debug", "or");
         assert!(only_neg.line_matches(b"INFO ok"));
         assert!(!only_neg.line_matches(b"debug stuff"));

@@ -46,8 +46,14 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Find bar redesigned**: a wider box; with two or more words an "Any word / All words" switch appears (Alt+A) and the words show as chips (click a chip to drop that word); the Aa / ab / .* / "" options sit together and light up when on. Short tips appear under the box when nothing is found, or when regex is on with plain words, each with a button that fixes it (Match any word, Turn off regex, Turn off Whole word or Match case).
+- **Log tools (go to time, extract range) read more log layouts**: nginx/Apache `27/Nov/2026:10:30:15`, syslog `Nov 27 10:30:15`, day-first `27.11.2026 10:30:15`, a Unix time in seconds or milliseconds, and an ISO time after a level, host or thread name (`INFO 2026-11-27 10:30:15`).
+
 ### Fixed
-- Starting Kempt again from the Apps menu while it is already open no longer opens another tab on every click: it uses the open one and brings its browser window to the front.
+- Multi-word search: extra spaces or tabs inside a phrase or quoted words now match any run of white space, so "Payload    8837 bytes" (copied from an aligned log) finds "Payload 8837 bytes" and the other way round.
+- Decode footer no longer says a JWT's signature is never checked (it is, when you enter the secret).
+- Restored the 0.2.13 launch code (`alive` file, tab hand-over timing) that an old package had overwritten after 0.2.14.
 
 ## [0.2.14] - 2026-12-01
 
