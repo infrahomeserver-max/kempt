@@ -1791,7 +1791,7 @@ function pickFile(startPath, title = 'Open file', withText = false, folder = fal
       <div class="pick-path"><button class="up" title="Parent folder">↑</button><button class="home" title="Home">⌂</button><input type="text" class="pp" spellcheck="false" aria-label="Path"><label style="margin:0;display:flex;align-items:center;gap:4px"><input type="checkbox" class="hid"> hidden</label></div>
       <input type="text" class="flt" placeholder="Filter…" style="margin-bottom:6px" spellcheck="false">
       <div class="pick-list" tabindex="0"></div></div>
-      <div class="foot"><span style="margin-right:auto;color:var(--fg-dim)" class="hint">${folder ? 'Open a folder with a double-click, then press “Use this folder”.' : 'Double-click a file to open it. You can also paste a full path above and press Enter.'}</span>${withText ? `<label class="astx" style="display:flex;align-items:center;gap:6px;margin:0" title="Choose how the file is shown. Automatic uses the file type and its content."><span style="white-space:nowrap">Open as</span><select class="as">${OPEN_AS.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>` : ''}<button class="cancel">Cancel</button><button class="primary ok">${folder ? 'Use this folder' : 'Open'}</button></div>`;
+      <div class="foot"><span style="margin-right:auto;color:var(--fg-dim)" class="hint">${folder ? 'Open a folder with a double-click, then press “Use this folder”.' : 'Double-click a file or folder to open it (or select it and press Enter). You can also paste a full path above and press Enter.'}</span>${withText ? `<label class="astx" style="display:flex;align-items:center;gap:6px;margin:0" title="Choose how the file is shown. Automatic uses the file type and its content."><span style="white-space:nowrap">Open as</span><select class="as">${OPEN_AS.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>` : ''}<button class="cancel">Cancel</button><button class="primary ok">${folder ? 'Use this folder' : 'Open'}</button></div>`;
     back.appendChild(m); $('#modals').appendChild(back);
     const list = $('.pick-list', m), pp = $('.pp', m), flt = $('.flt', m), hid = $('.hid', m); hid.checked = !!prefs.get('showhid', false);
     let cur = null, entries = [], sel = null, parent = null, home = '/';
@@ -1808,13 +1808,22 @@ function pickFile(startPath, title = 'Open file', withText = false, folder = fal
         const j = await api('fs', { path }); if (my !== seq) return; cur = j.path; parent = j.parent; home = j.home; entries = j.entries; if (!typed) pp.value = cur; sel = null; prefs.set('dir', cur); draw();
       } catch (e) { if (path) { prefs.set('dir', ''); return go(''); } toast(e.message, 'err'); }   // remembered folder is gone: fall back to home
     }
+    let lastClick = { n: null, t: 0 };
+    const open = e => e.d ? nav(join(cur, e.n)) : done(join(cur, e.n));
+    list.addEventListener('keydown', ev => { if (ev.key === 'Enter' && sel) { const e = entries.find(x => x.n === sel); if (e) { ev.preventDefault(); open(e); } } });
     function draw() {
       const f = flt.value.toLowerCase(); list.innerHTML = '';
       for (const e of entries) {
         if (folder && !e.d) continue; if (!hid.checked && e.n.startsWith('.')) continue; if (f && !e.n.toLowerCase().includes(f)) continue;
         const it = el('div', 'pick-item' + (e.d ? ' dir' : '') + (sel === e.n ? ' sel' : '')); it.innerHTML = `<span class="pi">${FI.ic(e.n, 16, e.d)}</span><span>${esc(e.n)}</span><span class="sz">${e.d ? '' : fmtSize(e.s)}</span>`;
-        it.onclick = () => { sel = e.n; draw(); if (!e.d) pp.value = join(cur, e.n); };
-        it.ondblclick = () => e.d ? nav(join(cur, e.n)) : done(join(cur, e.n));
+        // A click only marks the row: the list is NOT rebuilt, so the second click of a double-click lands on the same element
+        // (rebuilding it made the double-click unreliable on some Linux desktops). Two clicks on one row within 700 ms open it,
+        // whatever the browser reports as a double-click.
+        it.onclick = ev => {
+          const now = Date.now(), again = lastClick.n === e.n && now - lastClick.t < 700 && lastClick.cur === cur; lastClick = { n: e.n, t: now, cur };
+          sel = e.n; for (const o of list.children) o.classList.toggle('sel', o === it); if (!e.d) pp.value = join(cur, e.n);
+          if (again || ev.detail >= 2) { lastClick = { n: null, t: 0 }; open(e); }
+        };
         list.appendChild(it);
       }
       if (!list.children.length) list.innerHTML = '<div style="padding:12px;color:var(--fg-dim)">Nothing here.</div>';
@@ -1823,7 +1832,7 @@ function pickFile(startPath, title = 'Open file', withText = false, folder = fal
     flt.oninput = draw; hid.onchange = draw;
     pp.onkeydown = async e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); const v = pp.value.trim(); try { const j = await api('fs', { path: v }); if (v === j.path || v.replace(/\/$/, '') === j.path) nav(v); else done(v); } catch (er) { done(v); } } };
     $('.cancel', m).onclick = () => done(null);
-    $('.ok', m).onclick = () => { if (folder) return done(sel && entries.find(x => x.n === sel && x.d) ? join(cur, sel) : cur); const v = pp.value.trim(); if (sel && !entries.find(x => x.n === sel).d) done(join(cur, sel)); else if (v && v !== cur) done(v); else toast('Pick a file first', 'info'); };
+    $('.ok', m).onclick = () => { if (folder) return done(sel && entries.find(x => x.n === sel && x.d) ? join(cur, sel) : cur); const v = pp.value.trim(); const se = sel && entries.find(x => x.n === sel); if (se && se.d) return nav(join(cur, sel)); if (se) done(join(cur, sel)); else if (v && v !== cur) done(v); else toast('Pick a file first', 'info'); };
     back.addEventListener('mousedown', e => { if (e.target === back) done(null); });
     back.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); done(null); } });
     await go(startPath || prefs.get('dir', ''));
