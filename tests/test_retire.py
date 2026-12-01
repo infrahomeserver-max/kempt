@@ -30,4 +30,29 @@ with sync_playwright() as pw:
     chk("frozen tab steps aside when it wakes", "moved to a newer tab" in pc.inner_text("body"))
     chk("the newest tab is untouched", "moved to a newer tab" not in pd.inner_text("body"))
     br.close(); g.stop()
-sys.exit(0 if ok else 1)
+if not ok: sys.exit(1)
+
+# ---- a tab with unsaved changes is kept, not wiped or closed, when Kempt moves to a newer tab
+import tempfile as _tf
+def _dirty_case():
+    from playwright.sync_api import sync_playwright as _sp
+    d = _tf.mkdtemp(); os.environ["KEMPT_CONFIG_DIR"] = d; os.environ["KEMPT_NO_TRAY"] = "1"
+    f = os.path.join(d, "a.txt"); open(f, "w").write("hello\n")
+    g = Gui([f])
+    with _sp() as pw:
+        b = pw.chromium.launch(); pg = b.new_page(); pg.goto(g.url); pg.wait_for_selector("#tabs .tab"); pg.wait_for_timeout(800)
+        pg.click("#btn-new"); pg.wait_for_selector(".tab.active:has-text('untitled.txt')"); pg.wait_for_timeout(400)   # a new untitled tab = unsaved
+        dirty = pg.evaluate("Tabs.list.some(t => t.dirty && t.dirty())")
+        pg.evaluate("retireThisTab()"); pg.wait_for_timeout(300)
+        kept = pg.evaluate("Tabs.list.length >= 2 && !!document.querySelector('#tabs .tab')")
+        banner = pg.evaluate("[...document.querySelectorAll('[role=alert]')].some(e => e.textContent.includes('unsaved changes'))")
+        b.close()
+    g.stop()
+    return dirty, kept, banner
+try:
+    _d, _k, _b = _dirty_case()
+    print("  PASS  dirty tab is kept when retired" if (_d and _k and _b) else f"  FAIL  dirty tab is kept when retired {_d, _k, _b}")
+    if not (_d and _k and _b): sys.exit(1)
+except Exception as e:
+    print("  FAIL  dirty retire test:", e); sys.exit(1)
+sys.exit(0)
