@@ -46,6 +46,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.16] - 2026-12-04
+
 ### Added
 - **Log overview** (Overview button in the log tools row, under Find): errors, warnings and other lines over time as a bar chart (click a bar to go there), and the messages that repeat the most (numbers and ids are ignored when grouping), with the first and last line of each.
 - **Bookmarks** in the viewer: Ctrl+F2 marks or unmarks the current line, F2 and Shift+F2 go to the next and previous one (plain F2 still renames the tab when there are no bookmarks). Marked lines are drawn with an amber edge; the status bar shows the count.
