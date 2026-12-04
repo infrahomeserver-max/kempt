@@ -14,6 +14,14 @@ with open(p1, "w") as f:
         if lv == "ERROR": f.write("    at com.acme.Handler.run(Handler.java:42)\n")
 with open(p2, "w") as f:
     for m in range(200): f.write(f"hello {m}\n")
+p3 = os.path.join(d, "mixed.log")   # like a docker-compose log: a few lines with a month-name time, most lines `LEVEL:logger:text`, wrapped text, and long numbers in the text
+with open(p3, "w") as f:
+    for m in range(300):
+        if m % 10 == 0: f.write(f"celery | [INFO 2026-Nov-26 10:{m // 10:02d}:00,123: task {m} started]\n")
+        f.write(f"celery | INFO:celery:success_history for docno : 14000006{m % 90:02d}, data ok\n")
+        if m % 5 == 0: f.write(f"celery | ERROR:celery:[SID{m}] failed\ncelery | Traceback (most recent call last):\ncelery |   File \"x.py\", line 3\n")
+        if m % 7 == 0: f.write(f"celery | WARNING:celery:slow {m}\n")
+        f.write("celery | \n")
 def start(pw, path):
     br = pw.chromium.launch(); g = Gui([path]); pg = br.new_page(viewport={"width": 1400, "height": 860}); errs = []
     pg.on("pageerror", lambda e: errs.append(str(e))); pg.goto(g.url)
@@ -60,4 +68,13 @@ with sync_playwright() as pw:
     chk("no timestamps: still draws, says positions", "no timestamps" in pg.inner_text(".lo-sum"), pg.inner_text(".lo-sum"))
     chk("no timestamps: errors tab says none", "No errors or warnings" in pg.inner_text(".lo-list") or pg.locator(".lo-row").count() > 0, pg.inner_text(".lo-list"))
     chk("no page errors (plain log)", not errs, errs); br.close(); g.stop()
+    br, g, pg, errs = start(pw, p3)
+    pg.locator(".panel.show .find .lgo").click(); pg.wait_for_selector(".lo-chart"); pg.wait_for_timeout(300)
+    legs = pg.inner_text(".lo-legs")
+    chk("mixed log: errors are counted (60)", "60 errors" in legs, legs)
+    chk("mixed log: warnings are counted (43)", "43 warnings" in legs, legs)
+    chk("mixed log: info is counted (300 + 30)", "330 info" in legs, legs)
+    chk("mixed log: no 'continuation lines not counted' for the 99% case", "not counted" not in pg.inner_text(".lo-sum"), pg.inner_text(".lo-sum"))
+    chk("mixed log: a number in the text is not read as a time (no 2014 span)", "2014" not in pg.inner_text(".lo-sum"), pg.inner_text(".lo-sum"))
+    chk("no page errors (mixed log)", not errs, errs); br.close(); g.stop()
 sys.exit(0 if ok else 1)

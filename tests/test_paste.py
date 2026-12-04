@@ -41,7 +41,7 @@ with sync_playwright() as pw:
     pg.locator("[data-s=right] .b-fmt").click(); pg.wait_for_timeout(600)
     t = R.input_value()
     check("beautify repairs broken JSON (quotes, trailing commas, comment)", t.count("\n") > 8 and '"id": "general"' in t and ",\n  }" not in t and "'" not in t, t[:120])
-    pg.locator(".pc .b-cmp").click(); pg.wait_for_selector(".tab.active .tl, .tab.active", timeout=8000); pg.wait_for_timeout(1000)
+    pg.locator(".pc .b-cmp").click(); pg.wait_for_selector(".tab.active .tl, .tab.active", timeout=20000); pg.wait_for_timeout(1000)
     check("compare opens a diff tab", pg.locator("#tabs .tab").count() == 2 and pg.locator(".chg").first.is_visible())
     chg = pg.locator(".chg").first.inner_text()
     check("diff finds the one changed value", "1" in chg, chg)

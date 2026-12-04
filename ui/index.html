@@ -1069,6 +1069,8 @@ function sbMsg(t, kind = '', ms = kind === 'err' ? 10000 : 9000) {
   m.textContent = t || ''; m.className = t ? kind : '';
   if (t && ms && kind !== 'busy') sbTimer = setTimeout(() => { m.textContent = ''; m.className = ''; }, ms);
 }
+/** would closing this tab lose something? (see DocTab.unsaved) */
+const unsaved = t => t.unsaved ? t.unsaved() : !!(t.dirty && t.dirty());
 const setStatus = (l, r) => { if (l != null) $('#sb-left').textContent = l; if (r != null) $('#sb-right').textContent = r; };
 
 /* ───────────── icons (24x24 line icons) ───────────── */
@@ -1390,7 +1392,7 @@ function openSettings() {
   const ast = q('#set-astext'); ast.checked = !!prefs.get('astext', false); ast.onchange = () => prefs.set('astext', ast.checked);
   q('#set-help').onclick = () => { close(); actions.help(); };
   q('#set-quit').onclick = guard(async () => {
-    const dirty = Tabs.list.filter(t => t.dirty && t.dirty());
+    const dirty = Tabs.list.filter(unsaved);
     if (dirty.length) { close(); const ok = await confirmBox('Quit Kempt', `${dirty.length} tab${dirty.length > 1 ? 's have' : ' has'} unsaved changes.\nQuit and discard them?`, 'Quit'); if (!ok) return; }
     else close();
     window.onbeforeunload = null; window.__quitting = true;
@@ -1957,7 +1959,7 @@ const Tabs = {
     document.title = tab ? tab.title() + ' — Kempt' : 'Kempt';
   },
   async close(tab, force) {
-    if (!force && tab.dirty && tab.dirty()) {
+    if (!force && unsaved(tab)) {
       if (tab._asking) return;   // a double-click or a repeating key must not stack a second question
       tab._asking = true;
       let ok; try { ok = await confirmBox('Unsaved changes', `“${tab.title()}” has unsaved changes.\nClose it and discard them?`, 'Discard'); } finally { tab._asking = false; }
@@ -1973,7 +1975,7 @@ const Tabs = {
   /** close every tab (or every tab but `keep`); one question for all the tabs with unsaved changes */
   async closeAll(keep) {
     const tabs = this.list.filter(t => t !== keep); if (!tabs.length) return;
-    const dirty = tabs.filter(t => t.dirty && t.dirty());
+    const dirty = tabs.filter(unsaved);
     if (dirty.length) {
       const names = dirty.slice(0, 4).map(t => '“' + t.title() + '”').join(', ') + (dirty.length > 4 ? ` and ${dirty.length - 4} more` : '');
       if (!await confirmBox('Unsaved changes', `${dirty.length === 1 ? '1 tab has' : dirty.length + ' tabs have'} unsaved changes: ${names}.\nClose ${keep ? 'the other tabs' : 'all tabs'} and discard them?`, 'Discard')) return;
@@ -2548,6 +2550,8 @@ class DocTab {
   title() { return this.info.name + (this.dirty() ? ' ●' : ''); }
   tooltip() { return (this.info.path || this.info.name) + (this.dirty() ? ' — unsaved changes' : ''); }
   dirty() { return this.info.dirty || !!(this.ce && this.ce.dirty); }
+  /** something would be lost when closing: a new file with nothing in it has nothing to lose (it still shows the dot) */
+  unsaved() { if (!this.dirty()) return false; if (this.info.path) return true; return this.ce && this.ce.dirty ? this.ce.value !== '' : !!this.info.size; }
   charW() { if (!this._cw) { const s = el('span', 'mono', 'MMMMMMMMMM'); s.style.cssText = 'position:absolute;visibility:hidden'; this.panel.appendChild(s); this._cw = s.getBoundingClientRect().width / 10 || 7.5; s.remove(); } return this._cw; }
   onShow() { if (this.mode === 'edit' && this.ce) { this.ce.measure(); this.ce.size(); this.ce.paint(); } else if (this.mode === 'table') { this.tv.relayout(); } else if (this.mode === 'text') this.scroller.render(); this.focusMain(); this.updateStatus(); this.checkOutside(); }
   /** the same document can be changed from a compare view: when it was, show the new text (typed text not yet sent is never overwritten) */
@@ -3598,7 +3602,7 @@ class DiffTab {
         <button class="b-swap" title="Swap left and right">${ic('swap')}<span class="lbl">Swap</span></button>
         <span class="sep"></span>
         <button class="b-allr" title="Left ⇒ right">${ic('allr')}</button><button class="b-alll" title="Right ⇒ left">${ic('alll')}</button>
-        <button class="b-undo" title="Undo the last copy (Ctrl+Z)">${ic('undo')}<span class="lbl">Undo</span></button>
+        <button class="b-undo" title="Undo the last copy (Ctrl+Z)">${ic('undo')}<span class="lbl">Undo</span></button><button class="b-redo" title="Redo (Ctrl+Y or Ctrl+Shift+Z)">${ic('redo')}<span class="lbl">Redo</span></button>
         <span class="sep"></span>
         <button class="b-sl" title="Save the left file">${ic('save')}<span class="bdg">L</span></button><button class="b-sr" title="Save the right file">${ic('save')}<span class="bdg">R</span></button><button class="b-cl" title="Copy left file">${ic('copy')}<span class="bdg">L</span></button><button class="b-cr" title="Copy right file">${ic('copy')}<span class="bdg">R</span></button>
         <span class="sp"></span><span class="info"></span>
@@ -3615,7 +3619,7 @@ class DiffTab {
     q('.b-prev').onclick = guard(() => this.nav(-1)); q('.b-next').onclick = guard(() => this.nav(1));
     for (const [cls, key] of [['.b-hide', 'hide_unchanged'], ['.b-ws', 'ws'], ['.b-case', 'case'], ['.b-mask', 'mask']]) q(cls).onclick = guard(() => this.setOpt(key, !this.st[key]));
     q('.b-find').onclick = () => this.find.open(false);
-    q('.b-swap').onclick = guard(() => this.swap()); q('.b-undo').onclick = guard(() => this.undo());
+    q('.b-swap').onclick = guard(() => this.swap()); q('.b-undo').onclick = guard(() => this.undo()); q('.b-redo').onclick = guard(() => this.redo());
     q('.b-cl').onclick = guard(() => this.copySide('left')); q('.b-cr').onclick = guard(() => this.copySide('right'));
     this.scroller.rows.addEventListener('mousedown', e => this.selDown(e));
     this.scroller.rows.addEventListener('click', e => { const c = e.target.closest('.cell'); if (c && !c.classList.contains('empty') && !this._drag && !e.target.closest('button') && !e.target.closest('.cell-edit') && getSelection().isCollapsed) guard(() => this.editCell(c, c.closest('.vs-row')))(); });
@@ -3636,6 +3640,7 @@ class DiffTab {
   title() { return `${this.st.left.name} ⇄ ${this.st.right.name}`; }
   tooltip() { return `${this.st.left.path || this.st.left.name}  ⇄  ${this.st.right.path || this.st.right.name}`; }
   dirty() { return this.st.left.dirty || this.st.right.dirty; }
+  unsaved() { const d = x => x.dirty && (!!x.path || !!x.size); return d(this.st.left) || d(this.st.right); }
   onShow() { this.syncState(); this.scroller.root.focus({ preventScroll: true }); this.updateStatus(); }
   dispose() { api('diff/close', { sid: this.sid }).catch(() => { }); }
   updateStatus() { if (Tabs.active === this) setStatus(this.tooltip(), `${this.st.stats.hunks} hunk${this.st.stats.hunks === 1 ? '' : 's'}`); }
@@ -3653,7 +3658,7 @@ class DiffTab {
     const t = s.stats;
     q('.info').innerHTML = `<span style="color:var(--ok)">+${fmtNum(t.added)}</span> <span style="color:var(--danger)">−${fmtNum(t.removed)}</span> <span style="color:var(--warn)">~${fmtNum(t.changed)}</span>`;
     q('.b-hide').classList.toggle('on', s.hide_unchanged); q('.b-ws').classList.toggle('on', s.ws); q('.b-case').classList.toggle('on', s.case); q('.b-mask').classList.toggle('on', s.mask);
-    q('.b-undo').disabled = !s.can_undo; q('.b-sl').disabled = !s.left.dirty && !!s.left.path; q('.b-sr').disabled = !s.right.dirty && !!s.right.path;
+    q('.b-undo').disabled = !s.can_undo; q('.b-redo').disabled = !s.can_redo; q('.b-sl').disabled = !s.left.dirty && !!s.left.path; q('.b-sr').disabled = !s.right.dirty && !!s.right.path;
     q('.b-prev').disabled = q('.b-next').disabled = !s.changes;
     q('.chg').textContent = s.changes ? (this.cur >= 0 && this.cur < s.changes ? `Change ${fmtNum(this.cur + 1)} of ${fmtNum(s.changes)}` : `${fmtNum(s.changes)} change${s.changes === 1 ? '' : 's'}`) : (s.identical ? 'No differences' : '—');
     const b = q('.b-banner');
@@ -3757,6 +3762,7 @@ class DiffTab {
     toast(`Copied the ${side} file (${fmtNum(this.st[side].lines)} lines)`, 'ok', 2000);
   }
   async undo() { const s = await api('diff/undo', { sid: this.sid }); this.applyState(s, false); }
+  async redo() { const s = await api('diff/redo', { sid: this.sid }); this.applyState(s, false); }
   /* ---- selection: whole lines of ONE side. A browser selection would run across the middle and, because rows are re-used while
      scrolling, paint other lines; this one is a row range that is drawn on whatever rows are on screen, and copied from the document. */
   paintSel(r, i) {
@@ -3852,7 +3858,10 @@ class DiffTab {
     if (e.altKey && e.key === 'ArrowDown') { guard(() => this.nav(1))(); return true; }
     if (e.altKey && e.key === 'ArrowUp') { guard(() => this.nav(-1))(); return true; }
     if (c && k === 's') { const s = this.st; guard(async () => { if (s.left.dirty) await this.saveSide('left'); if (s.right.dirty) await this.saveSide('right'); })(); return true; }
-    if (c && k === 'z' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { if (this.st.can_undo) guard(() => this.undo())(); return true; }
+    if (!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
+      if (c && !e.shiftKey && k === 'z') { if (this.st.can_undo) guard(() => this.undo())(); return true; }
+      if (c && (k === 'y' || (e.shiftKey && k === 'z'))) { if (this.st.can_redo) guard(() => this.redo())(); return true; }
+    }
     if (e.key === 'F3') { this.step(e.shiftKey ? -1 : 1); return true; }
     if (e.key === 'Escape' && !this.find.root.hidden) { this.find.close(); return true; }
     return false;
@@ -4329,7 +4338,7 @@ document.addEventListener('keydown', e => {
   if (t && t.shortcut && t.shortcut(e)) { e.preventDefault(); }
   else if (c && 'fhgs'.includes(k) && t) e.preventDefault();
 });
-window.addEventListener('beforeunload', e => { if (!window.__quitting && Tabs.list.some(t => t.dirty && t.dirty())) { e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('beforeunload', e => { if (!window.__quitting && Tabs.list.some(unsaved)) { e.preventDefault(); e.returnValue = ''; } });
 window.addEventListener('pagehide', () => { prefs.beacon(); Notes.beacon(); if (CAL._t) { try { fetch('/api/calendar/set', { method: 'POST', keepalive: true, headers: { 'X-Token': TOKEN, 'Content-Type': 'application/json' }, body: JSON.stringify({ patch: { events: CAL.events, cfg: CAL.cfg } }) }); } catch (_) { } } });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') Notes.arm(); });
 

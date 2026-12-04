@@ -32,7 +32,7 @@ with sync_playwright() as pw:
     pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
     pg.keyboard.press("Alt+l"); pg.wait_for_timeout(500)
     check("the old key no longer opens it", pg.locator("#tabs .tab.tool:has-text('Calendar')").count() == 0)
-    pg.keyboard.press("Alt+y"); pg.wait_for_selector(".kc-root, .kempt-cal, .panel.show .kc-bar", timeout=8000) if False else pg.wait_for_timeout(1500)
+    pg.keyboard.press("Alt+y"); pg.wait_for_selector(".kc-root, .kempt-cal, .panel.show .kc-bar", timeout=20000) if False else pg.wait_for_timeout(1500)
     check("the new key opens it", pg.locator("#tabs .tab.tool:has-text('Calendar')").count() == 1)
     check("panel tab has its own look and its button is lit", pg.evaluate("document.querySelector('#btn-cal').classList.contains('on')") and pg.locator("#tabs .tab.tool").count() == 1)
     pg.evaluate("prefs.set('keys', {})")

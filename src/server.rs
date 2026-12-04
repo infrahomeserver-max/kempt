@@ -159,6 +159,7 @@ struct DiffSession {
     case: bool,
     mask: bool,
     undo: Vec<Arc<Doc>>,
+    redo: Vec<Arc<Doc>>,
 }
 
 impl DiffSession {
@@ -180,6 +181,7 @@ impl DiffSession {
             case: false,
             mask: false,
             undo: vec![],
+            redo: vec![],
         };
         s.recompute();
         s
@@ -217,7 +219,7 @@ impl DiffSession {
             "identical": self.identical, "eol_only": self.eol_only, "timed_out": self.timed_out,
             "hide_unchanged": self.ctx.is_some(), "ws": self.ws, "case": self.case, "mask": self.mask,
             "left": info_json(&self.left.info()), "right": info_json(&self.right.info()),
-            "can_undo": !self.undo.is_empty(),
+            "can_undo": !self.undo.is_empty(), "can_redo": !self.redo.is_empty(),
         })
     }
 
@@ -309,6 +311,7 @@ impl DiffSession {
             (None, None) => return bad("empty row"),
         }
         self.undo.push(target);
+        self.redo.clear();
         self.recompute();
         Ok(())
     }
@@ -333,6 +336,7 @@ impl DiffSession {
         }
         target.splice(tgt_start, tgt_len, &ins)?;
         self.undo.push(target);
+        self.redo.clear();
         self.recompute();
         Ok(())
     }
@@ -345,6 +349,7 @@ impl DiffSession {
             Ok(Some(()))
         })?;
         self.undo.push(target);
+        self.redo.clear();
         self.recompute();
         Ok(())
     }
@@ -1689,10 +1694,25 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
             match s.undo.pop() {
                 Some(d) => {
                     d.undo();
+                    s.redo.push(d);
                     s.recompute();
                     Ok(s.state())
                 }
                 None => bad("nothing to undo here"),
+            }
+        }
+        "diff/redo" => {
+            let s = app.sess(p)?;
+            let mut s = s.lock().unwrap();
+            s.sync();
+            match s.redo.pop() {
+                Some(d) => {
+                    d.redo();
+                    s.undo.push(d);
+                    s.recompute();
+                    Ok(s.state())
+                }
+                None => bad("nothing to redo here"),
             }
         }
         "diff/find" => {

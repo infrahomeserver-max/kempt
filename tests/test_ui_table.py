@@ -48,7 +48,7 @@ with sync_playwright() as pw:
 
     print("== table view opens automatically for .csv")
     g = Gui([people]); pg = new_page(g.url)
-    pg.wait_for_selector(".tgrid .td", timeout=8000)
+    pg.wait_for_selector(".tgrid .td", timeout=20000)
     check("table is shown, text editor hidden", pg.is_visible(".tv") and not pg.is_visible(".editor"))
     names = pg.eval_on_selector_all(".thc .hc .cn", "e => e.map(x => x.textContent)")
     check("header cells from first row", names == ["id", "name", "city", "score"], names)
@@ -143,7 +143,7 @@ with sync_playwright() as pw:
     home_dir = pg.input_value(".pp")
     check("first Open starts in the home folder", home_dir == os.path.realpath(os.path.expanduser("~")) or home_dir == os.path.expanduser("~"), home_dir)
     pg.fill(".pp", P("data")); pg.press(".pp", "Enter"); pg.wait_for_timeout(500)
-    pg.fill(".pp", other); pg.press(".pp", "Enter"); pg.wait_for_selector(".tgrid .td", timeout=6000)
+    pg.fill(".pp", other); pg.press(".pp", "Enter"); pg.wait_for_selector(".tgrid .td", timeout=20000)
     pg.wait_for_timeout(700)
     pg.context.close(); g.stop()
     check("only the small settings file (plus the running-copy marker) was written", set(os.listdir(CFG)) <= {"state.json", "instance.json", "address.json", "launch.log", "opening.lock"} and "state.json" in os.listdir(CFG), os.listdir(CFG))

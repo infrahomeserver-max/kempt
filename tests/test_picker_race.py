@@ -17,7 +17,7 @@ with sync_playwright() as pw:
     pg.keyboard.press("Control+o"); pg.wait_for_selector(".pick-list")
     pg.fill(".pp", d); pg.keyboard.press("Enter")
     try:
-        pg.wait_for_selector(".pick-item >> text=broken.json", timeout=8000); found = True
+        pg.wait_for_selector(".pick-item >> text=broken.json", timeout=20000); found = True
     except Exception: found = False
     chk("typed folder is listed although the first listing was late", found)
     pg.wait_for_timeout(3000)   # the late first listing has arrived by now

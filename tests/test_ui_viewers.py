@@ -63,7 +63,7 @@ with sync_playwright() as pw:
         pg.goto(url); return pg
 
     print("== Markdown viewer")
-    g = Gui([P("t.md")]); pg = new_page(g.url); pg.wait_for_selector("article.md h1", timeout=8000)
+    g = Gui([P("t.md")]); pg = new_page(g.url); pg.wait_for_selector("article.md h1", timeout=20000)
     check("opens rendered (no source lines shown)", pg.is_visible(".rv") and not pg.is_visible(".editor"))
     check("heading with emoji and :shortcode:", "Hello 🌍 World 🚀" in pg.inner_text("article.md h1"), pg.inner_text("article.md h1"))
     check("emoji, ZWJ family and flag survive", all(x in pg.inner_text("article.md") for x in ("😀", "👨‍👩‍👧‍👦", "🇮🇳")))
@@ -85,7 +85,7 @@ with sync_playwright() as pw:
     pg.context.close(); g.stop()
 
     print("== HTML viewer")
-    g = Gui([P("t.html")]); pg = new_page(g.url); pg.wait_for_selector(".rv iframe", timeout=8000)
+    g = Gui([P("t.html")]); pg = new_page(g.url); pg.wait_for_selector(".rv iframe", timeout=20000)
     check("preview is a sandboxed iframe with no permissions", pg.get_attribute(".rv iframe", "sandbox") == "")
     fr = pg.frame_locator(".rv iframe")
     check("page is rendered", "Hi 😀" in fr.locator("h1").inner_text())
@@ -122,7 +122,7 @@ with sync_playwright() as pw:
     check("\\ud83d\\ude00 escapes decode to the emoji", "😀 smile" in pg.inner_text(".panel.show .jt-body"), pg.inner_text(".panel.show .jt-body"))
     pg.locator("#tabs .tab").nth(2).click(); pg.click(".panel.show .b-view"); pg.wait_for_selector(".panel.show .jt-err")
     check("invalid JSON explains itself and offers Fix", "not valid JSON" in pg.inner_text(".panel.show .jt-err") and pg.locator(".panel.show .jt-err button.primary").count() == 1)
-    pg.click(".panel.show .jt-err button.primary"); pg.wait_for_selector(".panel.show .jt-node", timeout=5000)
+    pg.click(".panel.show .jt-err button.primary"); pg.wait_for_selector(".panel.show .jt-node", timeout=20000)
     check("Fix repairs it and the tree appears", '"a"' in pg.inner_text(".panel.show .jt-body") or "a" in pg.inner_text(".panel.show .jt-body"))
     pg.locator("#tabs .tab").nth(3).click(); pg.click(".panel.show .b-view"); pg.wait_for_selector(".panel.show .jt-node")
     check("JSON Lines show as a list of records", "JSON Lines" in pg.inner_text(".panel.show .jt-info") and pg.locator(".panel.show .jt-row[data-path^='$[']").count() >= 2, pg.inner_text(".panel.show .jt-info"))

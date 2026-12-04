@@ -12,7 +12,7 @@ pub fn key(line: &[u8]) -> Option<u64> {
         i += 1;
     }
     let l = &line[i..];
-    if let Some(k) = iso_at(l).or_else(|| other_at(l)).or_else(|| dmy_at(l)) {
+    if let Some(k) = iso_at(l).or_else(|| other_at(l, true)).or_else(|| dmy_at(l)).or_else(|| mon_at(l)) {
         return Some(k);
     }
     // a timestamp after a short prefix: needs a time part, and must not be glued to a longer number
@@ -22,7 +22,7 @@ pub fn key(line: &[u8]) -> Option<u64> {
             continue;
         }
         let r = &head[p..];
-        if let Some(k) = iso_at(r).filter(|_| matches!(r.get(10), Some(b'T') | Some(b' ')) && r.get(13) == Some(&b':')).or_else(|| dmy_at(r)) {
+        if let Some(k) = iso_at(r).filter(|_| matches!(r.get(10), Some(b'T') | Some(b' ')) && r.get(13) == Some(&b':')).or_else(|| dmy_at(r)).or_else(|| mon_at(r)) {
             return Some(k);
         }
     }
@@ -115,7 +115,7 @@ pub(crate) fn civil(z: i64) -> (u64, u64, u64) {
 }
 
 /// `27/Nov/2026:10:30:15`, `Nov 27 10:30:15` (also `Nov  7`), or a Unix time, at the start of `l`.
-fn other_at(l: &[u8]) -> Option<u64> {
+fn other_at(l: &[u8], unix: bool) -> Option<u64> {
     // nginx / Apache
     if let (Some(d), Some(y)) = (num(l, 0, 2), num(l, 7, 4)) {
         if l.get(2) == Some(&b'/') && l.get(6) == Some(&b'/') && l.get(11) == Some(&b':') && (1..=31).contains(&d) {
@@ -141,7 +141,7 @@ fn other_at(l: &[u8]) -> Option<u64> {
     }
     // Unix seconds (10 digits) or milliseconds (13 digits), alone at the start
     let n = l.iter().take_while(|c| c.is_ascii_digit()).count();
-    if (n == 10 || n == 13) && !matches!(l.get(n), Some(c) if c.is_ascii_alphanumeric()) {
+    if unix && (n == 10 || n == 13) && !matches!(l.get(n), Some(c) if c.is_ascii_alphanumeric()) {
         let v = num(l, 0, n)?;
         let (secs, ms) = if n == 13 { (v / 1000, v % 1000) } else { (v, if l.get(n) == Some(&b'.') { num(l, n + 1, 3).unwrap_or(0) } else { 0 }) };
         if (946_684_800..4_102_444_800).contains(&secs) {
@@ -161,7 +161,29 @@ fn dmy_at(l: &[u8]) -> Option<u64> {
             return Some(pack(y, mo, d, (c.0, c.1, c.2, c.3)));
         }
     }
-    other_at(l).filter(|_| num(l, 0, 2).is_some())
+    other_at(l, false).filter(|_| num(l, 0, 2).is_some())
+}
+
+/// Month written as a word with a time: `2026-Nov-26 10:11:12,123`, `26-Nov-2026 10:11:12` (also with `T`, `/` or `.` between the parts).
+fn mon_at(l: &[u8]) -> Option<u64> {
+    let sep = |c: Option<&u8>| matches!(c, Some(b'-') | Some(b'/') | Some(b'.') | Some(b' '));
+    let (y, mo, d, at) = if let Some(y) = num(l, 0, 4) {
+        if !sep(l.get(4)) { return None; }
+        let mo = month(l.get(5..)?)?;
+        if l.get(8) != l.get(4) { return None; }
+        (y, mo, num(l, 9, 2)?, 11)
+    } else {
+        let d = num(l, 0, 2)?;
+        if !sep(l.get(2)) { return None; }
+        let mo = month(l.get(3..)?)?;
+        if l.get(6) != l.get(2) { return None; }
+        (num(l, 7, 4)?, mo, d, 11)
+    };
+    if !(1..=31).contains(&d) || !(1900..=2999).contains(&y) || !matches!(l.get(at), Some(b' ') | Some(b'T')) {
+        return None;
+    }
+    let c = clock(l.get(at + 1..)?)?;
+    Some(pack(y, mo, d, (c.0, c.1, c.2, c.3)))
 }
 
 /// What the person typed: `2026-11-27`, `2026-11-27 10:30`, `2026-11-27T10:30:15.5`, or just `10:30` / `10:30:15` (the date of the log).
@@ -249,7 +271,7 @@ pub fn first_at_or_after(n: usize, line: &dyn Fn(usize) -> Vec<u8>, target: u64)
 pub fn span(n: usize, line: &dyn Fn(usize) -> Vec<u8>) -> Option<(u64, u64)> {
     let a = (0..n.min(100_000)).find_map(|i| key(&line(i)))?;
     let b = (0..n.min(100_000)).find_map(|i| key(&line(n - 1 - i)))?;
-    Some((a, b))
+    Some((a.min(b), a.max(b)))   // the first and last timestamps, in time order even if the log is not
 }
 
 #[cfg(test)]
@@ -266,6 +288,15 @@ mod tests {
             }
         }
         v
+    }
+
+    #[test]
+    fn month_names_and_numbers_in_text() {
+        assert_eq!(key(b"celery | [INFO 2026-Nov-26 10:11:12,123: x]"), Some(20261126101112123));
+        assert_eq!(key(b"[2026-Nov-26 10:11:12] INFO x"), Some(20261126101112000));
+        assert_eq!(key(b"26-Nov-2026 10:11:12.5 INFO x"), Some(20261126101112500));
+        assert_eq!(key(b"INFO:celery:success_history for docno : 1400000699, data"), None);   // a long number in the text is not a time
+        assert_eq!(key(b"1400000699 INFO at the start is a Unix time"), Some(20140513170459000));
     }
 
     #[test]
