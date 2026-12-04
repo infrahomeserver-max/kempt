@@ -46,6 +46,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.17] - 2026-12-05
+
 ### Added
 - **New-version notice, asked once**: Kempt asks whether it may check for a newer release and then checks at start (at most twice a day). Read-only, fixed address, nothing about you or your files is sent; the answer is validated. Off = never online.
 - **One installer for every system**: the one-line installer now also works on macOS and non-Debian Linux (archive install under `~/.local`, checksum-verified, test-run before install), not only Debian/Ubuntu.
