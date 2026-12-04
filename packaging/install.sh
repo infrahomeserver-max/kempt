@@ -12,7 +12,20 @@
 # The download is checked against the release's SHA256SUMS and test-unpacked before the installed copy is touched.
 # KEMPT_LIMIT_RATE=500k slows the download (to watch the progress bar). To read this script first:
 #   curl -fsSLO <URL>/install.sh ; less install.sh ; bash install.sh
+#
+# Safety: runs only when the whole file has arrived (everything is inside main, called on the last line), uses HTTPS only,
+# installs over the old version in place (a failed install never leaves you without Kempt) and never kills a running Kempt.
+
+# --- plain-sh part: this must stay POSIX, because `| sh` on Debian/Ubuntu is dash, which cannot run the rest -----------
+if [ -z "${BASH_VERSION:-}" ]; then
+  if [ -f "$0" ] && command -v bash >/dev/null 2>&1; then exec bash "$0" "$@"; fi
+  echo "This installer needs bash. Run it like this instead:" >&2
+  echo "  curl -fsSL https://github.com/infrahomeserver-max/kempt/releases/latest/download/install.sh | bash" >&2
+  exit 1
+fi
+
 set -euo pipefail
+main() {
 
 REPO="${KEMPT_REPO:-infrahomeserver-max/kempt}"; TAG=""; PURGE=0
 while [ $# -gt 0 ]; do
@@ -25,6 +38,9 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
+
+# HTTPS only (also for redirects), TLS 1.2+. The test hook KEMPT_BASE_URL may point at a plain http test server.
+case "${KEMPT_BASE_URL:-https://}" in https://*) curl() { command curl --proto '=https' --tlsv1.2 "$@"; } ;; esac
 
 TTY=0; [ -t 2 ] && TTY=1
 if [ "$TTY" = 1 ]; then B=$'\033[1;34m'; E=$'\033[1;31m'; Z=$'\033[0m'; else B=""; E=""; Z=""; fi
@@ -161,12 +177,17 @@ dpkg-deb -I "$TMP/$DEB" >/dev/null || die "$DEB has no valid control data; nothi
 
 # ---- 6. replace the installed version ------------------------------------------------------------------
 say "Installing"
-pkill -x kempt 2>/dev/null || true
-if dpkg -s kempt >/dev/null 2>&1; then say "Removing the installed version"; $SUDO apt-get remove -y kempt >/dev/null; fi
+RUNNING=0; pgrep -x kempt >/dev/null 2>&1 && RUNNING=1
 if [ "$PURGE" -eq 1 ]; then
+  if [ "$RUNNING" -eq 1 ]; then pkill -x kempt 2>/dev/null || true; RUNNING=0; fi   # a clean start was asked for: stop it so it cannot write its settings back
   for d in "${XDG_CONFIG_HOME:-$UHOME/.config}/kempt" "$UHOME/.config/kempt" "$UHOME/.config/autostart/kempt.desktop"; do
     [ -e "$d" ] && { say "Removing $d"; rm -rf "$d"; }
   done
 fi
-$SUDO apt-get install -y "$TMP/$DEB" >/dev/null
+# installs over the old version in place: if it fails, the old version is still there
+$SUDO apt-get install -y --reinstall --allow-downgrades "$TMP/$DEB" >/dev/null || die "apt could not install $DEB; your previous version (if any) was left as it was"
 say "Installed $(kempt --version 2>/dev/null || echo "Kempt $VER"). Start it with:  kempt gui"
+if [ "$RUNNING" -eq 1 ]; then say "Kempt is still running the old version: quit it (Settings > About > Quit Kempt) and start it again."; fi
+}
+
+main "$@"
