@@ -1296,9 +1296,9 @@ function openSettings() {
           <label class="s-row" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="set-stable"> Keep the same address between runs</label><p class="s-note">Kempt remembers its last port and access token, so a link from your browser history or a bookmark opens again after Kempt was restarted (if that port is still free). Turn off to get a new random address every time; this applies the next time Kempt starts.</p>
           <label class="s-row" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="set-appwin"> Open in its own window</label><p class="s-note">Gives Kempt its own taskbar icon. Needs Chrome, Edge, Brave or Chromium.</p>
           <h4 style="margin-top:18px">Updates</h4>
-          <label class="s-row" style="display:flex;gap:8px;align-items:center;margin-top:0"><input type="checkbox" id="set-upd"> Check for updates</label>
-          <p class="s-note">Off by default. Asks GitHub once a day for a newer release; nothing is sent about you and nothing is installed. The only time Kempt goes online.</p>
-          <div class="s-row upd-row" style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="text" id="set-updrepo" placeholder="GitHub repository, e.g. yourname/kempt" spellcheck="false" aria-label="GitHub repository" style="flex:1;min-width:0"><button id="set-updnow" type="button">Check now</button></div>
+          <label class="s-row" style="display:flex;gap:8px;align-items:center;margin-top:0"><input type="checkbox" id="set-upd"> Tell me when a new version is out</label>
+          <p class="s-note">When on, Kempt asks github.com once at start (at most twice a day) whether a newer release exists. That is the only time Kempt goes online. It sends no document, no setting, no file name and not even your version, and it never downloads or installs anything: you only get a note with a link. GitHub can see your IP address, as with any website. Off = Kempt never goes online.</p>
+          <div class="s-row upd-row" style="display:flex;gap:8px;align-items:center;margin-top:6px"><button id="set-updnow" type="button">Check now</button></div>
           <p class="s-note" id="set-updmsg" style="min-height:18px"></p>
           <h4 style="margin-top:18px">Backup</h4>
           <div class="s-row" style="display:flex;gap:8px;align-items:center"><button id="set-export" type="button">Export…</button><button id="set-import" type="button">Import…</button><input type="file" id="set-impfile" accept=".json,application/json" hidden></div>
@@ -1358,7 +1358,7 @@ function openSettings() {
   const sh = q('#set-showhid'); sh.checked = !!prefs.get('showhid', false); sh.onchange = () => prefs.set('showhid', sh.checked);
   q('#set-reset').onclick = guard(async () => {
     const ok = await confirmBox('Reset preferences', 'Theme, fonts, accent, formats, shortcuts, sorting and similar choices go back to their defaults.\nYour files, notes, checklist, calendar, clock zones and holidays are kept.', 'Reset'); if (!ok) return;
-    const patch = {}; for (const k of ['theme', 'fs', 'indent', 'ws', 'dfmt', 'season', 'sound', 'expand', 'readonly', 'astext', 'wrap', 'accent', 'mono', 'clock12', 'nsort', 'ndone', 'keys', 'meet', 'showhid', 'updchk', 'updrepo', 'browser', 'appwin', 'notify']) patch[k] = null;
+    const patch = {}; for (const k of ['theme', 'fs', 'indent', 'ws', 'dfmt', 'season', 'sound', 'expand', 'readonly', 'astext', 'wrap', 'accent', 'mono', 'clock12', 'nsort', 'ndone', 'keys', 'meet', 'showhid', 'updchk', 'browser', 'appwin', 'notify']) patch[k] = null;
     await api('state/set', { patch }); location.reload();
   });
   const se = q('#set-season'); se.value = prefs.get('season', 'auto'); se.onchange = () => { prefs.set('season', se.value); const t = Tabs.list.find(x => x.kind === 'clock'); if (t) t.paint(); };
@@ -1370,9 +1370,9 @@ function openSettings() {
   const sn = q('#set-sound'); sn.checked = prefs.get('sound', true) !== false; sn.onchange = () => prefs.set('sound', sn.checked); q('#set-snd-test').onclick = () => { if (!Sound.ring()) toast('This browser cannot play sounds.', 'info'); };
   const au = q('#set-autostart'); api('service/autostart', {}).then(r => au.checked = !!r.on).catch(() => { au.disabled = true; });
   au.onchange = async () => { try { const r = await api('service/autostart', { on: au.checked }); au.checked = !!r.on; } catch (e) { au.checked = !au.checked; toast('Could not change start at login: ' + e.message, 'err', 6000); } };
-  const ub = q('#set-upd'), um = q('#set-updmsg'), ur = q('#set-updrepo'); ub.checked = !!prefs.get('updchk', false); ur.value = prefs.get('updrepo', '');
+  const ub = q('#set-upd'), um = q('#set-updmsg'); ub.checked = prefs.get('updchk', null) === true;
   ub.onchange = () => { prefs.set('updchk', ub.checked); if (ub.checked) Update.run(true, um); else um.textContent = ''; };
-  ur.onchange = () => prefs.set('updrepo', ur.value.trim()); q('#set-updnow').onclick = () => Update.run(true, um);
+  q('#set-updnow').onclick = () => Update.run(true, um);
   q('#set-export').onclick = guard(() => Backup.export());
   q('#set-import').onclick = () => q('#set-impfile').click();
   q('#set-impfile').onchange = guard(async e => { const f = e.target.files[0]; e.target.value = ''; if (f) await Backup.import(f, close); });
@@ -4536,7 +4536,21 @@ const Update = {
     if (r.url) { const a = el('a'); a.href = r.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'See what is new'; a.className = 'btn-link'; box.appendChild(a); }
     const x = el('button'); x.textContent = 'Later'; x.onclick = () => box.remove(); box.appendChild(x); $('#toasts').appendChild(box);
   },
-  auto() { if (prefs.get('updchk', false) && Date.now() - (+prefs.get('updlast', 0) || 0) > 86400000) this.run(false); },
+  // never asked before: one question, once. Yes = check at start; No = never online. Tests and automated browsers are not asked.
+  ask() {
+    if (navigator.webdriver && !new URLSearchParams(location.search).has('updask')) return;
+    const box = el('div', 'toast remind'); box.id = 'upd-ask';
+    box.innerHTML = `<span>${ic('info', 14)} <b></b></span>`; $('b', box).textContent = 'Tell you when a new Kempt version is out?';
+    const note = el('small'); note.textContent = ' Asks github.com once at start. Sends nothing about you or your files.'; box.firstChild.appendChild(note);
+    const yes = el('button'); yes.textContent = 'Yes, check'; yes.onclick = () => { prefs.set('updchk', true); box.remove(); this.run(false); };
+    const no = el('button'); no.textContent = 'No, stay offline'; no.onclick = () => { prefs.set('updchk', false); box.remove(); };
+    box.appendChild(yes); box.appendChild(no); $('#toasts').appendChild(box);
+  },
+  auto() {
+    const c = prefs.get('updchk', null);
+    if (c === null || c === undefined) { if ((prefs.get('tourDone', false) || (prefs.get('recent', []) || []).length) && !Tour.should()) this.ask(); return; }
+    if (c === true && Date.now() - (+prefs.get('updlast', 0) || 0) > 43200000) this.run(false);
+  },
 };
 
 /* backup: one JSON file with settings, zones, alerts, checklist and notes (not recent files or folders, which belong to this computer) */
@@ -5549,7 +5563,7 @@ Pick.start();
   } catch (e) { fail(e); }
   fillIcons();
   if (Features.on('notes') || Features.on('cal')) Notes.load().then(async () => { try { await CAL.load(); await CAL.script(); CAL.sync(); } catch (_) { } });
-  setTimeout(() => Update.auto(), 4000);
+  setTimeout(() => Update.auto(), 5000);
   { const qs = new URLSearchParams(location.search);   // opened from the tray menu or by a second `kempt gui file`
     for (const f of qs.getAll('open')) actions.openPath(f);
     openView(qs.get('view'));

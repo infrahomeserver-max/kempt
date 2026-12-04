@@ -1,0 +1,269 @@
+# Changelog
+
+All notable changes are listed here. Format: [Keep a Changelog](https://keepachangelog.com/);
+versioning: [SemVer](https://semver.org/).
+
+## [0.2.7] - 2026-11-28
+
+### Added
+- **First-run introduction**: a seven-step tour of what Kempt can do, shown once to new users (not to anyone who already has recent files) and available later from Settings → About, Help and the welcome screen.
+- **Same address after a restart**: Kempt reuses its last port and access token when that port is free, so a link from the browser history or a bookmark opens again after Kempt was restarted. Settings → General → *Keep the same address between runs* (on by default) turns it off. The token is kept in a private file (`address.json`, owner-only) outside the settings backup. `--port` is unchanged.
+
+## [0.2.6] - 2026-11-27
+
+### Fixed
+- **Paste & compare**: Beautify, Beautify both, Clear, Swap and Paste can now be undone with Ctrl+Z, and each side has an Undo button.
+
+## [0.2.5] - 2026-11-27
+
+### Added
+- **Lite mode** (Settings → Features): switch off the parts you do not use (files, Compare, Paste & compare, Checklist & notes, Calendar, World clock). They disappear from the menus, welcome screen and shortcuts and are not started; with one thing left Kempt opens straight into it. Presets: Everything, Files only, Just the clock, Clock + calendar, Checklist only.
+- **Settings redesign**: a larger window with a search box, switches instead of tick boxes, cards for each group and new *Calendar & tools* and *Features* pages.
+- **Welcome screen** counters: files opened this week, largest file, JSON files fixed and comparisons made (kept only on this computer), and a "Restore them" link when the last session had tabs.
+- **Windows one-line installer**: `irm https://github.com/infrahomeserver-max/kempt/releases/latest/download/install.ps1 | iex` (checks the download against `SHA256SUMS`, adds "Open with Kempt").
+
+### Changed
+- **Big files open much faster on Windows.** Files of 64 MB and over are opened directly instead of being copied first (a 766 MB log no longer waits for a 766 MB copy). Saving over such a file needs Save As and says so.
+- The line index is built in parallel on all cores (about 25 % faster to open a 766 MB log with two cores; more with more cores).
+- Calendar, clock and reminder settings moved to *Calendar & tools*.
+
+### Fixed
+- **Tabs and unsaved edits are no longer lost** when the browser page is discarded or reloaded (for example after the laptop sleeps): the page takes the open files back from the running program.
+- Flaky welcome-screen and find-mode tests on slow CI machines.
+
+## [0.2.4] - 2026-11-27
+
+### Added
+- New landing page (dark and light designs) with recent files, pinned files and "restore last session".
+- Opening a file from the command line while Kempt is running now adds it to the open window (drag and drop supported too).
+- Compare any two open tabs (Ctrl+click, or right-click "Compare with...").
+- Same-word highlighting when text is selected.
+- Optional desktop notification and tab flash when a new file arrives.
+
+### Fixed
+- Selection colour no longer hides text in the editor.
+- Windows installer now shows the correct version.
+
+## [Unreleased]
+
+### Added
+- **New-version notice, asked once**: Kempt asks whether it may check for a newer release and then checks at start (at most twice a day). Read-only, fixed address, nothing about you or your files is sent; the answer is validated. Off = never online.
+- **One installer for every system**: the one-line installer now also works on macOS and non-Debian Linux (archive install under `~/.local`, checksum-verified, test-run before install), not only Debian/Ubuntu.
+
+### Changed
+- The update repository can no longer be chosen in Settings (fixed address).
+
+## [0.2.16] - 2026-12-04
+
+### Added
+- **Log overview** (Overview button in the log tools row, under Find): errors, warnings and other lines over time as a bar chart (click a bar to go there), and the messages that repeat the most (numbers and ids are ignored when grouping), with the first and last line of each.
+- **Bookmarks** in the viewer: Ctrl+F2 marks or unmarks the current line, F2 and Shift+F2 go to the next and previous one (plain F2 still renames the tab when there are no bookmarks). Marked lines are drawn with an amber edge; the status bar shows the count.
+- **JSON schema** (Tools menu): checks the open JSON file against a schema taken from another open tab, a file, or pasted text (drafts 4, 7 and 2020-12 keywords, local $ref). Every problem shows its path and line; click to go there. A JSON Lines file is checked line by line.
+- **Convert** (Tools menu): JSON list to CSV, CSV to JSON records (separator detected, numbers optional), JSON list to JSON Lines and back. The result opens in a new tab; the original is unchanged.
+- **Copy JSON path** (Ctrl+Alt+C): copies the path of the current line, for example `$.items[3].name`.
+- Lite mode has two new switches, JSON schema and Convert.
+
+## [0.2.15] - 2026-12-02
+
+### Added
+- **Find bar redesigned**: a wider box; with two or more words an "Any word / All words" switch appears (Alt+A) and the words show as chips (click a chip to drop that word); the Aa / ab / .* / "" options sit together and light up when on. Short tips appear under the box when nothing is found, or when regex is on with plain words, each with a button that fixes it (Match any word, Turn off regex, Turn off Whole word or Match case).
+- **Log tools (go to time, extract range) read more log layouts**: nginx/Apache `27/Nov/2026:10:30:15`, syslog `Nov 27 10:30:15`, day-first `27.11.2026 10:30:15`, a Unix time in seconds or milliseconds, and an ISO time after a level, host or thread name (`INFO 2026-11-27 10:30:15`).
+
+### Fixed
+- Multi-word search: extra spaces or tabs inside a phrase or quoted words now match any run of white space, so "Payload    8837 bytes" (copied from an aligned log) finds "Payload 8837 bytes" and the other way round.
+- Decode footer no longer says a JWT's signature is never checked (it is, when you enter the secret).
+- Restored the 0.2.13 launch code (`alive` file, tab hand-over timing) that an old package had overwritten after 0.2.14.
+
+## [0.2.14] - 2026-12-01
+
+### Fixed
+- Open file dialog: a folder opens with a double-click on every desktop (a click no longer rebuilds the list, so the second click is not lost). Select a folder and press Enter, or press Open, to go into it.
+
+
+## [0.2.13] - 2026-12-01
+
+### Fixed
+- Starting Kempt again from the Apps menu while it is already open no longer opens another tab on every click: it uses the open one and brings its browser window to the front.
+- The header icons (Open, Tools, Help, Settings) are one size and shape, flat, in one line with the same hover; the Tools button lost its drop-down arrow and square outline.
+
+### Fixed
+- Starting Kempt again from the Apps menu while it is already open no longer opens another tab on every click: it uses the open one and brings its browser window to the front.
+- **Reopen closed tab**: right-click a tab to bring back the file (or tool) you closed last, or pick from the recently closed list. The list is kept between runs.
+- The calendar has one **+ New** button; the separate **+ Meeting** button opened the same dialog (choose the type there).
+- Menus, drop-downs, dialogs and buttons share one look: the same corners, hover colour and focus ring; the lists of drop-downs follow the dark or light theme.
+
+### Fixed
+- Starting Kempt again from the Apps menu while it is already open no longer opens another tab on every click: it uses the open one and brings its browser window to the front.
+- A click in the empty space below the last line of the editor puts the cursor at the very end of the text.
+- Drop-down lists in the calendar's event dialog no longer cut off the bottom of their text.
+
+### Fixed
+- Starting Kempt again from the Apps menu while it is already open no longer opens another tab on every click: it uses the open one and brings its browser window to the front.
+- **Wrap** now wraps long lines inside the editor for small files (the line numbers follow the wrapped rows); big files keep the panel under the file that shows the current line wrapped.
+- The New file button is a “+” right after the last tab. Header icons (Tools, Help, Settings) no longer show words. The About page shows the real Kempt logo.
+- **Close all tabs** (and Close other tabs): right-click a tab, or press Alt+Shift+W. One question lists the tabs with unsaved changes.
+
+### Fixed
+- Starting Kempt again from the Apps menu while it is already open no longer opens another tab on every click: it uses the open one and brings its browser window to the front.
+- A double-click on a tab's close button no longer dismisses the “Unsaved changes” question the instant it appears, and a double-click on New (or a held Alt+N) makes one file, not several.
+- Hover text on the toolbar icons is shorter (for example “New file (Alt+N)”, “Find & replace (Ctrl+F)”).
+- Clicking Kempt in the Apps menu while another app covers a browser whose front tab is not Kempt is quicker (about 1.4 s instead of 3.7 s).
+
+### Fixed
+- Starting Kempt again from the Apps menu while it is already open no longer opens another tab on every click: it uses the open one and brings its browser window to the front.
+- Restarting Kempt while its tab is open no longer opens a second tab beside it: the open tab reconnects by itself (same address), so a new tab is opened only if none comes back within a few seconds.
+- Clicking Kempt in the Apps menu right after the Kempt tab came to the front no longer opens a new tab (the server forgot the tab for a few seconds after a quick “tab is visible” signal).
+
+### Fixed
+- Starting Kempt again from the Apps menu while it is already open no longer opens another tab on every click: it uses the open one and brings its browser window to the front.
+- When Kempt's tab is behind another tab of the same browser window, Kempt now steps through that window's tabs (Ctrl+Tab, needs xdotool) to the Kempt tab instead of opening a second one.
+- A Kempt tab that has unsaved changes is no longer closed or wiped when Kempt moves to a newer tab (that triggered the “Leave site?” box); it stays as it is with a note.
+- The Debian package now recommends wmctrl and xdotool, which Kempt needs on Linux/X11 to bring its window to the front.
+
+## [0.2.12] - 2026-11-30
+
+### Changed
+- The introduction is now animated: a small looping scene for each step, and slides that glide in. Motion is limited to cheap transforms, exists only while the introduction is open, and is off when the system asks for reduced motion.
+
+### Fixed
+- Starting Kempt from the applications menu now brings its browser window to the front (Linux/X11 with wmctrl or xdotool): it keeps trying while the browser starts, checks that the window really got the focus, and logs what it did to launch.log. It no longer picks another browser window that merely has a page titled “Kempt”.
+
+### Fixed
+- The Debian/Ubuntu one-line installer no longer looks frozen on a slow connection: it shows a live “Contacting GitHub 12s” line and gives up with a clear message after a time limit.
+
+### Added
+- Decode can also encode a JSON object as a JWT, signed (HS256) when a secret is given, and checks a pasted token's signature against a secret.
+
+### Added
+- **Decode** (Tools menu): paste or select text and see it decoded as base64, JWT (header, payload, times), URL-encoding, hex, escapes or a Unix timestamp. Runs in the page; nothing is sent anywhere.
+- **Redact a copy**: makes a copy of a file with emails, IP addresses, passwords, tokens, keys, card numbers and your own words masked. Streams, so a huge file does not grow memory. The original is never changed.
+- **JSON query**: filter a JSON file with a path such as `.items[?(@.price > 10)].name`; JSON Lines files of any size are queried line by line.
+- **Compare folders**: two folders side by side, showing what differs and what exists on one side only; click a file to compare or open it.
+- winget and Scoop manifests are generated for every release and attached to it.
+
+### Changed
+- JSON key order is kept as in the file when results are shown (the structural compare still ignores key order).
+
+## [0.2.11] - 2026-11-28
+
+### Fixed
+- Kempt now raises the browser window when a double-clicked file opens in it while another program covers it (Linux/X11 with wmctrl or xdotool; no key presses are sent; KEMPT_RAISE=0 turns it off).
+
+## [0.2.10] - 2026-11-28
+
+### Fixed
+- Double-clicking a file again right after Kempt opened now brings a fresh tab forward when you have switched to another browser tab (before, the file was added to the hidden tab and nothing came to the front for about 20 seconds).
+
+## [0.2.9] - 2026-11-28
+
+### Fixed
+- Open dialog no longer shows a folder you did not ask for when its first (slow) listing arrives after you typed a path.
+
+### Fixed
+- Opening a pipe, device or socket as a file is refused instead of waiting on it forever. Settings, notes and the launch log are written readable by you only. Closing a big file gives its memory back at once.
+- New automated checks: junk requests against every route, damaged and hostile files, script-injection payloads, file permissions and 16-thread load (tests/test_fuzz_api.py, test_fuzz_files.py, test_xss.py, test_perms.py).
+
+### Fixed
+- Several double-clicks while the browser is starting now open a single tab: exactly one launch opens the browser, the others wait and hand their file to it, and a big file is read only once.
+
+### Fixed
+- Double-clicking a file that is already open switches to its tab instead of adding a second copy, and the page starts listening for double-clicked files immediately (faster when the browser was just started).
+
+### Fixed
+- Double-clicking several times while the browser is still starting adds the files to the tab that is loading, instead of opening one tab per click.
+- Rows that fail to load while a page is still starting are tried again, and a tab that loaded in the background draws itself when you switch to it (it could stay blank).
+- `scripts/release.sh` no longer stops silently when a local tag differs from GitHub's; it fetches tags with force and says what failed.
+
+## [0.2.8] - 2026-11-28
+
+### Fixed
+- Each `kempt gui <file>` launch writes one line to `launch.log` in the config folder (handed to the open window, or why not), to help track down double-clicks that seem to do nothing.
+
+### Fixed
+- Double-clicking a file while the Kempt tab is hidden behind other browser tabs now opens a new browser tab that comes to the front, instead of opening the file in the hidden tab where nothing seemed to happen.
+
+### Fixed
+- A file cut shorter or regenerated under the same name while open no longer crashes Kempt (blank window); it asks you to reopen the file instead.
+- A file deleted or renamed while Kempt runs is no longer brought back as an empty tab when the window reloads or reconnects.
+
+### Added
+- Log tools in the Find box (⏱): level chips, go to a time (binary search), extract a time range into a new tab, and named saved searches. All on demand.
+
+## [0.2.3] - 2026-11-27
+
+### Added
+- **Compare open tabs**: Ctrl+click (or Shift+click) two or more file tabs to select them, then press Compare in the bar that appears (with more than two, the first is compared with each of the others). Right-click a tab for "Compare with…", listing the other open files. Unsaved edits are included.
+- **Same word highlighted everywhere**: select a word (double-click) in the viewer, editor, table, compare or notes and every other place it appears on screen is highlighted.
+- **Open more files in the same window.** Double-clicking (or running `kempt gui`) on a second file now adds it as a new tab in the Kempt window that is already open, instead of a new browser tab, so two files can be compared. If no window is open, a browser tab opens as before.
+- **Drag & drop**: drag files into the Kempt window to open each in a new tab. When the browser does not reveal the file's location, a copy is opened; Save then asks where to put it.
+
+## [0.2.2] - 2026-11-25
+
+### Changed
+- **New logo**: a K with circuit lines. It is used for the browser tab icon, the app header and welcome screen (a light-tile version is shown in the light theme), the tray icon, the Linux, Windows (`.ico`) and macOS (`.icns`) icons and the README header.
+- **New** (Alt+N) opens an empty `untitled.txt` at once, with no dialog. The folder, file name and extension chips are asked when you first save it (Ctrl+S); an existing name asks before it is replaced.
+- Tabs of files show the unsaved dot once (it was shown twice).
+- Closing one dialog no longer takes the keyboard focus away from the next one that opens (Esc and Enter work in it).
+
+### Added
+- Typing JSON or XML into an unsaved `untitled.txt` names it `.json` / `.xml` by itself, so it is coloured and Format and Fix work. Renaming a tab or choosing another extension in Save now also changes the editor's colours (they used to stay plain).
+- **Rename a tab**: double-click its name or press F2. An unsaved file just changes its name (the extension changes its colours and tools); a file on disk is renamed in its folder and never over another file.
+
+## [0.2.1] - 2026-11-25
+
+### Added
+- `install.sh` release asset: one-line install or clean reinstall of the newest `.deb` (amd64 / arm64) with a live download progress bar (percent, size, speed, ETA), verified against `SHA256SUMS`, `--purge` to start from a first-run state, `--version vX.Y.Z` to pin. The release job now checks the checksums and unpacks every `.deb` before publishing.
+- **Paste & compare** (Tools menu, Alt+P): paste text into two panels, **Beautify** JSON or XML on either side (broken JSON is repaired), and **Compare** them in the usual diff tab, with no file saved anywhere. Ctrl+Enter compares; Swap, Copy, Clear and Paste buttons on each side.
+
+## [0.2.0] - 2026-11-24
+
+### Added
+- More settings: accent colour, code font, 12/24-hour clock, working hours for meetings, checklist sort and ticked items, wrapped-line pane, hidden files in Open, and **Reset preferences**. About shows the version; Help → Formats shows which formatters are installed.
+- One **Tools** menu in the top bar (Clock, Calendar, Checklist); the second Compare button is gone (use the toolbar's Compare with…).
+- Pictures (PNG, JPG, GIF, WebP, BMP, SVG, ICO, AVIF) and **PDF** open in a viewer tab; Word (.docx), OpenDocument (.odt, .odp, .ods) and PowerPoint (.pptx) open as read-only text.
+- Date format setting (default YYYY/MM/DD) with a new date and time picker used everywhere; a shared time-zone search that shows offsets and understands cst, cdt, cst6cdt, central, -6 and more.
+- Checklist: sort by date, importance, newest or A–Z; Clear done says when there is nothing to clear.
+- Folders and files have different, per-type colours in the file picker.
+- Table and Fix are only enabled for files they apply to (Alt+T still forces the table).
+- Wrap pane for long lines (Alt+Z), selected-lines count in the status bar, a clearer "Changes" button, and a calmer light theme.
+- Help has a Formats tab listing every language Kempt can format.
+- Notes and the checklist are stored encrypted (AES-256-GCM); the key is a separate owner-only file. `kempt notes-export` prints them as JSON.
+- Notes need some text to be kept. The checklist no longer has its own calendar: it lists what is coming up, and Calendar opens from its button.
+- Calendar: **drag an event** to another day (month view) or another day and time in 15-minute steps (week and day views); all-day events move by whole days. Dragging one occurrence of a repeating event moves only that one; Esc cancels a drag.
+- Calendar: **Export** in the toolbar downloads every event as one `.ics` file (titles, places, notes, all-day, repeat rules, skipped days and reminders) that Google Calendar, Apple Calendar and Outlook import.
+- Calendar: choose the first day of the week (Settings), meetings in their own colour, and a **Find a time** tab inside every event that marks free times for all your zones. The meeting finder is gone from the clock.
+- Company holidays: add row above the list; choose the date format in Settings.
+- Find: a pasted phrase is searched as one phrase; **Ctrl+E** adds the selected word to Find.
+- Help is a compact three-tab view, and every main shortcut can be changed there.
+- Panels (clock, calendar, checklist) have their own tab border and their top-bar button lights up while open.
+- More formatter languages: Go, Rust, TOML, Lua, Terraform (tools you install), plus C#, Protobuf, MDX and more.
+- World clock: live seconds, a big clock for your first zone, full-width layout, draggable sections (or Alt+Up/Down), a calendar in the meeting finder, and short zone names (IST, CST, EST, PST, CET and more; `cst6cdt`-style names are understood).
+- Company holidays: add, import, scope to a country, hide built-in ones, and choose your weekend days.
+- Checklist redesign: grouped by Overdue, Today, Tomorrow, This week, Later, No date and Done; quick Today/Tomorrow/Next week chips, important star, search, and a month calendar plus a "Coming up" list that includes calendar events.
+- Notes: keep many notes, each with a title, a list and search. The old single scratchpad becomes the first note.
+- Top bar buttons carry words on wide windows. Diff gutter buttons are smaller. No scrollbar in the tab bar.
+- Built-in calendar (Alt+L): Day, Week, Month, Year and Schedule views, repeating events, per-event reminders, and checklist items shown on their day. Stored locally in `calendar.json`; the view code is a separate reusable file.
+- New file can start in memory and is written only on the first Save.
+- Fix unescapes backslash-escaped JSON and expands JSON stored inside string values.
+- spreadsheet binary workbooks (`.xlsb`) open like `.xlsx`, one tab per sheet.
+- Open dialog: folders are amber and bold, files plain. No stray scrollbar in the tab bar.
+- Meeting finder: neighbouring free times are joined into one block; the rare options are folded away.
+- Help lists the terminal commands.
+
+### Fixed
+- Log viewer: dragging a selection past the top or bottom edge now scrolls and keeps selecting; Shift+click and Shift+drag extend the selection even after scrolling away from the starting point; Ctrl+C / Copy copies the whole range.
+- Find: Next / Previous now paint the current match in a distinct orange so you can tell which hit is selected.
+- A repeating calendar event that ends **on a date** now includes that last day (timed events used to stop one day early).
+
+## [0.1.0] - 2026-11-09
+
+First public release.
+
+- Streaming JSON/XML formatter, memory-mapped log viewer, Fix for broken JSON/XML, side-by-side compare.
+- Browser GUI (`kempt gui`) with tabs, find/replace, tables, tools, dark/light themes; fully offline.
+- World clock: DST badges and comparison, clock-change alerts, meeting finder (any zone), working hours with weekend/holiday shading.
+- Checklist and reminders: repeating reminders, Work/Personal categories, notes.
+- Settings: appearance, editor, startup, browser auto-detect; backup export/import.
+- Log viewer: double-click, triple-click and drag selection and Ctrl+F work reliably (selection survives the word highlight; a plain click no longer redraws lines mid-drag).
+- Find: typing no longer makes the view jump per letter or the match counter flicker; the view moves only when typing pauses and never when a match is already on screen.
+- Opt-in update check; packages: .deb (amd64/arm64), tar.gz, Windows zip; apt/Homebrew publishing scripts.

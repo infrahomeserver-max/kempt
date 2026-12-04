@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Kempt: one-line install or clean reinstall of the newest .deb release (Debian / Ubuntu, amd64 or arm64).
+# Kempt: one-line install, upgrade or clean reinstall of the newest release.
+# Works on Debian/Ubuntu (installs the .deb), other Linux (Fedora, RHEL, Arch, openSUSE, ...) and macOS (installs for you, no sudo).
 #
 #   curl -fsSL https://github.com/infrahomeserver-max/kempt/releases/latest/download/install.sh | bash
 #   curl -fsSL https://github.com/infrahomeserver-max/kempt/releases/latest/download/install.sh | bash -s -- --purge
@@ -7,11 +8,18 @@
 #   --purge | --fresh   also delete your Kempt data (settings, notes, calendar, checklist, notes key): a first-run clean install
 #   --version vX.Y.Z    install that release instead of the newest
 #   --repo OWNER/REPO   use another GitHub repository
+#   --archive           use the .tar.gz release even on Debian/Ubuntu (installs under ~/.local, no sudo)
+#   --deb               use the .deb package (Debian/Ubuntu only; the default there)
+#   --system            (archive install) install for everyone under /usr/local (asks for sudo)
+#   --prefix DIR        (archive install) install under DIR
+#   --no-desktop        (archive install) no menu entry / app bundle
+#   --with-tools        (archive install) also install the optional formatters (HTML/CSS/JS/YAML/MD, Python, SQL, shell, C/Java)
 #   -h, --help          this text
 #
-# The download is checked against the release's SHA256SUMS and test-unpacked before the installed copy is touched.
-# KEMPT_LIMIT_RATE=500k slows the download (to watch the progress bar). To read this script first:
-#   curl -fsSLO <URL>/install.sh ; less install.sh ; bash install.sh
+# Needs: bash, curl, tar, awk and one of sha256sum / shasum / openssl. The .deb path also needs dpkg, apt-get and sudo (or root).
+# The download is checked against the release's SHA256SUMS, test-unpacked, and the new program is started once (--version)
+# before anything on your computer is changed. KEMPT_LIMIT_RATE=500k slows the download (to watch the progress bar).
+# To read this script first:  curl -fsSLO <URL>/install.sh ; less install.sh ; bash install.sh
 #
 # Safety: runs only when the whole file has arrived (everything is inside main, called on the last line), uses HTTPS only,
 # installs over the old version in place (a failed install never leaves you without Kempt) and never kills a running Kempt.
@@ -27,13 +35,17 @@ fi
 set -euo pipefail
 main() {
 
-REPO="${KEMPT_REPO:-infrahomeserver-max/kempt}"; TAG=""; PURGE=0
+REPO="${KEMPT_REPO:-infrahomeserver-max/kempt}"; TAG=""; PURGE=0; FORCE=""; PASS=()
 while [ $# -gt 0 ]; do
   case "$1" in
     --purge|--fresh) PURGE=1 ;;
     --version) TAG="${2:?--version needs a tag such as v0.2.0}"; shift ;;
     --repo) REPO="${2:?--repo needs owner/repo}"; shift ;;
-    -h|--help) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --archive) FORCE=archive ;;
+    --deb) FORCE=deb ;;
+    --system|--no-desktop|--with-tools|--build) PASS+=("$1") ;;
+    --prefix) PASS+=("--prefix" "${2:?--prefix needs a directory}"); shift ;;
+    -h|--help) sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "unknown option: $1 (try --help)" >&2; exit 2 ;;
   esac
   shift
@@ -72,8 +84,19 @@ bar() {  # bar PERCENT*100 WIDTH  ->  █████▍░░░░  (sub-cell 
   fi
   printf '%s' "$out"
 }
-now() { if [ -n "${EPOCHREALTIME:-}" ]; then echo "${EPOCHREALTIME/,/.}"; else date +%s.%N; fi; }
-fsize() { stat -c %s "$1" 2>/dev/null || echo 0; }
+# portable: bash 3.2 and BSD tools (macOS) have no EPOCHREALTIME, `date +%N` or `stat -c`
+now() {
+  if [ -n "${EPOCHREALTIME:-}" ]; then echo "${EPOCHREALTIME/,/.}"
+  elif command -v perl >/dev/null 2>&1; then perl -MTime::HiRes=time -e 'printf "%.3f\n", time'
+  else date +%s; fi
+}
+fsize() { stat -c %s "$1" 2>/dev/null || stat -f %z "$1" 2>/dev/null || echo 0; }
+# sha_of FILE -> the SHA-256 as 64 hex digits (sha256sum on Linux, shasum on macOS, openssl as the last resort)
+sha_of() {
+  if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | awk '{print $1}'
+  elif command -v shasum >/dev/null 2>&1; then shasum -a 256 "$1" | awk '{print $1}'
+  else openssl dgst -sha256 -r "$1" | awk '{print $1}'; fi
+}
 
 # download URL OUTFILE LABEL
 download() {
@@ -133,16 +156,52 @@ waitrun() {
 }
 reach_hint() { [ "$1" = 28 ] && echo "timed out talking to GitHub (slow network or DNS). Try again, or download the .deb from the release page." || echo "$2"; }
 
-# ---- 1. preflight --------------------------------------------------------------------------------------
-for c in curl dpkg dpkg-deb sha256sum tar awk stat; do command -v "$c" >/dev/null 2>&1 || die "'$c' is required (this installer is for Debian and Ubuntu)"; done
-if [ "$(id -u)" -eq 0 ]; then SUDO=""; else command -v sudo >/dev/null 2>&1 || die "run as root or install sudo"; SUDO="sudo"; fi
-if [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ]; then UHOME="$(getent passwd "$SUDO_USER" | cut -d: -f6)"; else UHOME="$HOME"; fi
+# ---- 1. which system is this, and which package fits ----------------------------------------------------------
+# (KEMPT_FAKE_OS / KEMPT_FAKE_ARCH exist so this detection can be tested for other systems)
+OS="${KEMPT_FAKE_OS:-$(uname -s 2>/dev/null || echo unknown)}"
+M="${KEMPT_FAKE_ARCH:-$(uname -m 2>/dev/null || echo unknown)}"
+case "$M" in x86_64|amd64) M=x86_64 ;; aarch64|arm64) M=arm64 ;; esac
+if [ "$OS" = Darwin ] && [ -z "${KEMPT_FAKE_ARCH:-}" ] && [ "$(sysctl -n sw.optional.arm64 2>/dev/null || echo 0)" = 1 ]; then M=arm64; fi   # a terminal running under Rosetta still gets the native build
+case "$OS" in
+  Linux|Darwin) ;;
+  MINGW*|MSYS*|CYGWIN*) die "this is the Linux and macOS installer. On Windows run in PowerShell:  irm https://github.com/$REPO/releases/latest/download/install.ps1 | iex" ;;
+  *) die "unsupported system '$OS' (Kempt supports Linux, macOS and Windows)" ;;
+esac
+case "$M" in x86_64|arm64) ;; *) die "unsupported CPU '$M' (Kempt provides x86_64 and arm64/aarch64 builds)" ;; esac
 
-# ---- 2. architecture -----------------------------------------------------------------------------------
-ARCH="$(dpkg --print-architecture)"
-case "$ARCH" in amd64|arm64) ;; *) die "unsupported CPU architecture '$ARCH' (Kempt provides amd64 and arm64)" ;; esac
+HAVE_DEB=0
+if [ "$OS" = Linux ] && command -v dpkg >/dev/null 2>&1 && command -v dpkg-deb >/dev/null 2>&1 && command -v apt-get >/dev/null 2>&1; then HAVE_DEB=1; fi
+case "$FORCE" in
+  deb) [ "$HAVE_DEB" = 1 ] || die "--deb needs Debian or Ubuntu (dpkg and apt-get). Leave it out and Kempt installs under ~/.local instead."; METHOD=deb ;;
+  archive) METHOD=archive ;;
+  *) if [ "$HAVE_DEB" = 1 ]; then METHOD=deb; else METHOD=archive; fi ;;
+esac
+if [ "$METHOD" = deb ] && [ "${#PASS[@]}" -gt 0 ]; then die "${PASS[*]} only applies to the archive install; add --archive"; fi
 
-# ---- 3. version: the redirect of /releases/latest names the newest published tag (no API, no token) ------
+# ---- 2. preflight: everything this path needs, checked before anything is downloaded ---------------------------------
+missing=""
+for c in curl tar awk; do command -v "$c" >/dev/null 2>&1 || missing="$missing $c"; done
+if ! command -v sha256sum >/dev/null 2>&1 && ! command -v shasum >/dev/null 2>&1 && ! command -v openssl >/dev/null 2>&1; then missing="$missing sha256sum(or:shasum,openssl)"; fi
+if [ "$METHOD" = deb ]; then for c in dpkg dpkg-deb apt-get; do command -v "$c" >/dev/null 2>&1 || missing="$missing $c"; done; fi
+[ -z "$missing" ] || die "missing on this computer:$missing. Install them with your package manager and run this again."
+SUDO=""
+if [ "$METHOD" = deb ]; then
+  if [ "$(id -u)" -ne 0 ]; then command -v sudo >/dev/null 2>&1 || die "run as root, or install sudo"; SUDO="sudo"; fi
+fi
+if [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ] && command -v getent >/dev/null 2>&1; then UHOME="$(getent passwd "$SUDO_USER" | cut -d: -f6)"; else UHOME="${HOME:-}"; fi
+[ -n "$UHOME" ] || die "HOME is not set"
+
+# ---- 3. package name -------------------------------------------------------------------------------------------------
+if [ "$METHOD" = deb ]; then
+  ARCH="$(dpkg --print-architecture)"
+  case "$ARCH" in amd64|arm64) ;; *) die "unsupported CPU architecture '$ARCH' (the .deb is built for amd64 and arm64; try --archive)" ;; esac
+  LABEL="$ARCH"
+else
+  if [ "$OS" = Darwin ]; then PLATN="macos-$M"; else PLATN="linux-$([ "$M" = x86_64 ] && echo x86_64 || echo aarch64)"; fi
+  LABEL="$PLATN"
+fi
+
+# ---- 4. version: the redirect of /releases/latest names the newest published tag (no API, no token) ------------------
 BASE="${KEMPT_BASE_URL:-}"      # test hook: a URL that serves the release files
 if [ -z "$BASE" ]; then
   if [ -z "$TAG" ]; then
@@ -156,38 +215,64 @@ if [ -z "$BASE" ]; then
   BASE="https://github.com/$REPO/releases/download/$TAG"
 fi
 VER="${TAG#v}"; [ -n "$VER" ] || die "no version given (use --version vX.Y.Z together with KEMPT_BASE_URL)"
-DEB="kempt_${VER}-1_${ARCH}.deb"
-say "Kempt $VER for $ARCH"
+case "$VER" in *[!0-9A-Za-z.+~-]*|"") die "'$VER' is not a version number" ;; esac
+if [ "$METHOD" = deb ]; then PKG="kempt_${VER}-1_${ARCH}.deb"; else PKG="kempt-${VER}-${PLATN}.tar.gz"; DIRN="kempt-${VER}-${PLATN}"; fi
+say "Kempt $VER for $LABEL"
 
-# ---- 4. download ---------------------------------------------------------------------------------------
+# ---- 5. download -----------------------------------------------------------------------------------------------------
 TMP="$(mktemp -d)"
 rc=0; waitrun "Checking the release" "$TMP/SHA256SUMS" -fsSL "$BASE/SHA256SUMS" || rc=$?
 [ "$rc" -eq 0 ] || die "$(reach_hint "$rc" "release ${TAG:-$VER} not found (no SHA256SUMS at $BASE)")"
-rc=0; waitrun "Checking the package" /dev/null -fsSIL -o /dev/null "$BASE/$DEB" || rc=$?
-[ "$rc" -eq 0 ] || die "$(reach_hint "$rc" "release ${TAG:-$VER} has no $DEB (no package for $ARCH?)")"
-download "$BASE/$DEB" "$TMP/$DEB" "$DEB" || exit 1
+rc=0; waitrun "Checking the package" /dev/null -fsSIL -o /dev/null "$BASE/$PKG" || rc=$?
+[ "$rc" -eq 0 ] || die "$(reach_hint "$rc" "release ${TAG:-$VER} has no $PKG (no package for this system?)")"
+download "$BASE/$PKG" "$TMP/$PKG" "$PKG" || exit 1
 
-# ---- 5. verify before anything is installed ------------------------------------------------------------
+# ---- 6. verify before anything is installed --------------------------------------------------------------------------
 say "Verifying checksum"
-grep -F " $DEB" "$TMP/SHA256SUMS" > "$TMP/one.sum" || true
-[ "$(wc -l < "$TMP/one.sum")" -eq 1 ] || die "$DEB is not listed in SHA256SUMS; nothing was installed"
-( cd "$TMP" && sha256sum -c one.sum >/dev/null ) || die "checksum mismatch for $DEB; nothing was installed"
-dpkg-deb --fsys-tarfile "$TMP/$DEB" | tar -t >/dev/null || die "$DEB is truncated or corrupt; nothing was installed"
-dpkg-deb -I "$TMP/$DEB" >/dev/null || die "$DEB has no valid control data; nothing was installed"
+WANT="$(awk -v f="$PKG" '$2==f || $2=="*" f {print $1}' "$TMP/SHA256SUMS")"
+case "$WANT" in *[!0-9a-f]*|"") die "$PKG is not listed in SHA256SUMS; nothing was installed" ;; esac
+[ "${#WANT}" -eq 64 ] || die "$PKG is not listed (once) in SHA256SUMS; nothing was installed"
+[ "$(sha_of "$TMP/$PKG")" = "$WANT" ] || die "checksum mismatch for $PKG; nothing was installed"
 
-# ---- 6. replace the installed version ------------------------------------------------------------------
-say "Installing"
 RUNNING=0; pgrep -x kempt >/dev/null 2>&1 && RUNNING=1
-if [ "$PURGE" -eq 1 ]; then
+purge_data() {
   if [ "$RUNNING" -eq 1 ]; then pkill -x kempt 2>/dev/null || true; RUNNING=0; fi   # a clean start was asked for: stop it so it cannot write its settings back
-  for d in "${XDG_CONFIG_HOME:-$UHOME/.config}/kempt" "$UHOME/.config/kempt" "$UHOME/.config/autostart/kempt.desktop"; do
-    [ -e "$d" ] && { say "Removing $d"; rm -rf "$d"; }
+  local d
+  for d in "${XDG_CONFIG_HOME:-$UHOME/.config}/kempt" "$UHOME/.config/kempt" "$UHOME/.config/autostart/kempt.desktop" "$UHOME/Library/Application Support/kempt"; do
+    if [ -e "$d" ]; then say "Removing $d"; rm -rf "$d"; fi
   done
+}
+
+if [ "$METHOD" = deb ]; then
+  dpkg-deb --fsys-tarfile "$TMP/$PKG" | tar -t >/dev/null || die "$PKG is truncated or corrupt; nothing was installed"
+  dpkg-deb -I "$TMP/$PKG" >/dev/null || die "$PKG has no valid control data; nothing was installed"
+  say "Installing"
+  [ "$PURGE" -eq 1 ] && purge_data
+  # installs over the old version in place: if it fails, the old version is still there
+  $SUDO apt-get install -y --reinstall --allow-downgrades "$TMP/$PKG" >/dev/null || die "apt could not install $PKG; your previous version (if any) was left as it was"
+  say "Installed $(kempt --version 2>/dev/null || echo "Kempt $VER"). Start it with:  kempt gui"
+else
+  # the archive holds one folder with the program and the full installer; list it first so nothing can land outside the temp folder
+  tar -tzf "$TMP/$PKG" > "$TMP/list.txt" 2>/dev/null || die "$PKG is truncated or corrupt; nothing was installed"
+  if grep -Eq '(^/|(^|/)\.\.(/|$))' "$TMP/list.txt" || grep -qv "^$DIRN/" "$TMP/list.txt"; then die "$PKG has unexpected paths; nothing was installed"; fi
+  mkdir "$TMP/x"; tar -xzf "$TMP/$PKG" -C "$TMP/x" || die "$PKG could not be unpacked; nothing was installed"
+  D="$TMP/x/$DIRN"
+  [ -f "$D/install.sh" ] && [ -f "$D/kempt" ] || die "$PKG does not contain the program and its installer; nothing was installed"
+  chmod +x "$D/kempt" "$D/install.sh"
+  # start the new program once: this is what tells us it runs on THIS computer (for example, the C library is new enough)
+  if [ -z "${KEMPT_SKIP_RUN_CHECK:-}" ]; then
+    got="$("$D/kempt" --version 2>&1 | head -n 3)" || true
+    case "$got" in *"$VER"*) ;; *) die "the downloaded program does not start on this computer (${got:-no output}). On an older system build it from source: https://github.com/$REPO#25-build-from-source; nothing was installed" ;; esac
+  fi
+  WHERE="under ~/.local, no sudo"
+  if [ "$(id -u)" -eq 0 ]; then WHERE="for everyone under /usr/local (you are root)"; fi
+  prev=""; for a in ${PASS[@]+"${PASS[@]}"}; do case "$a" in --system) WHERE="for everyone under /usr/local" ;; esac; [ "$prev" = --prefix ] && WHERE="under $a"; prev="$a"; done
+  say "Installing $WHERE"
+  [ "$PURGE" -eq 1 ] && purge_data
+  # the bundled installer detects the system, writes a manifest and a kempt-uninstall command, and says what to add to PATH if needed
+  bash "$D/install.sh" ${PASS[@]+"${PASS[@]}"} < /dev/null || die "the installer failed; see the messages above"
+  if [ "$RUNNING" -eq 1 ]; then say "Kempt is still running the old version: quit it (Settings > About > Quit Kempt) and start it again."; fi
 fi
-# installs over the old version in place: if it fails, the old version is still there
-$SUDO apt-get install -y --reinstall --allow-downgrades "$TMP/$DEB" >/dev/null || die "apt could not install $DEB; your previous version (if any) was left as it was"
-say "Installed $(kempt --version 2>/dev/null || echo "Kempt $VER"). Start it with:  kempt gui"
-if [ "$RUNNING" -eq 1 ]; then say "Kempt is still running the old version: quit it (Settings > About > Quit Kempt) and start it again."; fi
 }
 
 main "$@"

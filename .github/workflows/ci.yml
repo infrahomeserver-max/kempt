@@ -82,6 +82,7 @@ jobs:
       - run: |
           python3 tests/test_api.py
           python3 tests/test_security.py
+          python3 tests/test_update.py
           python3 tests/test_perms.py
           python3 tests/test_xss.py
           python3 tests/test_fuzz_files.py
