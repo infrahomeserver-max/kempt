@@ -135,7 +135,23 @@ const MAX_KEYS: usize = 60_000;
 
 pub fn overview<'a>(n: usize, line: impl Fn(usize) -> &'a [u8], buckets: usize) -> Overview {
     let buckets = buckets.clamp(10, 200);
-    let span = logtime::span(n, &|i| line(i).to_vec());
+    let mut span = logtime::span(n, &|i| line(i).to_vec());
+    if span.is_some() {
+        // only a few lines carry a time (a log that mixes formats, or mostly wrapped text): every line is counted by its position instead
+        let step = (n / 4000).max(1);
+        let (mut seen, mut timed) = (0u32, 0u32);
+        for i in (0..n).step_by(step) {
+            let l = line(i);
+            if l.iter().all(u8::is_ascii_whitespace) {
+                continue;
+            }
+            seen += 1;
+            timed += u32::from(logtime::key(l).is_some());
+        }
+        if seen > 0 && timed * 2 < seen {
+            span = None;
+        }
+    }
     let mut o = Overview { timed: span.is_some(), span, ..Default::default() };
     let (t0, width) = match span {
         Some((a, b)) => (secs(a), (secs(b) - secs(a) + 1).max(1)),
@@ -220,6 +236,27 @@ mod tests {
         assert_eq!(secs(20261128000000000) - secs(20261127000000000), 86_400);
         assert_eq!(secs(19700101000000000), 0);
         assert_eq!(secs(20240301000000000) - secs(20240228000000000), 2 * 86_400);   // 2024 is a leap year
+    }
+
+    #[test]
+    fn mostly_untimed_log_counts_every_line() {
+        // a few lines have a time, most are `LEVEL:logger:text` lines and wrapped text: nothing may be dropped as a "continuation"
+        let mut v: Vec<Vec<u8>> = vec![];
+        for i in 0..200 {
+            if i % 10 == 0 {
+                v.push(format!("celery | [INFO 2026-Nov-26 10:11:{:02}: start]", i % 60).into_bytes());
+            }
+            v.push(format!("celery | INFO:celery:done {i}").into_bytes());
+            if i % 5 == 0 {
+                v.push(format!("celery | ERROR:celery:bad {i}").into_bytes());
+            }
+            v.push(b"celery | ".to_vec());
+        }
+        let o = overview(v.len(), |i| &v[i][..], 60);
+        assert!(!o.timed);
+        assert_eq!(o.untimed, 0);
+        assert_eq!(o.totals[1], 40);   // errors
+        assert_eq!(o.totals[3], 220);  // info
     }
 
     #[test]

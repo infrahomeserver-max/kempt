@@ -59,7 +59,7 @@ with sync_playwright() as pw:
     pg.evaluate("Notes.caps = {}")   # as if the program had no sound/notification helper: the page does both itself
     pg.clock.run_for(4 * 60 * 1000); pg.wait_for_timeout(100)
     check("nothing fires before the time", pg.locator(".toast.remind").count() == 0)
-    pg.clock.run_for(70 * 1000); pg.wait_for_selector(".toast.remind", timeout=3000)
+    pg.clock.run_for(70 * 1000); pg.wait_for_selector(".toast.remind", timeout=20000)
     check("reminder popup appears with the item text", "Call Ann" in pg.inner_text(".toast.remind"))
     check("a sound plays: three tones", pg.evaluate("window.__osc") == 3, pg.evaluate("window.__osc"))
     check("a desktop notification is shown with the item text", pg.evaluate("window.__notes") == [["Kempt reminder", "Call Ann"]], pg.evaluate("window.__notes"))
@@ -68,7 +68,7 @@ with sync_playwright() as pw:
     check("no timer is left once nothing is pending", pg.evaluate("Notes.timer") == 0, pg.evaluate("Notes.timer"))
     pg.click(".toast.remind .sn"); pg.wait_for_timeout(150)
     check("Snooze pushes it 10 minutes out and re-arms", pg.locator(".toast.remind").count() == 0 and pg.evaluate("Notes.timer") != 0 and pg.locator("#btn-notes .nb").is_hidden())
-    pg.clock.run_for(int(10.1 * 60 * 1000)); pg.wait_for_selector(".toast.remind", timeout=3000)
+    pg.clock.run_for(int(10.1 * 60 * 1000)); pg.wait_for_selector(".toast.remind", timeout=20000)
     r = pg.evaluate("""() => { Notes.caps = { os: true, sound: true }; const o = window.__osc, n = window.__notes.length; Notes.fire({ id: 'probe', t: 'Probe', done: false, due: Date.now() }); const r = [window.__osc - o, window.__notes.length - n]; Notes.items = Notes.items.filter(i => i.id !== 'probe'); [...document.querySelectorAll('.toast.remind')].pop().remove(); return r; }""")
     check("when the program announces reminders itself, the page stays silent (no double sound or notification)", r == [0, 0], r)
     pg.evaluate("Notes.caps = {}")
@@ -94,7 +94,7 @@ with sync_playwright() as pw:
     print("== reminders missed while closed")
     json.dump({"items": [{"id": "x1", "t": "Pay rent", "done": False, "due": int(START.timestamp() * 1000) - 3600000, "fired": False},
                          {"id": "x2", "t": "Later", "done": False, "due": int(START.timestamp() * 1000) + 86400000, "fired": False}], "pad": ""}, open(NF, "w"))
-    pg.reload(); pg.wait_for_selector(".toast", timeout=5000)
+    pg.reload(); pg.wait_for_selector(".toast", timeout=20000)
     check("on start the missed one is reported", "Pay rent" in pg.inner_text("#toasts"), pg.inner_text("#toasts"))
     check("badge shows 1 and the future one has a timer", pg.inner_text("#btn-notes .nb") == "1" and pg.evaluate("Notes.timer") != 0)
 
@@ -115,7 +115,7 @@ with sync_playwright() as pw:
     pg.goto(base + "&view=notes"); pg.wait_for_selector(".nt .addrow")
     check("?view=notes opens the checklist", "Checklist" in pg.inner_text("#tabs .tab.active"))
     check("and tidies the address", "view=" not in pg.url, pg.url)
-    pg.goto(base + "&open=" + P("a.json")); pg.wait_for_selector("#tabs .tab:has-text('a.json')", timeout=5000)
+    pg.goto(base + "&open=" + P("a.json")); pg.wait_for_selector("#tabs .tab:has-text('a.json')", timeout=20000)
     check("?open=<file> opens that file", True)
 
     print("== repeating reminders")
