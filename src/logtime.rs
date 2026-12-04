@@ -90,7 +90,7 @@ fn clock(l: &[u8]) -> Option<(u64, u64, u64, u64, usize)> {
     Some((h, m, s, ms, n))
 }
 
-fn pack(y: u64, mo: u64, d: u64, t: (u64, u64, u64, u64)) -> u64 {
+pub(crate) fn pack(y: u64, mo: u64, d: u64, t: (u64, u64, u64, u64)) -> u64 {
     (((((y * 100 + mo) * 100 + d) * 100 + t.0) * 100 + t.1) * 100 + t.2) * 1000 + t.3
 }
 
@@ -101,7 +101,7 @@ fn this_year() -> u64 {
 }
 
 /// days since 1970-01-01 -> (year, month, day)
-fn civil(z: i64) -> (u64, u64, u64) {
+pub(crate) fn civil(z: i64) -> (u64, u64, u64) {
     let z = z + 719_468;
     let era = z.div_euclid(146_097);
     let doe = z.rem_euclid(146_097);

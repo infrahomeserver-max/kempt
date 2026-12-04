@@ -209,7 +209,17 @@ mark.cm { background:#ff9f1c; color:#111; outline:2px solid #ff9f1c; border-radi
 .find .lv { display:inline-flex; gap:2px; }
 .find .lv button { padding:1px 7px; border-radius:10px; font-size:11px; }
 .find .lv button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
-.find .lgm { font-size:11px; color:var(--muted); }
+.find .lg { align-items:center; }
+.find.islog { width:min(1060px, calc(100% - 60px)); box-sizing:border-box; }   /* same width with the log tools open or closed, so nothing moves */
+.find.islog .col { flex:1; }
+.find.islog .lg input.gt { flex:1 1 150px; width:auto; min-width:120px; }
+.find.islog input.q { flex:1; width:auto; min-width:190px; }
+.find .lgb { gap:5px; padding:0 8px; }
+.find .lgb svg { width:14px; height:14px; flex:none; }
+.find .lg > button, .find .lg > input, .find .lg > select { height:26px; box-sizing:border-box; padding-top:0; padding-bottom:0; font-size:12px; line-height:1; }
+.find .lg .lv { align-items:center; height:26px; }
+.find .lg .lv button { height:22px; padding:0 8px; box-sizing:border-box; }
+.find .lg button:disabled { opacity:.6; cursor:progress; }
 .find .lgb.on { background:var(--bg3); }
 .chip { font-size:11px; padding:0 6px; border-radius:9px; border:1px solid var(--border); }
 .chip.c0 { background:var(--t0); } .chip.c1 { background:var(--t1); } .chip.c2 { background:var(--t2); }
@@ -361,6 +371,11 @@ button.primary kbd { background:rgba(255,255,255,.18); border-color:rgba(255,255
 /* status bar: quiet, neutral */
 #statusbar { background:var(--bg2); color:var(--fg-dim); border-top:1px solid var(--border); min-height:24px; padding:0 14px; font-size:11.5px; }
 #statusbar #sb-left { color:var(--fg); }
+#statusbar #sb-msg { color:var(--fg-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+#statusbar #sb-msg:empty { display:none; }
+#statusbar #sb-msg.err { color:var(--danger); }
+#statusbar #sb-msg.busy::before { content:''; display:inline-block; width:9px; height:9px; margin-right:7px; border:2px solid var(--border); border-top-color:var(--accent); border-radius:50%; vertical-align:-1px; animation:sbspin .8s linear infinite; }
+@keyframes sbspin { to { transform:rotate(360deg); } }
 
 /* dialogs */
 .modal-back { background:rgba(8,10,14,.55); backdrop-filter:blur(3px); }
@@ -830,7 +845,7 @@ html[data-no~="paste"] #btn-paste, html[data-no~="paste"] .w-paste { display: no
 html[data-no~="notes"] #btn-notes { display: none !important; }
 html[data-no~="cal"] #btn-cal { display: none !important; }
 html[data-no~="clock"] #btn-clock { display: none !important; }
-html[data-no~="decode"] #btn-decode, html[data-no~="redact"] #btn-redact, html[data-no~="query"] #btn-query, html[data-no~="folders"] #btn-folders { display: none !important; }
+html[data-no~="decode"] #btn-decode, html[data-no~="redact"] #btn-redact, html[data-no~="query"] #btn-query, html[data-no~="schema"] #btn-schema, html[data-no~="convert"] #btn-convert, html[data-no~="folders"] #btn-folders { display: none !important; }
 .modal.wide { width:min(840px,94vw); }
 .dc-in { width:100%; min-height:90px; max-height:40vh; resize:vertical; font:13px/1.45 var(--mono); }
 .dc-row { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:8px 0 2px; color:var(--fg-dim); font-size:12px; }
@@ -951,6 +966,38 @@ button:active:not(:disabled) { transform:translateY(1px); }
 #topbar .topright > button.on, #topbar .topright > button.open, #topbar .topright .tools > button.on, #topbar .topright .tools > button.open, #topbar .topright .tools > button[aria-expanded=true] { background:color-mix(in srgb, var(--accent) 18%, transparent) !important; color:var(--fg) !important; box-shadow:none; }
 #topbar .topright > button:focus-visible, #topbar .topright .tools > button:focus-visible { outline:2px solid var(--ring); outline-offset:-2px; }
 #btn-tools::after { content:none; }
+
+/* bookmarks */
+.vs-row.bm { box-shadow:inset 3px 0 0 #e9a23b; background:color-mix(in srgb, #e9a23b 10%, transparent); }
+.vs-row.bm .ln { color:#e9a23b; font-weight:700; }
+/* log overview */
+.modal .lo-sum { font-size:12.5px; color:var(--fg-dim); margin-bottom:6px; }
+.lo-legs { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:12px; margin-bottom:8px; }
+.lo-leg { display:inline-flex; align-items:center; gap:5px; } .lo-leg.dim { color:var(--fg-dim); }
+.lo-leg i, .lo-b .col i { display:block; } .lo-leg i { width:10px; height:10px; border-radius:2px; }
+.lo-leg i.e, .lo-b i.e { background:#d9534f; } .lo-leg i.w, .lo-b i.w { background:#e9a23b; } .lo-leg i.i, .lo-b i.i { background:#4c8bf5; } .lo-leg i.d, .lo-b i.d { background:#8a94a6; } .lo-leg i.o, .lo-b i.o { background:#b9c0cc; }
+.lo-chart { display:flex; align-items:flex-end; gap:2px; height:130px; padding:4px; border:1px solid var(--border); border-radius:8px; background:var(--bg2); }
+.lo-b { flex:1; height:100%; min-width:0; padding:0; border:none; background:transparent; display:flex; align-items:flex-end; cursor:pointer; border-radius:3px; }
+.lo-b:hover, .lo-b:focus-visible { background:color-mix(in srgb, var(--accent) 18%, transparent); }
+.lo-b .col { width:100%; display:flex; flex-direction:column; border-radius:2px; overflow:hidden; }
+.lo-b.empty { cursor:default; opacity:.6; }
+.lo-axis { display:flex; justify-content:space-between; font-size:11px; color:var(--fg-dim); margin:3px 2px 10px; }
+.lo-tabs { display:flex; gap:6px; margin-bottom:6px; } .lo-tabs button.on { background:var(--accent); color:#fff; border-color:transparent; }
+.lo-list { max-height:240px; overflow:auto; border:1px solid var(--border); border-radius:8px; }
+.lo-row { display:flex; align-items:center; gap:8px; padding:4px 8px; border-bottom:1px solid var(--border); font-size:12px; }
+.lo-row:last-child { border-bottom:none; } .lo-row code { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.lo-row .cnt { min-width:56px; text-align:right; font-weight:600; } .lo-row .lv { font-size:10.5px; min-width:44px; text-align:center; border-radius:4px; padding:1px 4px; background:var(--bg3); }
+.lo-row .lv1 { background:#d9534f; color:#fff; } .lo-row .lv2 { background:#e9a23b; color:#222; }
+.lo-note { font-size:11px; color:var(--fg-dim); margin-top:6px; }
+
+/* schema and convert */
+.sc-p { margin:0 0 8px; font-size:12.5px; color:var(--fg-dim); } .sc-src { display:flex; gap:8px; align-items:center; flex-wrap:wrap; } .sc-src .dim { font-size:11.5px; color:var(--fg-dim); word-break:break-all; }
+.sc-ok { margin-top:10px; padding:8px 10px; border-radius:8px; background:color-mix(in srgb, #2e9e5b 16%, transparent); color:#2e9e5b; font-weight:600; }
+.sc-bad { margin-top:10px; font-weight:600; color:#d9534f; } .sc-list { max-height:280px; overflow:auto; border:1px solid var(--border); border-radius:8px; margin-top:6px; }
+.sc-row { display:flex; gap:8px; align-items:baseline; padding:4px 8px; border-bottom:1px solid var(--border); font-size:12px; } .sc-row:last-child { border-bottom:none; }
+.sc-row code { color:var(--accent); white-space:nowrap; max-width:38%; overflow:hidden; text-overflow:ellipsis; } .sc-row span { flex:1; min-width:0; }
+.sc-note { margin-top:6px; font-size:11.5px; color:var(--fg-dim); }
+.cv-o { display:block; padding:4px 0; font-size:13px; cursor:pointer; } .cv-x { margin-top:10px; display:flex; flex-direction:column; gap:6px; font-size:12.5px; }
 </style>
 </head>
 <body>
@@ -970,6 +1017,8 @@ button:active:not(:disabled) { transform:translateY(1px); }
       <button id="btn-decode" role="menuitem" title="Decode text" aria-label="Decode"><i data-ic="hash"></i><span class="tl">Decode…</span></button>
       <button id="btn-redact" role="menuitem" title="Redact a copy" aria-label="Redact a copy"><i data-ic="eyeoff"></i><span class="tl">Redact a copy…</span></button>
       <button id="btn-query" role="menuitem" title="JSON query" aria-label="JSON query"><i data-ic="braces"></i><span class="tl">JSON query…</span></button>
+      <button id="btn-schema" role="menuitem" title="Check JSON against a schema" aria-label="JSON schema"><i data-ic="file"></i><span class="tl">JSON schema…</span></button>
+      <button id="btn-convert" role="menuitem" title="Convert between JSON, CSV and JSON Lines" aria-label="Convert"><i data-ic="swap"></i><span class="tl">Convert…</span></button>
       <button id="btn-folders" role="menuitem" title="Compare folders" aria-label="Compare folders"><i data-ic="folder"></i><span class="tl">Compare folders</span></button>
       </div></div>
       <span class="vsep"></span>
@@ -978,7 +1027,7 @@ button:active:not(:disabled) { transform:translateY(1px); }
     </div>
   </div>
   <div id="main"></div>
-  <div id="statusbar"><span id="sb-left">Ready</span><span class="sp"></span><span id="sb-sel" hidden></span><span id="sb-right"></span></div>
+  <div id="statusbar"><span id="sb-left">Ready</span><span id="sb-msg" role="status" aria-live="polite"></span><span class="sp"></span><span id="sb-sel" hidden></span><span id="sb-right"></span></div>
 </div>
 <div id="toasts"></div>
 <div id="modals"></div>
@@ -1010,6 +1059,13 @@ function toast(msg, kind = 'info', ms = 4200) {
 }
 const fail = e => { console.error(e); toast(e.message || String(e), 'err', 7000); };
 const guard = fn => async (...a) => { try { return await fn(...a); } catch (e) { fail(e); } };
+/** the one place for short messages about what is going on (bottom bar): kind '' | 'busy' | 'err'; ms 0 = until replaced or cleared */
+let sbTimer = 0;
+function sbMsg(t, kind = '', ms = kind === 'err' ? 10000 : 9000) {
+  const m = $('#sb-msg'); if (!m) return; clearTimeout(sbTimer);
+  m.textContent = t || ''; m.className = t ? kind : '';
+  if (t && ms && kind !== 'busy') sbTimer = setTimeout(() => { m.textContent = ''; m.className = ''; }, ms);
+}
 const setStatus = (l, r) => { if (l != null) $('#sb-left').textContent = l; if (r != null) $('#sb-right').textContent = r; };
 
 /* ───────────── icons (24x24 line icons) ───────────── */
@@ -1089,7 +1145,7 @@ const prefs = {
 const Features = {
   ALL: [['files', 'Open and edit files', 'Open, New, recent files, drag and drop'], ['compare', 'Compare', 'Compare two files or tabs'], ['paste', 'Paste & compare', 'Paste text without a file'],
     ['notes', 'Checklist & notes', 'Reminders'], ['cal', 'Calendar', ''], ['clock', 'World clock', ''],
-    ['decode', 'Decode', 'base64, JWT, URL, hex, timestamps'], ['redact', 'Redact a copy', 'Mask private data before sharing'], ['query', 'JSON query', 'Filter JSON with a path'], ['folders', 'Compare folders', 'Two folders side by side']],
+    ['decode', 'Decode', 'base64, JWT, URL, hex, timestamps'], ['redact', 'Redact a copy', 'Mask private data before sharing'], ['query', 'JSON query', 'Filter JSON with a path'], ['schema', 'JSON schema', 'Check JSON against a schema'], ['convert', 'Convert', 'JSON, CSV and JSON Lines'], ['folders', 'Compare folders', 'Two folders side by side']],
   off() { const f = prefs.get('features', {}); return this.ALL.map(a => a[0]).filter(k => f[k] === false); },
   on(k) { return !this.off().includes(k); },
   set(k, v) { const f = { ...prefs.get('features', {}) }; if (v) delete f[k]; else f[k] = false; prefs.set('features', f); this.apply(); },
@@ -1280,7 +1336,7 @@ function openSettings() {
         const c = document.createElement('input'); c.type = 'checkbox'; c.checked = Features.on(k); c.setAttribute('aria-label', name); c.onchange = () => { Features.set(k, c.checked); Tabs.updateWelcome && Tabs.updateWelcome(); draw(); };
         l.append(t, c); box.appendChild(l); } };
     const preset = (label, keep) => { const b = document.createElement('button'); b.textContent = label; b.onclick = () => { const f = {}; for (const [k] of Features.ALL) if (!keep.includes(k)) f[k] = false; prefs.set('features', f); Features.apply(); Tabs.updateWelcome && Tabs.updateWelcome(); draw(); }; pre.appendChild(b); };
-    if (box && pre) { preset('Everything', Features.ALL.map(a => a[0])); preset('Files only', ['files', 'compare', 'paste', 'decode', 'redact', 'query', 'folders']); preset('Just the clock', ['clock']); preset('Clock + calendar', ['clock', 'cal']); preset('Checklist only', ['notes']); draw(); } }
+    if (box && pre) { preset('Everything', Features.ALL.map(a => a[0])); preset('Files only', ['files', 'compare', 'paste', 'decode', 'redact', 'query', 'schema', 'convert', 'folders']); preset('Just the clock', ['clock']); preset('Clock + calendar', ['clock', 'cal']); preset('Checklist only', ['notes']); draw(); } }
   const dfs = q('#set-dfmt'); dfs.value = DF.cur(); dfs.onchange = () => { prefs.set('dfmt', dfs.value); for (const t of Tabs.list) { if (t.kind === 'clock') t.holidays(); if (t.kind === 'notes') t.render(); } };
   const mo = q('#set-mono'); mo.value = prefs.get('mono', ''); mo.onchange = () => { prefs.set('mono', mo.value); applyMono(); };
   const accHost = q('#set-acc'), cur = prefs.get('accent', '');
@@ -1604,8 +1660,8 @@ class ChunkCache {
 
 /* ───────────── find widget (shared by viewer and compare) ───────────── */
 class FindWidget {
-  constructor(host, { replace = false, onChange, onStep, onReplace, onReplaceAll, onClose, onTime, onRange }) {
-    this.cb = { onChange, onStep, onReplace, onReplaceAll, onClose, onTime, onRange }; this.hasReplace = replace;
+  constructor(host, { replace = false, onChange, onStep, onReplace, onReplaceAll, onClose, onTime, onRange, onOverview }) {
+    this.cb = { onChange, onStep, onReplace, onReplaceAll, onClose, onTime, onRange, onOverview }; this.hasReplace = replace;
     this.root = el('div', 'find'); this.root.hidden = true;
     this.root.innerHTML = `
       <button class="chev" title="Show replace (Ctrl+H)" ${replace ? '' : 'hidden'}>▸</button>
@@ -1620,7 +1676,7 @@ class FindWidget {
           <button class="tg ph" title="One phrase (Alt+P): search for exactly what is typed, spaces, quotes and dashes included, without splitting it into several words">“ ”</button>
           </span>
           <span class="cnt"></span>
-          <button class="flat lgb" title="Log tools" hidden>⏱</button>
+          <button class="flat lgb" title="Log tools: levels, go to time, extract a range, overview, saved searches" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.5 3.5h11M2.5 8h7M2.5 12.5h11"/><circle cx="12.5" cy="8" r="1.4" fill="currentColor" stroke="none"/></svg>Log</button>
           <button class="flat prev" title="Previous match (Shift+Enter)">↑</button>
           <button class="flat next" title="Next match (Enter)">↓</button>
           <button class="flat x" title="Close (Esc)">✕</button>
@@ -1629,13 +1685,13 @@ class FindWidget {
         <div class="hint" hidden></div>
         <div class="r lg" hidden>
           <span class="lv"><button data-l="ERROR|FATAL|CRITICAL|SEVERE" class="lv-e">Error</button><button data-l="WARN|WARNING" class="lv-w">Warn</button><button data-l="INFO" class="lv-i">Info</button><button data-l="DEBUG" class="lv-d">Debug</button><button data-l="TRACE" class="lv-t">Trace</button></span>
-          <input type="text" class="gt" placeholder="Go to time: 10:30 or 2026-11-27 10:30:15" spellcheck="false" aria-label="Go to time" size="26">
+          <input type="text" class="gt" placeholder="Go to time: 10:30 or 2026-11-27 10:30:15" spellcheck="false" aria-label="Go to time" size="22">
           <button class="gtb" title="Go to time">Go</button>
           <input type="text" class="rf" placeholder="From" spellcheck="false" aria-label="Range start" size="9"><input type="text" class="rt" placeholder="To" spellcheck="false" aria-label="Range end" size="9">
           <button class="rgb" title="Open range in a new tab">Extract</button>
+          <button class="lgo" title="Overview: errors and warnings over time, and the messages that repeat the most">Overview</button>
           <select class="sv" title="Saved searches"><option value="">Saved searches…</option></select>
           <button class="svb" title="Save search">Save</button><button class="svd" title="Delete the chosen saved search" hidden>✕</button>
-          <span class="lgm"></span>
         </div>
         <div class="r r2" hidden>
           <input type="text" class="rep" placeholder="Replace with (regex mode: $1 groups)" spellcheck="false" aria-label="Replace">
@@ -1669,10 +1725,10 @@ class FindWidget {
   }
   /** log tools row: levels, go to time, extract range, saved searches (all on demand) */
   initLog(q) {
-    const b = q('.lgb'), row = q('.lg'), msg = q('.lgm'); if (!this.cb.onTime) return;
-    b.hidden = false;
-    const say = (t, bad) => { msg.textContent = t || ''; msg.style.color = bad ? 'var(--err, #d44)' : ''; };
-    const tryit = async f => { try { say(''); await f(); } catch (e) { say(e.message, true); } };
+    const b = q('.lgb'), row = q('.lg'); if (!this.cb.onTime) return;
+    b.hidden = false; this.root.classList.add('islog');
+    const say = (t, bad) => sbMsg(t, bad ? 'err' : '');
+    const tryit = async f => { try { if (!$('#sb-msg').classList.contains('busy')) say(''); await f(); } catch (e) { say(e.message, true); } };
     b.onclick = () => { row.hidden = !row.hidden; b.classList.toggle('on', !row.hidden); if (!row.hidden) { this.loadSaved(); tryit(() => this.cb.onTime('')).then(() => 0); } };
     const lv = [...row.querySelectorAll('.lv button')];
     lv.forEach(x => x.onclick = () => {
@@ -1684,6 +1740,8 @@ class FindWidget {
     q('.gtb').onclick = () => tryit(() => this.cb.onTime(q('.gt').value));
     q('.gt').addEventListener('keydown', e => { if (e.key === 'Enter') { e.stopPropagation(); e.preventDefault(); q('.gtb').click(); } });
     q('.rgb').onclick = () => tryit(() => this.cb.onRange(q('.rf').value, q('.rt').value));
+    const ob = q('.lgo');
+    ob.onclick = () => { if (ob.disabled) return; ob.disabled = true; sbMsg('Reading the log…', 'busy', 0); tryit(() => this.cb.onOverview()).finally(() => { ob.disabled = false; if ($('#sb-msg').classList.contains('busy')) sbMsg(''); }); };
     for (const c of ['.rf', '.rt']) q(c).addEventListener('keydown', e => { if (e.key === 'Enter') { e.stopPropagation(); e.preventDefault(); q('.rgb').click(); } });
     this.sv = q('.sv'); this.svd = q('.svd');
     this.sv.onchange = () => {
@@ -2375,7 +2433,7 @@ class DocTab {
     this.cache = new ChunkCache(c => this.fetchChunk(c), () => this.scroller.render());
     this.scroller = new VScroll(q('.vsroot'), { rowH: 20, fill: (r, i) => this.fillRow(r, i), onRender: (f, n) => this.onRender(f, n), onHScroll: d => this.hscroll(d) });
     this.scroller.root.classList.add('mono');
-    this.find = new FindWidget(this.ed, { replace: true, onChange: s => this.setSpec(s), onStep: d => this.step(d), onReplace: guard(v => this.replaceHere(v)), onReplaceAll: guard(v => this.replaceAll(v)), onTime: v => this.logTime(v), onRange: (a, b) => this.logRange(a, b), onClose: () => { this.scroller.root.focus(); if (this._back) { this._back = false; this.setMode('edit').catch(fail); } } });
+    this.find = new FindWidget(this.ed, { replace: true, onChange: s => this.setSpec(s), onStep: d => this.step(d), onReplace: guard(v => this.replaceHere(v)), onReplaceAll: guard(v => this.replaceAll(v)), onTime: v => this.logTime(v), onOverview: () => this.logOverview(), onRange: (a, b) => this.logRange(a, b), onClose: () => { this.scroller.root.focus(); if (this._back) { this._back = false; this.setMode('edit').catch(fail); } } });
     q('.b-find').onclick = guard(() => this.openFind(true));
     q('.b-fmt').onclick = guard(() => this.doFormat()); q('.b-fix').onclick = guard(() => this.doFix());
     q('.b-undo').onclick = guard(() => this.undo()); q('.b-redo').onclick = guard(() => this.redo());
@@ -2551,7 +2609,7 @@ class DocTab {
     if (this.mode === 'view') return setStatus(`${this.info.path || this.info.name}`, { md: 'Markdown preview', html: 'HTML preview', json: 'JSON tree' }[this.vkind]);
     if (this.mode === 'edit' && this.ce) return setStatus(`${this.info.path || this.info.name}`, `Ln ${fmtNum(this.ce.ln + 1)}, Col ${fmtNum(this.ce.col + 1)} · ${fmtNum(this.ce.lines.length)} lines · editing`);
     if (!$('.wrapp', this.panel).hidden) this.wrapPane();
-    setStatus(`${this.info.path || this.info.name}`, `Ln ${this.curLine >= 0 ? fmtNum(this.curLine + 1) : '–'} / ${fmtNum(this.info.lines)}`);
+    setStatus(`${this.info.path || this.info.name}`, `Ln ${this.curLine >= 0 ? fmtNum(this.curLine + 1) : '–'} / ${fmtNum(this.info.lines)}${this.bms && this.bms.size ? ` · ${fmtNum(this.bms.size)} bookmark${this.bms.size === 1 ? '' : 's'}` : ''}`);
   }
 
   // ---- rendering
@@ -2559,7 +2617,7 @@ class DocTab {
     const t = this.info.lines, w = String(t).length;
     const l = this.cache.get(i);
     // class-only changes (current line) never rewrite the DOM, so text selection survives clicks
-    const cls = 'vs-row line' + (i === this.curLine ? ' cur' : '') + (l ? '' : ' loading');
+    const cls = 'vs-row line' + (i === this.curLine ? ' cur' : '') + (this.bms && this.bms.has(i) ? ' bm' : '') + (l ? '' : ' loading');
     if (r._c !== cls) { r.className = cls; r._c = cls; }
     const isCm = i === this.curMatch, sl = this.selSpan(i, l ? l.t.length : 0);
     const sig = i + ':' + this.cache.gen + ':' + (l ? (this.cache.fresh(i) ? 2 : 1) : 0) + ':' + this.word + ':' + t + ':' + (isCm ? 1 : 0) + ':' + (sl ? sl.join('-') : '');
@@ -2586,6 +2644,9 @@ class DocTab {
     const s = this.scroller, v = s.vis();
     const mv = d => { e.preventDefault(); this.curLine = Math.max(0, Math.min(this.info.lines - 1, (this.curLine < 0 ? Math.floor(s.top) : this.curLine) + d)); s.scrollToRow(this.curLine); s.render(); this.updateStatus(); };
     switch (e.key) {
+      case 'F2':   // plain F2 still renames the tab when there is no bookmark to go to
+        if (!e.ctrlKey && !e.shiftKey && !(this.bms && this.bms.size)) return;
+        e.preventDefault(); return e.ctrlKey ? this.toggleBookmark() : this.stepBookmark(e.shiftKey ? -1 : 1);
       case 'ArrowDown': return mv(1); case 'ArrowUp': return mv(-1);
       case 'PageDown': return mv(v - 1); case 'PageUp': return mv(-(v - 1));
       case 'Home': if (e.ctrlKey) { e.preventDefault(); this.curLine = 0; s.setTop(0); s.render(); return; } this.hoff = 0; return this.applyH();
@@ -2593,6 +2654,18 @@ class DocTab {
       case 'ArrowRight': e.preventDefault(); return this.hscroll(this.charW() * 6);
       case 'ArrowLeft': e.preventDefault(); return this.hscroll(-this.charW() * 6);
     }
+  }
+  /** bookmarks (viewer): Ctrl+F2 marks or unmarks the current line, F2 / Shift+F2 go to the next / previous one */
+  toggleBookmark() {
+    if (this.curLine < 0) return toast('Click a line first, then press Ctrl+F2.', 'info');
+    this.bms = this.bms || new Set(); const l = this.curLine, had = this.bms.delete(l); if (!had) this.bms.add(l);
+    this.scroller.render(); toast(had ? `Bookmark removed from line ${fmtNum(l + 1)}` : `Line ${fmtNum(l + 1)} bookmarked (${fmtNum(this.bms.size)}) · F2 next, Shift+F2 previous`, 'info');
+  }
+  stepBookmark(d) {
+    const all = this.bms ? [...this.bms].sort((a, b) => a - b) : []; if (!all.length) return toast('No bookmarks yet. Ctrl+F2 marks the current line.', 'info');
+    const c = this.curLine < 0 ? Math.floor(this.scroller.top) - (d > 0 ? 1 : -1) : this.curLine;
+    const next = d > 0 ? (all.find(x => x > c) ?? all[0]) : ([...all].reverse().find(x => x < c) ?? all[all.length - 1]);
+    this.jump(next); const k = all.indexOf(next) + 1; toast(`Bookmark ${k} of ${all.length} · line ${fmtNum(next + 1)}`, 'info');
   }
   rowClick(e) {
     this.clearAll();
@@ -2676,6 +2749,15 @@ class DocTab {
     out[out.length - 1] = out[out.length - 1].slice(0, f.c); out[0] = out[0].slice(a.c);
     return out.join('\n');
   }
+  /** Ctrl+Alt+C: copy the JSON path ($.items[3].name) of the current line */
+  async copyJsonPath() {
+    if (this.mode === 'edit' && this.ce) await this.commitEdit(false);
+    const line = this.mode === 'edit' && this.ce ? this.ce.ln : this.curLine;
+    if (line == null || line < 0) return toast('Click a line first.', 'info');
+    let r; try { r = await api('json/path', { id: this.info.id, line }); } catch (e) { return toast(e.message, 'info'); }
+    try { await navigator.clipboard.writeText(r.path); } catch (e) { /* ignore */ }
+    toast(`Copied ${r.path}`, 'ok', 2600);
+  }
   async copySel() { const t = this._cselText != null ? this._cselText : await this.selText(); try { await navigator.clipboard.writeText(t); } catch (e) { /* ignore */ } toast(`Copied ${fmtNum(t.split('\n').length)} lines`, 'ok', 2000); }
   /** a plain click (nothing selected afterwards) removes the word highlight; doing it on mouse-down would redraw every row in the middle of a new drag-selection */
   plainClick() { if (this.word && getSelection().isCollapsed) { this.word = ''; this.scroller.render(); } }
@@ -2706,8 +2788,42 @@ class DocTab {
   }
   async logTime(at) {
     const r = await api('log/time', { id: this.info.id, at });
-    const m = $('.lgm', this.find.root); if (!at.trim()) { m.textContent = `Log covers ${r.span[0]} → ${r.span[1]}`; const f = $('.rf', this.find.root); if (!f.placeholder.includes(' ')) { f.placeholder = 'From'; } return; }
-    this.jump(r.line); m.textContent = (r.outside ? 'Outside the log, nearest line: ' : 'Line ' + fmtNum(r.line + 1) + ' · ') + (r.found || '');
+    if (!at.trim()) { sbMsg(`Log covers ${r.span[0]} → ${r.span[1]}`, '', 0); const f = $('.rf', this.find.root); if (!f.placeholder.includes(' ')) { f.placeholder = 'From'; } return; }
+    this.jump(r.line); sbMsg((r.outside ? 'Outside the log, nearest line: ' : 'Line ' + fmtNum(r.line + 1) + ' · ') + (r.found || ''));
+  }
+  /** errors / warnings over time (click a bar to go there) and the messages that repeat the most */
+  async logOverview() {
+    const t = this; if (t._ovBusy) return;
+    let r; t._ovBusy = true;
+    try {
+      if (t._ov && t._ov.info === t.info) r = t._ov.r;                    // same text as last time: no need to read the file again
+      else { r = await api('log/overview', { id: t.info.id, buckets: 60 }); t._ov = { info: t.info, r }; }
+    } finally { t._ovBusy = false; }
+    if (document.querySelector('#modals .lo-sum')) return;                // already showing
+    const T = r.totals, tot = r.lines, peak = Math.max(1, ...r.buckets.map(b => b.o + b.e + b.w + b.i + b.d));
+    const bars = r.buckets.map((b, k) => {
+      const n = b.o + b.e + b.w + b.i + b.d, h = n ? Math.max(3, Math.round(100 * n / peak)) : 0, seg = (c, v) => v ? `<i class="${c}" style="flex:${v}"></i>` : '';
+      return `<button class="lo-b${n ? '' : ' empty'}" data-l="${b.line}" title="${esc(b.t)} · ${fmtNum(n)} line${n === 1 ? '' : 's'}${b.e ? ' · ' + fmtNum(b.e) + ' error' + (b.e === 1 ? '' : 's') : ''}${b.w ? ' · ' + fmtNum(b.w) + ' warning' + (b.w === 1 ? '' : 's') : ''}" aria-label="${esc(b.t)}"><span class="col" style="height:${h}%">${seg('e', b.e)}${seg('w', b.w)}${seg('i', b.i)}${seg('d', b.d)}${seg('o', b.o)}</span></button>`;
+    }).join('');
+    const row = x => `<div class="lo-row"><span class="cnt">${fmtNum(x.count)}×</span><span class="lv lv${x.lvl}">${['', 'ERROR', 'WARN', 'INFO', 'DEBUG'][x.lvl] || '·'}</span><code title="${esc(x.text)}">${esc(x.text)}</code><button class="flat" data-l="${x.first}" title="Go to the first one">line ${fmtNum(x.first + 1)}</button>${x.last !== x.first ? `<button class="flat" data-l="${x.last}" title="Go to the last one">… ${fmtNum(x.last + 1)}</button>` : ''}</div>`;
+    const leg = (c, n, w) => `<span class="lo-leg"><i class="${c}"></i>${fmtNum(n)} ${w}</span>`;
+    const span = r.timed ? `${esc(r.span[0])} → ${esc(r.span[1])}` : 'no timestamps found: bars show positions in the file';
+    modal('Log overview', `<div class="lo-sum">${fmtNum(r.lines)} lines · ${span}</div>
+      <div class="lo-legs">${leg('e', T.e, 'errors')}${leg('w', T.w, 'warnings')}${leg('i', T.i, 'info')}${leg('d', T.d, 'debug / trace')}${leg('o', T.o, 'no level')}${T.cont ? `<span class="lo-leg dim">${fmtNum(T.cont)} continuation lines (stack traces …) not counted</span>` : ''}</div>
+      <div class="lo-chart" role="group" aria-label="Lines over time">${bars}</div>
+      <div class="lo-axis"><span>${esc(r.buckets[0].t)}</span><span>${esc(r.buckets[r.buckets.length - 1].t)}</span></div>
+      <div class="lo-tabs"><button class="on" data-k="top_err">Errors and warnings that repeat</button><button data-k="top">All repeated messages</button></div>
+      <div class="lo-list"></div>
+      <div class="lo-note">Numbers, ids and hex strings are ignored when messages are grouped. ${r.capped ? 'There are very many different messages, so some rare ones were not grouped.' : ''}</div>`, [{ label: 'Close', value: null }]);
+    const m = lastModal(); m.classList.add('wide'); const list = $('.lo-list', m);
+    const go = l => { $('.foot button', m).click(); t.jump(+l); };
+    const show = k => {
+      $$('.lo-tabs button', m).forEach(b => b.classList.toggle('on', b.dataset.k === k));
+      const rows = r[k]; list.innerHTML = rows.length ? rows.map(row).join('') : '<div class="dc-none">' + (k === 'top_err' ? 'No errors or warnings found.' : 'Nothing to show.') + '</div>';
+      list.querySelectorAll('button[data-l]').forEach(b => b.onclick = () => go(b.dataset.l));
+    };
+    $$('.lo-tabs button', m).forEach(b => b.onclick = () => show(b.dataset.k)); show(r.top_err.length ? 'top_err' : 'top');
+    $$('.lo-b', m).forEach(b => b.onclick = () => go(b.dataset.l));
   }
   async logRange(a, b) {
     if (!a.trim() || !b.trim()) throw new Error('Enter both From and To, e.g. 10:30 and 10:45.');
@@ -2878,10 +2994,11 @@ class DocTab {
   shortcut(e) {
     const k = e.key.toLowerCase(), c = e.ctrlKey || e.metaKey;
     const inText0 = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
-    if (e.key === 'F2' && !c && !e.altKey && !e.shiftKey) { Tabs.startRename(this); return true; }
+    if (e.key === 'F2' && !c && !e.altKey && !e.shiftKey && !e.defaultPrevented) { Tabs.startRename(this); return true; }
     if (c && e.shiftKey && k === 's') { guard(() => this.saveAs())(); return true; }
     if (c && e.shiftKey && k === 'f') { if (!$('.b-fmt', this.panel).disabled) guard(() => this.doFormat())(); return true; }
     if (c && e.shiftKey && k === 'c' && this.mode !== 'table') { guard(() => this.copyText())(); return true; }
+    if (c && e.altKey && !e.shiftKey && k === 'c' && this.mode !== 'table') { guard(() => this.copyJsonPath())(); return true; }
     if (e.altKey && !c && k === 'v' && this.vkind) { guard(() => this.setMode(this.mode === 'view' ? 'text' : 'view'))(); return true; }
     if (e.altKey && !c && k === 'z') { this.toggleWrap(); return true; }
     if (e.altKey && !c && k === 't' && !$('.b-tbl', this.panel).hidden) { guard(() => this.setMode(this.mode === 'table' ? 'text' : 'table'))(); return true; }
@@ -3935,6 +4052,59 @@ const actions = {
     q.value = prefs.get('jqLast', ''); q.focus(); q.select();
     q.addEventListener('change', () => prefs.set('jqLast', q.value));
   },
+  async schema() {
+    if (!Features.on('schema')) return;
+    const t = Tabs.active; if (!t || t.kind !== 'doc') return toast('Open a JSON file first.', 'info');
+    await t.ready();
+    const others = Tabs.list.filter(x => x.kind === 'doc' && x !== t);
+    modal('Check against a JSON schema', `<p class="sc-p">Checks <b>${esc(t.info.name || 'this file')}</b> against a JSON Schema (drafts 4, 7 and 2020-12). A JSON Lines file is checked line by line.</p>
+      <div class="sc-src"><label>Schema from</label><select id="sc-sel"><option value="">(choose)</option>${others.map(x => `<option value="t${x.info.id}">Open tab: ${esc(x.info.name || 'untitled')}</option>`).join('')}<option value="file">A file on disk…</option><option value="paste">Paste it here</option></select>
+        <button id="sc-pick" hidden>Choose file…</button><span id="sc-file" class="dim"></span></div>
+      <textarea id="sc-text" hidden spellcheck="false" placeholder='{"type": "object", "required": ["id"]}' style="width:100%;height:120px;font-family:var(--mono);margin-top:6px"></textarea>
+      <div style="margin-top:8px"><button class="primary" id="sc-run">Check</button></div><div id="sc-out"></div>`, [{ label: 'Close', value: null }]);
+    const m = lastModal(); m.classList.add('wide'); const sel = $('#sc-sel', m), txt = $('#sc-text', m), pick = $('#sc-pick', m), fl = $('#sc-file', m), out = $('#sc-out', m);
+    let path = prefs.get('schemaPath', '');
+    const sync = () => { txt.hidden = sel.value !== 'paste'; pick.hidden = sel.value !== 'file'; fl.textContent = sel.value === 'file' && path ? path : ''; };
+    const last = prefs.get('schemaSrc', ''); sel.value = [...sel.options].some(o => o.value === last) ? last : (others.length ? sel.options[1].value : ''); sync(); sel.onchange = () => { sync(); prefs.set('schemaSrc', sel.value); };
+    pick.onclick = guard(async () => { const f = await pickFile(null, 'Choose the schema file', true); if (f) { path = f; prefs.set('schemaPath', f); sync(); } });
+    $('#sc-run', m).onclick = guard(async () => {
+      const body = { id: t.info.id }; const v = sel.value;
+      if (!v) { out.innerHTML = '<div class="rd-res">Choose where the schema comes from.</div>'; return; }
+      if (v[0] === 't') body.schema_id = +v.slice(1); else if (v === 'file') { if (!path) { out.innerHTML = '<div class="rd-res">Choose the schema file first.</div>'; return; } body.schema_path = path; } else { body.schema = txt.value; }
+      if (t.mode === 'edit' && t.ce) await t.commitEdit(false);
+      out.innerHTML = '<div class="dc-none">Checking…</div>';
+      let r; try { r = await api('json/validate', body); } catch (e) { out.innerHTML = `<div class="rd-res">${esc(e.message)}</div>`; return; }
+      const notes = (r.notes || []).map(n => `<div class="sc-note">${esc(n)}</div>`).join('');
+      if (r.valid) { out.innerHTML = `<div class="sc-ok">✓ Valid${r.mode === 'lines' ? ` (${fmtNum(r.checked)} lines checked)` : ''}</div>${notes}`; return; }
+      const rows = r.errors.map(e => `<div class="sc-row"><button class="flat ln" ${e.line ? `data-l="${e.line}"` : 'disabled'}>${e.line ? 'line ' + fmtNum(e.line) : '–'}</button><code>${esc(e.path)}</code><span>${esc(e.msg)}</span></div>`).join('');
+      out.innerHTML = `<div class="sc-bad">${r.capped ? 'At least ' : ''}${fmtNum(r.errors.length)} problem${r.errors.length === 1 ? '' : 's'}${r.capped ? ' (the first 200 are shown)' : ''}</div><div class="sc-list">${rows}</div>${notes}`;
+      out.querySelectorAll('button[data-l]').forEach(b => b.onclick = () => { $('.foot button', m).click(); t.jump(+b.dataset.l - 1); });
+    });
+  },
+  async convert() {
+    if (!Features.on('convert')) return;
+    const t = Tabs.active; if (!t || t.kind !== 'doc') return toast('Open a file first.', 'info');
+    await t.ready();
+    const nm = (t.info.name || '').toLowerCase(), isCsv = /\.(csv|tsv|tab)$/.test(nm), isJl = /\.(jsonl|ndjson)$/.test(nm);
+    const opts = [['json-csv', 'JSON list → CSV table', !isCsv && !isJl], ['json-jsonl', 'JSON list → JSON Lines (one value per line)', false], ['csv-json', 'CSV table → JSON list of records', isCsv], ['jsonl-json', 'JSON Lines → one JSON list', isJl]];
+    modal('Convert', `<p class="sc-p">Makes a converted copy of <b>${esc(t.info.name || 'this file')}</b> in a new tab. The original is not changed.</p>
+      ${opts.map(([k, l, on]) => `<label class="cv-o"><input type="radio" name="cv" value="${k}" ${on ? 'checked' : ''}> ${l}</label>`).join('')}
+      <div class="cv-x"><label>Separator <select id="cv-d"><option value="">Automatic</option><option value=",">Comma ,</option><option value=";">Semicolon ;</option><option value="tab">Tab</option><option value="|">Bar |</option></select></label>
+      <label id="cv-i"><input type="checkbox" checked> Turn numbers, true / false and empty cells into JSON values</label></div>
+      <div id="cv-out"></div>`, [{ label: 'Cancel', value: null }, { label: 'Convert', primary: true, value: () => 'go' }]);
+    const m = lastModal(); const radios = $$('input[name=cv]', m);
+    const sync = () => { const k = (radios.find(r => r.checked) || {}).value || ''; $('#cv-d', m).parentNode.style.display = /csv/.test(k) ? '' : 'none'; $('#cv-i', m).style.display = k === 'csv-json' ? '' : 'none'; };
+    radios.forEach(r => r.onchange = sync); sync();
+    const go = $$('.foot button', m).find(b => b.classList.contains('primary')); const cancel = $$('.foot button', m)[0];
+    go.onclick = guard(async () => {
+      const k = (radios.find(r => r.checked) || {}).value; if (!k) return;
+      if (t.mode === 'edit' && t.ce) await t.commitEdit(false);
+      go.disabled = true; let r;
+      try { r = await api('json/convert', { id: t.info.id, kind: k, delim: $('#cv-d', m).value || undefined, infer: $('#cv-i input', m).checked }); }
+      catch (e) { $('#cv-out', m).innerHTML = `<div class="rd-res">${esc(e.message)}</div>`; go.disabled = false; return; }
+      Tabs.add(new DocTab(r.info, false)); toast(`Converted: opened ${r.info.name} in a new tab`, 'ok'); cancel.click();
+    });
+  },
   async open() { const p = await pickFile(null, 'Open file', true); if (p) await this.openPath(p, pickFile.openAs); },
   async openPath(path, how) {
     const ex = Tabs.list.find(t => t.kind === 'doc' && t.info.path === path); if (ex) { Tabs.activate(ex); return; }
@@ -4055,6 +4225,8 @@ $('#btn-clock').onclick = () => actions.clock();
 $('#btn-decode').onclick = () => actions.decode();
 $('#btn-redact').onclick = () => actions.redact();
 $('#btn-query').onclick = () => actions.query();
+$('#btn-schema').onclick = () => actions.schema();
+$('#btn-convert').onclick = () => actions.convert();
 $('#btn-folders').onclick = () => actions.folders();
 $('#btn-paste').onclick = () => actions.paste();
 $('#btn-notes').onclick = () => actions.notes();
