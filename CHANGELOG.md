@@ -46,6 +46,14 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Log overview** (Overview button in the log tools row, under Find): errors, warnings and other lines over time as a bar chart (click a bar to go there), and the messages that repeat the most (numbers and ids are ignored when grouping), with the first and last line of each.
+- **Bookmarks** in the viewer: Ctrl+F2 marks or unmarks the current line, F2 and Shift+F2 go to the next and previous one (plain F2 still renames the tab when there are no bookmarks). Marked lines are drawn with an amber edge; the status bar shows the count.
+- **JSON schema** (Tools menu): checks the open JSON file against a schema taken from another open tab, a file, or pasted text (drafts 4, 7 and 2020-12 keywords, local $ref). Every problem shows its path and line; click to go there. A JSON Lines file is checked line by line.
+- **Convert** (Tools menu): JSON list to CSV, CSV to JSON records (separator detected, numbers optional), JSON list to JSON Lines and back. The result opens in a new tab; the original is unchanged.
+- **Copy JSON path** (Ctrl+Alt+C): copies the path of the current line, for example `$.items[3].name`.
+- Lite mode has two new switches, JSON schema and Convert.
+
 ## [0.2.15] - 2026-12-02
 
 ### Added

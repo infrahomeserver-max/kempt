@@ -1,4 +1,5 @@
 mod calendar;
+mod convert;
 mod diff;
 mod diffcmd;
 mod diffview;
@@ -11,9 +12,11 @@ mod jsonfix;
 mod plat;
 mod jq;
 mod jsonfmt;
+mod logstat;
 mod logtime;
 mod redact;
 mod render;
+mod schema;
 mod search;
 mod service;
 mod server;

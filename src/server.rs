@@ -1019,6 +1019,176 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
             app.docs.lock().unwrap().insert(doc.id, doc.clone());
             Ok(json!({"info": info_json(&doc.info()), "path": "", "lines": e0 - s0}))
         }
+        // ---- JSON schema validation, path of a line, conversions
+        "json/validate" => {
+            let d = app.doc(p)?;
+            let schema_text: Vec<u8> = if let Some(sid) = p.get("schema_id").and_then(|v| v.as_u64()) {
+                let sd = app.doc(&json!({"id": sid}))?;
+                let c = sd.current();
+                if c.size() > 16 << 20 {
+                    return bad("The schema file is larger than 16 MB.");
+                }
+                c.bytes().to_vec()
+            } else if let Some(t) = gs(p, "schema").filter(|t| !t.trim().is_empty()) {
+                t.as_bytes().to_vec()
+            } else if let Some(path) = gs(p, "schema_path") {
+                let meta = std::fs::metadata(path).map_err(|e| ApiError { status: 400, msg: format!("Cannot read the schema file: {e}") })?;
+                if meta.len() > 16 << 20 {
+                    return bad("The schema file is larger than 16 MB.");
+                }
+                std::fs::read(path).map_err(|e| ApiError { status: 400, msg: format!("Cannot read the schema file: {e}") })?
+            } else {
+                return bad("Choose a schema: an open JSON tab, a file, or paste it.");
+            };
+            let st = schema_text.strip_prefix(&[0xEF, 0xBB, 0xBF][..]).unwrap_or(&schema_text);
+            let schema: Value = serde_json::from_slice(st).map_err(|e| ApiError { status: 400, msg: format!("The schema is not valid JSON: {e}") })?;
+            if !schema.is_object() && !schema.is_boolean() {
+                return bad("A schema must be a JSON object.");
+            }
+            let c = d.current();
+            let bytes = c.bytes();
+            let bytes = bytes.strip_prefix(&[0xEF, 0xBB, 0xBF][..]).unwrap_or(bytes);
+            let v = crate::schema::Validator::new(&schema);
+            let show_path = |ptr: &str| -> String {
+                let mut s = String::from("$");
+                for seg in ptr.split('/').skip(1) {
+                    let seg = seg.replace("~1", "/").replace("~0", "~");
+                    if !seg.is_empty() && seg.chars().all(|c| c.is_ascii_digit()) {
+                        s.push_str(&format!("[{seg}]"));
+                    } else if !seg.is_empty() && seg.chars().all(|c| c.is_alphanumeric() || c == '_') {
+                        s.push('.');
+                        s.push_str(&seg);
+                    } else {
+                        s.push_str(&format!("[\"{}\"]", seg.replace('"', "\\\"")));
+                    }
+                }
+                s
+            };
+            let mut errors: Vec<Value> = Vec::new();
+            let mode;
+            let mut total_lines_checked = 0usize;
+            const WHOLE_MAX: usize = 48 << 20;
+            match if bytes.len() <= WHOLE_MAX { Some(serde_json::from_slice::<Value>(bytes)) } else { None } {
+                Some(Ok(data)) => {
+                    mode = "document";
+                    let probs = v.validate(&data);
+                    let want: std::collections::HashSet<String> = probs.iter().map(|x| x.at.clone()).collect();
+                    let lines = if want.is_empty() { Default::default() } else { crate::schema::lines_of(bytes, &want) };
+                    for x in &probs {
+                        errors.push(json!({"path": show_path(&x.at), "line": lines.get(&x.at).map(|l| l + 1), "msg": x.msg}));
+                    }
+                }
+                other => {
+                    mode = "lines";
+                    let n = c.count();
+                    let mut bad_lines = 0usize;
+                    for i in 0..n {
+                        let l = c.line(i).trim_ascii();
+                        if l.is_empty() {
+                            continue;
+                        }
+                        total_lines_checked += 1;
+                        match serde_json::from_slice::<Value>(l) {
+                            Ok(data) => {
+                                for x in v.validate(&data) {
+                                    if errors.len() < crate::schema::MAX_PROBLEMS {
+                                        errors.push(json!({"path": show_path(&x.at), "line": i + 1, "msg": x.msg}));
+                                    }
+                                }
+                            }
+                            Err(e) => {
+                                bad_lines += 1;
+                                if bad_lines == 1 && total_lines_checked == 1 && n > 1 && matches!(other, Some(Err(_))) && errors.is_empty() {
+                                    // not JSON at all, and not JSON Lines either: report the first parse error of the whole file
+                                    if let Some(Err(we)) = &other {
+                                        return bad(format!("This file is not valid JSON: {we}"));
+                                    }
+                                }
+                                if errors.len() < crate::schema::MAX_PROBLEMS {
+                                    errors.push(json!({"path": "$", "line": i + 1, "msg": format!("this line is not valid JSON ({e})")}));
+                                }
+                            }
+                        }
+                        if errors.len() >= crate::schema::MAX_PROBLEMS {
+                            break;
+                        }
+                    }
+                    if total_lines_checked == 0 {
+                        return bad("The file is empty.");
+                    }
+                }
+            }
+            let notes = v.notes.borrow().clone();
+            Ok(json!({"valid": errors.is_empty(), "mode": mode, "errors": errors, "capped": errors.len() >= crate::schema::MAX_PROBLEMS, "notes": notes, "checked": total_lines_checked}))
+        }
+        // the JSON path of a line (0-based `line`) of a JSON document, for "copy path"
+        "json/path" => {
+            let d = app.doc(p)?;
+            let c = d.current();
+            if c.size() > 48 << 20 {
+                return bad("This file is larger than 48 MB; the path is not available.");
+            }
+            let bytes = c.bytes();
+            let bytes = bytes.strip_prefix(&[0xEF, 0xBB, 0xBF][..]).unwrap_or(bytes);
+            let line = gu(p, "line")? as usize;
+            match crate::schema::path_at_line(bytes, line) {
+                Some((path, pointer)) => Ok(json!({"path": path, "pointer": pointer})),
+                None => bad("This line is not part of a JSON value (or the file is not valid JSON)."),
+            }
+        }
+        "json/convert" => {
+            let d = app.doc(p)?;
+            let c = d.current();
+            if c.size() > 200 << 20 {
+                return bad("This file is larger than 200 MB; converting it needs too much memory. Extract the part you need first.");
+            }
+            let bytes = c.bytes();
+            let bytes = bytes.strip_prefix(&[0xEF, 0xBB, 0xBF][..]).unwrap_or(bytes);
+            let text = String::from_utf8_lossy(bytes);
+            let kind = gs(p, "kind").unwrap_or("");
+            let parse_json = || serde_json::from_str::<Value>(&text).map_err(|e| ApiError { status: 400, msg: format!("This file is not valid JSON: {e}") });
+            let delim = gs(p, "delim").and_then(|x| match x { "tab" => Some('\t'), x => x.chars().next() });
+            let (out, ext) = match kind {
+                "json-csv" => (crate::convert::json_to_csv(&parse_json()?, delim.unwrap_or(',')).map_err(|m| ApiError { status: 400, msg: m })?, "csv"),
+                "csv-json" => {
+                    let v = crate::convert::csv_to_json(&text, delim, gb(p, "infer").unwrap_or(true)).map_err(|m| ApiError { status: 400, msg: m })?;
+                    (serde_json::to_string_pretty(&v).unwrap_or_default() + "\n", "json")
+                }
+                "json-jsonl" => (crate::convert::json_to_jsonl(&parse_json()?).map_err(|m| ApiError { status: 400, msg: m })?, "jsonl"),
+                "jsonl-json" => {
+                    let v = crate::convert::jsonl_to_json(&text).map_err(|m| ApiError { status: 400, msg: m })?;
+                    (serde_json::to_string_pretty(&v).unwrap_or_default() + "\n", "json")
+                }
+                _ => return bad("Unknown conversion."),
+            };
+            let base = d.info().name.rsplit_once('.').map_or(d.info().name.clone(), |x| x.0.to_string());
+            let doc = Arc::new(Doc::untitled(app.id(), &format!("{base}.{ext}"), out.as_bytes())?);
+            app.docs.lock().unwrap().insert(doc.id, doc.clone());
+            Ok(json!({"info": info_json(&doc.info()), "path": ""}))
+        }
+        // errors / warnings over time, and the messages that repeat the most
+        "log/overview" => {
+            let d = app.doc(p)?;
+            let c = d.current();
+            let o = crate::logstat::overview(c.count(), |i| c.line(i), gu(p, "buckets").unwrap_or(60) as usize);
+            let top = |v: &[crate::logstat::Top]| -> Vec<Value> {
+                v.iter().map(|t| json!({"text": String::from_utf8_lossy(t.sample.as_bytes()), "count": t.count, "first": t.first, "last": t.last, "lvl": t.level})).collect()
+            };
+            let at = |s: i64| crate::logtime::show(crate::logstat::key_of_secs(s));
+            let buckets: Vec<Value> = o.buckets.iter().map(|b| {
+                json!({"line": b.line, "t": if o.timed { at(b.at) } else { format!("line {}", b.at + 1) }, "o": b.c[0], "e": b.c[1], "w": b.c[2], "i": b.c[3], "d": b.c[4]})
+            }).collect();
+            Ok(json!({
+                "timed": o.timed,
+                "span": o.span.map(|(a, b)| json!([crate::logtime::show(a), crate::logtime::show(b)])),
+                "buckets": buckets,
+                "totals": {"o": o.totals[0], "e": o.totals[1], "w": o.totals[2], "i": o.totals[3], "d": o.totals[4], "cont": o.untimed},
+                "lines": c.count(),
+                "top": top(&o.top),
+                "top_err": top(&o.top_err),
+                "capped": o.capped,
+            }))
+        }
         // run a query (see jq.rs) on the document: a whole JSON file (up to 48 MB), or a JSON Lines file of any size, line by line
         "json/query" => {
             let d = app.doc(p)?;

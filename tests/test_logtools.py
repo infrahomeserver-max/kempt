@@ -31,7 +31,7 @@ with sync_playwright() as pw:
     pg.evaluate("() => Tabs.active.openFind(false)"); pg.wait_for_timeout(300)
     check("log button is there", pg.locator(".find .lgb:visible").count() >= 1)
     pg.locator(".find .lgb:visible").first.click(); pg.wait_for_timeout(600)
-    msg = pg.locator(".find .lgm:visible").first.inner_text()
+    msg = pg.locator("#sb-msg").first.inner_text()
     check("shows the span of the log", "2026-11-27 10:00:00" in msg and "→" in msg, msg)
     # level chip
     pg.locator(".find .lv button:visible").nth(0).click()
@@ -42,11 +42,11 @@ with sync_playwright() as pw:
     check("chips off clears the search", pg.locator(".find .q:visible").first.input_value() == "")
     # go to time
     gt = pg.locator(".find .gt:visible").first; gt.fill("10:30"); gt.press("Enter"); pg.wait_for_timeout(500)
-    msg = pg.locator(".find .lgm:visible").first.inner_text()
+    msg = pg.locator("#sb-msg").first.inner_text()
     check("go to time lands on 10:30", "10:30:00" in msg and "Line" in msg, msg)
     check("status bar moved", pg.evaluate("() => Tabs.active.curLine") > 40, pg.evaluate("() => Tabs.active.curLine"))
     gt.fill("nonsense"); gt.press("Enter"); pg.wait_for_timeout(400)
-    check("bad time says so", "Could not read" in pg.locator(".find .lgm:visible").first.inner_text())
+    check("bad time says so", "Could not read" in pg.locator("#sb-msg").first.inner_text())
     # extract
     pg.locator(".find .rf:visible").first.fill("10:10"); pg.locator(".find .rt:visible").first.fill("10:19"); pg.locator(".find .rgb:visible").first.click()
     check("range opens a new tab", poll(lambda: pg.evaluate("() => Tabs.list.some(t => /10\\.10-10\\.19/.test((t.info && t.info.name) || ''))")))
@@ -70,7 +70,7 @@ with sync_playwright() as pw:
     lb = pg.locator(".find .lgb:visible").first
     if not pg.locator(".find .lg:visible").count(): lb.click()
     pg.wait_for_timeout(500)
-    check("plain text explains there are no timestamps", "No timestamps" in pg.locator(".find .lgm:visible").first.inner_text())
+    check("plain text explains there are no timestamps", "No timestamps" in pg.locator("#sb-msg").first.inner_text())
     check("no page errors", not errs, errs)
     br.close(); g.stop()
 print(f"{PASS} passed, {FAIL} failed"); sys.exit(1 if FAIL else 0)
