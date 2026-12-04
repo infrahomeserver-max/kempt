@@ -1,0 +1,961 @@
+//! Everything that lets Kempt keep working with no browser open: the single-instance file, desktop notifications and
+//! sound for reminders, start-at-login, the own-window launcher and (on Linux) the tray icon.
+//! All of it is best effort: if a helper program is missing, Kempt carries on without it.
+
+use crate::plat;
+use anyhow::{Result, bail};
+use std::io::{Read, Write};
+use std::net::{SocketAddr, TcpStream};
+use std::path::PathBuf;
+use std::process::{Command, Stdio};
+use std::time::Duration;
+
+// ---------------------------------------------------------------- one running copy
+
+pub struct Instance {
+    pub port: u16,
+    pub token: String,
+}
+
+fn instance_path() -> PathBuf {
+    plat::config_dir().join("instance.json")
+}
+
+pub fn write_instance(port: u16, token: &str) {
+    let p = instance_path();
+    let _ = std::fs::create_dir_all(p.parent().unwrap());
+    let _ = std::fs::write(&p, serde_json::json!({"port": port, "token": token, "pid": std::process::id()}).to_string());
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o600));
+    }
+}
+
+/// One line per `kempt gui <file>` launch (what happened and why) in `launch.log`, newest last, at most 80 lines.
+/// Meant for tracking down "I double-clicked and nothing opened"; contains file names only.
+pub fn log_launch(msg: &str) {
+    use std::io::Write;
+    let p = plat::config_dir().join("launch.log");
+    // launches can arrive in the same instant, so lines are appended (not rewritten); the file is cut down only when it grows past ~20 KB
+    if std::fs::metadata(&p).is_ok_and(|m| m.len() > 20_000) {
+        let old = std::fs::read_to_string(&p).unwrap_or_default();
+        let lines: Vec<&str> = old.lines().collect();
+        let keep = lines[lines.len().saturating_sub(80)..].join("\n");
+        let _ = std::fs::write(&p, keep + "\n");
+    }
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
+    let mut oo = std::fs::OpenOptions::new();
+    oo.create(true).append(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        oo.mode(0o600);   // file names of what you opened: for you only
+    }
+    if let Ok(mut f) = oo.open(&p) {
+        let _ = f.write_all(format!("{now} pid={} {msg}\n", std::process::id()).as_bytes());
+    }
+}
+
+fn address_path() -> PathBuf {
+    plat::config_dir().join("address.json")
+}
+
+/// The port and access token of the last run, kept so the same address works again after a restart (old links in the browser history and
+/// bookmarks keep working). A separate private file: it is not part of the settings, so a settings backup never contains the token.
+pub fn read_address() -> Option<(u16, String)> {
+    let v: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(address_path()).ok()?).ok()?;
+    let port = u16::try_from(v["port"].as_u64()?).ok().filter(|p| *p >= 1024)?;
+    let tok = v["token"].as_str()?.to_string();
+    (tok.len() == 32 && tok.bytes().all(|b| b.is_ascii_hexdigit())).then_some((port, tok))
+}
+
+pub fn write_address(port: u16, token: &str) {
+    let p = address_path();
+    let _ = std::fs::create_dir_all(p.parent().unwrap());
+    let _ = std::fs::write(&p, serde_json::json!({"port": port, "token": token}).to_string());
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o600));
+    }
+}
+
+pub fn forget_address() {
+    let _ = std::fs::remove_file(address_path());
+}
+
+pub fn clear_instance() {
+    let _ = std::fs::remove_file(instance_path());
+}
+
+fn alive(port: u16) -> bool {
+    let addr = SocketAddr::from(([127, 0, 0, 1], port));
+    let Ok(mut s) = TcpStream::connect_timeout(&addr, Duration::from_millis(400)) else { return false };
+    let _ = s.set_read_timeout(Some(Duration::from_millis(800)));
+    let _ = s.set_write_timeout(Some(Duration::from_millis(800)));
+    if write!(s, "GET /ping HTTP/1.0\r\nHost: 127.0.0.1:{port}\r\n\r\n").is_err() {
+        return false;
+    }
+    let mut out = String::new();
+    let _ = s.read_to_string(&mut out);
+    out.ends_with("kempt")
+}
+
+/// The Kempt that is already running for this user, if any.
+pub fn running_instance() -> Option<Instance> {
+    let v: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(instance_path()).ok()?).ok()?;
+    let port = v["port"].as_u64()? as u16;
+    let token = v["token"].as_str()?.to_string();
+    if alive(port) { Some(Instance { port, token }) } else { None }
+}
+
+/// Ask the running copy to stop (`kempt stop`).
+pub fn stop_running() -> Result<bool> {
+    let Some(i) = running_instance() else { return Ok(false) };
+    let mut s = TcpStream::connect_timeout(&SocketAddr::from(([127, 0, 0, 1], i.port)), Duration::from_secs(1))?;
+    let body = "{}";
+    write!(s, "POST /api/service/quit HTTP/1.0\r\nHost: 127.0.0.1:{}\r\nX-Token: {}\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n{}", i.port, i.token, body.len(), body)?;
+    let mut out = String::new();
+    let _ = s.read_to_string(&mut out);
+    Ok(true)
+}
+
+/// Give files (or a tool name) to the Kempt window that is already open, so they appear there as new tabs.
+/// False when there is no open window (nobody is looking) or anything fails: the caller then opens a new browser tab as before.
+/// Give files to the Kempt window that is already open. Err says why that was not possible.
+pub fn hand_over(i: &Instance, files: &[String], as_tabs: bool, view: Option<&str>, any: bool) -> Result<(), &'static str> {
+    let Ok(mut s) = TcpStream::connect_timeout(&SocketAddr::from(([127, 0, 0, 1], i.port)), Duration::from_secs(1)) else { return Err("could not reach the running Kempt") };
+    let _ = s.set_read_timeout(Some(Duration::from_secs(60)));
+    let body = serde_json::json!({"files": files, "tabs": as_tabs, "view": view, "any": any}).to_string();
+    if write!(s, "POST /api/gui/open HTTP/1.0\r\nHost: 127.0.0.1:{}\r\nX-Token: {}\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n{}", i.port, i.token, body.len(), body).is_err() {
+        return Err("could not reach the running Kempt");
+    }
+    let mut out = String::new();
+    let _ = s.read_to_string(&mut out);
+    if out.starts_with("HTTP/1.0 404") || out.starts_with("HTTP/1.1 404") {
+        return Err("the running Kempt is an older version (quit it with: pkill -x kempt)");
+    }
+    match out.split("\r\n\r\n").nth(1).and_then(|b| serde_json::from_str::<serde_json::Value>(b).ok()) {
+        Some(v) if v["delivered"] == true => Ok(()),
+        Some(_) => Err("no Kempt window is listening (its browser tab was closed, or is frozen)"),
+        None => Err("the running Kempt did not understand the request (older version? quit it with: pkill -x kempt)"),
+    }
+}
+
+/// Best effort (Linux, X11): bring Kempt's browser tab to the front. A web page cannot do this itself, so this uses xdotool/wmctrl:
+/// raise a window whose current tab is Kempt, otherwise activate a browser window and step through its tabs (Ctrl+Tab) until the title is Kempt's.
+/// Silently does nothing without those tools, or when the browser runs natively on Wayland.
+/// From `wmctrl -lx` output: the window id of a browser window whose title ends in "— Kempt" (the page title). Windows of other programs
+/// whose title happens to contain those words are left alone.
+pub fn pick_kempt_window(listing: &str) -> Option<String> {
+    // what a browser appends to the page title; anything else after "Kempt" means it is some other page (a chat named "Kempt", say)
+    const SUFFIX: [&str; 9] = ["google chrome", "chrome for testing", "chromium", "brave", "microsoft edge", "vivaldi", "opera", "mozilla firefox", "firefox"];
+    // true when `rest` (the title after the word Kempt) is empty or just the browser's own name
+    let browser_only = |rest: &str| {
+        let r = rest.trim_start_matches([' ', '-', '\u{2013}', '\u{2014}']).to_lowercase();
+        rest.trim().is_empty() || ((rest.starts_with(' ') || rest.starts_with('-')) && SUFFIX.iter().any(|b| r.starts_with(b)))
+    };
+    // two passes: a window showing an open document ("name — Kempt") beats one showing the welcome page ("Kempt - Google Chrome")
+    for welcome in [false, true] {
+        for line in listing.lines() {
+            let low = line.to_lowercase();
+            // the class column can contain spaces (profile paths), so look at the whole line rather than splitting it into columns
+            if !["chrom", "brave", "edge", "vivaldi", "firefox", "opera"].iter().any(|b| low.contains(b)) {
+                continue;
+            }
+            let hit = if welcome {
+                // the title starts with Kempt (right after the host column, so there is a space before it)
+                line.match_indices(" Kempt").any(|(k, _)| !line[..k].trim_end().ends_with('\u{2014}') && browser_only(&line[k + 6..]) && line[..k].split_whitespace().count() >= 4)
+            } else {
+                line.match_indices(" \u{2014} Kempt").any(|(k, m)| browser_only(&line[k + m.len()..]))
+            };
+            if hit {
+                if let Some(id) = line.split_whitespace().next().filter(|i| i.starts_with("0x")) {
+                    return Some(id.to_string());
+                }
+            }
+        }
+    }
+    None
+}
+
+/// After a file was added to the open Kempt window: ask the window manager to bring that browser window to the front (a web page cannot
+/// raise itself). Linux/X11 only, needs `wmctrl` or `xdotool`; sends no key presses. `KEMPT_RAISE=0` switches it off.
+/// What `raise_until` found: the window is now in front, it was found but the desktop kept the focus elsewhere, no Kempt browser window
+/// exists (yet), or neither wmctrl nor xdotool is installed (so nothing can be done from here).
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
+pub enum Raise {
+    Raised,
+    Found,
+    NotFound,
+    NoTools,
+}
+
+/// The browser window that last held Kempt, remembered so that the Kempt tab can be found again when another tab of that window is in front.
+fn window_file() -> std::path::PathBuf {
+    plat::config_dir().join("window")
+}
+fn remember_window(id: &str) {
+    let _ = std::fs::write(window_file(), id);
+}
+
+/// True when a browser window titled `title` is showing a Kempt page.
+fn title_is_kempt(title: &str) -> bool {
+    pick_kempt_window(&format!("0x1 0 google-chrome.Google-chrome host {title}")).is_some()
+}
+
+/// Linux/X11: Kempt's tab is not the one showing in its browser window (another tab is in front, so the window title does not say Kempt).
+/// Step through that window's tabs with Ctrl+Tab until the title does. Needs xdotool. True when the Kempt tab is now in front.
+/// It only presses keys after the window was brought forward and only for as many tabs as it takes (at most 40).
+pub fn step_to_kempt() -> bool {
+    #[cfg(target_os = "linux")]
+    {
+        use std::process::{Command, Stdio};
+        use std::time::Duration;
+        fn run(cmd: &str, args: &[&str]) -> Option<String> {
+            let o = Command::new(cmd).args(args).stdin(Stdio::null()).stderr(Stdio::null()).output().ok()?;
+            if !o.status.success() {
+                return None;
+            }
+            Some(String::from_utf8_lossy(&o.stdout).trim().to_string())
+        }
+        if std::env::var("KEMPT_RAISE").is_ok_and(|v| v == "0") {
+            return false;
+        }
+        let Ok(id) = std::fs::read_to_string(window_file()) else { return false };
+        let id = id.trim().to_string();
+        if !id.starts_with("0x") {
+            return false;
+        }
+        if run("xdotool", &["version"]).is_none() {
+            log_launch("cannot look for the Kempt tab in its window: xdotool is not installed (sudo apt install xdotool)");
+            return false;
+        }
+        // the remembered window must still exist and still be a browser window
+        let Some(list) = run("wmctrl", &["-lx"]) else { return false };
+        let low = list.lines().find(|l| l.split_whitespace().next().is_some_and(|w| w.trim_start_matches("0x").trim_start_matches('0') == id.trim_start_matches("0x").trim_start_matches('0'))).map(|l| l.to_lowercase());
+        if !low.is_some_and(|l| ["chrom", "brave", "edge", "vivaldi", "firefox", "opera"].iter().any(|b| l.contains(b))) {
+            return false;
+        }
+        let _ = run("wmctrl", &["-i", "-a", &id]);
+        std::thread::sleep(Duration::from_millis(220));
+        for n in 0..40 {
+            let Some(title) = run("xdotool", &["getwindowname", &id]) else { return false };
+            if title_is_kempt(&title) {
+                log_launch(&format!("found the Kempt tab in window {id} after {n} Ctrl+Tab"));
+                return true;
+            }
+            let _ = run("xdotool", &["key", "--clearmodifiers", "ctrl+Tab"]);
+            std::thread::sleep(Duration::from_millis(150));
+        }
+        log_launch(&format!("no Kempt tab found in window {id} after 40 Ctrl+Tab"));
+    }
+    false
+}
+
+pub fn raise_window() {
+    let _ = raise_until(1000);
+}
+
+/// Like `raise_window`, but keeps trying for up to `total_ms`: right after the browser was started its window does not exist yet.
+pub fn raise_until(total_ms: u64) -> Raise {
+    if std::env::var("KEMPT_RAISE").is_ok_and(|v| v == "0") {
+        return Raise::Found;   // switched off by the user: behave as if nothing more can be done
+    }
+    #[cfg(target_os = "linux")]
+    {
+        use std::time::{Duration, Instant};
+        fn run(cmd: &str, args: &[&str]) -> Option<String> {
+            let o = Command::new(cmd).args(args).stdin(Stdio::null()).stderr(Stdio::null()).output().ok()?;
+            if !o.status.success() {
+                return None;
+            }
+            Some(String::from_utf8_lossy(&o.stdout).trim().to_string())
+        }
+        // the id of the window that has the focus now, as a number (None when the window manager cannot tell)
+        fn active() -> Option<u64> {
+            let o = run("xprop", &["-root", "_NET_ACTIVE_WINDOW"])?;
+            let h = o.rsplit("0x").next()?;
+            u64::from_str_radix(h.trim(), 16).ok()
+        }
+        let num = |id: &str| u64::from_str_radix(id.trim_start_matches("0x"), 16).ok();
+        let start = Instant::now();
+        let mut wait = 150u64;
+        let mut tries = 0;
+        let session = format!("session={} display={} wayland={}", std::env::var("XDG_SESSION_TYPE").unwrap_or_default(), std::env::var("DISPLAY").unwrap_or_default(), std::env::var("WAYLAND_DISPLAY").unwrap_or_default());
+        loop {
+            std::thread::sleep(Duration::from_millis(wait));
+            wait = 400;   // the page may still be setting its title
+            tries += 1;
+            if let Some(list) = run("wmctrl", &["-lx"]) {
+                if let Some(id) = pick_kempt_window(&list) {
+                    // try the ways a window manager may accept, and check each time whether the window really got the focus
+                    let methods: [(&str, &[&str]); 3] = [("wmctrl -a", &["-i", "-a"]), ("wmctrl -R", &["-i", "-R"]), ("wmctrl -a again", &["-i", "-a"])];
+                    for (k, (name, a)) in methods.iter().enumerate() {
+                        let mut args: Vec<&str> = a.to_vec();
+                        args.push(&id);
+                        let ok = run("wmctrl", &args).is_some();
+                        std::thread::sleep(Duration::from_millis(250));
+                        let now = active();
+                        if now.is_some() && now == num(&id) {
+                            log_launch(&format!("raised {id} with {name} (try {tries}, {} ms)", start.elapsed().as_millis()));
+                            remember_window(&id);
+                            return Raise::Raised;
+                        }
+                        if k == 0 {
+                            // not in front yet: xdotool asks in another way, which some window managers honour when wmctrl is ignored
+                            if run("xdotool", &["windowactivate", &id]).is_some() {
+                                std::thread::sleep(Duration::from_millis(250));
+                                if active().is_some() && active() == num(&id) {
+                                    log_launch(&format!("raised {id} with xdotool windowactivate (try {tries})"));
+                                    remember_window(&id);
+                                    return Raise::Raised;
+                                }
+                            }
+                        }
+                        log_launch(&format!("asked for {id} with {name} (accepted={ok}) but the focus is on {:?}; {session}", now));
+                    }
+                    return Raise::Found;
+                } else if tries == 1 || start.elapsed() >= Duration::from_millis(total_ms) {
+                    let shown: Vec<&str> = list.lines().filter(|l| { let low = l.to_lowercase(); ["chrom", "brave", "edge", "vivaldi", "firefox", "kempt"].iter().any(|b| low.contains(b)) }).collect();
+                    log_launch(&format!("no Kempt browser window in wmctrl yet (try {tries}); browser windows: {:?}; {session}", shown));
+                }
+            } else if let Some(ids) = run("xdotool", &["search", "--onlyvisible", "--name", " \u{2014} Kempt|^Kempt - "]) {
+                if let Some(id) = ids.lines().last() {
+                    if run("xdotool", &["windowactivate", id]).is_some() {
+                        return Raise::Raised;
+                    }
+                }
+            } else {
+                log_launch("could not raise the window: neither wmctrl nor xdotool is installed (sudo apt install wmctrl) or the display is not reachable");
+                return Raise::NoTools;
+            }
+            if start.elapsed() >= Duration::from_millis(total_ms) {
+                return Raise::NotFound;
+            }
+        }
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = total_ms;
+        Raise::Found   // other systems bring the browser forward themselves
+    }
+}
+
+pub fn pct(s: &str) -> String {
+    let mut o = String::new();
+    for b in s.bytes() {
+        if b.is_ascii_alphanumeric() || b"-_.~/".contains(&b) { o.push(b as char) } else { o.push_str(&format!("%{b:02X}")) }
+    }
+    o
+}
+
+// ---------------------------------------------------------------- opening the interface
+
+fn spawn_quiet(mut c: Command) -> bool {
+    c.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
+    match c.spawn() {
+        Ok(mut ch) => {
+            std::thread::spawn(move || {
+                let _ = ch.wait();
+            });
+            true
+        }
+        Err(_) => false,
+    }
+}
+
+/// Browsers Kempt can be told to use: (setting value, Chromium-based?, Linux commands, macOS app, Windows paths under Program Files / LocalAppData)
+const BROWSERS: &[(&str, bool, &[&str], &str, &str)] = &[
+    ("chrome", true, &["google-chrome", "google-chrome-stable"], "Google Chrome", "Google/Chrome/Application/chrome.exe"),
+    ("edge", true, &["microsoft-edge", "microsoft-edge-stable"], "Microsoft Edge", "Microsoft/Edge/Application/msedge.exe"),
+    ("brave", true, &["brave-browser", "brave"], "Brave Browser", "BraveSoftware/Brave-Browser/Application/brave.exe"),
+    ("chromium", true, &["chromium", "chromium-browser"], "Chromium", "Chromium/Application/chrome.exe"),
+    ("vivaldi", true, &["vivaldi", "vivaldi-stable"], "Vivaldi", "Vivaldi/Application/vivaldi.exe"),
+    ("firefox", false, &["firefox"], "Firefox", "Mozilla Firefox/firefox.exe"),
+    ("safari", false, &[], "Safari", ""),
+];
+
+/// Ids of the browsers found on this computer (in the order of `BROWSERS`).
+pub fn installed_browsers() -> Vec<&'static str> {
+    BROWSERS.iter().filter(|b| find_browser(b.0, false).is_some()).map(|b| b.0).collect()
+}
+
+fn chosen_browser() -> String {
+    crate::state::Store::new().get()["browser"].as_str().unwrap_or("").to_string()
+}
+
+/// Find an installed browser: (is Chromium-based, how to start it with a URL).
+fn find_browser(want: &str, chromium_only: bool) -> Option<(bool, Command)> {
+    for (id, chromium, bins, app, win) in BROWSERS {
+        if (!want.is_empty() && *id != want) || (chromium_only && !chromium) {
+            continue;
+        }
+        if cfg!(target_os = "macos") {
+            if std::path::Path::new(&format!("/Applications/{app}.app")).exists() {
+                let mut c = Command::new("open");
+                c.args(["-na", app, "--args"]);
+                return Some((*chromium, c));
+            }
+        } else if cfg!(windows) {
+            for var in ["ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"] {
+                if let Some(b) = std::env::var_os(var) {
+                    let p = PathBuf::from(b).join(win);
+                    if !win.is_empty() && p.is_file() {
+                        return Some((*chromium, Command::new(p)));
+                    }
+                }
+            }
+        } else {
+            for n in *bins {
+                if let Some(p) = crate::external::find_bin(n) {
+                    return Some((*chromium, Command::new(p)));
+                }
+            }
+        }
+    }
+    None
+}
+
+/// Open `url` in a Chromium-based browser as an app window (its own window and taskbar entry, no tabs or address bar).
+pub fn open_app_window(url: &str) -> bool {
+    let want = chosen_browser();
+    let want = if BROWSERS.iter().any(|b| b.0 == want && b.1) { want } else { String::new() };
+    if let Some((_, mut c)) = find_browser(&want, true) {
+        c.arg(format!("--app={url}"));
+        if cfg!(target_os = "linux") {
+            c.arg("--class=Kempt");   // groups the window under Kempt's own icon in the dock (matches StartupWMClass in kempt.desktop)
+        }
+        return spawn_quiet(c);
+    }
+    false
+}
+
+/// Open the interface the way the user prefers: own window if asked for (and a Chromium browser exists), else the browser chosen in
+/// Settings, else the system default.
+pub fn opening_lock() -> PathBuf {
+    plat::config_dir().join("opening.lock")
+}
+
+fn lock_age() -> Option<u64> {
+    std::fs::metadata(opening_lock()).ok()?.modified().ok()?.elapsed().ok().map(|d| d.as_secs())
+}
+
+fn alive_path() -> PathBuf {
+    plat::config_dir().join("alive")
+}
+
+/// Called whenever a Kempt tab talks to the server (at most one write every 20 s). The file's age tells the next start whether tabs
+/// were open a moment ago: such a tab finds the restarted Kempt by itself (same address), so no new tab should be opened beside it.
+pub fn note_alive() {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    static LAST: AtomicU64 = AtomicU64::new(0);
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
+    if now.saturating_sub(LAST.load(Ordering::Relaxed)) < 20 {
+        return;
+    }
+    LAST.store(now, Ordering::Relaxed);
+    let _ = std::fs::create_dir_all(plat::config_dir());
+    let _ = std::fs::write(alive_path(), b"");
+}
+
+/// True if a Kempt tab was talking to the server within the last half hour (so it may come back by itself after a restart).
+pub fn tabs_may_return() -> bool {
+    std::fs::metadata(alive_path()).ok().and_then(|m| m.modified().ok()).and_then(|t| t.elapsed().ok()).is_some_and(|d| d.as_secs() < 30 * 60)
+}
+
+/// Mark that a tab is being opened (or looked for) right now, so a second launch waits for it instead of opening its own.
+pub fn mark_opening() {
+    let _ = std::fs::write(opening_lock(), b"");
+}
+
+/// True if a browser tab for Kempt was opened by a `kempt gui` launch within the last 20 seconds.
+pub fn opening_recently() -> bool {
+    lock_age().is_some_and(|a| a < 20)
+}
+
+/// Several launches can arrive in the same instant (double-clicking a few times while the browser starts). Exactly one of them gets
+/// `true` here and opens the browser tab; the others wait for that tab to load and hand their files to it.
+pub fn claim_opening() -> bool {
+    use std::fs::OpenOptions;
+    if lock_age().is_some_and(|a| a >= 20) {
+        let _ = std::fs::remove_file(opening_lock());
+    }
+    OpenOptions::new().write(true).create_new(true).open(opening_lock()).is_ok()
+}
+
+/// Tell the running Kempt that a fresh browser tab is about to open: Kempt tabs nobody can see step aside.
+pub fn retire_hidden(i: &Instance) {
+    if let Ok(mut s) = TcpStream::connect_timeout(&SocketAddr::from(([127, 0, 0, 1], i.port)), Duration::from_secs(1)) {
+        let _ = s.set_read_timeout(Some(Duration::from_secs(5)));
+        let _ = write!(s, "POST /api/gui/retire HTTP/1.0\r\nHost: 127.0.0.1:{}\r\nX-Token: {}\r\nContent-Type: application/json\r\nContent-Length: 2\r\n\r\n{{}}", i.port, i.token);
+        let mut out = String::new();
+        let _ = s.read_to_string(&mut out);
+    }
+}
+
+pub fn open_ui(url: &str, own_window: bool) {
+    let _ = std::fs::write(opening_lock(), b"");   // a tab is being opened right now (see claim_opening)
+    if own_window && open_app_window(url) {
+        return;
+    }
+    let want = chosen_browser();
+    if !want.is_empty() {
+        if let Some((_, mut c)) = find_browser(&want, false) {
+            c.arg(url);
+            if spawn_quiet(c) {
+                return;
+            }
+        }
+    }
+    plat::open_browser(url);
+}
+
+// ---------------------------------------------------------------- desktop notification and sound
+
+fn override_cmd(var: &str) -> Option<String> {
+    std::env::var(var).ok().filter(|v| !v.is_empty())
+}
+
+pub fn notify_available() -> bool {
+    override_cmd("KEMPT_NOTIFY_CMD").is_some()
+        || if cfg!(windows) || cfg!(target_os = "macos") { true } else { crate::external::find_bin("notify-send").is_some() }
+}
+
+pub fn sound_available() -> bool {
+    override_cmd("KEMPT_SOUND_CMD").is_some() || player().is_some()
+}
+
+fn player() -> Option<(PathBuf, Vec<&'static str>)> {
+    if cfg!(windows) {
+        return crate::external::find_bin("powershell").map(|p| (p, vec![]));
+    }
+    if cfg!(target_os = "macos") {
+        return Some((PathBuf::from("/usr/bin/afplay"), vec![]));
+    }
+    for (n, a) in [("paplay", vec![]), ("pw-play", vec![]), ("aplay", vec!["-q"]), ("play", vec!["-q"]), ("ffplay", vec!["-nodisp", "-autoexit", "-loglevel", "quiet"])] {
+        if let Some(p) = crate::external::find_bin(n) {
+            return Some((p, a));
+        }
+    }
+    None
+}
+
+pub fn notify(title: &str, body: &str) -> bool {
+    if let Some(cmd) = override_cmd("KEMPT_NOTIFY_CMD") {
+        let mut c = Command::new(cmd);
+        c.arg(title).arg(body);
+        return spawn_quiet(c);
+    }
+    if cfg!(windows) {
+        let script = "[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] > $null; \
+            $t = [Windows.UI.Notifications.ToastNotificationManager]::GetTemplateContent([Windows.UI.Notifications.ToastTemplateType]::ToastText02); \
+            $n = $t.GetElementsByTagName('text'); $n.Item(0).AppendChild($t.CreateTextNode($env:KEMPT_T)) > $null; $n.Item(1).AppendChild($t.CreateTextNode($env:KEMPT_B)) > $null; \
+            $id = '{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\\WindowsPowerShell\\v1.0\\powershell.exe'; \
+            [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($id).Show([Windows.UI.Notifications.ToastNotification]::new($t))";
+        let mut c = Command::new("powershell");
+        c.args(["-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", script]).env("KEMPT_T", title).env("KEMPT_B", body);
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            c.creation_flags(0x0800_0000);
+        }
+        return spawn_quiet(c);
+    }
+    if cfg!(target_os = "macos") {
+        let esc = |s: &str| s.replace('\\', "\\\\").replace('"', "\\\"");
+        let mut c = Command::new("osascript");
+        c.args(["-e", &format!("display notification \"{}\" with title \"{}\"", esc(body), esc(title))]);
+        return spawn_quiet(c);
+    }
+    let Some(bin) = crate::external::find_bin("notify-send") else { return false };
+    let mut c = Command::new(bin);
+    c.args(["--app-name=Kempt", "--icon=kempt", "--urgency=normal", title, body]);
+    spawn_quiet(c)
+}
+
+/// Three short tones as a 16-bit mono WAV (no sound file ships with Kempt).
+fn alert_wav() -> Vec<u8> {
+    let rate = 22050u32;
+    let mut pcm: Vec<i16> = vec![];
+    for (f, ms) in [(880.0f32, 180), (880.0, 180), (1175.0, 260)] {
+        let n = (rate as usize * ms) / 1000;
+        for i in 0..n {
+            let t = i as f32 / rate as f32;
+            let env = (i.min(n - i) as f32 / (rate as f32 * 0.02)).min(1.0);
+            pcm.push((env * 0.35 * (2.0 * std::f32::consts::PI * f * t).sin() * i16::MAX as f32) as i16);
+        }
+        pcm.extend(std::iter::repeat_n(0, rate as usize * 90 / 1000));
+    }
+    let data_len = (pcm.len() * 2) as u32;
+    let mut w = Vec::with_capacity(44 + data_len as usize);
+    w.extend(b"RIFF");
+    w.extend((36 + data_len).to_le_bytes());
+    w.extend(b"WAVEfmt ");
+    w.extend(16u32.to_le_bytes());
+    w.extend(1u16.to_le_bytes());
+    w.extend(1u16.to_le_bytes());
+    w.extend(rate.to_le_bytes());
+    w.extend((rate * 2).to_le_bytes());
+    w.extend(2u16.to_le_bytes());
+    w.extend(16u16.to_le_bytes());
+    w.extend(b"data");
+    w.extend(data_len.to_le_bytes());
+    for s in pcm {
+        w.extend(s.to_le_bytes());
+    }
+    w
+}
+
+pub fn play_alert() -> bool {
+    let wav = plat::config_dir().join("alert.wav");
+    if !wav.exists() {
+        let _ = std::fs::create_dir_all(wav.parent().unwrap());
+        if std::fs::write(&wav, alert_wav()).is_err() {
+            return false;
+        }
+    }
+    if let Some(cmd) = override_cmd("KEMPT_SOUND_CMD") {
+        let mut c = Command::new(cmd);
+        c.arg(&wav);
+        return spawn_quiet(c);
+    }
+    let Some((bin, args)) = player() else { return false };
+    let mut c = Command::new(bin);
+    if cfg!(windows) {
+        c.args(["-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", &format!("(New-Object Media.SoundPlayer '{}').PlaySync()", wav.display())]);
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            c.creation_flags(0x0800_0000);
+        }
+    } else {
+        c.args(args).arg(&wav);
+    }
+    spawn_quiet(c)
+}
+
+// ---------------------------------------------------------------- start at login
+
+fn exe() -> Result<PathBuf> {
+    Ok(std::env::current_exe()?)
+}
+
+fn linux_autostart_file() -> PathBuf {
+    std::env::var_os("XDG_CONFIG_HOME").filter(|v| !v.is_empty()).map(PathBuf::from).unwrap_or_else(|| plat::home_dir().join(".config")).join("autostart").join("kempt.desktop")
+}
+
+fn mac_agent_file() -> PathBuf {
+    plat::home_dir().join("Library").join("LaunchAgents").join("io.kempt.agent.plist")
+}
+
+pub fn autostart_on() -> bool {
+    if cfg!(windows) {
+        Command::new("reg").args(["query", r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run", "/v", "Kempt"]).stdout(Stdio::null()).stderr(Stdio::null()).status().is_ok_and(|s| s.success())
+    } else if cfg!(target_os = "macos") {
+        mac_agent_file().exists()
+    } else {
+        linux_autostart_file().exists()
+    }
+}
+
+pub fn set_autostart(on: bool) -> Result<()> {
+    if cfg!(windows) {
+        let key = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run";
+        let st = if on {
+            Command::new("reg").args(["add", key, "/v", "Kempt", "/t", "REG_SZ", "/d", &format!("\"{}\" gui --background --detach", exe()?.display()), "/f"]).stdout(Stdio::null()).stderr(Stdio::null()).status()?
+        } else {
+            let _ = Command::new("reg").args(["delete", key, "/v", "Kempt", "/f"]).stdout(Stdio::null()).stderr(Stdio::null()).status();
+            return Ok(());
+        };
+        if !st.success() {
+            bail!("could not write the Windows startup entry");
+        }
+    } else if cfg!(target_os = "macos") {
+        let f = mac_agent_file();
+        if on {
+            std::fs::create_dir_all(f.parent().unwrap())?;
+            let e = exe()?.display().to_string();
+            std::fs::write(&f, format!("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\"><dict>\n<key>Label</key><string>io.kempt.agent</string>\n<key>ProgramArguments</key><array><string>{e}</string><string>gui</string><string>--background</string></array>\n<key>RunAtLoad</key><true/>\n</dict></plist>\n"))?;
+        } else {
+            let _ = std::fs::remove_file(&f);
+        }
+    } else {
+        let f = linux_autostart_file();
+        if on {
+            std::fs::create_dir_all(f.parent().unwrap())?;
+            std::fs::write(&f, format!("[Desktop Entry]\nType=Application\nName=Kempt (reminders)\nComment=Keeps Kempt reminders and the tray icon running\nExec=\"{}\" gui --background\nIcon=kempt\nTerminal=false\nNoDisplay=true\nX-GNOME-Autostart-enabled=true\n", exe()?.display()))?;
+        } else {
+            let _ = std::fs::remove_file(&f);
+        }
+    }
+    Ok(())
+}
+
+/// Start a copy of ourselves in the background, detached from this terminal, and return.
+pub fn spawn_detached() -> Result<()> {
+    let mut c = Command::new(exe()?);
+    c.args(["gui", "--background"]).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        c.creation_flags(0x0800_0000 | 0x0000_0008);
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::process::CommandExt;
+        c.process_group(0);
+    }
+    c.spawn()?;
+    Ok(())
+}
+
+// ---------------------------------------------------------------- tray icon (Linux: StatusNotifierItem)
+
+/// the Kempt logo as a 32x32 ARGB (network order) tray icon, built into the program
+const TRAY32: &[u8] = include_bytes!("../packaging/tray32.argb");
+
+/// 32x32 ARGB (network order) icon: the logo; other sizes get a blue rounded square with white `< >`, drawn here so no image file is needed.
+pub fn icon_argb(size: i32) -> Vec<u8> {
+    if size == 32 {
+        return TRAY32.to_vec();
+    }
+    let s = size as f32;
+    let seg = |px: f32, py: f32, a: (f32, f32), b: (f32, f32)| {
+        let (dx, dy) = (b.0 - a.0, b.1 - a.1);
+        let t = (((px - a.0) * dx + (py - a.1) * dy) / (dx * dx + dy * dy)).clamp(0.0, 1.0);
+        ((px - a.0 - t * dx).powi(2) + (py - a.1 - t * dy).powi(2)).sqrt()
+    };
+    let mut out = Vec::with_capacity((size * size * 4) as usize);
+    for y in 0..size {
+        for x in 0..size {
+            let (px, py) = (x as f32 + 0.5, y as f32 + 0.5);
+            let (cx, cy, r) = ((px - s / 2.0).abs() - (s / 2.0 - s * 0.22), (py - s / 2.0).abs() - (s / 2.0 - s * 0.22), s * 0.22);
+            let d = (cx.max(0.0).powi(2) + cy.max(0.0).powi(2)).sqrt() + cx.max(cy).min(0.0) - r;
+            let bg = (0.5 - d).clamp(0.0, 1.0);
+            let w = s * 0.07;
+            let l = [seg(px, py, (0.40 * s, 0.30 * s), (0.22 * s, 0.50 * s)), seg(px, py, (0.22 * s, 0.50 * s), (0.40 * s, 0.70 * s)), seg(px, py, (0.60 * s, 0.30 * s), (0.78 * s, 0.50 * s)), seg(px, py, (0.78 * s, 0.50 * s), (0.60 * s, 0.70 * s))];
+            let fg = (w + 0.5 - l.iter().cloned().fold(f32::MAX, f32::min)).clamp(0.0, 1.0);
+            let (r_, g_, b_) = (48.0 + (255.0 - 48.0) * fg, 102.0 + (255.0 - 102.0) * fg, 232.0 + (255.0 - 232.0) * fg);
+            out.extend([(bg * 255.0) as u8, r_ as u8, g_ as u8, b_ as u8]);
+        }
+    }
+    out
+}
+
+#[cfg(target_os = "linux")]
+pub fn start_tray(url: String, own_window: bool) {
+    use ksni::blocking::TrayMethods;
+    struct Tray {
+        url: String,
+        own: bool,
+    }
+    impl ksni::Tray for Tray {
+        fn id(&self) -> String {
+            "kempt".into()
+        }
+        fn title(&self) -> String {
+            "Kempt".into()
+        }
+        fn icon_name(&self) -> String {
+            String::new()
+        }
+        fn icon_pixmap(&self) -> Vec<ksni::Icon> {
+            vec![ksni::Icon { width: 32, height: 32, data: icon_argb(32) }]
+        }
+        fn activate(&mut self, _x: i32, _y: i32) {
+            open_ui(&self.url, self.own);
+        }
+        fn menu(&self) -> Vec<ksni::MenuItem<Self>> {
+            use ksni::menu::*;
+            let item = |label: &str, suffix: &'static str| -> ksni::MenuItem<Self> {
+                StandardItem { label: label.into(), activate: Box::new(move |t: &mut Self| open_ui(&format!("{}{}", t.url, suffix), t.own)), ..Default::default() }.into()
+            };
+            vec![
+                item("Open Kempt", ""),
+                item("Checklist & reminders", "&view=notes"),
+                item("World clock", "&view=clock"),
+                MenuItem::Separator,
+                StandardItem {
+                    label: "Quit Kempt".into(),
+                    activate: Box::new(|_| {
+                        clear_instance();
+                        std::process::exit(0);
+                    }),
+                    ..Default::default()
+                }
+                .into(),
+            ]
+        }
+    }
+    std::thread::spawn(move || {
+        // no tray host on this desktop (or no session bus)? then there is simply no icon
+        if let Ok(h) = (Tray { url, own: own_window }).spawn() {
+            std::mem::forget(h);
+            loop {
+                std::thread::park();
+            }
+        }
+    });
+}
+
+#[cfg(not(target_os = "linux"))]
+pub fn start_tray(_url: String, _own_window: bool) {}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn release_tags() {
+        use super::valid_tag;
+        assert!(valid_tag("v0.2.16") && valid_tag("1.0") && valid_tag("V10.20.30.4"));
+        assert!(!valid_tag("") && !valid_tag("v") && !valid_tag("v1.2.3-beta") && !valid_tag("v1..2") && !valid_tag("<b>1</b>") && !valid_tag("v1.2.3.4.5") && !valid_tag("1.2\n3"));
+    }
+    #[test]
+    fn repo_names() {
+        use super::valid_repo;
+        assert!(valid_repo("alice/kempt") && valid_repo("a-b/c.d_e"));
+        assert!(!valid_repo("alice") && !valid_repo("a/b/c") && !valid_repo("a/b?x=1") && !valid_repo("/b") && !valid_repo("a b/c") && !valid_repo("../x\u{0}/y") && !valid_repo("../..") && !valid_repo("./."));
+    }
+    #[test]
+    fn version_order() {
+        use super::is_newer;
+        assert!(is_newer("v0.4.14", "0.4.13"));
+        assert!(is_newer("0.5.0", "0.4.13"));
+        assert!(is_newer("v0.4.13", "0.4.9"));
+        assert!(!is_newer("0.4.13", "0.4.13"));
+        assert!(!is_newer("v0.4.9", "0.4.13"));
+        assert!(is_newer("1.0", "0.9.9"));
+        assert!(!is_newer("nonsense", "0.4.13"));
+    }
+
+    use super::*;
+
+    #[test]
+    fn wav_is_well_formed() {
+        let w = alert_wav();
+        assert_eq!(&w[0..4], b"RIFF");
+        assert_eq!(&w[8..16], b"WAVEfmt ");
+        let data_len = u32::from_le_bytes(w[40..44].try_into().unwrap()) as usize;
+        assert_eq!(w.len(), 44 + data_len);
+        assert_eq!(u32::from_le_bytes(w[4..8].try_into().unwrap()) as usize, 36 + data_len);
+        assert!(w[44..].iter().any(|b| *b != 0), "not silent");
+    }
+
+    #[test]
+    fn tray_icon_has_the_right_size_and_a_transparent_corner() {
+        let d = icon_argb(32);
+        assert_eq!(d.len(), 32 * 32 * 4);
+        assert_eq!(d[0], 0, "corner is transparent");
+        let mid = (16 * 32 + 3) * 4;
+        assert_eq!(d[mid], 255, "body is opaque");
+    }
+
+    #[test]
+    fn percent_encoding() {
+        assert_eq!(pct("/tmp/a b&c.txt"), "/tmp/a%20b%26c.txt");
+        assert_eq!(pct("C:\\x"), "C%3A%5Cx");
+    }
+}
+
+// ---------------------------------------------------------------- opt-in update check
+/// "owner/repo" of the project on GitHub. Set when building (`KEMPT_REPO=owner/kempt cargo build`; the release workflow does it from
+/// the repository it runs in) or at run time with the same variable. `OWNER/kempt` means "not configured".
+fn repo() -> String {
+    std::env::var("KEMPT_REPO").ok().filter(|s| !s.is_empty()).unwrap_or_else(|| option_env!("KEMPT_REPO").unwrap_or("OWNER/kempt").to_string())
+}
+
+/// `owner/name` with only the characters GitHub allows (it goes into a URL).
+pub fn valid_repo(r: &str) -> bool {
+    let mut it = r.split('/');
+    let ok = |p: &str| !p.is_empty() && p != "." && p != ".." && p.len() <= 100 && p.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_' || c == '.');
+    matches!((it.next(), it.next(), it.next()), (Some(a), Some(b), None) if ok(a) && ok(b))
+}
+
+/// Numeric parts of a version such as "v0.4.13" -> [0, 4, 13].
+fn ver_parts(v: &str) -> Vec<u64> {
+    v.trim().trim_start_matches(['v', 'V']).split(['.', '-', '+']).map_while(|p| p.parse::<u64>().ok()).collect()
+}
+
+pub fn is_newer(latest: &str, current: &str) -> bool {
+    let (a, b) = (ver_parts(latest), ver_parts(current));
+    let n = a.len().max(b.len());
+    for i in 0..n {
+        let (x, y) = (a.get(i).copied().unwrap_or(0), b.get(i).copied().unwrap_or(0));
+        if x != y {
+            return x > y;
+        }
+    }
+    false
+}
+
+/// A release tag such as `v0.2.16` (digits and dots only, so nothing else can be shown or put in a link).
+fn valid_tag(t: &str) -> bool {
+    let n = t.trim_start_matches(['v', 'V']);
+    !n.is_empty() && n.len() <= 20 && n.split('.').count() <= 4 && n.split('.').all(|p| !p.is_empty() && p.len() <= 6 && p.bytes().all(|b| b.is_ascii_digit()))
+}
+
+/// Ask GitHub for the newest release. This is the ONLY place where Kempt itself goes online, and it is a plain read:
+/// one HTTPS GET to a fixed address. Nothing from any document, setting, path, name or version is put in the request (not even
+/// the program's own version), the answer is size-limited and checked, and nothing is downloaded or installed.
+/// It uses the system `curl`, so the program carries no network or TLS code of its own. `-q` makes curl ignore any `.curlrc`.
+pub fn update_check(chosen: &str) -> Result<serde_json::Value, String> {
+    let r = repo();
+    let chosen = chosen.trim();
+    if !chosen.is_empty() && chosen != r {
+        return Err("The update address is fixed; it cannot be changed here.".into());
+    }
+    if !valid_repo(&r) || r.starts_with("OWNER/") {
+        return Err("The update address is not set up in this build.".into());
+    }
+    // KEMPT_UPDATE_URL is only for tests; it may point at https or at this computer, never anywhere else in plain http
+    let over = std::env::var("KEMPT_UPDATE_URL").ok().filter(|s| !s.is_empty());
+    let (url, proto) = match over {
+        Some(u) if u.starts_with("https://") => (u, "=https"),
+        Some(u) if u.starts_with("http://127.0.0.1:") || u.starts_with("http://localhost:") => (u, "=http,https"),
+        Some(_) => return Err("KEMPT_UPDATE_URL must be https or local.".into()),
+        None => (format!("https://api.github.com/repos/{r}/releases/latest"), "=https"),
+    };
+    let out = Command::new("curl")
+        .args(["-q", "-fsSL", "--proto", proto, "--proto-redir", "=https", "--max-redirs", "3", "--max-time", "8", "--max-filesize", "1000000"])
+        .args(["-H", "Accept: application/vnd.github+json", "-A", "kempt-update-check", &url])
+        .stdin(Stdio::null())
+        .output()
+        .map_err(|_| "curl was not found on this computer, so Kempt cannot check.".to_string())?;
+    if !out.status.success() || out.stdout.len() > 1_000_000 {
+        return Err("Could not reach the release page (offline, or no release has been published yet).".into());
+    }
+    let j: serde_json::Value = serde_json::from_slice(&out.stdout).map_err(|_| "The release page gave an unexpected answer.".to_string())?;
+    let tag = j["tag_name"].as_str().filter(|t| valid_tag(t)).ok_or("The release page has no usable version.")?.to_string();
+    let cur = env!("CARGO_PKG_VERSION");
+    // the link is only offered when it points at this project's own release page
+    let want = format!("https://github.com/{r}/releases/");
+    let page = j["html_url"].as_str().filter(|u| u.starts_with(&want) && u.len() < 300 && u.bytes().all(|b| (0x21..0x7f).contains(&b))).unwrap_or("").to_string();
+    Ok(serde_json::json!({"current": cur, "latest": tag.trim_start_matches(['v', 'V']), "newer": is_newer(&tag, cur), "url": page}))
+}
+
+#[cfg(test)]
+mod raise_tests {
+    use super::pick_kempt_window;
+    #[test]
+    fn picks_the_browser_window_with_kempt_in_the_title() {
+        let l = "0x01e00003  0 N/A                   nix Desktop\n\
+0x04a00003  0 google-chrome.Google-chrome  nix huge1GB.log \u{2014} Kempt - Google Chrome\n\
+0x05000003  0 code.Code            nix notes \u{2014} Kempt \u{2014} Visual Studio Code";
+        assert_eq!(pick_kempt_window(l).as_deref(), Some("0x04a00003"));
+        assert_eq!(pick_kempt_window("0x05000003  0 code.Code nix a \u{2014} Kempt"), None);
+        assert_eq!(pick_kempt_window("0x04a00003  0 google-chrome.Google-chrome  nix Kempt - Google Chrome").as_deref(), Some("0x04a00003"));
+        assert_eq!(pick_kempt_window("0x05000003  0 gnome-terminal.Gnome-terminal nix Kempt - bash"), None);
+        // a Brave window with a Claude chat called "Kempt" is not Kempt; the Chrome window with the document is
+        let both = "0x02c00004 -1 brave-browser.Brave-browser  nix Kempt - Claude - Brave\n0x03600003 -1 google-chrome.Google-chrome  nix huge1GB.log \u{2014} Kempt - Google Chrome\n";
+        assert_eq!(pick_kempt_window(both).as_deref(), Some("0x03600003"));
+        assert_eq!(pick_kempt_window("0x02c00004 -1 brave-browser.Brave-browser  nix Kempt - Claude - Brave"), None);
+        assert_eq!(pick_kempt_window("0x02c00004 -1 brave-browser.Brave-browser  nix Kempt - Brave").as_deref(), Some("0x02c00004"));
+        assert_eq!(pick_kempt_window("0x04a00003  0 google-chrome.Google-chrome  nix a.log \u{2014} Kempt - Google Chrome \u{2013} Work").as_deref(), Some("0x04a00003"));
+        // welcome page and a document window together: the document wins
+        let two = "0x01 0 google-chrome.Google-chrome nix Kempt - Google Chrome\n0x02 0 google-chrome.Google-chrome nix x.log \u{2014} Kempt - Google Chrome\n";
+        assert_eq!(pick_kempt_window(two).as_deref(), Some("0x02"));
+        assert_eq!(pick_kempt_window(""), None);
+        assert_eq!(pick_kempt_window("garbage"), None);
+    }
+}

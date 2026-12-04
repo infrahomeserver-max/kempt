@@ -806,6 +806,12 @@ pub fn start_tray(_url: String, _own_window: bool) {}
 #[cfg(test)]
 mod tests {
     #[test]
+    fn release_tags() {
+        use super::valid_tag;
+        assert!(valid_tag("v0.2.16") && valid_tag("1.0") && valid_tag("V10.20.30.4"));
+        assert!(!valid_tag("") && !valid_tag("v") && !valid_tag("v1.2.3-beta") && !valid_tag("v1..2") && !valid_tag("<b>1</b>") && !valid_tag("v1.2.3.4.5") && !valid_tag("1.2\n3"));
+    }
+    #[test]
     fn repo_names() {
         use super::valid_repo;
         assert!(valid_repo("alice/kempt") && valid_repo("a-b/c.d_e"));
@@ -883,33 +889,48 @@ pub fn is_newer(latest: &str, current: &str) -> bool {
     false
 }
 
-/// Ask GitHub for the latest release (one HTTPS request, made only when the user turned the check on or pressed "Check now").
-/// Uses the system `curl`, so the program itself carries no network or TLS code. Never downloads or installs anything.
+/// A release tag such as `v0.2.16` (digits and dots only, so nothing else can be shown or put in a link).
+fn valid_tag(t: &str) -> bool {
+    let n = t.trim_start_matches(['v', 'V']);
+    !n.is_empty() && n.len() <= 20 && n.split('.').count() <= 4 && n.split('.').all(|p| !p.is_empty() && p.len() <= 6 && p.bytes().all(|b| b.is_ascii_digit()))
+}
+
+/// Ask GitHub for the newest release. This is the ONLY place where Kempt itself goes online, and it is a plain read:
+/// one HTTPS GET to a fixed address. Nothing from any document, setting, path, name or version is put in the request (not even
+/// the program's own version), the answer is size-limited and checked, and nothing is downloaded or installed.
+/// It uses the system `curl`, so the program carries no network or TLS code of its own. `-q` makes curl ignore any `.curlrc`.
 pub fn update_check(chosen: &str) -> Result<serde_json::Value, String> {
+    let r = repo();
     let chosen = chosen.trim();
-    if !chosen.is_empty() && !valid_repo(chosen) {
-        return Err("The repository must look like owner/name.".into());
+    if !chosen.is_empty() && chosen != r {
+        return Err("The update address is fixed; it cannot be changed here.".into());
     }
-    let url = std::env::var("KEMPT_UPDATE_URL").ok().filter(|s| !s.is_empty()).unwrap_or_else(|| {
-        let r = if chosen.is_empty() { repo() } else { chosen.to_string() };
-        format!("https://api.github.com/repos/{r}/releases/latest")
-    });
-    if url.contains("OWNER/kempt") {
-        return Err("The update address is not set up in this build (the project's GitHub repository is unknown).".into());
+    if !valid_repo(&r) || r.starts_with("OWNER/") {
+        return Err("The update address is not set up in this build.".into());
     }
+    // KEMPT_UPDATE_URL is only for tests; it may point at https or at this computer, never anywhere else in plain http
+    let over = std::env::var("KEMPT_UPDATE_URL").ok().filter(|s| !s.is_empty());
+    let (url, proto) = match over {
+        Some(u) if u.starts_with("https://") => (u, "=https"),
+        Some(u) if u.starts_with("http://127.0.0.1:") || u.starts_with("http://localhost:") => (u, "=http,https"),
+        Some(_) => return Err("KEMPT_UPDATE_URL must be https or local.".into()),
+        None => (format!("https://api.github.com/repos/{r}/releases/latest"), "=https"),
+    };
     let out = Command::new("curl")
-        .args(["-fsSL", "--max-time", "8", "-H", "Accept: application/vnd.github+json", "-A", "kempt-update-check", &url])
+        .args(["-q", "-fsSL", "--proto", proto, "--proto-redir", "=https", "--max-redirs", "3", "--max-time", "8", "--max-filesize", "1000000"])
+        .args(["-H", "Accept: application/vnd.github+json", "-A", "kempt-update-check", &url])
         .stdin(Stdio::null())
         .output()
         .map_err(|_| "curl was not found on this computer, so Kempt cannot check.".to_string())?;
-    if !out.status.success() {
+    if !out.status.success() || out.stdout.len() > 1_000_000 {
         return Err("Could not reach the release page (offline, or no release has been published yet).".into());
     }
     let j: serde_json::Value = serde_json::from_slice(&out.stdout).map_err(|_| "The release page gave an unexpected answer.".to_string())?;
-    let tag = j["tag_name"].as_str().ok_or("The release page has no version.")?.to_string();
-    let page = j["html_url"].as_str().unwrap_or("").to_string();
+    let tag = j["tag_name"].as_str().filter(|t| valid_tag(t)).ok_or("The release page has no usable version.")?.to_string();
     let cur = env!("CARGO_PKG_VERSION");
-    let page = if page.starts_with("https://") { page } else { String::new() };
+    // the link is only offered when it points at this project's own release page
+    let want = format!("https://github.com/{r}/releases/");
+    let page = j["html_url"].as_str().filter(|u| u.starts_with(&want) && u.len() < 300 && u.bytes().all(|b| (0x21..0x7f).contains(&b))).unwrap_or("").to_string();
     Ok(serde_json::json!({"current": cur, "latest": tag.trim_start_matches(['v', 'V']), "newer": is_newer(&tag, cur), "url": page}))
 }
 

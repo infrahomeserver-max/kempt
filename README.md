@@ -20,7 +20,7 @@ make ordinary editors struggle: 250 MB logs, gigabyte-sized JSON, one-line minif
 - **Compare two files side by side**, like VS Code, with colour-highlighted differences, a copy button on every changed line, undo and save.
 - **More than a text viewer.** Pictures and PDFs open in a viewer tab; Word, OpenDocument and PowerPoint files open as read-only text; Excel files open as tables. Built in too: a world clock with daylight-saving comparison, a calendar with a meeting finder, and an encrypted checklist and notes.
 - **Dark, light and colour-blind-safe themes**, all inside a Settings dialog.
-- **Private.** Everything runs on your computer. Nothing is uploaded. Kempt never goes online unless you switch on *Settings → General → Check for updates* (off by default), which makes one request a day to GitHub's release page.
+- **Private.** Everything runs on your computer. Nothing is uploaded. Kempt goes online only if you say yes to the one-time question "Tell you when a new version is out?" (or switch it on in *Settings → General → Updates*): then it makes one read-only request to GitHub's release page at start, at most twice a day. No document, setting, file name or version number is sent. Answer *No* and it never goes online.
 
 > **Version 0.2.16** · MIT licence · Linux, macOS, Windows · no account, no cloud, no telemetry
 
@@ -94,6 +94,7 @@ kempt gui                                       # starts Kempt in your browser
 - One-line install or clean reinstall of the newest release, with a live download progress bar. It checks the download against `SHA256SUMS` and test-unpacks the package before touching the installed copy. `--purge` also deletes your Kempt settings and notes, `--version v0.2.16` picks a release:
   ```bash
   curl -fsSL https://github.com/infrahomeserver-max/kempt/releases/latest/download/install.sh | bash
+  # the same line works on macOS and every Linux (Debian/Ubuntu get the .deb; others and macOS install under ~/.local, no sudo)
   curl -fsSL https://github.com/infrahomeserver-max/kempt/releases/latest/download/install.sh | bash -s -- --purge     # clean reinstall
   ```
   To read the script before running it: `curl -fsSLO https://github.com/infrahomeserver-max/kempt/releases/latest/download/install.sh`, then `bash install.sh`.
@@ -201,7 +202,7 @@ On Ubuntu you can also start it from the application menu ("Kempt"). Check that 
 
 - **.deb:** download the new `.deb` and run `sudo apt install ./kempt_<new version>_amd64.deb` (it upgrades in place), or use `sudo apt update && sudo apt upgrade` if the apt repository is published.
 - **tarball / zip:** unpack the new version and run its installer again; it replaces the old files.
-- **Notice of new versions:** *Settings → General → Check for updates* is off by default. When you turn it on, Kempt asks GitHub once a day whether a newer release exists and shows a notice. It never downloads or installs anything by itself.
+- **Notice of new versions:** Kempt asks once (on a later start, not during the first-run tour) whether it may check. If you say yes, it asks `api.github.com` at start (at most twice a day) whether a newer release exists and shows a note with a link; *Settings → General → Updates* turns it off again and has *Check now*. The request is a plain GET with a fixed address: it contains no document, setting, path, name or even your own version, and GitHub can only see your IP address, as with any website. The answer is size-limited and checked (version digits only; the link must be on this project's release page). It uses the system `curl` (with `.curlrc` ignored), so the program has no network code of its own, and it never downloads or installs anything. Install the new version with the one-line installer in [section 2](#2-install). Test: `tests/test_update.py` (what is sent, hostile answers, and a scan proving nothing else in the program or the page goes online).
 
 Your settings, notes and reminders are kept across updates. Back them up any time with *Settings → General → Backup → Export…*.
 
@@ -278,7 +279,7 @@ The **Search settings** box at the top finds a setting on any page.
 - **Calendar & tools:** first day of the week, **date format** (YYYY/MM/DD by default; ten others), 12- or 24-hour clock, the working hours the meeting finder uses, the World clock colour season, the reminder sound (with a Test button) and the checklist sort order and whether ticked items show.
 - **Features (lite mode):** everything is on by default. Switch off what you do not use (open and edit files, Compare, Paste & compare, Checklist & notes, Calendar, World clock) and it disappears from the menus, welcome screen and shortcuts and is not started; for example *Just the clock* makes Kempt open straight into the world clock. The presets *Everything*, *Files only*, *Just the clock*, *Clock + calendar* and *Checklist only* set the switches in one click.
 - **General:** **Keep the same address between runs** (on by default: old links in the browser history and bookmarks open again after a restart), start Kempt in the background at login, which browser Kempt opens in, and its own-window mode.
-- **General** also holds **Updates** (check for a newer release, off by default; enter your GitHub `owner/repo` once, or build with `KEMPT_REPO=owner/repo`), **Backup** (Export / Import one JSON file with settings, zones, alerts, checklist and notes) and **Reset preferences**, which returns theme, fonts, accent, formats, shortcuts and sorting to their defaults and keeps your files, notes, checklist, calendar, zones and holidays.
+- **General** also holds **Updates** (tell me when a new version is out: asked once, switch on or off any time, *Check now*), **Backup** (Export / Import one JSON file with settings, zones, alerts, checklist and notes) and **Reset preferences**, which returns theme, fonts, accent, formats, shortcuts and sorting to their defaults and keeps your files, notes, checklist, calendar, zones and holidays.
 - **About:** the version, a short description, **Show the introduction** (the first-run tour) and Quit Kempt.
 - **Help (F1)** has four tabs: **Shortcuts** (click any shortcut to change it), **Features**, **Formats** (every language Kempt can format, with a ✓ for each tool found on your computer and the command to install the others) and **Terminal**.
 
