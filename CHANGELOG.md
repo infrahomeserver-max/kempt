@@ -46,6 +46,9 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- A plain `cargo build` now checks this project's repository for updates (it said the update address was not set up).
+
 ### Changed
 - **Updates live in Settings, About**: the result of the check, *Check for updates* and the install command are there; a small dot on the Settings button shows a newer version. No popup; General keeps only the on/off switch.
 

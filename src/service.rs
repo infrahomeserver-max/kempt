@@ -860,9 +860,10 @@ mod tests {
 
 // ---------------------------------------------------------------- opt-in update check
 /// "owner/repo" of the project on GitHub. Set when building (`KEMPT_REPO=owner/kempt cargo build`; the release workflow does it from
-/// the repository it runs in) or at run time with the same variable. `OWNER/kempt` means "not configured".
+/// the repository it runs in) or at run time with the same variable. Without either, the project's own repository is used, so a
+/// plain `cargo build` checks the right place too.
 fn repo() -> String {
-    std::env::var("KEMPT_REPO").ok().filter(|s| !s.is_empty()).unwrap_or_else(|| option_env!("KEMPT_REPO").unwrap_or("OWNER/kempt").to_string())
+    std::env::var("KEMPT_REPO").ok().filter(|s| !s.is_empty()).unwrap_or_else(|| option_env!("KEMPT_REPO").unwrap_or("infrahomeserver-max/kempt").to_string())
 }
 
 /// `owner/name` with only the characters GitHub allows (it goes into a URL).
