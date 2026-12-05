@@ -889,6 +889,54 @@ pub fn is_newer(latest: &str, current: &str) -> bool {
     false
 }
 
+/// The program file as it was when Kempt started: after an update the installer replaces it, and the running copy is then out of date.
+static EXE0: std::sync::OnceLock<Option<(PathBuf, std::time::SystemTime, u64)>> = std::sync::OnceLock::new();
+static STALE: std::sync::Mutex<Option<((std::time::SystemTime, u64), Option<String>)>> = std::sync::Mutex::new(None);
+
+/// This program's file (a replaced file may show as "... (deleted)" on Linux; the new one sits at the same path).
+pub fn exe_path() -> Option<PathBuf> {
+    let p = std::env::current_exe().ok()?;
+    let s = p.to_string_lossy().into_owned();
+    Some(PathBuf::from(s.strip_suffix(" (deleted)").unwrap_or(&s)))
+}
+
+pub fn remember_exe() {
+    EXE0.get_or_init(|| {
+        let p = exe_path()?;
+        let m = std::fs::metadata(&p).ok()?;
+        Some((p, m.modified().ok()?, m.len()))
+    });
+}
+
+/// `Some(version)` when the program file on disk was replaced by a different version since this Kempt started (so a restart is due).
+/// Only reads the file's size and time, and asks the new file for `--version` once.
+pub fn updated_version() -> Option<String> {
+    let (p, t, n) = EXE0.get()?.as_ref()?;
+    let m = std::fs::metadata(p).ok()?;
+    let key = (m.modified().ok()?, m.len());
+    if key == (*t, *n) {
+        return None;
+    }
+    let mut c = STALE.lock().ok()?;
+    if let Some((k, v)) = c.as_ref() && *k == key {
+        return v.clone();
+    }
+    let out = Command::new(p).arg("--version").stdin(Stdio::null()).stderr(Stdio::null()).output().ok();
+    let v = out.filter(|o| o.status.success()).and_then(|o| String::from_utf8(o.stdout).ok()).and_then(|s| s.split_whitespace().nth(1).map(|v| v.to_string()))
+        .filter(|v| v.len() < 24 && v.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'.' || b == b'-' || b == b'+'))
+        .filter(|v| v != env!("CARGO_PKG_VERSION") || std::env::var_os("KEMPT_STALE_ANY_VERSION").is_some());
+    *c = Some((key, v.clone()));
+    v
+}
+
+/// Start the program again (after this one has quit, so the same address can be used) and quit this one.
+pub fn restart_self() {
+    clear_instance();
+    if let Some(exe) = exe_path() {
+        let _ = Command::new(exe).arg("gui").env("KEMPT_START_DELAY_MS", "1500").stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn();
+    }
+}
+
 /// A release tag such as `v0.2.16` (digits and dots only, so nothing else can be shown or put in a link).
 fn valid_tag(t: &str) -> bool {
     let n = t.trim_start_matches(['v', 'V']);

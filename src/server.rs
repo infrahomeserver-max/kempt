@@ -700,15 +700,16 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
                 dir = dir.parent().map(|d| d.to_path_buf()).unwrap_or(dir);
             }
             let dir = crate::plat::canonical(&dir).map_err(|e| ApiError { status: 400, msg: format!("cannot open {}: {e}", dir.display()) })?;
-            let mut entries: Vec<(String, bool, u64)> = Vec::new();
+            let mut entries: Vec<(String, bool, u64, u64)> = Vec::new();
             for e in std::fs::read_dir(&dir).map_err(|e| ApiError { status: 400, msg: format!("cannot list {}: {e}", dir.display()) })?.flatten().take(20000) {
                 let md = e.metadata().ok();
                 let is_dir = e.path().is_dir();
-                entries.push((e.file_name().to_string_lossy().into_owned(), is_dir, md.map(|m| m.len()).unwrap_or(0)));
+                let mt = md.as_ref().and_then(|m| m.modified().ok()).and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| d.as_secs()).unwrap_or(0);
+                entries.push((e.file_name().to_string_lossy().into_owned(), is_dir, md.map(|m| m.len()).unwrap_or(0), mt));
             }
             entries.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.to_lowercase().cmp(&b.0.to_lowercase())));
             Ok(json!({"path": dir.display().to_string(), "parent": dir.parent().map(|p| p.display().to_string()), "home": home,
-                      "entries": entries.iter().map(|(n, d, s)| json!({"n": n, "d": d, "s": s})).collect::<Vec<_>>()}))
+                      "entries": entries.iter().map(|(n, d, s, t)| json!({"n": n, "d": d, "s": s, "t": t})).collect::<Vec<_>>()}))
         }
 
         "open" => {
@@ -842,6 +843,16 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
         }
         "update/check" => crate::service::update_check(p.get("repo").and_then(|v| v.as_str()).unwrap_or("")).map_err(|msg| ApiError { status: 502, msg }),
         "service/browsers" => Ok(json!({"installed": crate::service::installed_browsers()})),
+        "service/stale" => Ok(json!({"version": crate::service::updated_version()})),
+        "service/restart" => {
+            std::thread::spawn(|| {
+                std::thread::sleep(Duration::from_millis(200));
+                crate::service::restart_self();
+                std::thread::sleep(Duration::from_millis(150));
+                std::process::exit(0);
+            });
+            Ok(json!({"ok": true}))
+        }
         "service/quit" => {
             crate::service::clear_instance();
             std::thread::spawn(|| {
@@ -1669,6 +1680,8 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
             let mut ins = text.as_bytes().to_vec();
             ins.extend_from_slice(cur.eol(line - 1));
             doc.splice(line - 1, 1, &ins)?;
+            s.undo.push(doc);   // a typed line change can be undone with Undo / Ctrl+Z like a copied one
+            s.redo.clear();
             s.sync();
             Ok(s.state())
         }
