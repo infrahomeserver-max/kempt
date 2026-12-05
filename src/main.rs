@@ -215,6 +215,11 @@ enum Cmd {
 
 fn main() {
     plat::enable_ansi();
+    service::remember_exe();
+    // set by "Restart now": wait until the old copy has let go of its address
+    if let Some(ms) = std::env::var("KEMPT_START_DELAY_MS").ok().and_then(|v| v.parse::<u64>().ok()) {
+        std::thread::sleep(std::time::Duration::from_millis(ms.min(5000)));
+    }
     let code = match real_main() {
         Ok(c) => c,
         Err(e) => {

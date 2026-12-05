@@ -46,6 +46,14 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Restart after an update**: when a new version was installed while Kempt is running, it says so (status bar and a note) and offers *Restart now*; it comes back on the same address.
+- **Open dialog sorting** by name, size, modified time or type, with the modified date shown.
+
+### Fixed
+- The compare edit box showed only the end of a long line; it now starts at the beginning.
+- Ctrl+Z / Ctrl+Y now work from the compare edit box, the compare view and the file editor, and a line typed in the compare can be undone.
+
 ## [0.2.17] - 2026-12-05
 
 ### Added

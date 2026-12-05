@@ -266,7 +266,12 @@ mark.cm { background:#ff9f1c; color:#111; outline:2px solid #ff9f1c; border-radi
 .pick-item { display:flex; gap:8px; padding:3px 10px; cursor:pointer; align-items:center; }
 .pick-item:hover { background:var(--bg-hover); }
 .pick-item.sel { background:var(--sel); }
-.pick-item .sz { margin-left:auto; color:var(--fg-dim); font-size:12px; }
+.pick-item .sz { margin-left:auto; color:var(--fg-dim); font-size:12px; min-width:64px; text-align:right; }
+.pick-item .dt { color:var(--fg-dim); font-size:12px; min-width:92px; text-align:right; }
+.pick-sort { display:flex; gap:6px; align-items:center; margin-bottom:6px; }
+.pick-sort .flt { flex:1; margin:0 !important; }
+.pick-sort select { width:auto; }
+.pick-sort button { padding:3px 9px; }
 .row2 { display:flex; gap:6px; }
 .row2 input { flex:1; }
 #toasts { position:fixed; right:16px; bottom:34px; z-index:200; display:flex; flex-direction:column; gap:6px; align-items:flex-end; }
@@ -1896,11 +1901,16 @@ function pickFile(startPath, title = 'Open file', withText = false, folder = fal
     const back = el('div', 'modal-back'); const m = el('div', 'modal');
     m.innerHTML = `<h3>${esc(title)}</h3><div class="body">
       <div class="pick-path"><button class="up" title="Parent folder">↑</button><button class="home" title="Home">⌂</button><input type="text" class="pp" spellcheck="false" aria-label="Path"><label style="margin:0;display:flex;align-items:center;gap:4px"><input type="checkbox" class="hid"> hidden</label></div>
-      <input type="text" class="flt" placeholder="Filter…" style="margin-bottom:6px" spellcheck="false">
+      <div class="pick-sort"><input type="text" class="flt" placeholder="Filter…" spellcheck="false"><select class="srt" aria-label="Sort by"><option value="n">Name</option><option value="s">Size</option><option value="t">Modified</option><option value="x">Type</option></select><button class="sdir" type="button" title="Ascending / descending" aria-label="Sort direction">↑</button></div>
       <div class="pick-list" tabindex="0"></div></div>
       <div class="foot"><span style="margin-right:auto;color:var(--fg-dim)" class="hint">${folder ? 'Open a folder with a double-click, then press “Use this folder”.' : 'Double-click a file or folder to open it (or select it and press Enter). You can also paste a full path above and press Enter.'}</span>${withText ? `<label class="astx" style="display:flex;align-items:center;gap:6px;margin:0" title="Choose how the file is shown. Automatic uses the file type and its content."><span style="white-space:nowrap">Open as</span><select class="as">${OPEN_AS.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>` : ''}<button class="cancel">Cancel</button><button class="primary ok">${folder ? 'Use this folder' : 'Open'}</button></div>`;
     back.appendChild(m); $('#modals').appendChild(back);
-    const list = $('.pick-list', m), pp = $('.pp', m), flt = $('.flt', m), hid = $('.hid', m); hid.checked = !!prefs.get('showhid', false);
+    const list = $('.pick-list', m), pp = $('.pp', m), flt = $('.flt', m), hid = $('.hid', m), srt = $('.srt', m), sdir = $('.sdir', m);
+    const so = prefs.get('psort', null) || { k: 'n', up: true }; srt.value = ['n', 's', 't', 'x'].includes(so.k) ? so.k : 'n'; let sup = so.up !== false; sdir.textContent = sup ? '↑' : '↓';
+    const ext = n => { const i = n.lastIndexOf('.'); return i > 0 ? n.slice(i + 1).toLowerCase() : ''; };
+    const fmtT = t => { if (!t) return ''; const d = new Date(t * 1000), p2 = x => String(x).padStart(2, '0'); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`; };
+    const sorted = () => { const k = srt.value, dir = sup ? 1 : -1, nm = (a, b) => a.n.toLowerCase().localeCompare(b.n.toLowerCase(), undefined, { numeric: true });
+      return [...entries].sort((a, b) => (b.d - a.d) || (k === 's' ? ((a.s - b.s) || nm(a, b)) * dir : k === 't' ? ((a.t - b.t) || nm(a, b)) * dir : k === 'x' ? (ext(a.n).localeCompare(ext(b.n)) || nm(a, b)) * dir : nm(a, b) * dir)); }; hid.checked = !!prefs.get('showhid', false);
     let cur = null, entries = [], sel = null, parent = null, home = '/';
     const prevFocus = document.activeElement;
     const done = v => { pickFile.openAs = withText && $('.as', m) ? $('.as', m).value : 'auto'; back.remove(); restoreFocus(prevFocus); resolve(v); };
@@ -1920,9 +1930,9 @@ function pickFile(startPath, title = 'Open file', withText = false, folder = fal
     list.addEventListener('keydown', ev => { if (ev.key === 'Enter' && sel) { const e = entries.find(x => x.n === sel); if (e) { ev.preventDefault(); open(e); } } });
     function draw() {
       const f = flt.value.toLowerCase(); list.innerHTML = '';
-      for (const e of entries) {
+      for (const e of sorted()) {
         if (folder && !e.d) continue; if (!hid.checked && e.n.startsWith('.')) continue; if (f && !e.n.toLowerCase().includes(f)) continue;
-        const it = el('div', 'pick-item' + (e.d ? ' dir' : '') + (sel === e.n ? ' sel' : '')); it.innerHTML = `<span class="pi">${FI.ic(e.n, 16, e.d)}</span><span>${esc(e.n)}</span><span class="sz">${e.d ? '' : fmtSize(e.s)}</span>`;
+        const it = el('div', 'pick-item' + (e.d ? ' dir' : '') + (sel === e.n ? ' sel' : '')); it.innerHTML = `<span class="pi">${FI.ic(e.n, 16, e.d)}</span><span>${esc(e.n)}</span><span class="sz">${e.d ? '' : fmtSize(e.s)}</span><span class="dt">${fmtT(e.t)}</span>`;
         // A click only marks the row: the list is NOT rebuilt, so the second click of a double-click lands on the same element
         // (rebuilding it made the double-click unreliable on some Linux desktops). Two clicks on one row within 700 ms open it,
         // whatever the browser reports as a double-click.
@@ -1937,6 +1947,8 @@ function pickFile(startPath, title = 'Open file', withText = false, folder = fal
     }
     $('.up', m).onclick = () => parent && nav(parent); $('.home', m).onclick = () => nav(home);
     flt.oninput = draw; hid.onchange = draw;
+    const saveSort = () => { prefs.set('psort', { k: srt.value, up: sup }); draw(); };
+    srt.onchange = saveSort; sdir.onclick = () => { sup = !sup; sdir.textContent = sup ? '↑' : '↓'; saveSort(); };
     pp.onkeydown = async e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); const v = pp.value.trim(); try { const j = await api('fs', { path: v }); if (v === j.path || v.replace(/\/$/, '') === j.path) nav(v); else done(v); } catch (er) { done(v); } } };
     $('.cancel', m).onclick = () => done(null);
     $('.ok', m).onclick = () => { if (folder) return done(sel && entries.find(x => x.n === sel && x.d) ? join(cur, sel) : cur); const v = pp.value.trim(); const se = sel && entries.find(x => x.n === sel); if (se && se.d) return nav(join(cur, sel)); if (se) done(join(cur, sel)); else if (v && v !== cur) done(v); else toast('Pick a file first', 'info'); };
@@ -3025,6 +3037,16 @@ class DocTab {
     if (c && k === 'g') { if (this.mode === 'table') this.tv.goto(); else if (this.mode === 'view') this.setMode('text').then(() => this.goto()); else this.goto(); return true; }
     if (c && k === 's') { guard(() => this.save())(); return true; }
     if (e.key === 'F3') { this.step(e.shiftKey ? -1 : 1).catch(fail); return true; }
+    // in the editor: undo what was typed here first; when that is used up (for example the change came from Compare, Format or Fix), undo the file's own last change
+    if (c && (k === 'z' || k === 'y') && this.mode === 'edit' && this.ce && document.activeElement === this.ce.ta) {
+      const redo = k === 'y' || e.shiftKey, ta = this.ce.ta, before = ta.value;
+      guard(async () => {
+        document.execCommand(redo ? 'redo' : 'undo');
+        if (ta.value !== before) return;
+        await this.ready(); const r = await api(redo ? 'doc/redo' : 'doc/undo', { id: this.info.id });
+        if (r.ok) this.afterEdit(r.info); else toast(redo ? 'Nothing to redo.' : 'Nothing to undo.', 'info', 1500);
+      })(); return true;
+    }
     const inText = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
     if (c && k === 'z' && !inText) { guard(() => (e.shiftKey ? this.redo() : this.undo()))(); return true; }
     if (c && k === 'y' && !inText) { guard(() => this.redo())(); return true; }
@@ -3743,7 +3765,7 @@ class DiffTab {
     if (text == null) return toast('This side has no line here. Copy it across with the arrow buttons first.', 'info');
     if (left ? row.lx : row.rx) return toast('This line is too long to retype here. Open that file on its own tab to edit it.', 'info');
     const inp = el('input', 'cell-edit mono'); inp.value = text; inp.spellcheck = false; inp.setAttribute('aria-label', 'Edit line ' + line);
-    cell.querySelector('.in').replaceChildren(inp); inp.focus(); inp.select();
+    cell.querySelector('.in').replaceChildren(inp); inp.focus(); inp.select(); inp.scrollLeft = 0;
     let done = false;
     const finish = async save => {
       if (done) return; done = true;
@@ -3753,7 +3775,13 @@ class DiffTab {
       } catch (e) { fail(e); rowEl._s = null; this.scroller.render(); }
       this.scroller.root.focus({ preventScroll: true });
     };
-    inp.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); finish(true); } else if (e.key === 'Escape') { e.preventDefault(); finish(false); } };
+    inp.onkeydown = e => { e.stopPropagation();
+      const c = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+      // nothing typed in this box yet: Ctrl+Z / Ctrl+Y belong to the edits already made to the files, not to the empty box
+      if (c && inp.value === text && ((k === 'z' && !e.shiftKey && this.st.can_undo) || ((k === 'y' || (k === 'z' && e.shiftKey)) && this.st.can_redo))) {
+        e.preventDefault(); const redo = k === 'y' || e.shiftKey; finish(false).then(() => guard(() => redo ? this.redo() : this.undo())()); return;
+      }
+      if (e.key === 'Enter') { e.preventDefault(); finish(true); } else if (e.key === 'Escape') { e.preventDefault(); finish(false); } };
     inp.onblur = () => finish(true);
   }
   async copySide(side) {
@@ -4551,6 +4579,34 @@ const Update = {
     if (c === null || c === undefined) { if ((prefs.get('tourDone', false) || (prefs.get('recent', []) || []).length) && !Tour.should()) this.ask(); return; }
     if (c === true && Date.now() - (+prefs.get('updlast', 0) || 0) > 43200000) this.run(false);
   },
+};
+
+/* A new version was installed while Kempt was running: say so once, in the places that never move the page (status bar slot + floating note), and offer a restart */
+const Stale = {
+  shown: false,
+  async check() {
+    if (this.shown) return;
+    try { const r = await api('service/stale'); if (r.version) { this.shown = true; this.note(r.version); } } catch (_) { }
+  },
+  note(v) {
+    sbMsg(`Kempt ${v} was installed. Restart Kempt to use it.`, 'err', 0);
+    const box = el('div', 'toast remind'); box.id = 'stale-note'; box.innerHTML = `<span>${ic('info', 14)} <b></b></span>`; $('b', box).textContent = `Kempt ${v} is installed. Restart to use it.`;
+    const go = el('button'); go.textContent = 'Restart now'; go.onclick = () => { box.remove(); this.restart(); };
+    const later = el('button'); later.textContent = 'Later'; later.onclick = () => box.remove();
+    box.appendChild(go); box.appendChild(later); $('#toasts').appendChild(box);
+  },
+  async restart() {
+    const dirty = Tabs.list.filter(unsaved);
+    if (dirty.length && !await confirmBox('Restart Kempt', `${dirty.length} tab${dirty.length > 1 ? 's have' : ' has'} unsaved changes.\nRestart and discard them?`, 'Restart')) return;
+    try { await api('service/restart'); } catch (_) { }
+    sbMsg('Restarting Kempt…', 'busy', 0);
+    for (let i = 0; i < 60; i++) {   // the same address comes back after a moment; then load the new page
+      await new Promise(r => setTimeout(r, 600));
+      try { await api('startup'); if (i > 3) { location.reload(); return; } } catch (_) { }
+    }
+    sbMsg('Kempt did not come back by itself. Start it again from your menu or with: kempt gui', 'err', 0);
+  },
+  start() { setTimeout(() => this.check(), 15000); setInterval(() => this.check(), 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) this.check(); }); },
 };
 
 /* backup: one JSON file with settings, zones, alerts, checklist and notes (not recent files or folders, which belong to this computer) */
@@ -5564,6 +5620,7 @@ Pick.start();
   fillIcons();
   if (Features.on('notes') || Features.on('cal')) Notes.load().then(async () => { try { await CAL.load(); await CAL.script(); CAL.sync(); } catch (_) { } });
   setTimeout(() => Update.auto(), 5000);
+  Stale.start();
   { const qs = new URLSearchParams(location.search);   // opened from the tray menu or by a second `kempt gui file`
     for (const f of qs.getAll('open')) actions.openPath(f);
     openView(qs.get('view'));
