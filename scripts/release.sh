@@ -7,7 +7,8 @@
 #   scripts/release.sh --dry-run  # do all the checks and show what would change, write nothing
 #
 # Day to day: write what changed under "## [Unreleased]" in CHANGELOG.md, commit and push as usual, wait for CI to go green,
-# then run this script from the main branch. It stops with a clear message if anything is not right.
+# then run this script from the main branch. It stops with a clear message if anything is not right. If this clone is only behind
+# GitHub (a merged pull request), it updates itself first; if GitHub changes while it works, it undoes its own version bump.
 set -euo pipefail
 
 BUMP=patch; DRY=0; YES=0
@@ -40,7 +41,11 @@ git fetch --quiet --force origin "refs/tags/*:refs/tags/*" || die "cannot fetch 
 git fetch --quiet origin || die "cannot fetch from GitHub (network or login?)"
 LOCAL=$(git rev-parse HEAD); REMOTE=$(git rev-parse origin/main)
 if [[ $LOCAL != "$REMOTE" ]]; then
-  if git merge-base --is-ancestor "$LOCAL" "$REMOTE"; then die "this clone is BEHIND origin/main. Run: git pull --ff-only"
+  if git merge-base --is-ancestor "$LOCAL" "$REMOTE"; then
+    # only behind (for example a merged pull request): bring it up to date by itself; nothing is lost, the work tree is clean
+    say "this clone was behind origin/main; updating it (git merge --ff-only)"
+    git merge --ff-only --quiet origin/main || die "could not update this clone. Run: git pull --ff-only"
+    LOCAL=$(git rev-parse HEAD); say "now at ${LOCAL:0:7}: $(git log -1 --format=%s)"
   elif git merge-base --is-ancestor "$REMOTE" "$LOCAL"; then die "you have commits that are not pushed yet. Run: git push, wait for CI to go green, then run this again."
   else die "this clone and origin/main have diverged. Run: git pull --rebase, then push and wait for CI."; fi
 fi
@@ -99,7 +104,13 @@ LEFT=$(grep -rn --include=*.toml --include=*.sh --include=*.ps1 --include=*.cmd 
 git --no-pager diff --stat
 if (( ! YES )); then read -r -p "==> Commit, push and tag $TAG? [y/N] " r; [[ $r == y || $r == Y ]] || { say "stopped. Undo with: git checkout -- . "; exit 1; }; fi
 
-git add -A && git commit -q -m "Release $NEW" && git push -q origin main
+# last look before publishing: if origin/main moved while this ran (a merge on GitHub, another laptop), undo the version bump and say so,
+# instead of leaving a half-made release behind
+undo_bump() { git reset -q --hard "$LOCAL"; die "$1 The version change was undone (nothing is lost). Run: git pull --ff-only   and then this script again."; }
+git fetch --quiet origin || undo_bump "cannot reach GitHub."
+[[ $(git rev-parse origin/main) == "$LOCAL" ]] || undo_bump "origin/main moved while the release was being prepared."
+git add -A && git commit -q -m "Release $NEW"
+git push -q origin main || undo_bump "GitHub refused the push (origin/main changed)."
 REL=$(git rev-parse HEAD); say "pushed ${REL:0:7}; waiting for CI on it"
 wait_ci "$REL"
 git tag "$TAG" && git push -q origin "$TAG"
