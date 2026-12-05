@@ -46,6 +46,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.19] - 2026-12-05
+
 ### Fixed
 - A plain `cargo build` now checks this project's repository for updates (it said the update address was not set up).
 
