@@ -407,6 +407,12 @@ button.primary kbd { background:rgba(255,255,255,.18); border-color:rgba(255,255
 .s-actions { display:flex; gap:8px; flex-wrap:wrap; margin:14px 0; }
 button.danger:hover:not(:disabled) { background:var(--danger); border-color:var(--danger); color:#fff; }
 .s-inf { display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; margin-left:8px; padding:0; border-radius:50%; border:1px solid var(--border); background:transparent; color:var(--fg-dim); font:italic 700 11px/1 serif; cursor:pointer; vertical-align:middle; } .s-inf:hover, .s-inf[aria-expanded=true] { color:var(--fg); border-color:var(--fg-dim); }
+.has-upd { position:relative; }
+.has-upd::after { content:''; position:absolute; top:4px; right:4px; width:7px; height:7px; border-radius:50%; background:var(--accent); }
+.about-upd { margin:10px 0; padding:10px 12px; border:1px solid var(--border); border-radius:8px; }
+.about-upd .au-line { display:flex; gap:10px; align-items:center; justify-content:space-between; font-size:13px; }
+.au-cmd { display:flex; gap:8px; align-items:center; margin:6px 0; }
+.au-cmd code { flex:1; min-width:0; white-space:normal; word-break:break-all; padding:6px 8px; background:var(--bg-2, rgba(127,127,127,.12)); border-radius:6px; font-size:12px; }
 .toast .btn-link { color:var(--accent); margin:0 10px; text-decoration:underline; cursor:pointer; }
 .s-note { color:var(--fg-dim); font-size:12px; line-height:1.5; margin:8px 0; }
 .s-row { display:flex; align-items:center; gap:12px; } .s-row input[type=range] { flex:1; accent-color:var(--accent); } .s-row output { min-width:52px; text-align:right; color:var(--fg-dim); font-variant-numeric:tabular-nums; }
@@ -1302,9 +1308,7 @@ function openSettings() {
           <label class="s-row" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="set-appwin"> Open in its own window</label><p class="s-note">Gives Kempt its own taskbar icon. Needs Chrome, Edge, Brave or Chromium.</p>
           <h4 style="margin-top:18px">Updates</h4>
           <label class="s-row" style="display:flex;gap:8px;align-items:center;margin-top:0"><input type="checkbox" id="set-upd"> Tell me when a new version is out</label>
-          <p class="s-note">When on, Kempt asks github.com once at start (at most twice a day) whether a newer release exists. That is the only time Kempt goes online. It sends no document, no setting, no file name and not even your version, and it never downloads or installs anything: you only get a note with a link. GitHub can see your IP address, as with any website. Off = Kempt never goes online.</p>
-          <div class="s-row upd-row" style="display:flex;gap:8px;align-items:center;margin-top:6px"><button id="set-updnow" type="button">Check now</button></div>
-          <p class="s-note" id="set-updmsg" style="min-height:18px"></p>
+          <p class="s-note">When on, Kempt asks github.com once at start (at most twice a day) whether a newer release exists. That is the only time Kempt goes online. It sends no document, no setting, no file name and not even your version, and it never downloads or installs anything: you only get a note with a link. GitHub can see your IP address, as with any website. Off = Kempt never goes online. The result and the install command are under About.</p>
           <h4 style="margin-top:18px">Backup</h4>
           <div class="s-row" style="display:flex;gap:8px;align-items:center"><button id="set-export" type="button">Export…</button><button id="set-import" type="button">Import…</button><input type="file" id="set-impfile" accept=".json,application/json" hidden></div>
           <p class="s-note">Settings, clock zones, alerts, checklist and notes in one file. Import replaces what is here.</p>
@@ -1313,6 +1317,7 @@ function openSettings() {
         <section data-p="about" hidden>
           <div class="about"><img class="logo logo-d" src="/logo-dark.png" width="48" height="48" alt=""><img class="logo logo-l" src="/logo-light.png" width="48" height="48" alt="">
             <div><b>Kempt</b> <span class="s-note" id="s-ver">version @VERSION@</span><br><span class="s-note">Open, search, fix, format and compare big JSON, XML and log files.</span></div></div>
+          <div id="about-upd" class="about-upd"><div class="au-line"><span id="au-msg"></span><button id="au-check" type="button">Check for updates</button></div><div id="au-how" hidden></div></div>
           <p class="s-note">Runs on this computer only; nothing is uploaded. Notes and checklist are stored encrypted.</p>
           <p class="s-actions"><button id="set-tour">Show the introduction</button><button id="set-help">Help &amp; shortcuts</button><button id="set-quit" class="danger" title="Stop the Kempt server on this computer">Quit Kempt</button></p>
           <p class="s-note">Fonts: Inter and JetBrains Mono (SIL Open Font License 1.1).</p>
@@ -1375,9 +1380,10 @@ function openSettings() {
   const sn = q('#set-sound'); sn.checked = prefs.get('sound', true) !== false; sn.onchange = () => prefs.set('sound', sn.checked); q('#set-snd-test').onclick = () => { if (!Sound.ring()) toast('This browser cannot play sounds.', 'info'); };
   const au = q('#set-autostart'); api('service/autostart', {}).then(r => au.checked = !!r.on).catch(() => { au.disabled = true; });
   au.onchange = async () => { try { const r = await api('service/autostart', { on: au.checked }); au.checked = !!r.on; } catch (e) { au.checked = !au.checked; toast('Could not change start at login: ' + e.message, 'err', 6000); } };
-  const ub = q('#set-upd'), um = q('#set-updmsg'); ub.checked = prefs.get('updchk', null) === true;
-  ub.onchange = () => { prefs.set('updchk', ub.checked); if (ub.checked) Update.run(true, um); else um.textContent = ''; };
-  q('#set-updnow').onclick = () => Update.run(true, um);
+  const ub = q('#set-upd'); ub.checked = prefs.get('updchk', null) === true;
+  ub.onchange = () => { prefs.set('updchk', ub.checked); if (ub.checked) Update.run(true); Update.render(); };
+  q('#au-check').onclick = () => Update.run(true);
+  Update.render();
   q('#set-export').onclick = guard(() => Backup.export());
   q('#set-import').onclick = () => q('#set-impfile').click();
   q('#set-impfile').onchange = guard(async e => { const f = e.target.files[0]; e.target.value = ''; if (f) await Backup.import(f, close); });
@@ -4549,20 +4555,35 @@ const WC = {
 
 /* update check: strictly opt-in (Settings → General). The server makes the one request; the page only shows the answer. */
 const Update = {
-  async run(manual, out) {
-    const say = t => { if (out) out.textContent = t; };
+  last: null, busy: false, err: '',
+  async run(manual) {
+    this.busy = true; this.err = ''; this.render();
     try {
-      say('Checking…'); const r = await api('update/check', { repo: prefs.get('updrepo', '') });
-      prefs.set('updlast', Date.now());
-      if (!r.newer) { say(`You have the latest version (${r.current}).`); return; }
-      say(`Version ${r.latest} is available (you have ${r.current}).`);
-      if (manual || prefs.get('updseen', '') !== r.latest) { prefs.set('updseen', r.latest); this.note(r); }
-    } catch (e) { say(manual ? e.message : ''); }
+      const r = await api('update/check', { repo: '' });
+      prefs.set('updlast', Date.now()); this.last = r;
+    } catch (e) { this.err = e.message || 'Could not check.'; }
+    this.busy = false; this.render();
   },
-  note(r) {
-    const box = el('div', 'toast remind'); box.innerHTML = `<span>${ic('info', 14)} <b></b></span>`; $('b', box).textContent = `Kempt ${r.latest} is available`;
-    if (r.url) { const a = el('a'); a.href = r.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'See what is new'; a.className = 'btn-link'; box.appendChild(a); }
-    const x = el('button'); x.textContent = 'Later'; x.onclick = () => box.remove(); box.appendChild(x); $('#toasts').appendChild(box);
+  // the Settings button and the About tab show a small dot while a newer version exists; the details are in About
+  render() {
+    const r = this.last, newer = !!(r && r.newer);
+    const g = $('#btn-settings'); if (g) g.classList.toggle('has-upd', newer);
+    const nav = document.querySelector('.s-nav [data-p=about]'); if (nav) nav.classList.toggle('has-upd', newer);
+    const msg = $('#au-msg'), how = $('#au-how'), btn = $('#au-check'); if (!msg) return;
+    const on = prefs.get('updchk', null) === true;
+    btn.disabled = this.busy; btn.textContent = this.busy ? 'Checking…' : 'Check for updates';
+    msg.textContent = this.busy ? 'Checking…' : this.err ? this.err : newer ? `Version ${r.latest} is available (you have ${r.current}).` : r ? `You have the latest version (${r.current}).` : on ? 'Updates are checked when Kempt starts.' : 'Not checked. Press the button, or turn on automatic checks in Settings, General.';
+    how.hidden = !newer; how.replaceChildren();
+    if (!newer) return;
+    const m = /^https:\/\/github\.com\/([A-Za-z0-9._-]+\/[A-Za-z0-9._-]+)\/releases\//.exec(r.url || '');
+    if (m) {
+      const win = /Win/i.test(navigator.platform || ''), base = `https://github.com/${m[1]}/releases/latest/download/`;
+      const cmd = win ? `irm ${base}install.ps1 | iex` : `curl -fsSL ${base}install.sh | bash`;
+      const p = el('p'); p.className = 's-note'; p.textContent = 'To update, run this in a terminal. Kempt then offers to restart.'; how.appendChild(p);
+      const row = el('div'); row.className = 'au-cmd'; const code = el('code'); code.textContent = cmd; const cp = el('button'); cp.type = 'button'; cp.textContent = 'Copy'; cp.onclick = () => copyText(cmd);
+      row.appendChild(code); row.appendChild(cp); how.appendChild(row);
+      const a = el('a'); a.href = r.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.className = 'btn-link'; a.textContent = 'See what is new'; how.appendChild(a);
+    }
   },
   // never asked before: one question, once. Yes = check at start; No = never online. Tests and automated browsers are not asked.
   ask() {

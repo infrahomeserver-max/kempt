@@ -46,6 +46,9 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- **Updates live in Settings, About**: the result of the check, *Check for updates* and the install command are there; a small dot on the Settings button shows a newer version. No popup; General keeps only the on/off switch.
+
 ## [0.2.18] - 2026-12-05
 
 ### Added
