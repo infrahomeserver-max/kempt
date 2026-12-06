@@ -46,6 +46,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.23] - 2026-12-06
+
 ### Fixed
 - **Update now works for a copy installed for all users** (in /usr/local): a password window (pkexec on Linux, the system dialog on macOS) asks once. Without one it points to the terminal command.
 
