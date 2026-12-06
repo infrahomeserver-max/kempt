@@ -44,4 +44,28 @@ other = tempfile.mkdtemp(); odd = os.path.join(other, "kempt"); shutil.copy(inst
 s.stop(); s2 = T.Server([]); st, j = s2.api("update/install", {}, ok=False)
 check("a copy outside bin/ is refused with advice", st == 409, (st, j))
 s2.stop()
+# installed for all users: the update goes through pkexec (the desktop password dialog); here a stand-in that records and runs its arguments
+T.BIN = inst; fb = tempfile.mkdtemp(); pk = os.path.join(fb, "pkexec"); log = os.path.join(root, "pk.log")
+open(pk, "w").write(f'#!/bin/sh\necho "$@" > {log}\nif [ -e {root}/deny ]; then exit 126; fi\nexec "$@"\n'); os.chmod(pk, 0o755)
+os.environ["KEMPT_UPDATE_FORCE_ELEVATE"] = "1"; os.environ["PATH"] = fb + os.pathsep + os.environ["PATH"]
+mode["tag"] = "v99.0.0"; mode["script"] = f'echo "$@" > {marker}\n'
+s3 = T.Server([]); st, j = s3.api("update/install", {}, ok=False); wait3 = lambda: [s3.api("update/status") for _ in range(1)][0]
+for _ in range(60):
+    j = s3.api("update/status")
+    if j["state"] in ("done", "failed"): break
+    time.sleep(0.3)
+check("a system-wide copy updates through pkexec", j["state"] == "done" and os.path.exists(log) and "KEMPT_X=" + root in open(log).read(), (j, open(log).read() if os.path.exists(log) else ""))
+check("the installer still got --prefix and -y", open(marker).read().split() == ["--prefix", root, "-y"], open(marker).read())
+open(os.path.join(root, "deny"), "w").write("x")
+st, j = s3.api("update/install", {}, ok=False)
+for _ in range(60):
+    j = s3.api("update/status")
+    if j["state"] in ("done", "failed"): break
+    time.sleep(0.3)
+check("a refused password prompt says nothing was changed", j["state"] == "failed" and "nothing was changed" in j["msg"], j)
+s3.stop()
+os.environ["PATH"] = os.environ["PATH"].replace(fb + os.pathsep, "") ; os.environ["PATH"] = "/usr/bin:/bin"
+s4 = T.Server([]); st, j = s4.api("update/install", {}, ok=False)
+check("without pkexec it points to the terminal command", st == 409 and "sudo" in json.dumps(j), (st, j))
+s4.stop()
 print(f"\n{T.PASS} passed, {T.FAIL} failed"); sys.exit(1 if T.FAIL else 0)

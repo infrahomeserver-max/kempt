@@ -1037,11 +1037,31 @@ pub fn update_install() -> Result<serde_json::Value, String> {
             _ => return Err("This copy was not put here by the installer (a build in a source folder, say), so it cannot update itself. Use the terminal command.".into()),
         };
         let probe = bin.join(format!(".kempt-update-probe-{}", std::process::id()));
-        if std::fs::File::create(&probe).is_err() { return Err("This copy is installed for all users, so updating needs administrator rights. Use the terminal command with sudo.".into()); }
+        let writable = std::env::var_os("KEMPT_UPDATE_FORCE_ELEVATE").is_none() && std::fs::File::create(&probe).is_ok();
         let _ = std::fs::remove_file(&probe);
-        cmd = Command::new("bash");
-        cmd.args(["-c", r#"set -o pipefail; curl -q -fsSL --proto "$KEMPT_P" --proto-redir =https --max-redirs 5 --max-time 900 "$KEMPT_U" | bash -s -- --prefix "$KEMPT_X" -y"#])
-            .env("KEMPT_P", proto).env("KEMPT_U", &url).env("KEMPT_X", &prefix);
+        const SCRIPT: &str = r#"set -o pipefail; curl -q -fsSL --proto "$KEMPT_P" --proto-redir =https --max-redirs 5 --max-time 900 "$KEMPT_U" | bash -s -- --prefix "$KEMPT_X" -y"#;
+        let px = prefix.to_string_lossy().to_string();
+        if writable {
+            cmd = Command::new("bash");
+            cmd.args(["-c", SCRIPT]).env("KEMPT_P", proto).env("KEMPT_U", &url).env("KEMPT_X", &prefix);
+        } else if cfg!(target_os = "macos") {
+            // installed for all users: the system's own password dialog
+            let sq = |t: &str| format!("'{}'", t.replace('\'', "'\\''"));
+            let inner = format!("KEMPT_P={} KEMPT_U={} KEMPT_X={} bash -c {}", sq(proto), sq(&url), sq(&px), sq(SCRIPT));
+            let apple = format!("do shell script \"{}\" with administrator privileges", inner.replace('\\', "\\\\").replace('"', "\\\""));
+            cmd = Command::new("osascript");
+            cmd.args(["-e", &apple]);
+        } else {
+            let pk = std::env::var_os("PATH").and_then(|p| std::env::split_paths(&p).map(|d| d.join("pkexec")).find(|f| f.is_file()));
+            match pk {
+                Some(pk) => {
+                    // the desktop's own password dialog; pkexec starts clean, so the settings go in with `env`
+                    cmd = Command::new(pk);
+                    cmd.args(["env", &format!("KEMPT_P={proto}"), &format!("KEMPT_U={url}"), &format!("KEMPT_X={px}"), "bash", "-c", SCRIPT]);
+                }
+                None => return Err("This copy is installed for all users, so updating needs administrator rights, and no password dialog (pkexec) was found. Use the terminal command with sudo.".into()),
+            }
+        }
     }
     cmd.stdin(Stdio::null());
     if let Ok(mut g) = UPD.lock() { *g = (1, "Downloading and checking the new version…".into()); }
@@ -1049,6 +1069,7 @@ pub fn update_install() -> Result<serde_json::Value, String> {
         let res = cmd.output();
         let st = match res {
             Ok(o) if o.status.success() => (2, "Installed. Restart Kempt to use it.".to_string()),
+            Ok(o) if matches!(o.status.code(), Some(126) | Some(127)) => (3, "The password prompt was closed or refused, so nothing was changed.".to_string()),
             Ok(o) => { let mut t = plain_tail(&o.stderr); if t.is_empty() { t = plain_tail(&o.stdout); } (3, if t.is_empty() { "The installer did not finish.".into() } else { t }) }
             Err(_) => (3, "Could not start the installer (bash or curl missing?).".to_string()),
         };
