@@ -16,6 +16,18 @@ with sync_playwright() as pw:
     br = pw.chromium.launch(); g = Gui([], ["--tabs"]); errs = []
     ctx = br.new_context(viewport={"width": 1400, "height": 800}); ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=g.url.split("?")[0].rstrip("/"))
     pg = ctx.new_page(); pg.set_default_timeout(30000); pg.on("pageerror", lambda e: errs.append(str(e))); pg.goto(g.url); pg.wait_for_timeout(1800)
+    # a picture request that hangs is asked for again
+    hung = []
+    def gate(route):
+        if "photo2.png" in route.request.url and not hung: hung.append(route)   # the first request never answers
+        else: route.continue_()
+    pg.route("**/media*", gate)
+    pic2 = os.path.join(d, "photo2.png"); open(pic2, "wb").write(png(30, 20, (10, 90, 200)))
+    pg.evaluate(f"actions.openPath({pic2!r})"); pg.wait_for_selector(".panel.show .mi:has-text(\"30 × 20\")", timeout=20000)
+    check("a picture whose first request hangs still shows", len(hung) == 1)
+    try: hung[0].continue_()
+    except Exception: pass
+    pg.evaluate("Tabs.close ? Tabs.close(Tabs.active) : 0")
     # Mark up from a picture tab
     pg.evaluate(f"actions.openPath({pic!r})"); pg.wait_for_selector(".panel.show .b-mark"); 
     try: pg.wait_for_selector(".panel.show .mi:has-text(\"px\")")

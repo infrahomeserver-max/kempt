@@ -47,7 +47,7 @@ versioning: [SemVer](https://semver.org/).
 ## [Unreleased]
 
 ### Fixed
-- **Restore** on the welcome screen retries a file that fails to open and names it if it still cannot; a picture tab retries once if its picture does not load.
+- **Restore** on the welcome screen retries a file that fails to open and names it if it still cannot; a picture tab asks again (up to 4 times) if its picture hangs or does not load.
 
 ## [0.2.25] - 2026-12-06
 

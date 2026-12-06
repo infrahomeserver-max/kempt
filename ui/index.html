@@ -4982,8 +4982,11 @@ class MediaTab {
       const apply = () => { if (this.z === 0) { img.style.maxWidth = '100%'; img.style.maxHeight = '100%'; img.style.width = ''; } else { img.style.maxWidth = 'none'; img.style.maxHeight = 'none'; img.style.width = (img.naturalWidth * this.z) + 'px'; } };
       this.z = 0;
       img.onload = () => { info.textContent = `${img.naturalWidth} × ${img.naturalHeight} px`; apply(); };
-      let retried = false;
-      img.onerror = () => { if (!retried) { retried = true; setTimeout(() => { img.src = url + '&r=1'; }, 600); return; } info.textContent = 'This picture could not be shown.'; };   // one quiet retry: a busy machine can drop the first request
+      // a request that hangs (a busy machine, a dropped connection) neither loads nor fails, so look again every 3 seconds and ask once more, up to 4 times
+      let tries = 0;
+      const again = () => { img.src = url + '&r=' + (++tries) + '-' + Date.now(); };
+      img.onerror = () => { if (tries < 4) setTimeout(again, 600); else info.textContent = 'This picture could not be shown.'; };
+      const dog = setInterval(() => { if (img.naturalWidth || info.textContent) { clearInterval(dog); return; } if (tries >= 4) { clearInterval(dog); info.textContent = 'This picture could not be shown.'; return; } again(); }, 3000);
       if (img.complete) { if (img.naturalWidth) img.onload(); }   // already loaded before the handlers were set
       this.panel.querySelector('.b-mark').onclick = () => { if (!img.naturalWidth) { toast('The picture is not loaded yet.', 'info'); return; } Tabs.add(new ShotTab(img, this.name.replace(/\.[^.]+$/, '') + ' (marked)')); };
       this.panel.querySelectorAll('.mz').forEach(b => b.onclick = () => { const k = b.dataset.z; if (k === 'fit') this.z = 0; else if (k === 'one') this.z = 1; else this.z = Math.max(.1, Math.min(8, (this.z || 1) * (k === 'in' ? 1.25 : 0.8))); apply(); });
