@@ -46,6 +46,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.25] - 2026-12-06
+
 ### Fixed
 - **Update now** failed with "unknown option: -y": the installer now accepts `-y`, and Kempt no longer sends it. The administrator password window shows a short command instead of a long one with settings in it.
 
