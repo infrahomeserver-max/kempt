@@ -12,7 +12,7 @@ pub struct ExtTool {
     pub langs: &'static str,
 }
 
-pub const PRETTIER: ExtTool = ExtTool { name: "prettier", bin: "prettier", install: "npm i -g prettier", langs: "HTML, CSS, SCSS, Less, JS/TS, JSX/TSX, Vue, YAML, Markdown, MDX, GraphQL, Handlebars, JSON5" };
+pub const PRETTIER: ExtTool = ExtTool { name: "prettier", bin: "prettier", install: "npm i -g prettier", langs: "JS/TS, JSX/TSX, Vue, MDX, GraphQL, Handlebars, JSON5 (HTML, CSS, YAML and Markdown are built in)" };
 pub const RUFF: ExtTool = ExtTool { name: "ruff", bin: "ruff", install: if cfg!(windows) { "pip install ruff   (or: winget install astral-sh.ruff)" } else if cfg!(target_os = "macos") { "brew install ruff" } else { "pipx install ruff   (or: pip install ruff)" }, langs: "Python" };
 pub const SHFMT: ExtTool = ExtTool { name: "shfmt", bin: "shfmt", install: if cfg!(windows) { "winget install mvdan.shfmt   (or: scoop install shfmt)" } else if cfg!(target_os = "macos") { "brew install shfmt" } else { "sudo apt install shfmt" }, langs: "shell" };
 pub const SQLFORMAT: ExtTool = ExtTool { name: "sqlformat", bin: "sqlformat", install: if cfg!(windows) || cfg!(target_os = "macos") { "pip install sqlparse" } else { "pipx install sqlparse" }, langs: "SQL" };
@@ -24,7 +24,7 @@ pub const TAPLO: ExtTool = ExtTool { name: "taplo", bin: "taplo", install: "carg
 pub const STYLUA: ExtTool = ExtTool { name: "stylua", bin: "stylua", install: "cargo install stylua   (or: brew install stylua)", langs: "Lua" };
 pub const TERRAFORM: ExtTool = ExtTool { name: "terraform", bin: "terraform", install: if cfg!(windows) { "winget install Hashicorp.Terraform" } else if cfg!(target_os = "macos") { "brew install terraform" } else { "https://developer.hashicorp.com/terraform/install" }, langs: "Terraform" };
 
-pub const ALL: [&ExtTool; 10] = [&PRETTIER, &RUFF, &SHFMT, &SQLFORMAT, &CLANG, &GOFMT, &RUSTFMT, &TAPLO, &STYLUA, &TERRAFORM];
+pub const ALL: [&ExtTool; 8] = [&PRETTIER, &RUFF, &SHFMT, &CLANG, &GOFMT, &RUSTFMT, &STYLUA, &TERRAFORM];   // SQL, TOML, CSS, HTML, YAML and Markdown are built in (codefmt.rs)
 
 pub fn tool_for_ext(ext: &str) -> Option<&'static ExtTool> {
     match ext {
@@ -73,6 +73,23 @@ pub fn find_bin(bin: &str) -> Option<PathBuf> {
         }
     }
     None
+}
+
+/// Format with the built-in formatter when there is one for this file type (no install needed, same result on every
+/// computer), otherwise run the external tool. `src` is the input file; None reads standard input.
+pub fn format_any(tool: &ExtTool, filename: &str, indent: usize, src: Option<std::fs::File>) -> Result<Vec<u8>> {
+    let ext = std::path::Path::new(filename).extension().map(|e| e.to_string_lossy().to_ascii_lowercase()).unwrap_or_default();
+    if crate::codefmt::supports(&ext) {
+        use std::io::Read;
+        let mut bytes = Vec::new();
+        match src {
+            Some(mut f) => f.read_to_end(&mut bytes)?,
+            None => std::io::stdin().lock().read_to_end(&mut bytes)?,
+        };
+        let text = String::from_utf8(bytes).map_err(|_| anyhow::anyhow!("{filename} is not valid UTF-8 text"))?;
+        return Ok(crate::codefmt::format(&ext, &text, indent)?.into_bytes());
+    }
+    run(tool, filename, indent, match src { Some(f) => Stdio::from(f), None => Stdio::inherit() })
 }
 
 /// Run `tool` on stdin, returning formatted bytes.
@@ -126,6 +143,7 @@ pub fn doctor() -> i32 {
     println!("  {:<14} {:<10} {}", "tool", "status", "formats");
     let mut missing = 0;
     println!("  {:<14} {:<10} {}", "(built-in)", "ok", "JSON, JSONL, XML  — streaming, any file size");
+    println!("  {:<14} {:<10} {}", "(built-in)", "ok", crate::codefmt::BUILTIN.iter().map(|b| b.0).collect::<Vec<_>>().join(", "));
     for t in ALL {
         match find_bin(t.bin) {
             Some(p) => println!("  {:<14} {:<10} {}   [{}]", t.name, "ok", t.langs, p.display()),

@@ -15,14 +15,20 @@ ahash = "0.8.12"
 anyhow = "1.0.104"
 clap = { version = "4.6.7", features = ["derive"] }
 crossterm = "0.29.0"
+dprint-plugin-markdown = "0.30.2"
 flate2 = "1.1.10"
 getrandom = "0.3"
+malva = "0.16.1"
+markup_fmt = "0.28.0"
 memchr = "2.8.3"
 memmap2 = "0.9.12"
+pretty_yaml = "0.6.0"
 rayon = "1.12.0"
 regex = "1.13.1"
 serde_json = { version = "1.0.154", features = ["preserve_order"] }
 similar = "3.2.1"
+sqlformat = "0.5.1"
+taplo = "0.14.0"
 tempfile = "3.27.0"
 tiny_http = "0.12.0"
 walkdir = "2.5.0"
@@ -32,6 +38,37 @@ opt-level = 3
 lto = "thin"
 codegen-units = 1
 strip = true
+
+# the built-in formatters are not speed-critical: optimise them for size, keep the JSON / log paths at full speed
+[profile.release.package.malva]
+opt-level = "s"
+
+[profile.release.package.markup_fmt]
+opt-level = "s"
+
+[profile.release.package.pretty_yaml]
+opt-level = "s"
+
+[profile.release.package.taplo]
+opt-level = "s"
+
+[profile.release.package.dprint-plugin-markdown]
+opt-level = "s"
+
+[profile.release.package.dprint-core]
+opt-level = "s"
+
+[profile.release.package.sqlformat]
+opt-level = "s"
+
+[profile.release.package.yaml_parser]
+opt-level = "s"
+
+[profile.release.package.raffia]
+opt-level = "s"
+
+[profile.release.package.rowan]
+opt-level = "s"
 
 [target.'cfg(target_os = "linux")'.dependencies]
 ksni = { version = "0.3", default-features = false, features = ["blocking", "async-io"] }

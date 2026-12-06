@@ -64,6 +64,81 @@ pub fn walk<'a>(line: &'a [u8], d: u8, mut f: impl FnMut(Cow<'a, [u8]>) -> bool)
     }
 }
 
+/// Byte range of field `col` in `line` (quote aware, like `walk`) and whether it was quoted.
+fn field_range(line: &[u8], d: u8, col: usize) -> Option<(usize, usize, bool)> {
+    let n = line.len();
+    let (mut i, mut k) = (0usize, 0usize);
+    loop {
+        let quoted = i < n && line[i] == b'"';
+        let end = if quoted {
+            let mut j = i + 1;
+            loop {
+                match memchr::memchr(b'"', &line[j..]) {
+                    None => break n,
+                    Some(p) => {
+                        let q = j + p;
+                        if q + 1 < n && line[q + 1] == b'"' {
+                            j = q + 2;
+                        } else {
+                            break memchr::memchr(d, &line[q + 1..]).map(|x| q + 1 + x).unwrap_or(n);
+                        }
+                    }
+                }
+            }
+        } else {
+            memchr::memchr(d, &line[i..]).map(|x| i + x).unwrap_or(n)
+        };
+        if k == col {
+            return Some((i, end, quoted));
+        }
+        if end >= n {
+            return None;
+        }
+        i = end + 1;
+        k += 1;
+    }
+}
+
+fn encode_field(value: &str, d: u8, keep_quotes: bool) -> Vec<u8> {
+    let b = value.as_bytes();
+    if keep_quotes || b.contains(&d) || b.contains(&b'"') || b.contains(&b'\n') || b.contains(&b'\r') {
+        let mut out = Vec::with_capacity(b.len() + 2);
+        out.push(b'"');
+        for &c in b {
+            if c == b'"' {
+                out.push(b'"');
+            }
+            out.push(c);
+        }
+        out.push(b'"');
+        out
+    } else {
+        b.to_vec()
+    }
+}
+
+/// `line` with field `col` replaced by `value`; every other byte stays as it was. Quotes are added when the
+/// value needs them (or the field already had them); missing columns are added.
+pub fn set_field(line: &[u8], d: u8, col: usize, value: &str) -> Vec<u8> {
+    match field_range(line, d, col) {
+        Some((start, end, quoted)) => {
+            let enc = encode_field(value, d, quoted);
+            let mut out = Vec::with_capacity(line.len() + enc.len());
+            out.extend_from_slice(&line[..start]);
+            out.extend_from_slice(&enc);
+            out.extend_from_slice(&line[end..]);
+            out
+        }
+        None => {
+            let have = split(line, d, usize::MAX).len();
+            let mut out = line.to_vec();
+            out.extend(std::iter::repeat_n(d, (col + 1).saturating_sub(have)));
+            out.extend_from_slice(&encode_field(value, d, false));
+            out
+        }
+    }
+}
+
 pub fn split(line: &[u8], d: u8, max: usize) -> Vec<Cow<'_, [u8]>> {
     let mut out = Vec::new();
     walk(line, d, |f| {
@@ -188,6 +263,8 @@ pub struct Table {
     pub dup: Option<DupInfo>,
     /// column filters (all must match)
     pub filters: Vec<Filter>,
+    /// false: every condition must match (and); true: any one is enough (or)
+    pub any: bool,
     pub filtered: Option<Arc<Vec<u32>>>,
     /// None = natural order
     pub order: Option<Arc<Vec<u32>>>,
@@ -218,7 +295,7 @@ impl Table {
             }
         }
         let nrows = c.count().saturating_sub(header as usize);
-        Table { version, delim, header, ncols, names, nrows, sort: Vec::new(), dup: None, filters: Vec::new(), filtered: None, order: None }
+        Table { version, delim, header, ncols, names, nrows, sort: Vec::new(), dup: None, filters: Vec::new(), any: false, filtered: None, order: None }
     }
 
     pub fn shown(&self) -> usize {
@@ -562,6 +639,10 @@ impl Compiled {
 
 /// rows (in file order) that pass `filters`, ignoring the filters of column `skip`
 fn passing(c: &Copy, t: &Table, filters: &[Filter], skip: Option<usize>) -> Vec<u32> {
+    if t.any && skip.is_some() {
+        return (0..t.nrows as u32).collect(); // with "or" the value list of a column is not narrowed by the other columns
+    }
+    let any = t.any;
     let cf: Vec<Compiled> = filters.iter().filter(|f| Some(f.col) != skip).map(|f| f.compile()).collect();
     let (d, hdr) = (t.delim, t.header);
     let want = cf.iter().map(|f| f.col).max().map_or(0, |m| m + 1);
@@ -572,7 +653,8 @@ fn passing(c: &Copy, t: &Table, filters: &[Filter], skip: Option<usize>) -> Vec<
                 return true;
             }
             let cells = split(c.line(r as usize + hdr as usize), d, want);
-            cf.iter().all(|f| f.matches(cells.get(f.col).map_or(&b""[..], |x| &x[..])))
+            let m = |f: &Compiled| f.matches(cells.get(f.col).map_or(&b""[..], |x| &x[..]));
+            if any { cf.iter().any(m) } else { cf.iter().all(m) }
         })
         .collect()
 }
@@ -696,6 +778,10 @@ mod tests {
         assert!(f(2, "gt", "abc").check().is_some());
         t.set_filters(&c, vec![f(1, "blank", "")]);
         assert_eq!(t.base_rows(), vec![3]);
+        t.any = true; // "or": rows matching any condition
+        t.set_filters(&c, vec![f(1, "eq", "rome"), f(2, "gt", "40")]);
+        assert_eq!(t.base_rows(), vec![1, 2, 4]);
+        t.any = false;
         t.set_filters(&c, vec![]);
         t.find_dups(&c, DupSpec { cols: vec![0, 1], ci: false });
         assert_eq!(t.dup.as_ref().unwrap().rows.len(), 2); // Bob+Rome twice
@@ -732,5 +818,23 @@ mod tests {
         let s = col_stats(&c, &t, 1);
         assert_eq!((s.blank, s.unique, s.dup_rows), (1, 2, 2));
         assert_eq!(s.numeric.map(|x| x.1), Some(22.0));
+    }
+}
+
+#[cfg(test)]
+mod cell_tests {
+    use super::*;
+    #[test]
+    fn set_field_keeps_the_rest() {
+        let f = |l: &str, c, v| String::from_utf8(set_field(l.as_bytes(), b',', c, v)).unwrap();
+        assert_eq!(f("1,Alice,28", 1, "Bob"), "1,Bob,28");
+        assert_eq!(f("1,Alice,28", 2, ""), "1,Alice,");
+        assert_eq!(f("1,Alice,28", 0, "a,b"), "\"a,b\",Alice,28");
+        assert_eq!(f("1,\"A, B\",28", 1, "Carl"), "1,\"Carl\",28");
+        assert_eq!(f("1,\"A, B\",28", 2, "say \"hi\""), "1,\"A, B\",\"say \"\"hi\"\"\"");
+        assert_eq!(f("1,Alice", 4, "x"), "1,Alice,,,x");
+        assert_eq!(f("1,Alice,", 2, "z"), "1,Alice,z");
+        assert_eq!(f("", 0, "z"), "z");
+        assert_eq!(String::from_utf8(set_field(b"a\tb\tc", b'\t', 1, "x y")).unwrap(), "a\tx y\tc");
     }
 }

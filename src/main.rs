@@ -1,4 +1,5 @@
 mod calendar;
+mod codefmt;
 mod convert;
 mod diff;
 mod diffcmd;

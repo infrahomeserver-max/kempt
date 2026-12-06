@@ -7,7 +7,6 @@ use rayon::prelude::*;
 use std::fs::File;
 use std::io::{self, BufReader, BufWriter, IsTerminal, Read, Write};
 use std::path::{Path, PathBuf};
-use std::process::Stdio;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Instant;
 
@@ -166,7 +165,7 @@ fn produce(path: &Path, lang: Lang, o: &FmtOpts, out: &mut dyn Write) -> Result<
             }
             let tool = external::tool_for_ext(&path.extension().unwrap().to_string_lossy().to_ascii_lowercase()).unwrap();
             let f = File::open(path)?;
-            let bytes = external::run(tool, &path.to_string_lossy(), o.indent, Stdio::from(f))?;
+            let bytes = external::format_any(tool, &path.to_string_lossy(), o.indent, Some(f))?;
             out.write_all(&bytes)?;
             Ok(())
         }
@@ -268,7 +267,7 @@ fn run_stdin(o: &FmtOpts) -> Result<i32> {
         Lang::Json => jsonfmt::format(io::stdin().lock(), &mut w, ind)?,
         Lang::Xml => xmlfmt::format(BufReader::with_capacity(1 << 20, io::stdin().lock()), &mut w, ind)?,
         Lang::Ext(_) => {
-            let bytes = external::run(tool.unwrap(), &format!("stdin.{ext}"), o.indent, Stdio::inherit())?;
+            let bytes = external::format_any(tool.unwrap(), &format!("stdin.{ext}"), o.indent, None)?;
             w.write_all(&bytes)?;
         }
     }

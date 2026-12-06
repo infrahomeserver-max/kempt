@@ -46,6 +46,18 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **More built-in formatters**: SQL, CSS/SCSS/Less, HTML, YAML, TOML and Markdown format with nothing installed (JSON, JSONL and XML as before). Broken input is refused, never damaged.
+- The formatter libraries are built for size, which keeps the program about 0.6 MB smaller; JSON and log handling stays at full speed.
+- **Filters can be "or"**: click `and` between two conditions to switch to `or` (any condition matches).
+- **JSON path search finds nested keys**: `address.street` also inside lists, `address.city=spring` checks the value too.
+- **Tools menu is grouped** (Panels, Compare, JSON and data) and the Formats help lists each tool once with what it formats.
+- **Edit cells in table view**: double-click a cell (or F2 / Enter) and type; Enter saves and moves down, Tab moves right, Esc cancels. Only that field of that line changes (quotes and separators handled), filters and sorting stay, Ctrl+Z undoes it.
+- **JSON tree finds paths**: type `address.street` or `roles[0]` in the find box to jump straight to that node.
+- **Version under the Kempt name** (top left; click it for About).
+- **Cleaner screens**: the toolbar is icons only (the tooltip names each button), no hint text in the Open dialog or under the Wrap button in table view, and the Filter and Sort bars are tidied (Apply first, then Add and Clear), and the wrapped-line bar no longer shows above the JSON tree.
+- **New tooltip**: follows your theme, soft rounded card, never moves the page. The Open dialog's parent-folder, home and sort buttons now have their own icons, and the sort button says which way it sorts.
+
 ## [0.2.19] - 2026-12-05
 
 ### Fixed

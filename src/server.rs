@@ -556,7 +556,7 @@ fn table_meta(t: &crate::table::Table) -> Value {
     json!({"delim": (t.delim as char).to_string(), "header": t.header, "ncols": t.ncols, "names": t.names, "nrows": t.nrows, "shown": t.shown(),
            "sort": t.sort.first().map(|&(c, d, m)| json!({"col": c, "desc": d, "mode": m.name()})),
            "sorts": t.sort.iter().map(|&(c, d, m)| json!({"col": c, "desc": d, "mode": m.name()})).collect::<Vec<_>>(),
-           "filters": t.filters.iter().map(|f| json!({"col": f.col, "op": f.op.name(), "v": f.v, "v2": f.v2, "ci": f.ci, "list": f.list})).collect::<Vec<_>>(),
+           "any": t.any, "filters": t.filters.iter().map(|f| json!({"col": f.col, "op": f.op.name(), "v": f.v, "v2": f.v2, "ci": f.ci, "list": f.list})).collect::<Vec<_>>(),
            "dup": t.dup.as_ref().map(|d| json!({"cols": d.spec.cols, "col": d.spec.cols.first(), "ci": d.spec.ci, "rows": d.rows.len(), "groups": d.groups}))})
 }
 
@@ -881,6 +881,39 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
             let rows = t.rows(&c, gu(p, "from")? as usize, (gu(p, "count")? as usize).min(500), !gb(p, "full").unwrap_or(false));
             Ok(json!({"rows": rows, "shown": t.shown(), "version": d.version()}))
         }
+        // change one cell: only that field of that line is rewritten, the rest of the file stays as it was
+        "table/cell" => {
+            let (d, t) = app.table(p)?;
+            let line = gu(p, "line")? as usize;
+            let col = gu(p, "col")? as usize;
+            let value = gs(p, "value").ok_or(ApiError { status: 400, msg: "missing 'value'".into() })?;
+            if value.contains('\n') || value.contains('\r') {
+                return bad("a cell cannot hold a line break");
+            }
+            let (delim, header, filters, sort, any) = {
+                let g = t.lock().unwrap();
+                (g.delim, g.header, g.filters.clone(), g.sort.clone(), g.any)
+            };
+            let cur = d.current();
+            if line >= cur.count() || col >= crate::table::MAX_COLS {
+                return bad("that cell is out of range");
+            }
+            let mut ins = crate::table::set_field(cur.line(line), delim, col, value);
+            ins.extend_from_slice(cur.eol(line));
+            d.splice(line, 1, &ins)?;
+            let c = d.current();
+            let mut nt = crate::table::Table::new(&c, d.version(), delim, header);
+            if !filters.is_empty() {
+                nt.any = any;
+                nt.set_filters(&c, filters);
+            }
+            if !sort.is_empty() {
+                nt.set_sort(&c, sort);
+            }
+            let out = table_meta(&nt);
+            *t.lock().unwrap() = nt;
+            Ok(json!({"meta": out, "info": info_json(&d.info())}))
+        }
         "table/sort" => {
             let (d, t) = app.table(p)?;
             let mut t = t.lock().unwrap();
@@ -938,6 +971,7 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
                 }
                 fs.push(flt);
             }
+            t.any = gb(p, "any").unwrap_or(false) && fs.len() > 1;
             t.set_filters(&d.current(), fs);
             crate::plat::trim_memory();
             Ok(table_meta(&t))

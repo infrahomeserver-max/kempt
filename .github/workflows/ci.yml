@@ -84,6 +84,9 @@ jobs:
           python3 tests/test_security.py
           python3 tests/test_update.py
           python3 tests/test_undo_sort.py
+          python3 tests/test_tip_ver.py
+          python3 tests/test_cells.py
+          python3 tests/test_formats_more.py
           python3 tests/test_restart.py
           python3 tests/test_perms.py
           python3 tests/test_xss.py

@@ -12,7 +12,6 @@ use crate::{external, jsonfix, jsonfmt, xmlfmt};
 use anyhow::{Context, Result, bail};
 use std::io::{BufReader, BufWriter, Write};
 use std::path::{Path, PathBuf};
-use std::process::Stdio;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
@@ -444,7 +443,7 @@ impl Doc {
                     inp.write_all(cur.bytes())?;
                     inp.flush()?;
                     inp.seek(std::io::SeekFrom::Start(0))?;
-                    let out = external::run(tool, &name, indent, Stdio::from(inp))?;
+                    let out = external::format_any(tool, &name, indent, Some(inp))?;
                     w.write_all(&out)?;
                 }
                 None => bail!("no formatter for this file type ({name})"),
