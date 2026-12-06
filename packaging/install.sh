@@ -46,6 +46,7 @@ while [ $# -gt 0 ]; do
     --system|--no-desktop|--with-tools|--build) PASS+=("$1") ;;
     --prefix) PASS+=("--prefix" "${2:?--prefix needs a directory}"); shift ;;
     -h|--help) sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -y|--yes) ;;   # accepted for compatibility: the installer never asks questions
     *) echo "unknown option: $1 (try --help)" >&2; exit 2 ;;
   esac
   shift

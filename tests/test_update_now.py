@@ -25,12 +25,12 @@ def wait(want):
         time.sleep(0.3)
     return j
 check("idle at the start", s.api("update/status")["state"] == "idle")
-# installer succeeds: it is run with --prefix <our folder> and -y
+# installer succeeds: it is run with --prefix <our folder>
 mode["script"] = f'echo "$@" > {marker}\necho done\n'
 st, j = s.api("update/install", {}, ok=False); check("install starts", st == 200 and j["state"] in ("working", "done"), (st, j))
 j = wait(("done", "failed")); check("it finishes as done", j["state"] == "done", j)
 args = open(marker).read().split() if os.path.exists(marker) else []
-check("the installer got --prefix of this copy and -y", args == ["--prefix", root, "-y"], args)
+check("the installer got --prefix of this copy ", args == ["--prefix", root], args)
 # no newer release: refused, installer not run
 os.remove(marker); mode["tag"] = "v0.0.1"
 st, j = s.api("update/install", {}, ok=False); check("refused when already up to date", st == 409 and "latest" in j["error"] if isinstance(j, dict) and "error" in j else st == 409, (st, j))
@@ -54,8 +54,8 @@ for _ in range(60):
     j = s3.api("update/status")
     if j["state"] in ("done", "failed"): break
     time.sleep(0.3)
-check("a system-wide copy updates through pkexec", j["state"] == "done" and os.path.exists(log) and "KEMPT_X=" + root in open(log).read(), (j, open(log).read() if os.path.exists(log) else ""))
-check("the installer still got --prefix and -y", open(marker).read().split() == ["--prefix", root, "-y"], open(marker).read())
+check("a system-wide copy updates through pkexec", j["state"] == "done" and os.path.exists(log) and root in open(log).read() and "KEMPT_" not in open(log).read().split("curl")[0], (j, open(log).read() if os.path.exists(log) else ""))
+check("the installer still got --prefix ", open(marker).read().split() == ["--prefix", root], open(marker).read())
 open(os.path.join(root, "deny"), "w").write("x")
 st, j = s3.api("update/install", {}, ok=False)
 for _ in range(60):
@@ -68,4 +68,7 @@ only = tempfile.mkdtemp(); os.symlink(shutil.which("curl"), os.path.join(only, "
 s4 = T.Server([]); st, j = s4.api("update/install", {}, ok=False)
 check("without pkexec it points to the terminal command", st == 409 and "sudo" in json.dumps(j), (st, j))
 s4.stop()
+import subprocess
+r = subprocess.run(["/bin/bash", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "packaging", "install.sh"), "-y", "-h"], capture_output=True, text=True)
+check("the released installer still accepts -y (older copies send it)", "unknown option" not in r.stderr, r.stderr[-200:])
 print(f"\n{T.PASS} passed, {T.FAIL} failed"); sys.exit(1 if T.FAIL else 0)
