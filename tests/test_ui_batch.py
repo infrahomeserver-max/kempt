@@ -26,6 +26,8 @@ def waitfor(pg, expr, n=100):
         if pg.evaluate(expr): return True
         pg.wait_for_timeout(100)
     return False
+def dmenu(pg, which):
+    pg.click(".panel.show .b-data"); pg.wait_for_selector(".dmenu"); pg.click("#dm-" + which)
 def menu(pg, btn):
     pg.click("#btn-tools"); pg.wait_for_selector(".tmenu:not([hidden])"); pg.click(btn)
 def close_modal(pg):
@@ -43,7 +45,7 @@ with sync_playwright() as pw:
         return False
     for f in ("app.log", "events.jsonl"): pg.evaluate("p => actions.openPath(p)", P(f)); pg.wait_for_timeout(1200)
     names = lambda: pg.evaluate("Tabs.list.map(t => t.kind === 'doc' ? t.info.name : t.kind)")
-    check("menu has the new tools", all(pg.locator(x).count() == 1 for x in ("#btn-decode", "#btn-redact", "#btn-query", "#btn-folders")))
+    check("menu has the new tools", all(pg.locator(x).count() == 1 for x in ("#btn-decode", "#btn-folders")))
 
     # ---------------- Decode
     menu(pg, "#btn-decode"); pg.wait_for_selector("#dc-in")
@@ -85,7 +87,7 @@ with sync_playwright() as pw:
     check("selected text is put in the dialog", "bob@example.com" in pg.input_value("#dc-in"), repr(pg.input_value("#dc-in")) + " sel=" + repr(pg.evaluate("Tabs.active.name || Tabs.active.info.name"))); close_modal(pg)
 
     # ---------------- Redact
-    tab("app.log"); menu(pg, "#btn-redact"); pg.wait_for_selector("#rd-go")
+    tab("app.log"); dmenu(pg, "redact"); pg.wait_for_selector("#rd-go")
     check("all rules start on", pg.locator("[data-r]:checked").count() == 9)
     pg.click("#rd-go"); waitfor(pg, "Tabs.list.some(t => t.kind === 'doc' && t.info.name === 'app.redacted.log')")
     check("masked copy opens in a new tab", "app.redacted.log" in names(), names())
@@ -93,7 +95,7 @@ with sync_playwright() as pw:
     check("content is masked", "[EMAIL]" in txt and "[IP]" in txt and "password=[SECRET]" in txt and "10:24:31" in txt and "bob@" not in txt, txt)
     check("dialog closed after opening", pg.locator("#modals .modal").count() == 0)
     check("original is untouched", "bob@example.com" in open(P("app.log")).read())
-    tab("app.log"); menu(pg, "#btn-redact"); pg.wait_for_selector("#rd-go")
+    tab("app.log"); dmenu(pg, "redact"); pg.wait_for_selector("#rd-go")
     pg.fill("#rd-custom", "/(/"); pg.click("#rd-go"); pg.wait_for_timeout(800)
     check("bad pattern shows the error, dialog stays", pg.locator("#modals .modal").count() == 1 and "Cannot use" in pg.inner_text("#toasts") + pg.inner_text("#modals"), pg.inner_text("#toasts"))
     pg.fill("#rd-custom", ""); pg.check("[name=rd-to][value=file]"); out = P("out.log"); pg.fill("#rd-out", out); pg.click("#rd-go"); pg.wait_for_selector("#rd-res:not([hidden])")
@@ -103,7 +105,7 @@ with sync_playwright() as pw:
     close_modal(pg)
 
     # ---------------- JSON query
-    tab("shop.json"); menu(pg, "#btn-query"); pg.wait_for_selector("#jq-q")
+    tab("shop.json"); dmenu(pg, "query"); pg.wait_for_selector("#jq-q")
     pg.fill("#jq-q", ".items[?(@.price > 10)].name"); pg.keyboard.press("Enter"); pg.wait_for_selector(".jq-sum")
     o = pg.inner_text("#jq-out"); check("filter results", "2 results" in o and '"book"' in o and '"lamp"' in o and '"pen"' not in o, o)
     pg.fill("#jq-q", ".items[*].price | sum"); pg.click("#jq-run"); pg.wait_for_timeout(500)
@@ -115,13 +117,13 @@ with sync_playwright() as pw:
     check("history chips appear after use", pg.locator("#jq-ex button").count() >= 3)
     pg.fill("#jq-q", ".items[*]"); pg.click("#jq-run"); pg.wait_for_timeout(400); pg.click("#jq-open"); waitfor(pg, "Tabs.list.some(t => t.kind === 'doc' && t.info.name === 'shop query.json')")
     check("all results open in a new tab", "shop query.json" in names(), names())
-    tab("events.jsonl"); menu(pg, "#btn-query"); pg.wait_for_selector("#jq-q")
+    tab("events.jsonl"); dmenu(pg, "query"); pg.wait_for_selector("#jq-q")
     pg.fill("#jq-q", ".lvl"); pg.click("#jq-run"); pg.wait_for_selector(".jq-sum")
     check("JSON Lines results show line numbers", "50 results" in pg.inner_text("#jq-out") and "line 1" in pg.inner_text("#jq-out") and "read line by line" in pg.inner_text("#jq-out"), pg.inner_text("#jq-out"))
     pg.click(".jq-row .ln >> nth=4"); pg.wait_for_timeout(500)
     check("clicking a line number jumps there", pg.evaluate("Tabs.active.curLine") == 4, pg.evaluate("Tabs.active.curLine"))
     close_modal(pg)
-    tab("app.log"); menu(pg, "#btn-query"); pg.wait_for_selector("#jq-q"); pg.fill("#jq-q", "."); pg.click("#jq-run"); pg.wait_for_timeout(500)
+    tab("app.log"); dmenu(pg, "query"); pg.wait_for_selector("#jq-q"); pg.fill("#jq-q", "."); pg.click("#jq-run"); pg.wait_for_timeout(500)
     check("a non-JSON file gets a clear message", "not valid JSON" in pg.inner_text("#jq-out"), pg.inner_text("#jq-out")); close_modal(pg)
 
     # ---------------- Compare folders
@@ -143,7 +145,7 @@ with sync_playwright() as pw:
 
     # ---------------- lite mode hides them
     pg.evaluate("() => { for (const k of ['decode', 'redact', 'query', 'folders']) Features.set(k, false); }")
-    check("switched off in lite mode", all(not pg.locator(x).is_visible() for x in ("#btn-decode", "#btn-redact", "#btn-query", "#btn-folders")) if pg.locator(".tmenu:not([hidden])").count() else True)
+    check("switched off in lite mode", all(not pg.locator(x).is_visible() for x in ("#btn-decode", "#btn-folders")) if pg.locator(".tmenu:not([hidden])").count() else True)
     pg.evaluate("() => { for (const k of ['decode', 'redact', 'query', 'folders']) Features.set(k, true); }")
     errs = [e for e in errs if "400" not in e and "Cannot use" not in e and "already exists" not in e and "cannot open" not in e]
     check("no page errors", not errs, errs)

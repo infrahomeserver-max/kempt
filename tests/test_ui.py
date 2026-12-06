@@ -93,7 +93,7 @@ with sync_playwright() as pw:
     check("Ctrl+End reaches the last line", "request 2999" in pg.inner_text(".vs-rows"))
     pg.keyboard.press("Control+Home"); pg.wait_for_timeout(500)
     check("Ctrl+Home returns to the top", "request 0 " in pg.inner_text(".vs-rows"))
-    pg.keyboard.press("Control+g"); pg.wait_for_selector(".modal input"); pg.fill(".modal input", "1500"); pg.keyboard.press("Enter"); pg.wait_for_timeout(700)
+    pg.keyboard.press("Control+g"); pg.wait_for_selector(".qbox input"); pg.fill(".qbox input", "1500"); pg.keyboard.press("Enter"); pg.wait_for_timeout(700)
     check("Ctrl+G jumps to a line", "request 1499" in pg.inner_text(".vs-rows") and pg.locator(".line.cur").count() == 1)
     pg.keyboard.press("Control+Home"); pg.wait_for_timeout(300)
 

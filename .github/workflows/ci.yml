@@ -89,6 +89,8 @@ jobs:
           python3 tests/test_formats_more.py
           python3 tests/test_guide.py
           python3 tests/test_tools_theme.py
+          python3 tests/test_batch15.py
+          python3 tests/test_shot.py
           python3 tests/test_update_now.py
           python3 tests/test_update_ui.py
           python3 tests/test_restart.py

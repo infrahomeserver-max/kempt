@@ -46,6 +46,19 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Screenshot and picture markup** (Tools → Screenshot, Alt+Shift+S, the welcome screen, or **Mark up** on any picture tab): capture a screen or window into a tab and mark it up. One letter per tool: V select, R rectangle, H highlight, A arrow, L line, P pencil, T text, N numbered step, B blur, X black box, C crop; 1-7 colours; Ctrl+Z / Ctrl+Y; Ctrl+C copies; Ctrl+S saves a PNG. Blur and black boxes really replace the pixels, and the saved picture has no camera or location data.
+- **Go to line** (and Go to row) is a slim bar at the top instead of a dialog, and now works in the editor.
+- **Interactive guide** has a Screenshot topic.
+
+### Changed
+- **JSON tree search** matches pieces of names (`addr.stre` finds `address.street`); the two expand/collapse buttons are one toggle.
+- **Settings → Features** is grouped (Files, Panels, Data tools) in cards like the other pages; the update message no longer repeats the version.
+- **JSON query, schema, convert and redact** moved from the Tools menu to a `{ }` Data button on the file's own toolbar.
+
+### Fixed
+- The interactive guide card opened half off the bottom of the window.
+
 ## [0.2.23] - 2026-12-06
 
 ### Fixed

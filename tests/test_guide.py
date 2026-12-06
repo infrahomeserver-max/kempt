@@ -15,7 +15,7 @@ with sync_playwright() as pw:
     pg = br.new_context(viewport={"width": 1500, "height": 800}).new_page(); pg.set_default_timeout(15000); pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto(g.url); pg.wait_for_timeout(1800)
     pg.evaluate("Guide.open()"); pg.wait_for_selector("#guide .g-list button")
-    check("topic list shown", pg.locator("#guide .g-list button").count() == 8)
+    check("topic list shown", pg.locator("#guide .g-list button").count() == 9)
     pos = pg.evaluate("[document.querySelector('#tabs').getBoundingClientRect().top, document.querySelector('#main').getBoundingClientRect().top]")
     # every topic: walk all steps; each step renders; selectors resolve or are null
     for t in pg.evaluate("Guide.TOPICS.map(t=>t.id)"):

@@ -564,8 +564,19 @@ input[type=range]::-moz-range-thumb { width:12px; height:12px; border-radius:50%
 .au-upd { display:flex; align-items:center; gap:10px; margin:2px 0 12px; }
 .au-upd .s-note { margin:0; }
 .au-upd .s-note.err { color:var(--err, #e5534b); white-space:pre-wrap; }
+.shot { position:absolute; inset:0; display:flex; flex-direction:column; background:var(--bg2); outline:none; }
+.shot .sbar { display:flex; align-items:center; flex-wrap:wrap; gap:4px; padding:6px 10px; border-bottom:1px solid var(--border); background:var(--bg); }
+.shot .sbar .st { width:30px; padding:0; display:inline-flex; align-items:center; justify-content:center; } .shot .sbar .st.on { background:var(--accent); color:var(--accent-fg); border-color:transparent; }
+.shot .shcol { display:inline-flex; gap:6px; align-items:center; margin:0 4px; } .shot .shc { width:20px; height:20px; min-width:0; padding:0; border-radius:50%; border:2px solid var(--border); } .shot .shc.on { outline:2px solid var(--accent); outline-offset:2px; }
+.shot .sbar .sp { flex:1; } .shot .sbar .si { color:var(--fg-dim); font-size:12px; margin-left:8px; }
+.shot .sstage { flex:1; overflow:auto; display:flex; align-items:safe center; justify-content:safe center; padding:12px; }
+.shot .scv { display:block; box-shadow:var(--shadow); background:repeating-conic-gradient(var(--bg3) 0 25%, var(--bg) 0 50%) 0 0/16px 16px; touch-action:none; }
+.stext { background:rgba(0,0,0,.4); border:1px dashed var(--accent); border-radius:4px; outline:none; resize:both; padding:0 2px; line-height:1.2; overflow:hidden; }
+.qbox { position:fixed; z-index:300; top:8px; left:50%; transform:translateX(-50%); width:min(460px, calc(100vw - 24px)); box-sizing:border-box; padding:6px; background:var(--bg2); border:1px solid var(--border); border-radius:8px; box-shadow:0 10px 30px rgba(0,0,0,.45); }
+.qbox input { width:100%; box-sizing:border-box; height:30px; }
+.qbox .qh { padding:6px 4px 1px; font-size:12px; color:var(--fg-dim); }
 .guide-ring { position:fixed; z-index:9000; pointer-events:none; border:2px solid var(--accent); border-radius:9px; box-shadow:0 0 0 4px color-mix(in srgb, var(--accent) 28%, transparent), 0 0 0 9999px rgba(8,10,14,.34); transition:left .25s, top .25s, width .25s, height .25s; }
-.guide { position:fixed; z-index:9001; width:360px; max-width:calc(100vw - 16px); box-sizing:border-box; padding:12px 14px 14px; background:var(--bg); color:var(--fg); border:1px solid var(--border); border-radius:12px; box-shadow:0 14px 40px rgba(0,0,0,.38); outline:none; font-size:13px; }
+.guide { position:fixed; z-index:9001; width:360px; max-height:calc(100vh - 90px); overflow:auto; max-width:calc(100vw - 16px); box-sizing:border-box; padding:12px 14px 14px; background:var(--bg); color:var(--fg); border:1px solid var(--border); border-radius:12px; box-shadow:0 14px 40px rgba(0,0,0,.38); outline:none; font-size:13px; }
 .guide[hidden], .guide-ring[hidden] { display:none; }
 .guide .g-head { display:flex; align-items:center; gap:6px; margin-bottom:6px; color:var(--fg-dim); font-size:11.5px; }
 .guide .g-head b { color:var(--fg); font-size:13px; }
@@ -912,7 +923,7 @@ html[data-no~="paste"] #btn-paste, html[data-no~="paste"] .w-paste { display: no
 html[data-no~="notes"] #btn-notes { display: none !important; }
 html[data-no~="cal"] #btn-cal { display: none !important; }
 html[data-no~="clock"] #btn-clock { display: none !important; }
-html[data-no~="decode"] #btn-decode, html[data-no~="redact"] #btn-redact, html[data-no~="query"] #btn-query, html[data-no~="schema"] #btn-schema, html[data-no~="convert"] #btn-convert, html[data-no~="folders"] #btn-folders { display: none !important; }
+html[data-no~="decode"] #btn-decode, html[data-no~="redact"] #btn-redact, html[data-no~="folders"] #btn-folders, html[data-no~="shot"] #btn-shot, html[data-no~="shot"] .w-shot, html[data-no~="shot"] .b-mark { display: none !important; }
 .modal.wide { width:min(840px,94vw); }
 .dc-in { width:100%; min-height:90px; max-height:40vh; resize:vertical; font:13px/1.45 var(--mono); }
 .dc-row { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:8px 0 2px; color:var(--fg-dim); font-size:12px; }
@@ -953,7 +964,9 @@ html[data-no~="decode"] #btn-decode, html[data-no~="redact"] #btn-redact, html[d
 .s-body input[type=checkbox]:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 .s-body .s-grid, .s-body .s-row:not(:has(> input[type=checkbox])) { padding:12px 14px; background:var(--bg2); border:1px solid var(--border); border-radius:10px; }
 .s-body .s-grid select, .s-row select { height:32px; }
-.s-feats { display:grid; gap:8px; margin-top:12px; } .s-body label.s-feat { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:12px 16px; background:var(--bg2); border:1px solid var(--border); border-radius:10px; cursor:pointer; }
+.s-feats { margin-top:12px; } .s-grp { margin:16px 0 6px; font-size:10.5px; font-weight:600; letter-spacing:.7px; text-transform:uppercase; color:var(--fg-dim); } .s-grp:first-child { margin-top:0; }
+.s-fgrp { background:var(--bg2); border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+.s-body .s-fgrp label.s-feat { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:10px 16px; background:none; border:0; border-bottom:1px solid var(--border); border-radius:0; cursor:pointer; } .s-body .s-fgrp label.s-feat:last-child { border-bottom:0; }
 .s-feat span { flex:1; min-width:0; } .s-feat span b { display:block; font-weight:600; } .s-feat span small { display:block; margin-top:2px; color:var(--fg-dim); font-size:12px; }
 .s-presets { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; } .s-presets button { height:30px; padding:0 14px; border-radius:15px; }
 .s-body .s-note { font-size:12.5px; }
@@ -1081,15 +1094,12 @@ button:active:not(:disabled) { transform:translateY(1px); }
       <button id="btn-clock" role="menuitem" title="World clock (Alt+K)" aria-label="World clock"><i data-ic="clock"></i><span class="tl">World clock</span><kbd class="tk" data-k="clock"></kbd></button>
       <button id="btn-cal" role="menuitem" title="Calendar (Alt+L)" aria-label="Calendar"><i data-ic="cal"></i><span class="tl">Calendar</span><kbd class="tk" data-k="cal"></kbd></button>
       <button id="btn-notes" role="menuitem" title="Checklist &amp; notes (Alt+J)" aria-label="Checklist and notes"><i data-ic="notes"></i><span class="tl">Checklist &amp; notes</span><kbd class="tk" data-k="notes"></kbd><em class="nb" hidden></em></button>
+      <button id="btn-shot" role="menuitem" title="Screenshot and markup (Alt+Shift+S)" aria-label="Screenshot"><i data-ic="camera"></i><span class="tl">Screenshot</span><kbd class="tk" data-k="shot"></kbd></button>
       <div class="tgrp" role="presentation">Compare</div>
       <button id="btn-paste" role="menuitem" title="Paste &amp; compare (Alt+P)" aria-label="Paste and compare"><i data-ic="columns"></i><span class="tl">Paste &amp; compare</span><kbd class="tk" data-k="paste"></kbd></button>
       <button id="btn-folders" role="menuitem" title="Compare folders" aria-label="Compare folders"><i data-ic="folder"></i><span class="tl">Compare folders</span></button>
-      <div class="tgrp" role="presentation">JSON and data</div>
-      <button id="btn-query" data-needs="file" hidden role="menuitem" title="JSON query" aria-label="JSON query"><i data-ic="braces"></i><span class="tl">JSON query…</span></button>
-      <button id="btn-schema" data-needs="file" hidden role="menuitem" title="Check JSON against a schema" aria-label="JSON schema"><i data-ic="file"></i><span class="tl">JSON schema…</span></button>
-      <button id="btn-convert" data-needs="file" hidden role="menuitem" title="Convert between JSON, CSV and JSON Lines" aria-label="Convert"><i data-ic="swap"></i><span class="tl">Convert…</span></button>
+      <div class="tgrp" role="presentation">Decode</div>
       <button id="btn-decode" role="menuitem" title="Decode text" aria-label="Decode"><i data-ic="hash"></i><span class="tl">Decode…</span></button>
-      <button id="btn-redact" data-needs="file" hidden role="menuitem" title="Redact a copy" aria-label="Redact a copy"><i data-ic="eyeoff"></i><span class="tl">Redact a copy…</span></button>
       </div></div>
       <span class="vsep"></span>
       <button id="btn-help" class="icon" title="Help" aria-label="Help"><i data-ic="help"></i><span class="lbl">Help</span></button>
@@ -1190,6 +1200,20 @@ const IC = {
   allr: '<path d="M4 12h12m0 0-4-4m4 4-4 4M21 5v14"/>',
   alll: '<path d="M20 12H8m0 0 4-4m-4 4 4 4M3 5v14"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  sq: '<rect x="4" y="5" width="16" height="14" rx="1.5"/>',
+  hl: '<rect x="4" y="5" width="16" height="14" rx="1.5" fill="currentColor" fill-opacity=".35"/>',
+  arrowt: '<path d="M5 19 19 5M9 5h10v10"/>',
+  linet: '<path d="M5 19 19 5"/>',
+  pent: '<path d="M4 20l1-4L16 5l3 3L8 19z"/>',
+  textt: '<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',
+  numt: '<circle cx="12" cy="12" r="8"/><path d="M10.5 10 12 9v6"/>',
+  blurt: '<rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 8h16M4 12h16M4 16h16M8 4v16M12 4v16M16 4v16" stroke-opacity=".45"/>',
+  hidet: '<rect x="4" y="5" width="16" height="14" rx="1.5" fill="currentColor"/>',
+  crop: '<path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/>',
+  cursor: '<path d="M5 3l14 7-6 2-2 6z"/>',
+  unfold: '<path d="M7 8l5-5 5 5M7 16l5 5 5-5"/>',
+  fold: '<path d="M7 3l5 5 5-5M7 21l5-5 5 5"/>',
   folderup: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 16v-5M9.5 13l2.5-2.5 2.5 2.5"/>',
   home: '<path d="M4 11l8-7 8 7"/><path d="M6 10v9a1 1 0 0 0 1 1h3v-5h4v5h3a1 1 0 0 0 1-1v-9"/>',
   sortup: '<path d="M4 7h6M4 12h9M4 17h12"/><path d="M19 18V6M16 9l3-3 3 3"/>',
@@ -1221,7 +1245,7 @@ const prefs = {
 const Features = {
   ALL: [['files', 'Open and edit files', 'Open, New, recent files, drag and drop'], ['compare', 'Compare', 'Compare two files or tabs'], ['paste', 'Paste & compare', 'Paste text without a file'],
     ['notes', 'Checklist & notes', 'Reminders'], ['cal', 'Calendar', ''], ['clock', 'World clock', ''],
-    ['decode', 'Decode', 'base64, JWT, URL, hex, timestamps'], ['redact', 'Redact a copy', 'Mask private data before sharing'], ['query', 'JSON query', 'Filter JSON with a path'], ['schema', 'JSON schema', 'Check JSON against a schema'], ['convert', 'Convert', 'JSON, CSV and JSON Lines'], ['folders', 'Compare folders', 'Two folders side by side']],
+    ['decode', 'Decode', 'base64, JWT, URL, hex, timestamps'], ['redact', 'Redact a copy', 'Mask private data before sharing'], ['query', 'JSON query', 'Filter JSON with a path'], ['schema', 'JSON schema', 'Check JSON against a schema'], ['convert', 'Convert', 'JSON, CSV and JSON Lines'], ['folders', 'Compare folders', 'Two folders side by side'], ['shot', 'Screenshot and picture markup', 'Capture the screen, draw on it, hide secrets']],
   off() { const f = prefs.get('features', {}); return this.ALL.map(a => a[0]).filter(k => f[k] === false); },
   on(k) { return !this.off().includes(k); },
   set(k, v) { const f = { ...prefs.get('features', {}) }; if (v) delete f[k]; else f[k] = false; prefs.set('features', f); this.apply(); },
@@ -1263,7 +1287,7 @@ const KEYS = {
     ['find', 'Find', 'Find', 'Ctrl+F'], ['replace', 'Find', 'Replace', 'Ctrl+H'], ['addsel', 'Find', 'Add selected word to Find', 'Ctrl+E'], ['next', 'Find', 'Next match', 'F3'], ['goto', 'Find', 'Go to line', 'Ctrl+G'],
     ['open', 'File', 'Open', 'Ctrl+O'], ['new', 'File', 'New file', 'Alt+N'], ['save', 'File', 'Save', 'Ctrl+S'], ['saveas', 'File', 'Save as', 'Ctrl+Shift+S'], ['format', 'File', 'Format', 'Ctrl+Shift+F'],
     ['view', 'View', 'Rendered view', 'Alt+V'], ['table', 'View', 'Table view', 'Alt+T'],
-    ['notes', 'Panels', 'Checklist', 'Alt+J'], ['cal', 'Panels', 'Calendar', 'Alt+L'], ['clock', 'Panels', 'World clock', 'Alt+K'], ['paste', 'Panels', 'Paste & compare', 'Alt+P'], ['help', 'Panels', 'Help', 'F1'],
+    ['notes', 'Panels', 'Checklist', 'Alt+J'], ['cal', 'Panels', 'Calendar', 'Alt+L'], ['clock', 'Panels', 'World clock', 'Alt+K'], ['paste', 'Panels', 'Paste & compare', 'Alt+P'], ['shot', 'Panels', 'Screenshot', 'Alt+Shift+S'], ['help', 'Panels', 'Help', 'F1'],
     ['wrap', 'View', 'Wrap current line', 'Alt+Z'], ['tabn', 'Tabs', 'Next tab', 'Ctrl+PageDown'], ['tabp', 'Tabs', 'Previous tab', 'Ctrl+PageUp'], ['tabx', 'Tabs', 'Close tab', 'Alt+W'],
   ],
   def: id => (KEYS.ACT.find(a => a[0] === id) || [])[3],
@@ -1406,10 +1430,12 @@ function openSettings() {
   back.querySelectorAll('.theme-card').forEach(c => c.onclick = () => { prefs.set('theme', c.dataset.v); applyTheme(); });
   const wsel = q('#set-ws'); wsel.value = String(prefs.get('ws', 1)); wsel.onchange = () => { prefs.set('ws', +wsel.value); const t = Tabs.list.find(x => x.kind === 'cal'); if (t && t.cal) t.cal.setOptions({ ws: +wsel.value }); };
   { const box = q('#set-features'), pre = q('#set-presets');
-    const draw = () => { box.innerHTML = ''; for (const [k, name, hint] of Features.ALL) { const l = document.createElement('label'); l.className = 's-feat';
+    const GROUPS = [['Files', ['files', 'compare', 'paste', 'folders']], ['Panels', ['notes', 'cal', 'clock', 'shot']], ['Data tools', ['decode', 'query', 'schema', 'convert', 'redact']]];
+    const draw = () => { box.innerHTML = ''; for (const [gname, keys] of GROUPS) { const h = el('div', 's-grp', gname), card = el('div', 's-fgrp'); box.append(h, card);
+      for (const [k, name, hint] of Features.ALL.filter(a => keys.includes(a[0]))) { const l = document.createElement('label'); l.className = 's-feat';
         const t = document.createElement('span'); t.innerHTML = `<b>${esc(name)}</b>${hint ? `<small>${esc(hint)}</small>` : ''}`;
         const c = document.createElement('input'); c.type = 'checkbox'; c.checked = Features.on(k); c.setAttribute('aria-label', name); c.onchange = () => { Features.set(k, c.checked); Tabs.updateWelcome && Tabs.updateWelcome(); draw(); };
-        l.append(t, c); box.appendChild(l); } };
+        l.append(t, c); card.appendChild(l); } } };
     const preset = (label, keep) => { const b = document.createElement('button'); b.textContent = label; b.onclick = () => { const f = {}; for (const [k] of Features.ALL) if (!keep.includes(k)) f[k] = false; prefs.set('features', f); Features.apply(); Tabs.updateWelcome && Tabs.updateWelcome(); draw(); }; pre.appendChild(b); };
     if (box && pre) { preset('Everything', Features.ALL.map(a => a[0])); preset('Files only', ['files', 'compare', 'paste', 'decode', 'redact', 'query', 'schema', 'convert', 'folders']); preset('Just the clock', ['clock']); preset('Clock + calendar', ['clock', 'cal']); preset('Checklist only', ['notes']); draw(); } }
   const dfs = q('#set-dfmt'); dfs.value = DF.cur(); dfs.onchange = () => { prefs.set('dfmt', dfs.value); for (const t of Tabs.list) { if (t.kind === 'clock') t.holidays(); if (t.kind === 'notes') t.render(); } };
@@ -1949,6 +1975,31 @@ const Closed = {
   },
 };
 const confirmBox = (title, msg, ok = 'OK') => modal(title, `<p style="white-space:pre-line">${esc(msg)}</p>`, [{ label: 'Cancel', value: false }, { label: ok, value: true, primary: true }]);
+/** a slim input that drops from the top edge (a quick input): Enter accepts, Esc or clicking away cancels. Nothing in the page moves. */
+function quickBox(placeholder, hint) {
+  return new Promise(res => {
+    document.querySelectorAll('.qbox').forEach(x => x.remove());
+    const prev = document.activeElement, b = el('div', 'qbox'); b.innerHTML = '<input type="text" spellcheck="false" autocomplete="off"><div class="qh"></div>';
+    const i = $('input', b), h = $('.qh', b); i.placeholder = placeholder; h.textContent = hint ? hint('') : '';
+    let done = false; const fin = v => { if (done) return; done = true; b.remove(); try { prev && prev.focus && prev.focus({ preventScroll: true }); } catch (_) { } res(v); };
+    i.oninput = () => { if (hint) h.textContent = hint(i.value); };
+    i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); fin(i.value); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fin(null); } };
+    i.onblur = () => setTimeout(() => fin(null), 120);
+    document.body.appendChild(b); i.focus();
+  });
+}
+/** the file's data tools (query, schema, convert, redact): a small menu under the toolbar button, only for the open file */
+function dataMenu(anchor) {
+  document.querySelectorAll('.dmenu').forEach(m => m.remove());
+  const items = [['query', 'braces', 'JSON query…', 'Filter JSON with a path'], ['schema', 'file', 'JSON schema…', 'Check JSON against a schema'], ['convert', 'swap', 'Convert…', 'JSON, CSV and JSON Lines'], ['redact', 'eyeoff', 'Redact a copy…', 'Mask private data before sharing']].filter(i => Features.on(i[0]));
+  if (!items.length) { toast('The data tools are switched off in Settings → Features.', 'info'); return; }
+  const m = el('div', 'tmenu dmenu'); m.setAttribute('role', 'menu');
+  const close = () => { m.remove(); document.removeEventListener('mousedown', off, true); document.removeEventListener('keydown', key, true); };
+  const off = e => { if (!m.contains(e.target) && !anchor.contains(e.target)) close(); }, key = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+  for (const [k, i, t, tip] of items) { const b = el('button'); b.id = 'dm-' + k; b.setAttribute('role', 'menuitem'); b.title = tip; b.innerHTML = `${ic(i)}<span class="tl">${t}</span>`; b.onclick = () => { close(); actions[k](); }; m.appendChild(b); }
+  document.body.appendChild(m); const r = anchor.getBoundingClientRect(); m.style.cssText = `position:fixed;right:auto;min-width:230px;left:${Math.max(8, Math.min(r.left, innerWidth - 250))}px;top:${r.bottom + 6}px`;
+  document.addEventListener('mousedown', off, true); document.addEventListener('keydown', key, true);
+}
 async function promptBox(title, label, val = '') {
   const r = await modal(title, `<label>${esc(label)}</label><input type="text" class="pv" value="${esc(val)}" spellcheck="false">`, [{ label: 'Cancel', value: null }, { label: 'OK', primary: true, value: m => $('.pv', m).value }]);
   return r;
@@ -2048,11 +2099,10 @@ const Tabs = {
     if (this.active && this.active !== tab) { this.active.panel.classList.remove('show'); this.active.onHide && this.active.onHide(); }
     this.active = tab;
     for (const t of this.list) t.panel.classList.toggle('show', t === tab);
-    tab && tab.onShow && tab.onShow(); this.renderBar(); this.updateWelcome(); this.syncTools();
+    tab && tab.onShow && tab.onShow(); this.renderBar(); this.updateWelcome();
     document.title = tab ? tab.title() + ' — Kempt' : 'Kempt';
   },
   // JSON query, schema, convert and redact work on the open file, so they only appear when a file is open (Decode works on pasted text)
-  syncTools() { const on = !!(this.active && this.active.kind === 'doc'); document.querySelectorAll('.tmenu [data-needs="file"]').forEach(b => { b.hidden = !on; }); },
   async close(tab, force) {
     if (!force && unsaved(tab)) {
       if (tab._asking) return;   // a double-click or a repeating key must not stack a second question
@@ -2063,7 +2113,7 @@ const Tabs = {
     if (!this.list.includes(tab)) return;
     try { if (tab.kind === 'doc') { if (tab.info.path && !tab.info.dropped) Closed.push({ k: 'doc', path: tab.info.path, name: tab.info.name }); } else if (['notes', 'cal', 'clock', 'paste', 'folders'].includes(tab.kind)) Closed.push({ k: tab.kind }); } catch (_) { }
     const i = this.list.indexOf(tab); this.list.splice(i, 1); tab.panel.remove(); tab.dispose && tab.dispose();
-    if (this.active === tab) { this.active = null; const next = this.list[Math.min(i, this.list.length - 1)]; if (next) this.activate(next); else { this.renderBar(); this.updateWelcome(); document.title = 'Kempt'; setStatus('Ready', ''); this.syncTools(); } }
+    if (this.active === tab) { this.active = null; const next = this.list[Math.min(i, this.list.length - 1)]; if (next) this.activate(next); else { this.renderBar(); this.updateWelcome(); document.title = 'Kempt'; setStatus('Ready', ''); } }
     else this.renderBar();
     this.markBar();
   },
@@ -2242,9 +2292,9 @@ function mdToHtml(src) {
 class JsonTree {
   constructor(host, getText, onFix) {
     this.host = host; this.getText = getText; this.onFix = onFix; this.data = undefined; this.hits = []; this.hi = -1;
-    host.innerHTML = `<div class="jt-bar"><button class="jt-exp" title="Expand all (up to a few thousand nodes)">${ic('plus')}</button><button class="jt-col" title="Collapse all">${ic('x')}</button><span class="sep"></span><input type="text" class="jt-q" placeholder="Find a word, or a path such as address.street or city=spring" aria-label="Find key, value or path" title="Type a word to search keys and values. Or a path: address.street finds that key at any depth (also inside lists), $.roles[0] is exact from the top, address.city=spring also checks the value"><button class="jt-prev" title="Previous match">${ic('prev')}</button><button class="jt-next" title="Next match (Enter)">${ic('next')}</button><span class="jt-cnt"></span><span class="sp"></span><span class="jt-info"></span></div><div class="jt-body mono" tabindex="0"></div>`;
+    host.innerHTML = `<div class="jt-bar"><button class="jt-tog" title="Expand all (up to a few thousand nodes)" aria-label="Expand all">${ic('unfold')}</button><span class="sep"></span><input type="text" class="jt-q" placeholder="Find a word, or a path such as address.street or city=spring" aria-label="Find key, value or path" title="Type a word to search keys and values. Or a path: address.street finds that key at any depth (also inside lists), $.roles[0] is exact from the top, address.city=spring also checks the value"><button class="jt-prev" title="Previous match">${ic('prev')}</button><button class="jt-next" title="Next match (Enter)">${ic('next')}</button><span class="jt-cnt"></span><span class="sp"></span><span class="jt-info"></span></div><div class="jt-body mono" tabindex="0"></div>`;
     this.body = $('.jt-body', host);
-    $('.jt-exp', host).onclick = () => this.expandAll(); $('.jt-col', host).onclick = () => this.collapseAll();
+    { const tg = $('.jt-tog', host); tg.onclick = () => { this._ex = !this._ex; if (this._ex) this.expandAll(); else this.collapseAll(); tg.innerHTML = ic(this._ex ? 'fold' : 'unfold'); tg.title = this._ex ? 'Collapse all' : 'Expand all (up to a few thousand nodes)'; tg.setAttribute('aria-label', this._ex ? 'Collapse all' : 'Expand all'); }; }
     $('.jt-next', host).onclick = () => this.step(1); $('.jt-prev', host).onclick = () => this.step(-1);
     const q = $('.jt-q', host); q.oninput = () => { clearTimeout(this._t); this._t = setTimeout(() => this.search(q.value), 200); };
     q.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); this.step(e.shiftKey ? -1 : 1); } };
@@ -2334,7 +2384,7 @@ class JsonTree {
     cnt.textContent = this.hits.length ? `${this.hits.length}${this.hits.length >= 2000 ? '+' : ''} matches` : 'no matches';
     if (this.hits.length) this.step(1);
   }
-  // Path search. "address.street" finds that key at any depth (inside arrays too); "$.roles[0]" is exact from the top;
+  // Path search. "address.street" finds that key at any depth (inside arrays too); each part may be a piece of the name ("addr.stre"); numbers and $ paths are exact; "$.roles[0]" is exact from the top;
   // "address.city=spring" also needs the value to contain "spring"; "city=spring" works for a single key.
   pathSearch(raw) {
     const eq = raw.indexOf('='), ptxt = (eq >= 0 ? raw.slice(0, eq) : raw).trim(), want = eq >= 0 ? raw.slice(eq + 1).trim().toLowerCase() : null;
@@ -2346,7 +2396,7 @@ class JsonTree {
     const walk = (v, path) => {
       if (hits.length >= 5000) return;
       if (ks.length >= n && (!anch || ks.length === n)) {
-        let ok = true; for (let i = 0; i < n; i++) if (ks[ks.length - n + i].toLowerCase() !== toks[i]) { ok = false; break; }
+        let ok = true; for (let i = 0; i < n; i++) { const sg = ks[ks.length - n + i].toLowerCase(), t = toks[i]; if (!(anch || /^\d+$/.test(t) ? sg === t : sg.includes(t))) { ok = false; break; } }
         if (ok && (want === null || (!this.isC(v) && String(v).toLowerCase().includes(want)))) hits.push(path);
       }
       if (!this.isC(v) || (anch && ks.length >= n)) return;
@@ -2534,7 +2584,7 @@ class DocTab {
         <button class="b-find" title="Find &amp; replace (Ctrl+F)">${ic('search')}<span class="lbl">Find &amp; Replace</span></button>
         <span class="sep"></span>
         <button class="b-fmt" title="Format">${ic('format')}<span class="lbl">Format</span></button>
-        <button class="b-fix" title="Fix broken JSON / XML">${ic('wrench')}<span class="lbl">Fix</span></button>
+        <button class="b-fix" title="Fix broken JSON / XML">${ic('wrench')}<span class="lbl">Fix</span></button><button class="b-data" title="Data tools: query, schema, convert, redact">${ic('braces')}<span class="lbl">Data</span></button>
         <span class="sep"></span>
         <button class="b-cmp-disk" title="Changes since last save">${ic('diskdiff')}<span class="lbl">Changes</span></button>
         <button class="b-cmp" title="Compare with another file…">${ic('columns')}<span class="lbl">Compare with…</span></button>
@@ -2558,7 +2608,7 @@ class DocTab {
     this.scroller.root.classList.add('mono');
     this.find = new FindWidget(this.ed, { replace: true, onChange: s => this.setSpec(s), onStep: d => this.step(d), onReplace: guard(v => this.replaceHere(v)), onReplaceAll: guard(v => this.replaceAll(v)), onTime: v => this.logTime(v), onOverview: () => this.logOverview(), onRange: (a, b) => this.logRange(a, b), onClose: () => { this.scroller.root.focus(); if (this._back) { this._back = false; this.setMode('edit').catch(fail); } } });
     q('.b-find').onclick = guard(() => this.openFind(true));
-    q('.b-fmt').onclick = guard(() => this.doFormat()); q('.b-fix').onclick = guard(() => this.doFix());
+    q('.b-fmt').onclick = guard(() => this.doFormat()); q('.b-fix').onclick = guard(() => this.doFix()); q('.b-data').onclick = () => dataMenu(q('.b-data'));
     q('.b-undo').onclick = guard(() => this.undo()); q('.b-redo').onclick = guard(() => this.redo());
     q('.b-save').onclick = guard(() => this.save()); q('.b-saveas').onclick = guard(() => this.saveAs());
     q('.b-cmp-disk').onclick = guard(() => actions.compareDisk(this)); q('.b-cmp').onclick = guard(() => actions.compareWith(this));
@@ -2915,8 +2965,11 @@ class DocTab {
       }
     }
   }
-  goto() {
-    return promptBox('Go to line', `Line number (1 – ${fmtNum(this.info.lines)})`, '').then(v => { const n = parseInt(String(v || '').replace(/[ ,_]/g, ''), 10); if (n >= 1) this.jump(Math.min(n, this.info.lines) - 1); });
+  async goto() {
+    const edit = this.mode === 'edit' && this.ce, max = edit ? this.ce.lines.length : this.info.lines, num = v => parseInt(String(v || '').replace(/[ ,_]/g, ''), 10);
+    const v = await quickBox(`Go to line (1 – ${fmtNum(max)})`, t => num(t) >= 1 ? `Press Enter to go to line ${fmtNum(Math.min(num(t), max))}` : `Type a line number between 1 and ${fmtNum(max)}`);
+    const n = num(v); if (!(n >= 1)) { if (edit) this.ce.ta.focus({ preventScroll: true }); return; }
+    if (edit) { this.ce.goto(Math.min(n, max) - 1); this.ce.ta.focus({ preventScroll: true }); } else this.jump(Math.min(n, max) - 1);
   }
   async logTime(at) {
     const r = await api('log/time', { id: this.info.id, at });
@@ -3511,7 +3564,8 @@ class TableView {
     this.focus();
   }
   goto() {
-    return promptBox('Go to row', `Row number in this view (1 – ${fmtNum(this.meta.shown)})`, '').then(v => {
+    const num = t => parseInt(String(t || '').replace(/[ ,_]/g, ''), 10), max = this.meta.shown;
+    return quickBox(`Go to row (1 – ${fmtNum(max)})`, t => num(t) >= 1 ? `Press Enter to go to row ${fmtNum(Math.min(num(t), max))}` : `Type a row number between 1 and ${fmtNum(max)}`).then(v => {
       const n = parseInt(String(v || '').replace(/[ ,_]/g, ''), 10); if (!(n >= 1)) return;
       const r = Math.min(n, this.meta.shown) - 1; this.setSel({ r, c: 0 }, { r, c: this.meta.ncols - 1 }, false); this.sc.scrollToRow(r, true); this.sc.render();
     });
@@ -4389,6 +4443,7 @@ const actions = {
   notes() { if (!Features.on('notes')) return; const t = Tabs.list.find(x => x.kind === 'notes'); if (t) Tabs.activate(t); else Tabs.add(new NotesTab()); },
   calendar() { if (!Features.on('cal')) return; const t = Tabs.list.find(x => x.kind === 'cal'); if (t) Tabs.activate(t); else Tabs.add(new CalendarTab()); },
   clock() { if (!Features.on('clock')) return; const t = Tabs.list.find(x => x.kind === 'clock'); if (t) Tabs.activate(t); else Tabs.add(new ClockTab()); },
+  shot() { captureScreen(); },
   paste() { if (!Features.on('paste')) return; const t = Tabs.list.find(x => x.kind === 'paste'); if (t) Tabs.activate(t); else Tabs.add(new PasteTab()); },
   async compare(prefL, prefR) {
     if (!Features.on('compare')) return;
@@ -4478,12 +4533,9 @@ $('#btn-help').onclick = () => actions.help();
   document.addEventListener('mousedown', e => { if (!tm.hidden && !tm.contains(e.target) && e.target !== tb && !tb.contains(e.target)) shut(); }); tm.addEventListener('click', shut); document.addEventListener('keydown', e => { if (e.key === 'Escape' && !tm.hidden) shut(); }); }
 $('#btn-clock').onclick = () => actions.clock();
 $('#btn-decode').onclick = () => actions.decode();
-$('#btn-redact').onclick = () => actions.redact();
-$('#btn-query').onclick = () => actions.query();
-$('#btn-schema').onclick = () => actions.schema();
-$('#btn-convert').onclick = () => actions.convert();
 $('#btn-folders').onclick = () => actions.folders();
 $('#btn-paste').onclick = () => actions.paste();
+$('#btn-shot').onclick = () => actions.shot();
 $('#btn-notes').onclick = () => actions.notes();
 $('#btn-cal').onclick = () => actions.calendar();
 
@@ -4496,6 +4548,7 @@ document.addEventListener('keydown', e => {
   if (e.altKey && !c && k === 'l') { e.preventDefault(); actions.calendar(); return; }
   if (e.altKey && !c && k === 'k') { e.preventDefault(); actions.clock(); return; }
   if (e.altKey && !c && k === 'p') { e.preventDefault(); actions.paste(); return; }
+  if (e.altKey && e.shiftKey && !c && (k === 'S' || k === 's')) { e.preventDefault(); actions.shot(); return; }
   if (e.altKey && !c && k === 'n') { e.preventDefault(); if (!e.repeat) guard(() => actions.newFile())(); return; }
   if (c && k === 'o') { e.preventDefault(); guard(() => actions.open())(); return; }
   if (e.key === 'F1') { e.preventDefault(); actions.help(); return; }
@@ -4720,7 +4773,7 @@ const Update = {
     const msg = $('#au-msg'), how = $('#au-how'), btn = $('#au-check'); if (!msg) return;
     const on = prefs.get('updchk', null) === true;
     btn.disabled = this.busy; btn.textContent = this.busy ? 'Checking…' : 'Check for updates';
-    msg.textContent = this.busy ? 'Checking…' : this.err ? this.err : newer ? `Version ${r.latest} is available (you have ${r.current}).` : r ? `You have the latest version (${r.current}).` : on ? 'Updates are checked when Kempt starts.' : 'Not checked. Press the button, or turn on automatic checks in Settings, General.';
+    msg.textContent = this.busy ? 'Checking…' : this.err ? this.err : newer ? `Version ${r.latest} is available.` : r ? 'You have the latest version.' : on ? 'Updates are checked when Kempt starts.' : 'Not checked. Press the button, or turn on automatic checks in Settings, General.';
     how.hidden = !newer; how.replaceChildren();
     if (!newer) return;
     const m = /^https:\/\/github\.com\/([A-Za-z0-9._-]+\/[A-Za-z0-9._-]+)\/releases\//.exec(r.url || '');
@@ -4923,19 +4976,214 @@ class MediaTab {
     const url = `/media?t=${encodeURIComponent(TOKEN)}&path=${encodeURIComponent(path)}`;
     this.panel.innerHTML = this.pdf
       ? `<div class="media"><iframe class="mpdf" src="${url}" title="${esc(this.name)}"></iframe></div>`
-      : `<div class="media"><div class="mbar"><button class="mz" data-z="out" title="Zoom out">−</button><button class="mz" data-z="fit" title="Fit to window">Fit</button><button class="mz" data-z="one" title="Actual size">100%</button><button class="mz" data-z="in" title="Zoom in">+</button><span class="mi"></span></div><div class="mimg"><img src="${url}" alt="${esc(this.name)}"></div></div>`;
+      : `<div class="media"><div class="mbar"><button class="mz" data-z="out" title="Zoom out">−</button><button class="mz" data-z="fit" title="Fit to window">Fit</button><button class="mz" data-z="one" title="Actual size">100%</button><button class="mz" data-z="in" title="Zoom in">+</button><button class="b-mark" title="Draw on this picture, or hide parts of it (blur, black box)">${ic('pent', 14)} Mark up</button><span class="mi"></span></div><div class="mimg"><img src="${url}" alt="${esc(this.name)}"></div></div>`;
     if (!this.pdf) {
       const img = this.panel.querySelector('img'), info = this.panel.querySelector('.mi'), box = this.panel.querySelector('.mimg');
       const apply = () => { if (this.z === 0) { img.style.maxWidth = '100%'; img.style.maxHeight = '100%'; img.style.width = ''; } else { img.style.maxWidth = 'none'; img.style.maxHeight = 'none'; img.style.width = (img.naturalWidth * this.z) + 'px'; } };
       this.z = 0;
       img.onload = () => { info.textContent = `${img.naturalWidth} × ${img.naturalHeight} px`; apply(); };
       img.onerror = () => { info.textContent = 'This picture could not be shown.'; };
+      this.panel.querySelector('.b-mark').onclick = () => { if (!img.naturalWidth) { toast('The picture is not loaded yet.', 'info'); return; } Tabs.add(new ShotTab(img, this.name.replace(/\.[^.]+$/, '') + ' (marked)')); };
       this.panel.querySelectorAll('.mz').forEach(b => b.onclick = () => { const k = b.dataset.z; if (k === 'fit') this.z = 0; else if (k === 'one') this.z = 1; else this.z = Math.max(.1, Math.min(8, (this.z || 1) * (k === 'in' ? 1.25 : 0.8))); apply(); });
     }
   }
   title() { return this.name; }
   tooltip() { return this.path; }
   onShow() { const sb = document.getElementById('sb-path'); if (sb) sb.textContent = this.path; }
+}
+/* ---- Screenshot and picture markup: capture the screen or open any picture, draw boxes, arrows, text, numbers; blur or black out secrets.
+   Everything happens on a canvas in this page; the saved picture is flattened (the covered pixels are really replaced) and carries no camera or location data. ---- */
+const SHOT_TOOLS = [['sel', 'V', 'cursor', 'Select and move'], ['rect', 'R', 'sq', 'Rectangle outline'], ['fill', 'H', 'hl', 'Highlight box'], ['arrow', 'A', 'arrowt', 'Arrow'], ['line', 'L', 'linet', 'Line'],
+  ['pen', 'P', 'pent', 'Pencil'], ['text', 'T', 'textt', 'Text'], ['num', 'N', 'numt', 'Numbered step'], ['blur', 'B', 'blurt', 'Blur (pixelate) to hide'], ['hide', 'X', 'hidet', 'Black box to hide'], ['crop', 'C', 'crop', 'Crop']];
+const SHOT_COLORS = ['#ff3b30', '#ffcc00', '#34c759', '#22c4ea', '#7c4dff', '#ffffff', '#111111'];
+async function captureScreen() {
+  if (!Features.on('shot')) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) { toast('This browser cannot capture the screen. Open a picture and press Mark up instead.', 'error', 6000); return; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false }); }
+  catch (e) { toast(e && e.name === 'NotAllowedError' ? 'Screen capture was cancelled.' : 'Could not capture the screen: ' + (e && e.message || e), 'info', 4000); return; }
+  try {
+    const v = document.createElement('video'); v.muted = true; v.srcObject = stream; await v.play();
+    for (let i = 0; i < 40 && !(v.videoWidth > 0); i++) await sleep(50);
+    await sleep(150);
+    const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0);
+    if (!c.width) throw new Error('no picture came through');
+    Tabs.add(new ShotTab(c));
+  } catch (e) { toast('Could not take the picture: ' + (e && e.message || e), 'error', 5000); }
+  finally { stream.getTracks().forEach(t => t.stop()); }
+}
+class ShotTab {
+  constructor(src, name) {
+    this.kind = 'shot'; this.icon = ic('camera', 14); const d = new Date(), z = n => String(n).padStart(2, '0');
+    this.name = name || `Screenshot ${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}.${z(d.getMinutes())}.${z(d.getSeconds())}`;
+    this.base = this.canvasOf(src); this.objs = []; this.undos = []; this.redos = []; this.sel = null; this.tool = 'rect'; this.color = SHOT_COLORS[0]; this.lw = 4; this.z = 0; this.edited = false; this.cur = null; this.drag = null;
+    this.panel = el('div', 'panel');
+    this.panel.innerHTML = `<div class="shot" tabindex="0"><div class="sbar">
+      ${SHOT_TOOLS.map(([k, key, i, n]) => `<button class="st" data-t="${k}" title="${n} (${key})" aria-label="${n}">${ic(i)}</button>`).join('')}<span class="sep"></span>
+      <span class="shcol">${SHOT_COLORS.map(c => `<button class="shc" data-c="${c}" style="background:${c}" title="Colour (${SHOT_COLORS.indexOf(c) + 1})" aria-label="Colour ${c}"></button>`).join('')}</span>
+      <select class="sw" title="Line thickness ([ and ] change it)" aria-label="Thickness"><option value="2">Thin</option><option value="4" selected>Medium</option><option value="8">Thick</option></select><span class="sep"></span>
+      <button class="s-undo" title="Undo (Ctrl+Z)" aria-label="Undo">${ic('undo')}</button><button class="s-redo" title="Redo (Ctrl+Y)" aria-label="Redo">${ic('redo')}</button><span class="sep"></span>
+      <button class="s-copy" title="Copy the picture (Ctrl+C)">${ic('copy')}<span class="lbl">Copy</span></button><button class="s-save primary" title="Save as a PNG (Ctrl+S)">${ic('save')}<span class="lbl">Save</span></button>
+      <button class="s-new" title="Take another screenshot (Alt+Shift+S)" aria-label="Take another screenshot">${ic('camera')}</button><span class="sp"></span>
+      <button class="mz s-fit" title="Fit to window">Fit</button><button class="mz s-one" title="Actual size">100%</button><span class="si"></span></div>
+      <div class="sstage"><canvas class="scv"></canvas></div></div>`;
+    const q = s => this.panel.querySelector(s); this.q = q; this.root = q('.shot'); this.cv = q('.scv'); this.stage = q('.sstage');
+    this.panel.querySelectorAll('.st').forEach(b => b.onclick = () => this.setTool(b.dataset.t));
+    this.panel.querySelectorAll('.shc').forEach(b => b.onclick = () => this.setColor(b.dataset.c));
+    q('.sw').onchange = e => { this.lw = +e.target.value; if (this.sel) { this.snap(); this.sel.lw = this.lw; this.redraw(); } };
+    q('.s-undo').onclick = () => this.undo(); q('.s-redo').onclick = () => this.redo();
+    q('.s-copy').onclick = guard(() => this.copy()); q('.s-save').onclick = guard(() => this.save()); q('.s-new').onclick = () => captureScreen();
+    q('.s-fit').onclick = () => { this.z = 0; this.fit(); }; q('.s-one').onclick = () => { this.z = 1; this.fit(); };
+    this.cv.addEventListener('pointerdown', e => this.down(e)); this.cv.addEventListener('pointermove', e => this.move(e)); this.cv.addEventListener('pointerup', e => this.up(e)); this.cv.addEventListener('pointercancel', e => this.up(e));
+    this.cv.addEventListener('dblclick', e => { const o = this.sel; if (o && o.t === 'text') this.editText(o); });
+    this.root.addEventListener('keydown', e => this.onKey(e)); this.root.addEventListener('paste', e => this.paste(e));
+    new ResizeObserver(() => this.fit()).observe(this.stage);
+    this.setTool('rect'); this.setColor(this.color); this.size(); this.redraw();
+  }
+  canvasOf(s) { const c = document.createElement('canvas'); c.width = s.naturalWidth || s.videoWidth || s.width; c.height = s.naturalHeight || s.videoHeight || s.height; c.getContext('2d').drawImage(s, 0, 0); return c; }
+  title() { return this.name + (this.edited ? ' •' : ''); } tooltip() { return this.name; }
+  unsaved() { return this.edited && this.objs.length > 0; }
+  onShow() { setTimeout(() => this.root.focus({ preventScroll: true }), 0); const sb = document.getElementById('sb-path'); if (sb) sb.textContent = 'Screenshot (not saved to a file yet)'; }
+  size() { this.cv.width = this.base.width; this.cv.height = this.base.height; this.q('.si').textContent = `${this.base.width} × ${this.base.height} px`; this.fit(); }
+  fit() { const c = this.cv, w = this.base.width, h = this.base.height, s = this.stage; if (!s.clientWidth) return; if (this.z === 0) { const k = Math.min(1, (s.clientWidth - 24) / w, (s.clientHeight - 24) / h); c.style.width = Math.max(40, Math.floor(w * k)) + 'px'; c.style.height = Math.max(30, Math.floor(h * k)) + 'px'; } else { c.style.width = w + 'px'; c.style.height = h + 'px'; } }
+  setTool(t) { this.tool = t; this.panel.querySelectorAll('.st').forEach(b => b.classList.toggle('on', b.dataset.t === t)); this.cv.style.cursor = t === 'sel' ? 'default' : t === 'text' ? 'text' : 'crosshair'; if (t !== 'sel') { this.sel = null; this.redraw(); } }
+  setColor(c) { this.color = c; this.panel.querySelectorAll('.shc').forEach(b => b.classList.toggle('on', b.dataset.c === c)); if (this.sel && this.sel.c !== c) { this.snap(); this.sel.c = c; this.redraw(); } }
+  // ---- history: a snapshot is the (never edited) base picture plus the list of marks
+  snap() { this.undos.push({ base: this.base, objs: JSON.stringify(this.objs) }); if (this.undos.length > 100) this.undos.shift(); this.redos = []; this.edited = true; Tabs.renderBar && Tabs.renderBar(); }
+  restore(s) { const sameBase = this.base === s.base; this.base = s.base; this.objs = JSON.parse(s.objs); this.sel = null; if (!sameBase) this.size(); this.redraw(); }
+  undo() { if (!this.undos.length) return; this.redos.push({ base: this.base, objs: JSON.stringify(this.objs) }); this.restore(this.undos.pop()); }
+  redo() { if (!this.redos.length) return; this.undos.push({ base: this.base, objs: JSON.stringify(this.objs) }); this.restore(this.redos.pop()); }
+  // ---- drawing
+  pt(e) { const r = this.cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * this.cv.width / r.width, y: (e.clientY - r.top) * this.cv.height / r.height }; }
+  scale() { const r = this.cv.getBoundingClientRect(); return r.width ? this.cv.width / r.width : 1; }
+  draw(ctx, o) {
+    ctx.save(); ctx.lineWidth = o.lw || 4; ctx.strokeStyle = o.c; ctx.fillStyle = o.c; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const bx = () => { const x = Math.min(o.x, o.x + o.w), y = Math.min(o.y, o.y + o.h); return [x, y, Math.abs(o.w), Math.abs(o.h)]; };
+    if (o.t === 'rect') { const [x, y, w, h] = bx(); ctx.strokeRect(x, y, w, h); }
+    else if (o.t === 'fill') { const [x, y, w, h] = bx(); ctx.globalAlpha = .38; ctx.fillRect(x, y, w, h); }
+    else if (o.t === 'hide') { const [x, y, w, h] = bx(); ctx.fillStyle = '#000'; ctx.fillRect(x, y, w, h); }
+    else if (o.t === 'blur') { const [x, y, w, h] = bx(); if (w >= 1 && h >= 1) this.pixelate(ctx, x, y, w, h); }
+    else if (o.t === 'line' || o.t === 'arrow') {
+      ctx.beginPath(); ctx.moveTo(o.x1, o.y1); ctx.lineTo(o.x2, o.y2); ctx.stroke();
+      if (o.t === 'arrow') { const a = Math.atan2(o.y2 - o.y1, o.x2 - o.x1), L = 10 + (o.lw || 4) * 3; ctx.beginPath(); ctx.moveTo(o.x2, o.y2); ctx.lineTo(o.x2 - L * Math.cos(a - .45), o.y2 - L * Math.sin(a - .45)); ctx.lineTo(o.x2 - L * Math.cos(a + .45), o.y2 - L * Math.sin(a + .45)); ctx.closePath(); ctx.fill(); }
+    }
+    else if (o.t === 'pen') { ctx.beginPath(); o.p.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); if (o.p.length === 1) ctx.lineTo(o.p[0][0] + .1, o.p[0][1]); ctx.stroke(); }
+    else if (o.t === 'text') { const sz = this.tsize(o); ctx.font = `700 ${sz}px Inter, Arial, sans-serif`; ctx.textBaseline = 'top'; const lines = String(o.s).split('\n'); lines.forEach((l, i) => { ctx.lineWidth = Math.max(3, sz / 6); ctx.strokeStyle = o.c === '#ffffff' ? 'rgba(0,0,0,.75)' : 'rgba(255,255,255,.85)'; ctx.strokeText(l, o.x, o.y + i * sz * 1.2); ctx.fillText(l, o.x, o.y + i * sz * 1.2); }); }
+    else if (o.t === 'num') { const r = this.nrad(o); ctx.beginPath(); ctx.arc(o.x, o.y, r, 0, 7); ctx.fill(); ctx.fillStyle = o.c === '#ffffff' || o.c === '#ffcc00' ? '#111' : '#fff'; ctx.font = `700 ${Math.round(r * 1.15)}px Inter, Arial, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(o.n), o.x, o.y + 1); }
+    ctx.restore();
+  }
+  tsize(o) { return 14 + (o.lw || 4) * 4; } nrad(o) { return 11 + (o.lw || 4) * 2; }
+  pixelate(ctx, x, y, w, h) {
+    const bs = Math.max(8, Math.round(Math.max(this.base.width, this.base.height) / 140)), sw = Math.max(1, Math.ceil(w / bs)), sh = Math.max(1, Math.ceil(h / bs));
+    const t = document.createElement('canvas'); t.width = sw; t.height = sh; const tc = t.getContext('2d'); tc.imageSmoothingEnabled = true; tc.drawImage(ctx.canvas, x, y, w, h, 0, 0, sw, sh);
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.imageSmoothingEnabled = false; ctx.drawImage(t, 0, 0, sw, sh, x, y, sw * bs, sh * bs); ctx.restore();
+  }
+  paint(ctx, extra) { ctx.drawImage(this.base, 0, 0); for (const o of this.objs) this.draw(ctx, o); if (extra) this.draw(ctx, extra); }
+  redraw() {
+    const ctx = this.cv.getContext('2d'); ctx.clearRect(0, 0, this.cv.width, this.cv.height); this.paint(ctx, this.cur && this.cur.t !== 'crop' ? this.cur : null);
+    const k = this.scale();
+    if (this.cur && this.cur.t === 'crop') { const [x, y, w, h] = this.box(this.cur); ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.beginPath(); ctx.rect(0, 0, this.cv.width, this.cv.height); ctx.rect(x, y, w, h); ctx.fill('evenodd'); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2 * k; ctx.setLineDash([6 * k, 4 * k]); ctx.strokeRect(x, y, w, h); ctx.restore(); }
+    if (this.sel) { const [x, y, w, h] = this.bounds(this.sel); ctx.save(); ctx.strokeStyle = '#22c4ea'; ctx.lineWidth = 1.5 * k; ctx.setLineDash([5 * k, 3 * k]); ctx.strokeRect(x - 3 * k, y - 3 * k, w + 6 * k, h + 6 * k); ctx.setLineDash([]); ctx.fillStyle = '#fff'; if (this.isBox(this.sel)) for (const [hx, hy] of this.handles(this.sel)) { ctx.fillRect(hx - 4 * k, hy - 4 * k, 8 * k, 8 * k); ctx.strokeRect(hx - 4 * k, hy - 4 * k, 8 * k, 8 * k); } ctx.restore(); }
+  }
+  isBox(o) { return ['rect', 'fill', 'blur', 'hide'].includes(o.t); }
+  box(o) { return [Math.min(o.x, o.x + o.w), Math.min(o.y, o.y + o.h), Math.abs(o.w), Math.abs(o.h)]; }
+  handles(o) { const [x, y, w, h] = this.box(o); return [[x, y], [x + w, y], [x, y + h], [x + w, y + h]]; }
+  bounds(o) {
+    if (this.isBox(o) || o.t === 'crop') return this.box(o);
+    if (o.t === 'line' || o.t === 'arrow') { const x = Math.min(o.x1, o.x2), y = Math.min(o.y1, o.y2); return [x, y, Math.abs(o.x2 - o.x1), Math.abs(o.y2 - o.y1)]; }
+    if (o.t === 'pen') { const xs = o.p.map(q => q[0]), ys = o.p.map(q => q[1]), x = Math.min(...xs), y = Math.min(...ys); return [x, y, Math.max(...xs) - x, Math.max(...ys) - y]; }
+    if (o.t === 'num') { const r = this.nrad(o); return [o.x - r, o.y - r, 2 * r, 2 * r]; }
+    if (o.t === 'text') { const sz = this.tsize(o), ls = String(o.s).split('\n'), c = document.createElement('canvas').getContext('2d'); c.font = `700 ${sz}px Inter, Arial, sans-serif`; return [o.x, o.y, Math.max(...ls.map(l => c.measureText(l).width)), ls.length * sz * 1.2]; }
+    return [0, 0, 0, 0];
+  }
+  near(o, p) {
+    const k = this.scale() * 7, [x, y, w, h] = this.bounds(o);
+    const seg = (ax, ay, bx, by) => { const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy, t = l ? Math.max(0, Math.min(1, ((p.x - ax) * dx + (p.y - ay) * dy) / l)) : 0; return Math.hypot(p.x - ax - t * dx, p.y - ay - t * dy); };
+    if (o.t === 'line' || o.t === 'arrow') return seg(o.x1, o.y1, o.x2, o.y2) <= (o.lw || 4) / 2 + k;
+    if (o.t === 'pen') { for (let i = 1; i < o.p.length; i++) if (seg(o.p[i - 1][0], o.p[i - 1][1], o.p[i][0], o.p[i][1]) <= (o.lw || 4) / 2 + k) return true; return o.p.length === 1 && Math.hypot(p.x - o.p[0][0], p.y - o.p[0][1]) <= k * 2; }
+    if (o.t === 'rect') { const inside = p.x >= x - k && p.x <= x + w + k && p.y >= y - k && p.y <= y + h + k, deep = p.x > x + k && p.x < x + w - k && p.y > y + k && p.y < y + h - k; return inside && !deep; }
+    return p.x >= x - k && p.x <= x + w + k && p.y >= y - k && p.y <= y + h + k;
+  }
+  hit(p) { for (let i = this.objs.length - 1; i >= 0; i--) if (this.near(this.objs[i], p)) return this.objs[i]; return null; }
+  // ---- mouse
+  down(e) {
+    if (e.button !== 0) return; e.preventDefault(); this.root.focus({ preventScroll: true }); const p = this.pt(e), t = this.tool; this.cv.setPointerCapture(e.pointerId);
+    if (t === 'sel') {
+      const k = this.scale() * 9;
+      if (this.sel && this.isBox(this.sel)) { const hs = this.handles(this.sel), i = hs.findIndex(h => Math.hypot(h[0] - p.x, h[1] - p.y) <= k); if (i >= 0) { const [x, y, w, h] = this.box(this.sel), opp = hs[3 - i]; this.snap(); this.drag = { kind: 'size', ax: opp[0], ay: opp[1] }; this.sel.x = opp[0]; this.sel.y = opp[1]; this.sel.w = hs[i][0] - opp[0]; this.sel.h = hs[i][1] - opp[1]; return; } }
+      const o = this.hit(p); this.sel = o; this.drag = o ? { kind: 'move', sx: p.x, sy: p.y, moved: false } : null; if (o && o.lw) { this.lw = o.lw; this.q('.sw').value = String(o.lw); } this.redraw(); return;
+    }
+    if (t === 'text') { this.sel = null; this.editText({ t: 'text', x: p.x, y: p.y, s: '', c: this.color, lw: this.lw, _new: true }); return; }
+    if (t === 'num') { this.snap(); const n = this.objs.filter(o => o.t === 'num').length + 1; this.objs.push({ t: 'num', x: p.x, y: p.y, n, c: this.color, lw: this.lw }); this.redraw(); return; }
+    if (t === 'pen') this.cur = { t: 'pen', p: [[p.x, p.y]], c: this.color, lw: this.lw };
+    else if (t === 'line' || t === 'arrow') this.cur = { t, x1: p.x, y1: p.y, x2: p.x, y2: p.y, c: this.color, lw: this.lw };
+    else this.cur = { t, x: p.x, y: p.y, w: 0, h: 0, c: this.color, lw: this.lw };
+    this.drag = { kind: 'new' }; this.redraw();
+  }
+  move(e) {
+    const d = this.drag; if (!d) return; const p = this.pt(e), o = d.kind === 'new' ? this.cur : this.sel; if (!o) return;
+    if (d.kind === 'move') { const dx = p.x - d.sx, dy = p.y - d.sy; if (!d.moved) { if (Math.hypot(dx, dy) < 3 * this.scale()) return; this.snap(); d.moved = true; } d.sx = p.x; d.sy = p.y; this.shift(o, dx, dy); }
+    else if (d.kind === 'size') { o.w = p.x - d.ax; o.h = p.y - d.ay; }
+    else if (o.t === 'pen') o.p.push([p.x, p.y]);
+    else if (o.t === 'line' || o.t === 'arrow') { let x = p.x, y = p.y; if (e.shiftKey) { const a = Math.round(Math.atan2(y - o.y1, x - o.x1) / (Math.PI / 4)) * (Math.PI / 4), L = Math.hypot(x - o.x1, y - o.y1); x = o.x1 + L * Math.cos(a); y = o.y1 + L * Math.sin(a); } o.x2 = x; o.y2 = y; }
+    else { o.w = p.x - o.x; o.h = p.y - o.y; if (e.shiftKey && o.t !== 'crop') { const m = Math.max(Math.abs(o.w), Math.abs(o.h)); o.w = Math.sign(o.w || 1) * m; o.h = Math.sign(o.h || 1) * m; } }
+    this.redraw();
+  }
+  up(e) {
+    const d = this.drag; this.drag = null; if (!d) return; try { this.cv.releasePointerCapture(e.pointerId); } catch (_) { }
+    if (d.kind !== 'new') { this.redraw(); return; }
+    const o = this.cur; this.cur = null; const small = this.isBox(o) || o.t === 'crop' ? Math.abs(o.w) < 4 || Math.abs(o.h) < 4 : o.t === 'line' || o.t === 'arrow' ? Math.hypot(o.x2 - o.x1, o.y2 - o.y1) < 4 : false;
+    if (small) { this.redraw(); return; }
+    if (o.t === 'crop') { this.crop(o); return; }
+    this.snap(); this.objs.push(o); this.redraw();
+  }
+  shift(o, dx, dy) { if (o.p) o.p.forEach(q => { q[0] += dx; q[1] += dy; }); else if (o.x1 !== undefined) { o.x1 += dx; o.x2 += dx; o.y1 += dy; o.y2 += dy; } else { o.x += dx; o.y += dy; } }
+  crop(r) {
+    const [x, y, w, h] = this.box(r).map(Math.round); if (w < 8 || h < 8) { this.redraw(); return; }
+    this.snap(); const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(this.base, -x, -y); this.base = c; for (const o of this.objs) this.shift(o, -x, -y); this.sel = null; this.size(); this.redraw(); this.setTool('sel');
+  }
+  editText(o) {
+    const k = 1 / this.scale(), r = this.cv.getBoundingClientRect(), sz = this.tsize(o) * k, ta = el('textarea', 'stext'); ta.value = o.s || ''; ta.spellcheck = false; ta.placeholder = 'Type, Enter to finish (Shift+Enter: new line)';
+    ta.style.cssText = `position:fixed;left:${r.left + o.x * k}px;top:${r.top + o.y * k}px;font:700 ${sz}px Inter,Arial,sans-serif;color:${o.c};min-width:160px;min-height:${sz * 1.4}px;z-index:400`;
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    let done = false; const fin = ok => { if (done) return; done = true; const v = ta.value.replace(/\s+$/, ''); ta.remove(); if (!ok || !v) { this.redraw(); return; } if (o._new) { this.snap(); delete o._new; o.s = v; this.objs.push(o); } else if (o.s !== v) { this.snap(); o.s = v; } this.sel = o; this.redraw(); this.root.focus({ preventScroll: true }); };
+    ta.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); fin(true); } else if (e.key === 'Escape') { e.preventDefault(); fin(false); } };
+    ta.onblur = () => fin(true);
+  }
+  // ---- keys (single letters pick a tool; the buttons show them in their tooltips)
+  onKey(e) {
+    if (e.target.matches('input, select, textarea')) return; const k = e.key, c = e.ctrlKey || e.metaKey; let used = true;
+    if (c && !e.altKey) {
+      if (k === 'z' || k === 'Z') { if (e.shiftKey) this.redo(); else this.undo(); } else if (k === 'y' || k === 'Y') this.redo();
+      else if (k === 's' || k === 'S') this.save(); else if ((k === 'c' || k === 'C') && !e.shiftKey) this.copy(); else used = false;
+    } else if (e.altKey) used = false;
+    else if (k === 'Delete' || k === 'Backspace') { if (this.sel) { this.snap(); this.objs = this.objs.filter(o => o !== this.sel); this.sel = null; this.redraw(); } }
+    else if (k === 'Escape') { this.sel = null; this.cur = null; this.drag = null; this.redraw(); }
+    else if (k.startsWith('Arrow') && this.sel) { const s = e.shiftKey ? 10 : 1, [dx, dy] = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, -s], ArrowDown: [0, s] }[k]; this.snap(); this.shift(this.sel, dx, dy); this.redraw(); }
+    else if (k === '[' || k === ']') { const o = ['2', '4', '8'], i = Math.max(0, Math.min(2, o.indexOf(String(this.lw)) + (k === ']' ? 1 : -1))); this.lw = +o[i]; this.q('.sw').value = o[i]; if (this.sel) { this.snap(); this.sel.lw = this.lw; this.redraw(); } }
+    else if (/^[1-7]$/.test(k)) this.setColor(SHOT_COLORS[+k - 1]);
+    else { const t = SHOT_TOOLS.find(x => x[1].toLowerCase() === k.toLowerCase()); if (t) this.setTool(t[0]); else used = false; }
+    if (used) { e.preventDefault(); e.stopPropagation(); }
+  }
+  async paste(e) {
+    const f = [...(e.clipboardData && e.clipboardData.files || [])].find(x => /^image\//.test(x.type)); if (!f) return; e.preventDefault();
+    const img = new Image(); img.onload = () => { this.snap(); this.base = this.canvasOf(img); this.objs = []; this.sel = null; this.size(); this.redraw(); URL.revokeObjectURL(img.src); }; img.src = URL.createObjectURL(f);
+  }
+  flat() { const c = document.createElement('canvas'); c.width = this.base.width; c.height = this.base.height; this.paint(c.getContext('2d')); return c; }
+  blob() { return new Promise((res, rej) => this.flat().toBlob(b => b ? res(b) : rej(new Error('could not make the picture')), 'image/png')); }
+  async copy() {
+    try { const b = await this.blob(); await navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]); toast('Picture copied. Paste it anywhere.', 'ok', 2200); }
+    catch (e) { toast('Could not copy the picture here; use Save instead.', 'error', 4000); }
+  }
+  async save() {
+    const b = await this.blob(), fname = this.name.replace(/[\\/:*?"<>|]+/g, '-') + '.png';
+    if (window.showSaveFilePicker) {
+      try { const h = await window.showSaveFilePicker({ suggestedName: fname, types: [{ description: 'PNG picture', accept: { 'image/png': ['.png'] } }] }); const w = await h.createWritable(); await w.write(b); await w.close(); this.edited = false; Tabs.renderBar && Tabs.renderBar(); toast('Saved ' + h.name, 'ok', 2500); return; }
+      catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = fname; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    this.edited = false; Tabs.renderBar && Tabs.renderBar(); toast('Saved ' + fname + ' (in your downloads folder)', 'ok', 3500);
+  }
 }
 /* ---- Paste & compare: two panels for pasted text; Beautify (JSON/XML, repairs broken JSON) and Compare, nothing is written to a file ---- */
 // replace the whole text of a box in a way the browser records as an edit, so Ctrl+Z (and the Undo button) bring the old text back
@@ -5541,7 +5789,7 @@ const Welcome = {
   },
   html() {
     const rec = prefs.get('recent', []), sess = prefs.get('session', []), at = prefs.get('recentAt', {}), ver = KEMPT_VERSION, last = rec[0];
-    const acts = `<button class="primary w-open" id="w-open">${ic('folder', 16)}Open a file<kbd>Ctrl+O</kbd></button><button class="w-new">${ic('plus', 16)}New<kbd>Alt+N</kbd></button><button class="w-cmp" id="w-cmp">${ic('columns', 16)}Compare</button><button class="w-paste">${ic('copy', 16)}Paste</button>`;
+    const acts = `<button class="primary w-open" id="w-open">${ic('folder', 16)}Open a file<kbd>Ctrl+O</kbd></button><button class="w-new">${ic('plus', 16)}New<kbd>Alt+N</kbd></button><button class="w-cmp" id="w-cmp">${ic('columns', 16)}Compare</button><button class="w-paste">${ic('copy', 16)}Paste</button><button class="w-shot">${ic('camera', 16)}Screenshot</button>`;
     const dark = `<div class="wl wl-dark"><div class="hd"><img class="lg-img logo-d" src="/logo-dark.png" width="46" height="46" alt=""><div><h1>${rec.length ? 'Welcome back' : 'Welcome to Kempt'}</h1><p>${sess.length ? `${sess.length} tab${sess.length === 1 ? ' was' : 's were'} open last time. <a href="#" class="w-restore-link">Restore ${sess.length === 1 ? 'it' : 'them'}</a>` : 'Open a file, drag one in, or pick up where you left off.'}</p></div><span class="sp"></span><div class="acts">${acts}</div></div>
       ${sess.length ? `<div class="box sess"><div class="ico" style="font-size:20px">⟲</div><div><b>Continue where you left off</b><small>${sess.length} tab${sess.length === 1 ? '' : 's'}: ${esc(sess.slice(0, 3).map(p => this.base(p)).join(', '))}${sess.length > 3 ? '…' : ''}</small></div><span class="sp"></span><button class="primary w-restore">Restore</button></div>` : ''}
       <div class="stats"><div class="stat"><small>Opened this week</small><b>${Stats.week()}</b><span>${Stats.week() === 1 ? 'file' : 'files'}</span></div><div class="stat"><small>Largest file</small><b>${Stats.get().big ? fmtSize(Stats.get().big.size) : '—'}</b><span>${Stats.get().big ? esc(this.base(Stats.get().big.name)) : 'nothing opened yet'}</span></div><div class="stat"><small>Fixed JSON</small><b>${Stats.get().fixed || 0}</b><span>broken files repaired</span></div><div class="stat"><small>Compared</small><b>${Stats.get().cmp || 0}</b><span>file pairs</span></div></div>
@@ -5571,6 +5819,7 @@ const Welcome = {
     w.querySelectorAll('.w-cmp').forEach(b => b.onclick = () => actions.compare());
     w.querySelectorAll('.w-new').forEach(b => b.onclick = () => actions.newFile());
     w.querySelectorAll('.w-paste').forEach(b => b.onclick = () => actions.paste());
+    w.querySelectorAll('.w-shot').forEach(b => b.onclick = () => actions.shot());
     w.querySelectorAll('.w-restore').forEach(b => b.onclick = async () => { for (const p of prefs.get('session', [])) { try { await actions.openPath(p); } catch (_) { } } });
     this.bindRows(w); this.fill(w);
   },
@@ -5805,6 +6054,14 @@ const Guide = {
     }
     Tabs.activate(t); await t.ready(); await sleep(120); return t;
   },
+  async shotSample(onlyIfMissing) {
+    let t = this.samples.find(x => x._gk === 'shot' && Tabs.list.includes(x)); if (t && onlyIfMissing) { Tabs.activate(t); return t; }
+    if (t) { Tabs.activate(t); return t; }
+    const c = document.createElement('canvas'); c.width = 640; c.height = 300; const g = c.getContext('2d');
+    g.fillStyle = '#f4f6fa'; g.fillRect(0, 0, 640, 300); g.fillStyle = '#26334d'; g.fillRect(0, 0, 640, 44); g.fillStyle = '#fff'; g.font = '700 18px Arial'; g.fillText('Router admin', 18, 28);
+    g.fillStyle = '#26334d'; g.font = '16px Arial'; [['User', 'admin'], ['Password', 'hunter2-Winter!'], ['WAN IP', '203.0.113.42'], ['Serial', 'SN-4482-91A7']].forEach(([a, b], i) => { g.fillText(a, 40, 100 + i * 46); g.fillStyle = '#0b5cd5'; g.fillText(b, 200, 100 + i * 46); g.fillStyle = '#26334d'; });
+    t = new ShotTab(c, 'Guide sample'); t._gk = 'shot'; Tabs.add(t); this.samples.push(t); await sleep(150); return t;
+  },
   menus() { const b = $('#btn-tools'); if (b && b.getAttribute('aria-expanded') === 'true') b.click(); },
   click(sel, root) { const b = (root || document).querySelector(sel); if (b) b.click(); return !!b; },
   TOPICS: [
@@ -5812,7 +6069,7 @@ const Guide = {
       { sel: () => $('.brand'), t: 'Kempt and its version', p: 'The small number under the name is the version. Click it to open About, where you can check for updates.' },
       { sel: () => $('#tabs'), t: 'Every file is a tab', p: 'Ctrl+Tab switches tabs, Ctrl+W closes one, and Ctrl+click on two tabs compares them. Closed tabs can be brought back from the tab menu.' },
       { sel: () => $('#btn-open'), t: 'Open a file', p: 'Click here or press <kbd>Ctrl+O</kbd>. You can also drag a file onto the window. In the Open dialog you can sort by name, size, date or type, and paste a full path.' },
-      { sel: () => $('#btn-tools'), t: 'Tools', p: 'The extras live here, in three groups: <b>Panels</b> (clock, calendar, checklist), <b>Compare</b> and <b>JSON and data</b>.', run: () => $('#btn-tools').click(), runLabel: 'Open the menu' },
+      { sel: () => $('#btn-tools'), t: 'Tools', p: 'The extras live here: the <b>Panels</b> (clock, calendar, checklist), <b>Compare</b> and <b>Decode</b>. Tools that work on a file (JSON query, schema, convert, redact) are on that file\'s own toolbar, behind the <b>{ }</b> button.', run: () => $('#btn-tools').click(), runLabel: 'Open the menu' },
       { sel: () => $('#btn-help'), t: 'Help', p: 'Shortcuts (click a key to change it), the feature list, which formats work and the terminal commands. This guide is here too.' },
       { sel: () => $('#btn-settings'), t: 'Settings', p: 'Themes, fonts, date formats, the editor, and <b>Features</b> to switch off what you do not use. Updates are under <b>About</b>.' },
     ] },
@@ -5846,6 +6103,13 @@ const Guide = {
       { sel: null, t: 'Read the differences', p: 'Changed lines are marked, down to the word. <kbd>F7</kbd> goes to the next change. <b>›</b> copies one line to the other side and <b>»</b> a whole block.' },
       { sel: null, t: 'Edit and undo', p: 'Click a line to edit it. <kbd>Ctrl+Z</kbd> and <kbd>Ctrl+Y</kbd> undo and redo copies and edits. <b>Save</b> writes the right-hand file.' },
     ] },
+    { id: 'shot', ic: '📸', t: 'Screenshot and hide secrets', d: 'Capture the screen, draw on it, blur or black out private parts.', steps: [
+      { sel: () => $('#btn-tools'), t: 'Take a screenshot', p: 'Tools → <b>Screenshot</b> (or <kbd>Alt+Shift+S</kbd>, or the Screenshot button on the welcome screen). Your browser asks which screen or window to capture. The picture opens in its own tab. Any picture tab also has a <b>Mark up</b> button.', run: () => $('#btn-tools').click(), runLabel: 'Open the menu' },
+      { sel: null, t: 'Try it on a sample picture', p: 'This sample has made-up private details (a password, an address, a serial number). It opens in a markup tab so you can practise.', run: () => Guide.shotSample(), runLabel: 'Open a sample picture' },
+      { sel: () => Guide.Q('.sbar'), t: 'One letter per tool', p: '<kbd>V</kbd> select and move, <kbd>R</kbd> rectangle, <kbd>H</kbd> highlight box, <kbd>A</kbd> arrow, <kbd>L</kbd> line, <kbd>P</kbd> pencil, <kbd>T</kbd> text, <kbd>N</kbd> numbered step, <kbd>B</kbd> blur, <kbd>X</kbd> black box, <kbd>C</kbd> crop. Keys <kbd>1</kbd>–<kbd>7</kbd> change the colour, <kbd>[</kbd> and <kbd>]</kbd> the thickness.', before: () => Guide.shotSample(true) },
+      { sel: () => Guide.Q('.st[data-t="hide"]'), t: 'Hide private parts', p: 'Drag a <b>Black box</b> (<kbd>X</kbd>) or <b>Blur</b> (<kbd>B</kbd>) over a password, address or name. The covered pixels are really replaced in the saved picture, so they cannot be uncovered. For passwords prefer the black box: strong blur can sometimes be guessed back.', before: () => Guide.shotSample(true) },
+      { sel: () => Guide.Q('.s-save'), t: 'Copy, save, undo', p: '<kbd>Ctrl+C</kbd> copies the picture, <kbd>Ctrl+S</kbd> saves a PNG (you choose the folder), <kbd>Ctrl+Z</kbd> undoes any step. Handles on a selected box resize it; arrow keys nudge it. The saved picture carries no camera or location data.', before: () => Guide.shotSample(true) },
+    ] },
     { id: 'extras', ic: '🧰', t: 'Clock, calendar, checklist', d: 'Private helpers that open as tabs.', steps: [
       { sel: () => $('#btn-tools'), t: 'They live in Tools', p: 'Open <b>Tools → Panels</b>. They never slow down opening files, and you can switch any of them off in Settings, Features.', run: () => $('#btn-tools').click(), runLabel: 'Open Tools' },
       { sel: null, t: 'World clock', p: 'Add any city, drag a strip to set a time, see daylight-saving changes and company holidays.', before: () => { Guide.menus(); }, run: () => actions.clock(), runLabel: 'Open the clock' },
@@ -5861,7 +6125,7 @@ const Guide = {
   ],
   open() {
     if (!this.card) this.build();
-    this.topic = null; this.menu(); this.card.hidden = false; this.card.focus();
+    this.topic = null; this.card.hidden = false; this.menu(); this.card.focus(); requestAnimationFrame(() => this.place());
   },
   build() {
     const c = this.card = el('div', 'guide'); c.id = 'guide'; c.tabIndex = -1; c.setAttribute('role', 'dialog'); c.setAttribute('aria-label', 'Interactive guide'); c.hidden = true;

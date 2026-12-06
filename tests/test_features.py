@@ -27,7 +27,7 @@ with sync_playwright() as pw:
     # untick the clock through Settings
     pg.evaluate("() => document.querySelector('#btn-help') && 0"); pg.click('#btn-settings'); pg.click('.s-nav [data-p=features]'); pg.wait_for_timeout(600)
     boxes = pg.locator("#set-features input")
-    check("settings lists twelve features", boxes.count() == 12, boxes.count())
+    check("settings lists thirteen features", boxes.count() == 13, boxes.count())
     if boxes.count() == 6:
         boxes.nth(5).click(); pg.wait_for_timeout(300)
         check("clock hidden after unticking", pg.evaluate("() => Features.off().join()") == "clock" and not pg.evaluate("() => { const e = document.querySelector('#btn-clock'); return getComputedStyle(e).display !== 'none'; }"))
