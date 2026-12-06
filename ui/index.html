@@ -16,6 +16,18 @@
 :root { --ui:Inter,"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Twemoji Mozilla",sans-serif; --mono:"JetBrains Mono",ui-monospace,"Cascadia Code","SF Mono",Menlo,Consolas,"DejaVu Sans Mono","Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Twemoji Mozilla",monospace; }
 /* ───────────── themes: plain, conventional colours (neutral greys, standard blue accent, green = added, red = removed) ───────────── */
 :root, [data-theme="dark"] {
+  --bg:#0f1824; --bg2:#142030; --bg3:#1b2a3e; --bg-hover:#243650; --fg:#d9e4f2; --fg-dim:#8394ad; --border:#25364d;
+  --accent:#22c4ea; --accent-fg:#04212b; --link:#5ad6f5; --sel:#15486a; --curline:#122032; --curmatch:#1f3b57;
+  --gutter:#5d708a; --danger:#f85149; --ok:#3fb950; --warn:#d29922;
+  --t0:rgba(250,204,21,.48); --t1:rgba(56,189,248,.45); --t2:rgba(74,222,128,.42); --t3:rgba(232,121,249,.45); --t4:rgba(251,146,60,.50); --t5:rgba(148,163,184,.50);
+  --add-bg:rgba(46,160,67,.20); --add-strong:rgba(46,160,67,.50); --del-bg:rgba(248,81,73,.18); --del-strong:rgba(248,81,73,.50);
+  --empty-bg:repeating-linear-gradient(135deg,rgba(140,140,140,.16) 0 4px,transparent 4px 8px);
+  --ts:#79b8ff; --lv-err:#f85149; --lv-warn:#d29922; --lv-info:#3fb950; --lv-dbg:#8b949e;
+  --jk:#79b8ff; --js:#85e89d; --jn:#ffab70; --jl:#b392f0; --xt:#79b8ff; --wh:rgba(255,255,255,.16);
+  --shadow:0 6px 22px rgba(0,0,0,.55); color-scheme: dark;
+  --sy-k:#569cd6; --sy-s:#ce9178; --sy-n:#b5cea8; --sy-cm:#6a9955; --sy-f:#dcdcaa; --sy-t:#4ec9b0; --sy-v:#9cdcfe; --sy-c:#c586c0; --sy-p:#d4d4d4; --sy-at:#9cdcfe; --sy-tg:#569cd6; --sy-es:#d7ba7d; --sy-lk:#3794ff; --sy-ts:#9cdcfe; --sy-le:#f48771; --sy-lw:#cca700; --sy-li:#4ec9b0; --sy-ld:#808080;
+}
+[data-theme="graphite"] {
   --bg:#1e1e1e; --bg2:#252526; --bg3:#2d2d2d; --bg-hover:#3a3a3a; --fg:#d4d4d4; --fg-dim:#8b8b8b; --border:#3c3c3c;
   --accent:#2f7fe0; --accent-fg:#ffffff; --link:#6cb6ff; --sel:#264466; --curline:#282828; --curmatch:#3a3a3a;
   --gutter:#6e6e6e; --danger:#f85149; --ok:#3fb950; --warn:#d29922;
@@ -433,10 +445,11 @@ button.danger:hover:not(:disabled) { background:var(--danger); border-color:var(
 .theme-card[aria-checked=true] { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); }
 .swatch { display:flex; width:100%; height:44px; border-radius:6px; overflow:hidden; margin-bottom:6px; border:1px solid var(--border); }
 .swatch i { flex:1; } .swatch i:nth-child(1) { flex:2; }
-.sw-dark i:nth-child(1) { background:#1e1e1e; } .sw-dark i:nth-child(2) { background:#2f7fe0; } .sw-dark i:nth-child(3) { background:#3fb950; }
+.sw-graphite i:nth-child(1) { background:#1e1e1e; } .sw-graphite i:nth-child(2) { background:#2f7fe0; } .sw-graphite i:nth-child(3) { background:#3fb950; }
+.sw-dark i:nth-child(1) { background:#0f1824; } .sw-dark i:nth-child(2) { background:#22c4ea; } .sw-dark i:nth-child(3) { background:#3fb950; }
 .sw-light i:nth-child(1) { background:#ffffff; } .sw-light i:nth-child(2) { background:#0969da; } .sw-light i:nth-child(3) { background:#1a7f37; }
 .sw-colorblind i:nth-child(1) { background:#1e1e1e; } .sw-colorblind i:nth-child(2) { background:#3b9bef; } .sw-colorblind i:nth-child(3) { background:#f0a030; }
-.sw-system i:nth-child(1) { background:linear-gradient(90deg,#1e1e1e 50%,#ffffff 50%); } .sw-system i:nth-child(2) { background:#2f7fe0; } .sw-system i:nth-child(3) { background:#3fb950; }
+.sw-system i:nth-child(1) { background:linear-gradient(90deg,#0f1824 50%,#ffffff 50%); } .sw-system i:nth-child(2) { background:#22c4ea; } .sw-system i:nth-child(3) { background:#3fb950; }
 .about { display:flex; gap:14px; align-items:center; margin:18px 0 8px; } .about b { font-size:17px; }
 
 /* welcome (dark: dashboard; light: product hero) */
@@ -871,12 +884,13 @@ article.md .md-tw { overflow:auto; } article.md img { max-width:100%; } article.
 .pkt { width:92px; max-height:262px; overflow:auto; border-left:1px solid var(--border); padding:4px; display:flex; flex-direction:column; gap:1px; position:relative; } .pkt:first-child { border-left:0; width:104px; } .pkt button { height:26px; border:0; border-radius:6px; background:transparent; color:var(--fg); text-align:left; padding:0 8px; font-size:12px; flex:none; }
 select { appearance:none; -webkit-appearance:none; padding-right:24px !important; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238a8f98' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important; background-repeat:no-repeat !important; background-position:right 8px center !important; cursor:pointer; }
 select option, select optgroup { background:var(--bg2); color:var(--fg); } select:hover { border-color:color-mix(in srgb, var(--accent) 55%, var(--border)); }
-:root[data-theme=dark] { color-scheme:dark; } :root[data-theme=light] { color-scheme:light; }
+:root[data-theme=dark], :root[data-theme=graphite] { color-scheme:dark; } :root[data-theme=light] { color-scheme:light; }
 input.pk { min-width:0; } input[type=text].pk { width:var(--pkw, 150px); }
 
 /* tools menu */
 .wc .dsnone { padding:10px 2px; color:var(--fg-dim); font-size:12px; } .tools { position:relative; } #btn-tools { position:relative; display:inline-flex; align-items:center; gap:5px; } #btn-tools::after { content:'▾'; font-size:10px; opacity:.7; margin-left:1px; } #btn-tools .nb { position:absolute; top:-5px; right:-3px; min-width:16px; height:16px; padding:0 4px; border-radius:8px; background:var(--danger,#d94b4b); color:#fff; font:600 10px/16px system-ui; text-align:center; font-style:normal; }
 .tmenu { position:absolute; right:0; top:calc(100% + 6px); z-index:1000; min-width:230px; background:var(--bg2); border:1px solid var(--border); border-radius:10px; box-shadow:0 12px 32px rgba(0,0,0,.4); padding:4px; } .tmenu[hidden] { display:none; }
+.tmenu button[hidden] { display:none !important; }
 .tmenu button { display:flex !important; align-items:center; gap:10px; width:100%; height:32px; padding:0 10px !important; border:0 !important; border-radius:6px !important; background:transparent; color:var(--fg); text-align:left; box-shadow:none !important; } .tmenu button:hover { background:var(--bg-hover) !important; } .tmenu .tl { flex:1; } .tmenu .tk { font:11px ui-monospace,monospace; color:var(--fg-dim); background:transparent; border:0; box-shadow:none; } .tmenu button.on { background:color-mix(in srgb, var(--accent) 22%, transparent) !important; } .tmenu button.open::after { content:''; width:6px; height:6px; border-radius:50%; background:var(--accent); } .tmenu .nb { position:static !important; margin-left:2px; }
 
 .wrapp { border-top:1px solid var(--border); background:var(--bg2); max-height:36%; min-height:54px; overflow:auto; flex:none; } .wph { display:flex; align-items:center; gap:8px; padding:4px 12px; font-size:11.5px; color:var(--fg-dim); position:sticky; top:0; background:var(--bg2); } .wph .sp { flex:1; } .wph button { height:22px; font-size:11.5px; padding:0 8px; } .wph .wpx { width:22px; padding:0; }
@@ -1071,11 +1085,11 @@ button:active:not(:disabled) { transform:translateY(1px); }
       <button id="btn-paste" role="menuitem" title="Paste &amp; compare (Alt+P)" aria-label="Paste and compare"><i data-ic="columns"></i><span class="tl">Paste &amp; compare</span><kbd class="tk" data-k="paste"></kbd></button>
       <button id="btn-folders" role="menuitem" title="Compare folders" aria-label="Compare folders"><i data-ic="folder"></i><span class="tl">Compare folders</span></button>
       <div class="tgrp" role="presentation">JSON and data</div>
-      <button id="btn-query" role="menuitem" title="JSON query" aria-label="JSON query"><i data-ic="braces"></i><span class="tl">JSON query…</span></button>
-      <button id="btn-schema" role="menuitem" title="Check JSON against a schema" aria-label="JSON schema"><i data-ic="file"></i><span class="tl">JSON schema…</span></button>
-      <button id="btn-convert" role="menuitem" title="Convert between JSON, CSV and JSON Lines" aria-label="Convert"><i data-ic="swap"></i><span class="tl">Convert…</span></button>
+      <button id="btn-query" data-needs="file" hidden role="menuitem" title="JSON query" aria-label="JSON query"><i data-ic="braces"></i><span class="tl">JSON query…</span></button>
+      <button id="btn-schema" data-needs="file" hidden role="menuitem" title="Check JSON against a schema" aria-label="JSON schema"><i data-ic="file"></i><span class="tl">JSON schema…</span></button>
+      <button id="btn-convert" data-needs="file" hidden role="menuitem" title="Convert between JSON, CSV and JSON Lines" aria-label="Convert"><i data-ic="swap"></i><span class="tl">Convert…</span></button>
       <button id="btn-decode" role="menuitem" title="Decode text" aria-label="Decode"><i data-ic="hash"></i><span class="tl">Decode…</span></button>
-      <button id="btn-redact" role="menuitem" title="Redact a copy" aria-label="Redact a copy"><i data-ic="eyeoff"></i><span class="tl">Redact a copy…</span></button>
+      <button id="btn-redact" data-needs="file" hidden role="menuitem" title="Redact a copy" aria-label="Redact a copy"><i data-ic="eyeoff"></i><span class="tl">Redact a copy…</span></button>
       </div></div>
       <span class="vsep"></span>
       <button id="btn-help" class="icon" title="Help" aria-label="Help"><i data-ic="help"></i><span class="lbl">Help</span></button>
@@ -1144,7 +1158,7 @@ const IC = {
   undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
   redo: '<path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>',
   save: '<path d="M5 3h11l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/>',
-  saveas: '<path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
+  saveas: '<path d="M13 21H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h11l4 4v4"/><path d="M8 3v5h7V3M8 21v-7h4"/><path d="m14.5 20.5 5.6-5.6a1.3 1.3 0 0 1 1.8 1.8l-5.6 5.6-2.6.8z"/>',
   apps: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
   wrap: '<path d="M4 6h16M4 12h11a3.5 3.5 0 0 1 0 7h-3m0 0 2-2m-2 2 2 2M4 18h4"/>',
   diskdiff: '<path d="M12 4v9M7.5 8.5h9M7.5 19h9"/>',
@@ -1281,7 +1295,7 @@ function openSettings() {
   if ($('#settings')) return;
   const prev = document.activeElement;
   const back = el('div', 'modal-back'); back.id = 'settings';
-  const themes = [['system', 'System', 'Follow the operating system'], ['dark', 'Dark', 'Neutral grey'], ['light', 'Light', 'White'], ['colorblind', 'Colour-blind safe', 'Blue and orange diffs']];
+  const themes = [['system', 'System', 'Follow the operating system'], ['dark', 'Dark', 'Navy and cyan, like the logo'], ['graphite', 'Graphite', 'Neutral grey'], ['light', 'Light', 'White'], ['colorblind', 'Colour-blind safe', 'Blue and orange diffs']];
   back.innerHTML = `<div class="modal settings" role="dialog" aria-modal="true" aria-label="Settings">
     <div class="s-head"><h3>Settings</h3><input type="search" id="s-find" class="s-find" placeholder="Search settings" aria-label="Search settings" spellcheck="false"><button class="icon s-close" aria-label="Close settings" title="Close (Esc)">${ic('x')}</button></div>
     <div class="s-main">
@@ -2034,9 +2048,11 @@ const Tabs = {
     if (this.active && this.active !== tab) { this.active.panel.classList.remove('show'); this.active.onHide && this.active.onHide(); }
     this.active = tab;
     for (const t of this.list) t.panel.classList.toggle('show', t === tab);
-    tab && tab.onShow && tab.onShow(); this.renderBar(); this.updateWelcome();
+    tab && tab.onShow && tab.onShow(); this.renderBar(); this.updateWelcome(); this.syncTools();
     document.title = tab ? tab.title() + ' — Kempt' : 'Kempt';
   },
+  // JSON query, schema, convert and redact work on the open file, so they only appear when a file is open (Decode works on pasted text)
+  syncTools() { const on = !!(this.active && this.active.kind === 'doc'); document.querySelectorAll('.tmenu [data-needs="file"]').forEach(b => { b.hidden = !on; }); },
   async close(tab, force) {
     if (!force && unsaved(tab)) {
       if (tab._asking) return;   // a double-click or a repeating key must not stack a second question
@@ -2047,7 +2063,7 @@ const Tabs = {
     if (!this.list.includes(tab)) return;
     try { if (tab.kind === 'doc') { if (tab.info.path && !tab.info.dropped) Closed.push({ k: 'doc', path: tab.info.path, name: tab.info.name }); } else if (['notes', 'cal', 'clock', 'paste', 'folders'].includes(tab.kind)) Closed.push({ k: tab.kind }); } catch (_) { }
     const i = this.list.indexOf(tab); this.list.splice(i, 1); tab.panel.remove(); tab.dispose && tab.dispose();
-    if (this.active === tab) { this.active = null; const next = this.list[Math.min(i, this.list.length - 1)]; if (next) this.activate(next); else { this.renderBar(); this.updateWelcome(); document.title = 'Kempt'; setStatus('Ready', ''); } }
+    if (this.active === tab) { this.active = null; const next = this.list[Math.min(i, this.list.length - 1)]; if (next) this.activate(next); else { this.renderBar(); this.updateWelcome(); document.title = 'Kempt'; setStatus('Ready', ''); this.syncTools(); } }
     else this.renderBar();
     this.markBar();
   },

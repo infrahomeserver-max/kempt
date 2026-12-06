@@ -218,7 +218,7 @@ with sync_playwright() as pw:
     bg_dark = pg.evaluate("getComputedStyle(document.body).backgroundColor")
     set_theme(pg, "light")
     bg_light = pg.evaluate("getComputedStyle(document.body).backgroundColor")
-    check("dark and light themes differ", bg_dark == "rgb(30, 30, 30)" and bg_light == "rgb(251, 252, 254)", (bg_dark, bg_light))
+    check("dark and light themes differ", bg_dark == "rgb(15, 24, 36)" and bg_light == "rgb(251, 252, 254)", (bg_dark, bg_light))
     lv = pg.eval_on_selector(".sy-li", "e => getComputedStyle(e).color")
     pg.screenshot(path=f"{SHOTS}/viewer_light.png")
     pg.reload(); pg.wait_for_selector(".line:not(.loading)")
@@ -404,7 +404,7 @@ with sync_playwright() as pw:
     bl = pg.eval_on_selector(".drow .cell.del", "e => getComputedStyle(e).backgroundColor") if pg.locator(".drow .cell.del").count() else None
     set_theme(pg, "dark")
     bd = pg.eval_on_selector(".drow .cell.del", "e => getComputedStyle(e).backgroundColor") if pg.locator(".drow .cell.del").count() else None
-    check("compare colours are defined in both themes", pg.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(30, 30, 30)")
+    check("compare colours are defined in both themes", pg.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(15, 24, 36)")
     pg.screenshot(path=f"{SHOTS}/diff_json_dark.png")
     # whole-file copy with confirmation
     pg.click(".b-allr"); pg.wait_for_selector(".modal"); pg.click(".modal .primary"); pg.wait_for_timeout(900)
