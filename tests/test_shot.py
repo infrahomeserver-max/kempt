@@ -17,7 +17,10 @@ with sync_playwright() as pw:
     ctx = br.new_context(viewport={"width": 1400, "height": 800}); ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=g.url.split("?")[0].rstrip("/"))
     pg = ctx.new_page(); pg.set_default_timeout(30000); pg.on("pageerror", lambda e: errs.append(str(e))); pg.goto(g.url); pg.wait_for_timeout(1800)
     # Mark up from a picture tab
-    pg.evaluate(f"actions.openPath({pic!r})"); pg.wait_for_selector(".panel.show .b-mark"); pg.wait_for_selector(".panel.show .mi:has-text(\"px\")"); pg.click(".panel.show .b-mark"); pg.wait_for_selector(".shot .scv")
+    pg.evaluate(f"actions.openPath({pic!r})"); pg.wait_for_selector(".panel.show .b-mark"); 
+    try: pg.wait_for_selector(".panel.show .mi:has-text(\"px\")")
+    except Exception: print("  DIAG", pg.evaluate("(() => { const i = document.querySelector('.panel.show img'); return [document.querySelector('.panel.show .mi') && document.querySelector('.panel.show .mi').textContent, i && i.complete, i && i.naturalWidth, i && i.src.replace(/t=[^&]*/, 't=...')]; })()")); raise
+    pg.click(".panel.show .b-mark"); pg.wait_for_selector(".shot .scv")
     check("Mark up opens a markup tab with the picture's size", "200 × 120" in pg.inner_text(".panel.show .si"), pg.inner_text(".panel.show .si"))
     ev = lambda js: pg.evaluate(js)
     box = lambda: pg.evaluate("(() => { const r = document.querySelector('.panel.show .scv').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; })()")
