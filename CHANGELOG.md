@@ -46,6 +46,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.20] - 2026-12-06
+
 ### Added
 - **More built-in formatters**: SQL, CSS/SCSS/Less, HTML, YAML, TOML and Markdown format with nothing installed (JSON, JSONL and XML as before). Broken input is refused, never damaged.
 - The formatter libraries are built for size, which keeps the program about 0.6 MB smaller; JSON and log handling stays at full speed.
