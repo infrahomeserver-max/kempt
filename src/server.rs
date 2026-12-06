@@ -842,6 +842,8 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
             Ok(json!({"on": crate::service::autostart_on()}))
         }
         "update/check" => crate::service::update_check(p.get("repo").and_then(|v| v.as_str()).unwrap_or("")).map_err(|msg| ApiError { status: 502, msg }),
+        "update/install" => crate::service::update_install().map_err(|msg| ApiError { status: 409, msg }),
+        "update/status" => Ok(crate::service::update_status()),
         "service/browsers" => Ok(json!({"installed": crate::service::installed_browsers()})),
         "service/stale" => Ok(json!({"version": crate::service::updated_version()})),
         "service/restart" => {

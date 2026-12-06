@@ -46,6 +46,10 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Interactive guide** (Help → Interactive guide, Settings, or the welcome screen): eight hands-on topics on small sample files. The real button is outlined, "Show me" does the step, nothing in the page moves, and the samples close with the guide. The introduction and Help text now cover the new features.
+- **Update now** (Settings → About): when a newer version exists, one button downloads, checks and installs it with the project's own installer, then offers to restart. A copy installed for all users, or built from source, is told to use the terminal command instead.
+
 ## [0.2.20] - 2026-12-06
 
 ### Added

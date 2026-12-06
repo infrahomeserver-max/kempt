@@ -546,6 +546,28 @@ input[type=range]::-moz-range-thumb { width:12px; height:12px; border-radius:50%
 .tmenu select { width:calc(100% - 16px); margin:0 8px; }
 .tmenu .mb { display:flex; gap:8px; padding:8px; justify-content:flex-end; }
 .tmenu hr { border:0; border-top:1px solid var(--border); margin:4px 0; }
+
+/* interactive guide */
+.au-upd { display:flex; align-items:center; gap:10px; margin:2px 0 12px; }
+.au-upd .s-note { margin:0; }
+.au-upd .s-note.err { color:var(--err, #e5534b); white-space:pre-wrap; }
+.guide-ring { position:fixed; z-index:9000; pointer-events:none; border:2px solid var(--accent); border-radius:9px; box-shadow:0 0 0 4px color-mix(in srgb, var(--accent) 28%, transparent), 0 0 0 9999px rgba(8,10,14,.34); transition:left .25s, top .25s, width .25s, height .25s; }
+.guide { position:fixed; z-index:9001; width:360px; max-width:calc(100vw - 16px); box-sizing:border-box; padding:12px 14px 14px; background:var(--bg); color:var(--fg); border:1px solid var(--border); border-radius:12px; box-shadow:0 14px 40px rgba(0,0,0,.38); outline:none; font-size:13px; }
+.guide[hidden], .guide-ring[hidden] { display:none; }
+.guide .g-head { display:flex; align-items:center; gap:6px; margin-bottom:6px; color:var(--fg-dim); font-size:11.5px; }
+.guide .g-head b { color:var(--fg); font-size:13px; }
+.guide .sp { flex:1; }
+.guide .g-bar { height:3px; background:var(--border); border-radius:2px; margin-bottom:10px; overflow:hidden; }
+.guide .g-bar i { display:block; height:100%; background:var(--accent); transition:width .25s; }
+.guide h4 { margin:0 0 5px; font-size:14.5px; }
+.guide .g-p { margin:0 0 12px; line-height:1.5; color:var(--fg); }
+.guide .g-p kbd, .guide .g-p code { font-size:11.5px; }
+.guide .g-foot { display:flex; align-items:center; gap:8px; }
+.guide .g-list { display:flex; flex-direction:column; gap:4px; max-height:min(52vh, 420px); overflow:auto; }
+.guide .g-list button { display:flex; align-items:center; gap:10px; text-align:left; height:auto; padding:7px 10px; border-radius:8px; }
+.guide .g-list .gi { width:26px; text-align:center; font-size:17px; flex:none; }
+.guide .g-list b { display:block; font-size:13px; }
+.guide .g-list small { display:block; color:var(--fg-dim); font-size:11.5px; font-weight:400; }
 .tmenu .tgrp { padding:8px 10px 3px; font-size:10.5px; font-weight:600; letter-spacing:.7px; text-transform:uppercase; color:var(--fg-dim); }
 .tmenu .tgrp:first-child, .tools .tmenu .tgrp:first-of-type { padding-top:4px; }
 .tmenu .mi { display:block; width:100%; text-align:left; border:0; background:transparent; padding:6px 8px; border-radius:5px; color:var(--fg); }
@@ -1343,7 +1365,7 @@ function openSettings() {
             <div><b>Kempt</b> <span class="s-note" id="s-ver">version @VERSION@</span><br><span class="s-note">Open, search, fix, format and compare big JSON, XML and log files.</span></div></div>
           <div id="about-upd" class="about-upd"><div class="au-line"><span id="au-msg"></span><button id="au-check" type="button">Check for updates</button></div><div id="au-how" hidden></div></div>
           <p class="s-note">Runs on this computer only; nothing is uploaded. Notes and checklist are stored encrypted.</p>
-          <p class="s-actions"><button id="set-tour">Show the introduction</button><button id="set-help">Help &amp; shortcuts</button><button id="set-quit" class="danger" title="Stop the Kempt server on this computer">Quit Kempt</button></p>
+          <p class="s-actions"><button id="set-guide">Interactive guide</button><button id="set-tour">Show the introduction</button><button id="set-help">Help &amp; shortcuts</button><button id="set-quit" class="danger" title="Stop the Kempt server on this computer">Quit Kempt</button></p>
           <p class="s-note">Fonts: Inter and JetBrains Mono (SIL Open Font License 1.1).</p>
         </section>
       </div></div></div>`;
@@ -1421,6 +1443,7 @@ function openSettings() {
   nt.onchange = async () => { if (!nt.checked) return prefs.set('notify', false); if (typeof Notification === 'undefined') { nt.checked = false; return toast('This browser has no notifications.', 'info'); } const r = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission(); if (r === 'granted') { prefs.set('notify', true); toast('Done. Kempt will notify you.', 'ok'); } else { nt.checked = false; toast('Notifications are blocked for this page. Allow them in the browser\'s site settings.', 'info', 7000); } };
   const sb = q('#set-stable'); sb.checked = prefs.get('stableAddr', true) !== false; sb.onchange = () => prefs.set('stableAddr', sb.checked);
   q('#set-tour').onclick = () => { close(); Tour.open(); };
+  q('#set-guide').onclick = () => { close(); Guide.open(); };
   const aw = q('#set-appwin'); aw.checked = !!prefs.get('appwin', false); aw.onchange = () => prefs.set('appwin', aw.checked);
   const ro = q('#set-readonly'); ro.checked = !!prefs.get('readonly', false); ro.onchange = () => prefs.set('readonly', ro.checked);
   const exp = q('#set-expand'); exp.checked = !!prefs.get('expand', false); exp.onchange = () => prefs.set('expand', exp.checked);
@@ -4378,10 +4401,10 @@ const actions = {
   help() {
     const feat = [
       ['Find & Replace', 'Spaces separate words: <code>error timeout</code> finds either (OR) or both on a line (AND, pick in the box). Quote a phrase: <code>"connection timeout"</code>. <code>-debug</code> excludes. A pasted phrase is searched as one phrase.'],
-      ['Fix & Format', 'Fix repairs broken JSON/XML in one click. Format re-indents JSON, XML and many other languages (Settings sets the indent).'],
+      ['Fix & Format', 'Fix repairs broken JSON/XML in one click. Format re-indents JSON, XML, SQL, CSS, HTML, YAML, TOML and Markdown with nothing installed, and more languages with optional helper tools (Settings sets the indent).'],
       ['Compare', 'Side by side. <b>›</b> <b>‹</b> copy a line, <b>»</b> <b>«</b> a block, <kbd>F7</kbd> next change.'],
-      ['Tables', 'CSV, TSV, spreadsheet and delimited text open as tables: filter, sort, duplicates, column stats.'],
-      ['Viewers', 'Markdown and HTML open rendered; JSON has a collapsible tree.'],
+      ['Tables', 'CSV, TSV, spreadsheet and delimited text open as tables: double-click a cell to edit it, filter (and / or), sort, find duplicates, column stats.'],
+      ['Viewers', 'Markdown and HTML open rendered. JSON has a collapsible tree; search a word, or a path such as address.street.'],
       ['Clock', 'Add any city, drag strips to set a time, daylight-saving chart and clock-change alerts, company holidays.'],
       ['Calendar', 'Day, Week, Month, Year and Schedule. Events and meetings have their own colours; in an event use <b>Find a time</b> to pick a slot that suits every zone.'],
       ['Checklist', 'Tasks with reminders and repeats, grouped by day, plus many notes. Notes are stored encrypted.'],
@@ -4390,14 +4413,14 @@ const actions = {
     // one row per tool: what it formats and how to get it. SQL, CSS, HTML, YAML, TOML and Markdown are built in.
     const langs = [['Built in', 'JSON, JSONL, XML (any file size)', 'nothing to install'], ['Built in', 'SQL, CSS, SCSS, Less, HTML, YAML, TOML, Markdown', 'nothing to install'], ['prettier', 'JavaScript, TypeScript, JSX, TSX, Vue, MDX, JSON5, GraphQL, Handlebars', 'npm i -g prettier'], ['ruff', 'Python', 'pipx install ruff'], ['shfmt', 'Shell (sh, bash, ksh)', 'sudo apt install shfmt'], ['clang-format', 'C, C++, C#, Java, Objective-C, Protobuf, CUDA', 'sudo apt install clang-format'], ['gofmt', 'Go', 'sudo apt install golang-go'], ['rustfmt', 'Rust', 'rustup component add rustfmt'], ['stylua', 'Lua', 'cargo install stylua'], ['terraform', 'Terraform (.tf)', 'https://developer.hashicorp.com/terraform/install']];
     const cmds = [['kempt gui [file…]', 'This app. Two files open as a compare.'], ['kempt view FILE', 'Viewer in the terminal.'], ['kempt format FILE…', 'Format in place.'], ['kempt diff A B', 'Compare two files.'], ['kempt doctor', 'Show which formatters are installed.'], ['kempt notes-export', 'Print your notes as JSON.'], ['kempt stop', 'Stop the background Kempt.']];
-    const fixed = [['Tab / Shift+Tab', 'Indent / outdent'], ['Ctrl+/', 'Comment lines'], ['Ctrl+D', 'Duplicate line'], ['Ctrl+Z / Ctrl+Y', 'Undo / redo'], ['Ctrl+A', 'Select all'], ['Esc', 'Close find, clear selection'], ['Double-click', 'Highlight a word everywhere'], ['Alt+1…9', 'Go to tab']];
+    const fixed = [['Tab / Shift+Tab', 'Indent / outdent'], ['Ctrl+/', 'Comment lines'], ['Ctrl+D', 'Duplicate line'], ['Ctrl+Z / Ctrl+Y', 'Undo / redo'], ['Ctrl+A', 'Select all'], ['Esc', 'Close find, clear selection'], ['Double-click', 'Highlight a word everywhere (in a table: edit the cell)'], ['F2 / Enter', 'Edit the selected table cell'], ['Alt+1…9', 'Go to tab']];
     const body = `<div class="hp-tabs" role="tablist"><button role="tab" data-p="keys" aria-selected="true">Shortcuts</button><button role="tab" data-p="feat" aria-selected="false">Features</button><button role="tab" data-p="fmt" aria-selected="false">Formats</button><button role="tab" data-p="cli" aria-selected="false">Terminal</button></div>
       <section data-p="keys"><div class="hp-top"><small>Click a key to change it. Esc cancels.</small><button type="button" class="hp-reset">Reset all</button></div><div class="hp-cols"></div>
         <h4>Fixed</h4><div class="hp-fixed">${fixed.map(([k, d]) => `<span>${esc(d)}</span><span><kbd>${esc(k)}</kbd></span>`).join('')}</div></section>
       <section data-p="feat" hidden><div class="hp-feat">${feat.map(([t, d]) => `<div><b>${esc(t)}</b><p>${d}</p></div>`).join('')}</div></section>
       <section data-p="fmt" hidden><p class="hp-note">Format and Fix work on the file you have open. Built-in formats need nothing installed. For the others, a ✓ marks a tool found on this computer; if it is missing, run its install command. Fix repairs broken JSON and XML.</p><div class="hp-fmt"><b>Tool</b><b>Formats</b><b>Install</b>${langs.map(([t, l, i]) => `<span class="tl" data-t="${esc(t)}">${esc(t)}</span><span>${esc(l)}</span><code>${esc(i)}</code>`).join('')}</div></section>
       <section data-p="cli" hidden><div class="hp-cli">${cmds.map(([c, d]) => `<code>${esc(c)}</code><span>${esc(d)}</span>`).join('')}</div></section>`;
-    modal('Help', body, [{ label: 'Introduction', value: () => { setTimeout(() => Tour.open(), 50); return true; } }, { label: 'Close', primary: true, value: true }]);
+    modal('Help', body, [{ label: 'Interactive guide', value: () => { setTimeout(() => Guide.open(), 50); return true; } }, { label: 'Introduction', value: () => { setTimeout(() => Tour.open(), 50); return true; } }, { label: 'Close', primary: true, value: true }]);
     const m = $('#modals .modal:last-child'); if (!m) return; m.classList.add('help2');
     api('tools/status').then(r => { const have = new Set(r.tools.filter(t => t.found).map(t => t.name)); m.querySelectorAll('.hp-fmt .tl').forEach(x => { const n = x.dataset.t; if (n === 'Built in' || have.has(n)) { x.textContent = '✓ ' + n; x.style.color = 'var(--ok)'; } else { x.style.color = 'var(--fg-dim)'; x.title = 'Not found on this computer'; const t = r.tools.find(q => q.name === n), c = x.nextElementSibling && x.nextElementSibling.nextElementSibling; if (t && c) c.textContent = t.install; } }); }).catch(() => { });
     const draw = () => {
@@ -4653,7 +4676,18 @@ const WC = {
 
 /* update check: strictly opt-in (Settings → General). The server makes the one request; the page only shows the answer. */
 const Update = {
-  last: null, busy: false, err: '',
+  last: null, busy: false, err: '', upd: null,
+  // "Update now": the server runs the project's own installer (checksum-verified); we poll until it is done, then Stale offers the restart
+  async install() {
+    this.upd = { state: 'working', msg: 'Starting…' }; this.render();
+    try { this.upd = await api('update/install', {}); } catch (e) { this.upd = { state: 'failed', msg: e.message || 'Could not start the update.' }; this.render(); return; }
+    while (this.upd.state === 'working') {
+      this.render(); await sleep(1000);
+      try { this.upd = await api('update/status', {}); } catch (_) { this.upd = { state: 'failed', msg: 'Lost contact with Kempt while updating.' }; }
+    }
+    this.render();
+    if (this.upd.state === 'done') { Stale.shown = false; await Stale.check(); }
+  },
   async run(manual) {
     this.busy = true; this.err = ''; this.render();
     try {
@@ -4677,7 +4711,11 @@ const Update = {
     if (m) {
       const win = /Win/i.test(navigator.platform || ''), base = `https://github.com/${m[1]}/releases/latest/download/`;
       const cmd = win ? `irm ${base}install.ps1 | iex` : `curl -fsSL ${base}install.sh | bash`;
-      const p = el('p'); p.className = 's-note'; p.textContent = 'To update, run this in a terminal. Kempt then offers to restart.'; how.appendChild(p);
+      const u = this.upd || { state: 'idle', msg: '' }, urow = el('div'); urow.className = 'au-upd';
+      const ub = el('button'); ub.type = 'button'; ub.id = 'au-upd'; ub.className = 'primary'; ub.textContent = u.state === 'working' ? 'Updating…' : 'Update now'; ub.disabled = u.state === 'working' || u.state === 'done'; ub.onclick = () => this.install();
+      const um = el('span'); um.id = 'au-umsg'; um.className = 's-note'; um.textContent = u.state === 'idle' ? 'Downloads, checks and installs it. Then Kempt offers to restart.' : u.msg; if (u.state === 'failed') um.classList.add('err');
+      urow.appendChild(ub); urow.appendChild(um); how.appendChild(urow);
+      const p = el('p'); p.className = 's-note'; p.textContent = 'Or run this in a terminal:'; how.appendChild(p);
       const row = el('div'); row.className = 'au-cmd'; const code = el('code'); code.textContent = cmd; const cp = el('button'); cp.type = 'button'; cp.textContent = 'Copy'; cp.onclick = () => copyText(cmd);
       row.appendChild(code); row.appendChild(cp); how.appendChild(row);
       const a = el('a'); a.href = r.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.className = 'btn-link'; a.textContent = 'See what is new'; how.appendChild(a);
@@ -5493,7 +5531,7 @@ const Welcome = {
       <div class="stats"><div class="stat"><small>Opened this week</small><b>${Stats.week()}</b><span>${Stats.week() === 1 ? 'file' : 'files'}</span></div><div class="stat"><small>Largest file</small><b>${Stats.get().big ? fmtSize(Stats.get().big.size) : '—'}</b><span>${Stats.get().big ? esc(this.base(Stats.get().big.name)) : 'nothing opened yet'}</span></div><div class="stat"><small>Fixed JSON</small><b>${Stats.get().fixed || 0}</b><span>broken files repaired</span></div><div class="stat"><small>Compared</small><b>${Stats.get().cmp || 0}</b><span>file pairs</span></div></div>
       <div class="cols"><div class="box"><h3>📌 Pinned</h3><div id="w-pins">${this.pins()}</div><h3>🕘 Recent</h3><div id="w-rows">${this.rows()}</div></div>
       <div class="box"><h3>✨ New in this version</h3><ul>${this.NEWS.map(n => `<li>${esc(n)}</li>`).join('')}</ul><div class="drop">⤓ Drag files anywhere in this window</div></div>
-      <div class="box"><h3>💡 Did you know?</h3><div class="tip">${esc(this.TIPS[new Date().getDate() % this.TIPS.length])} <a href="#" class="w-tour">Take the tour</a></div><h3>⌨ Keys</h3><ul><li>Find &amp; replace<kbd>Ctrl+F</kbd></li><li>Next change<kbd>F7</kbd></li><li>Rename tab<kbd>F2</kbd></li><li>Save<kbd>Ctrl+S</kbd></li></ul><div class="priv" style="margin-top:12px">🔒 Offline. No account, no cloud, no telemetry.</div></div></div></div>`;
+      <div class="box"><h3>💡 Did you know?</h3><div class="tip">${esc(this.TIPS[new Date().getDate() % this.TIPS.length])} <a href="#" class="w-tour">Take the tour</a> · <a href="#" class="w-guide">Try the interactive guide</a></div><h3>⌨ Keys</h3><ul><li>Find &amp; replace<kbd>Ctrl+F</kbd></li><li>Next change<kbd>F7</kbd></li><li>Rename tab<kbd>F2</kbd></li><li>Save<kbd>Ctrl+S</kbd></li></ul><div class="priv" style="margin-top:12px">🔒 Offline. No account, no cloud, no telemetry.</div></div></div></div>`;
     const light = `<div class="wl wl-light"><div><img class="lg-img logo-l" src="/logo-light.png" width="56" height="56" alt=""><h1>See inside any file, even gigabytes.</h1><p class="sub">Kempt opens huge JSON, XML, logs and tables in an instant, offline and private.</p><div class="acts">${acts.replace(' id="w-open"', '').replace(' id="w-cmp"', '')}</div>
       <div class="steps"><div class="st"><i>1</i><span><b>Open or drop</b> any file. Several files open as tabs.</span></div><div class="st"><i>2</i><span><b>Find, fix, format.</b> Select a word to see it everywhere.</span></div><div class="st"><i>3</i><span><b>Compare</b> two files, or Ctrl+click two open tabs.</span></div></div>
       <div class="chips">${rec.length ? '<span class="dim" style="font-size:12.5px">Recent</span>' : ''}${rec.slice(0, 4).map(p => `<span class="chip" data-p="${esc(p)}" title="${esc(p)}">${esc(this.base(p))}</span>`).join('')}${sess.length ? '<button class="w-restore">Restore last session</button>' : ''}</div></div>
@@ -5511,6 +5549,7 @@ const Welcome = {
   },
   wire(w) {
     w.querySelectorAll('.w-tour').forEach(a => a.onclick = e => { e.preventDefault(); Tour.open(); });
+    w.querySelectorAll('.w-guide').forEach(a => a.onclick = e => { e.preventDefault(); Guide.open(); });
     w.querySelectorAll('.w-restore-link').forEach(a => a.onclick = e => { e.preventDefault(); const b = $('.w-restore', w); if (b) b.click(); });
     w.querySelectorAll('.w-open').forEach(b => b.onclick = () => actions.open());
     w.querySelectorAll('.w-cmp').forEach(b => b.onclick = () => actions.compare());
@@ -5688,13 +5727,15 @@ const Tour = {
     { ic: '🔍', sc: '<div class="sc sc2"><div class="box"><span class="typed">error</span></div><span class="ln l1"></span><span class="ln l2"></span><span class="ln l3"></span><span class="ln l4"></span><span class="hit h3"></span><span class="hit h1"></span><span class="hit h2"></span><div class="rul"><i></i><i></i><i></i></div></div>', t: 'Find what matters', p: 'Press Ctrl+F and type. Several words search at once and each gets its own colour; the ruler on the right shows where the matches are.',
       b: ['Enter / Shift+Enter step through matches, F3 too', 'OR, AND, exclude (-word) and "exact phrase"', 'Ctrl+H replaces; Ctrl+G jumps to a line'] },
     { ic: '🛠', sc: '<div class="sc sc3"><div class="sweep"></div><code class="bad">{\'a\': 1,}</code><code class="good">{"a": 1}</code></div>', t: 'Fix and format', p: 'Format indents JSON or XML. Fix repairs broken JSON (single quotes, comments, trailing commas, missing brackets) and tells you what it changed.',
-      b: ['Every change can be undone with Ctrl+Z', 'Edit in place, then Save or Save As', 'Python, shell, C and more format with optional helper tools'] },
+      b: ['Every change can be undone with Ctrl+Z', 'Edit in place, then Save or Save As', 'SQL, CSS, HTML, YAML, TOML and Markdown format built in; Python, shell, C and more use free helper tools'] },
+    { ic: '▦', sc: '', t: 'Tables and JSON', p: 'CSV and spreadsheet open as tables you can edit, filter and sort. JSON opens as a tree you can search by word or by path.',
+      b: ['Double-click a cell to change it; nothing is saved until you save', 'Filters can match all conditions (and) or any (or)', 'In the JSON tree, type address.street to jump to that key, even inside lists'] },
     { ic: '⇄', sc: '<div class="sc sc4"><div class="pn l"><u></u><u></u><u class="d"></u><u></u></div><span class="ar">›</span><div class="pn r"><u></u><u></u><u class="d"></u><u></u></div></div>', t: 'Compare', p: 'Compare two files, or Ctrl+click two open tabs. Paste & compare (Alt+P) works on text you paste, with no file at all.',
       b: ['Changes are highlighted word by word', 'Copy a change from one side to the other', 'Beautify first, so only real differences show'] },
     { ic: '🧰', sc: '<div class="sc sc5"><div class="cd c1">✓</div><div class="cd c2">📅</div><div class="cd c3">🕐</div></div>', t: 'More in the toolbar', p: 'A private checklist with reminders (stored encrypted), a calendar with a meeting finder, and a world clock with a time converter.',
       b: ['Checklist & notes, Calendar and World clock open as tabs', 'Reminders can pop up as desktop notifications', 'None of them slow down opening files'] },
     { ic: '⚙', sc: '<div class="sc sc6"><i class="sw s1"></i><i class="sw s2"></i><i class="sw s3"></i><div class="tg"></div><div class="sam"><i></i><i></i><i></i></div></div>', t: 'Make it yours', p: 'Settings has themes, fonts, date formats and more. Features (lite mode) switches off what you do not use, for example a clock-only Kempt.',
-      b: ['F1 shows every shortcut', 'Settings has a search box', 'You can show this introduction again from Settings → About'] },
+      b: ['F1 shows every shortcut', 'Settings has a search box', 'Help → Interactive guide walks through every feature on sample files', 'You can show this introduction again from Settings → About'] },
   ],
   i: 0, back: null,
   should() { if (navigator.webdriver && !new URLSearchParams(location.search).has('tour')) return false; return !prefs.get('tourDone', false) && !(prefs.get('recent', []) || []).length && !Tabs.list.length; },
@@ -5720,6 +5761,163 @@ const Tour = {
     $('.tour-dots', b).innerHTML = this.SLIDES.map((_, k) => `<i class="${k === this.i ? 'on' : ''}"></i>`).join('');
     $('.t-back', b).style.visibility = this.i ? 'visible' : 'hidden'; $('.t-skip', b).style.visibility = last ? 'hidden' : 'visible';
     const nx = $('.t-next', b); nx.textContent = last ? 'Start using Kempt' : 'Next'; nx.focus();
+  },
+};
+
+/* ---- interactive guide: hands-on walkthroughs on small sample files. A card (bottom corner) explains each step, the real
+   button is outlined, "Show me" does the step, and the page never moves. Open it from Help, Settings, About or the welcome screen. ---- */
+const Guide = {
+  card: null, ring: null, topic: null, i: 0, samples: [], timer: 0, busy: false,
+  SAMPLES: {
+    log: ['guide-log.txt', '2026-03-01 09:00:01 INFO  server started\n2026-03-01 09:00:07 ERROR timeout while calling payments\n2026-03-01 09:01:12 INFO  retry ok\n2026-03-01 09:02:40 WARN  slow query (2.4 s)\n2026-03-01 09:03:15 ERROR connection reset by peer\n2026-03-01 09:04:02 INFO  done\n'],
+    people: ['guide-people.csv', 'id,name,city,age\n1,Alice,Paris,28\n2,Bob,Rome,34\n3,Charlie,Oslo,22\n4,Diana,Paris,45\n5,Ethan,Lima,31\n'],
+    json: ['guide-order.json', '{"id":1001,"customer":{"name":"Alice","address":{"street":"12 Main St","city":"Paris"}},"items":[{"sku":"pen","qty":2},{"sku":"ink","qty":5}],"paid":true}\n'],
+    broken: ['guide-broken.json', "{'name': 'Alice', 'tags': ['a', 'b',], // a note\n 'ok': true}\n"],
+    sql: ['guide-query.sql', 'select o.id,c.name,sum(i.qty) from orders o join customers c on c.id=o.cid join items i on i.oid=o.id where o.paid=1 group by o.id,c.name order by 3 desc'],
+    a: ['guide-a.json', '{\n  "name": "Alice",\n  "age": 28,\n  "city": "Paris"\n}\n'],
+    b: ['guide-b.json', '{\n  "name": "Alice",\n  "age": 29,\n  "city": "Rome",\n  "vip": true\n}\n'],
+  },
+  // the active file tab, and a lookup inside it
+  doc() { const t = Tabs.active; return t && t.kind === 'doc' ? t : null; },
+  Q(s) { const t = Tabs.active; return t && t.panel ? t.panel.querySelector(s) : null; },
+  async sample(key) {
+    let t = this.samples.find(s => s._gk === key && Tabs.list.includes(s));
+    if (!t) {
+      const [name, text] = this.SAMPLES[key];
+      const r = await api('file/new', { dir: '', name, memory: true }), s = await api('doc/set', { id: r.info.id, text });
+      t = new DocTab(s.info, false, {}); t._gk = key; Tabs.add(t); this.samples.push(t);
+    }
+    Tabs.activate(t); await t.ready(); await sleep(120); return t;
+  },
+  menus() { const b = $('#btn-tools'); if (b && b.getAttribute('aria-expanded') === 'true') b.click(); },
+  click(sel, root) { const b = (root || document).querySelector(sel); if (b) b.click(); return !!b; },
+  TOPICS: [
+    { id: 'screen', ic: '🧭', t: 'Find your way around', d: 'Tabs, Open, Tools, Settings and Help in one minute.', steps: [
+      { sel: () => $('.brand'), t: 'Kempt and its version', p: 'The small number under the name is the version. Click it to open About, where you can check for updates.' },
+      { sel: () => $('#tabs'), t: 'Every file is a tab', p: 'Ctrl+Tab switches tabs, Ctrl+W closes one, and Ctrl+click on two tabs compares them. Closed tabs can be brought back from the tab menu.' },
+      { sel: () => $('#btn-open'), t: 'Open a file', p: 'Click here or press <kbd>Ctrl+O</kbd>. You can also drag a file onto the window. In the Open dialog you can sort by name, size, date or type, and paste a full path.' },
+      { sel: () => $('#btn-tools'), t: 'Tools', p: 'The extras live here, in three groups: <b>Panels</b> (clock, calendar, checklist), <b>Compare</b> and <b>JSON and data</b>.', run: () => $('#btn-tools').click(), runLabel: 'Open the menu' },
+      { sel: () => $('#btn-help'), t: 'Help', p: 'Shortcuts (click a key to change it), the feature list, which formats work and the terminal commands. This guide is here too.' },
+      { sel: () => $('#btn-settings'), t: 'Settings', p: 'Themes, fonts, date formats, the editor, and <b>Features</b> to switch off what you do not use. Updates are under <b>About</b>.' },
+    ] },
+    { id: 'search', ic: '🔍', t: 'Search a big file', d: 'Find words, several at once, replace, jump to a line.', before: () => Guide.sample('log'), steps: [
+      { sel: () => Guide.Q('.toolbar'), t: 'The toolbar', p: 'Every button is an icon. Hover over one to see its name and shortcut. They act on the file in the current tab.' },
+      { sel: () => Guide.Q('.b-find'), t: 'Find and replace', p: 'Opens the search bar (<kbd>Ctrl+F</kbd>). Every line with your word is marked and Enter jumps to the next one. <kbd>Ctrl+H</kbd> also replaces.',
+        run: async () => { const t = Guide.doc(); await t.openFind(false); const i = t.find.root.querySelector('input'); if (i) { i.value = 'error'; i.dispatchEvent(new Event('input', { bubbles: true })); } }, runLabel: 'Search "error"' },
+      { sel: () => Guide.doc() && Guide.doc().find.root.hidden === false ? Guide.doc().find.root : Guide.Q('.b-find'), t: 'Several words, phrases, exclusions', p: 'Words separated by spaces find either one (OR); switch to AND in the bar. Put a phrase in quotes, like <code>"connection reset"</code>, and use <code>-debug</code> to leave lines out. <kbd>Ctrl+G</kbd> jumps to a line number.' },
+    ] },
+    { id: 'tables', ic: '▦', t: 'Tables: edit, filter, sort', d: 'CSV, TSV and spreadsheet files as tables.', before: () => Guide.sample('people'), steps: [
+      { sel: () => Guide.Q('.tgrid'), t: 'A file that is a table', p: 'CSV, TSV, spreadsheet and delimited text open as a grid. Click a cell, drag to select a block, <kbd>Ctrl+C</kbd> copies it. Drag a column edge to resize.' },
+      { sel: () => Guide.Q('.tgrid .vs-row .td[data-c="1"]'), t: 'Change a cell', p: 'Double-click a cell, or press <kbd>F2</kbd> or <kbd>Enter</kbd>. <kbd>Enter</kbd> saves and moves down, <kbd>Tab</kbd> moves right, <kbd>Esc</kbd> cancels. Only that value changes.', run: () => Guide.doc().tv.edit(0, 1), runLabel: 'Edit a cell' },
+      { sel: () => Guide.Q('.t-filter'), t: 'Filter rows', p: 'Keeps only rows that match. Use <b>Add condition</b> for more; click the <b>and</b> between conditions to switch to <b>or</b> (any one is enough).', run: async () => { Guide.click('.t-filter', Guide.doc().panel); await sleep(350); Guide.click('.tdetail .f-add', Guide.doc().panel); }, runLabel: 'Open the filter' },
+      { sel: () => Guide.Q('.t-sort'), t: 'Sort', p: 'Sort by one or more columns. Numbers sort as numbers, and empty cells always go last.', run: () => Guide.click('.t-sort', Guide.doc().panel), runLabel: 'Open sort' },
+      { sel: () => Guide.Q('.t-dup'), t: 'Find duplicates', p: 'Pick the columns that should be unique and Kempt shows only the repeated rows.', run: () => Guide.click('.t-dup', Guide.doc().panel), runLabel: 'Open duplicates' },
+      { sel: () => Guide.Q('.b-save'), t: 'Nothing is written until you save', p: 'Edits stay in Kempt until <b>Save</b> (<kbd>Ctrl+S</kbd>) or <b>Save as…</b>. <kbd>Ctrl+Z</kbd> undoes step by step, and the original file is untouched until then.' },
+    ] },
+    { id: 'json', ic: '{ }', t: 'JSON: tree, search, fix', d: 'Browse as a tree, find a path, repair broken JSON.', before: () => Guide.sample('json'), steps: [
+      { sel: () => Guide.Q('.b-view'), t: 'See JSON as a tree', p: 'The eye button shows a collapsible tree. Click a row to fold or open it.', run: async () => { await Guide.doc().setMode('view'); }, runLabel: 'Show the tree' },
+      { sel: () => Guide.Q('.jt-q'), t: 'Search keys, values and paths', p: 'Type a word to search keys and values, or a path. <code>items.sku</code> finds that key at any depth, also inside lists. <code>customer.address.city=paris</code> checks the value too. <code>$.items[1].qty</code> is an exact path.',
+        before: async () => { const t = Guide.doc(); if (t && !Guide.Q('.jt-q')) await t.setMode('view'); }, run: async () => { const i = Guide.Q('.jt-q'); if (i) { i.focus(); i.value = 'items.sku'; i.dispatchEvent(new Event('input', { bubbles: true })); } }, runLabel: 'Search items.sku' },
+      { sel: () => Guide.Q('.b-fix'), t: 'Fix broken JSON', p: 'This sample has single quotes, a trailing comma and a comment. <b>Fix</b> repairs it and says what it changed; <kbd>Ctrl+Z</kbd> undoes it.', before: () => Guide.sample('broken'), run: () => Guide.click('.b-fix', Guide.doc().panel), runLabel: 'Fix it' },
+      { sel: () => Guide.Q('.b-fmt'), t: 'Format', p: '<b>Format</b> re-indents the file (the indent is in Settings, Editor). It works on files of any size.', run: () => Guide.click('.b-fmt', Guide.doc().panel), runLabel: 'Format it' },
+    ] },
+    { id: 'format', ic: '✨', t: 'Format any file', d: 'SQL, CSS, HTML, YAML, TOML and Markdown are built in.', before: () => Guide.sample('sql'), steps: [
+      { sel: () => Guide.Q('.b-fmt'), t: 'One button for many languages', p: 'This SQL is on one line. <b>Format</b> lays it out and writes keywords in capitals.', run: () => Guide.click('.b-fmt', Guide.doc().panel), runLabel: 'Format it' },
+      { sel: () => $('#btn-help'), t: 'What is built in', p: 'Nothing to install for <b>JSON, XML, SQL, CSS, SCSS, Less, HTML, YAML, TOML and Markdown</b>. Python, shell, C, Go, Rust and more use free helper tools; <b>Help, Formats</b> shows which Kempt found on this computer. A file with a syntax error is refused, never damaged.' },
+    ] },
+    { id: 'compare', ic: '⇄', t: 'Compare two files', d: 'Side by side, copy changes across, undo.', before: () => Guide.sample('a'), steps: [
+      { sel: () => Guide.Q('.b-cmp'), t: 'Start a compare', p: '<b>Compare with…</b> picks another file. You can also Ctrl+click two tabs, or use <b>Paste & compare</b> (<kbd>Alt+P</kbd>) on text you paste.', run: async () => { const a = await Guide.sample('a'), b = await Guide.sample('b'); await actions.newDiff({ id: a.info.id }, { id: b.info.id }); }, runLabel: 'Compare two samples' },
+      { sel: null, t: 'Read the differences', p: 'Changed lines are marked, down to the word. <kbd>F7</kbd> goes to the next change. <b>›</b> copies one line to the other side and <b>»</b> a whole block.' },
+      { sel: null, t: 'Edit and undo', p: 'Click a line to edit it. <kbd>Ctrl+Z</kbd> and <kbd>Ctrl+Y</kbd> undo and redo copies and edits. <b>Save</b> writes the right-hand file.' },
+    ] },
+    { id: 'extras', ic: '🧰', t: 'Clock, calendar, checklist', d: 'Private helpers that open as tabs.', steps: [
+      { sel: () => $('#btn-tools'), t: 'They live in Tools', p: 'Open <b>Tools → Panels</b>. They never slow down opening files, and you can switch any of them off in Settings, Features.', run: () => $('#btn-tools').click(), runLabel: 'Open Tools' },
+      { sel: null, t: 'World clock', p: 'Add any city, drag a strip to set a time, see daylight-saving changes and company holidays.', before: () => { Guide.menus(); }, run: () => actions.clock(), runLabel: 'Open the clock' },
+      { sel: null, t: 'Calendar', p: 'Day, week, month, year and schedule views. In an event, <b>Find a time</b> picks a slot that suits every time zone.', run: () => actions.calendar(), runLabel: 'Open the calendar' },
+      { sel: null, t: 'Checklist and notes', p: 'Tasks with reminders and repeats, plus notes. Both are stored encrypted on this computer.', run: () => actions.notes(), runLabel: 'Open the checklist' },
+    ] },
+    { id: 'yours', ic: '⚙', t: 'Make it yours', d: 'Settings, shortcuts, updates, lite mode.', steps: [
+      { sel: () => $('#btn-settings'), t: 'Settings', p: 'Themes, fonts, the editor, date formats and more. There is a search box at the top.', run: () => openSettings(), runLabel: 'Open Settings' },
+      { sel: null, t: 'Features (lite mode)', p: 'Settings → Features switches off what you do not use, so the buttons and menus stay short.' },
+      { t: 'Updates', p: 'Settings → About checks for updates. When a newer version exists, <b>Update now</b> downloads, checks and installs it, then offers to restart Kempt.', sel: () => $('#btn-settings') },
+      { sel: () => $('#btn-help'), t: 'Shortcuts', p: 'Help lists every shortcut. Click a key there to change it. <kbd>F1</kbd> opens Help from anywhere.' },
+    ] },
+  ],
+  open() {
+    if (!this.card) this.build();
+    this.topic = null; this.menu(); this.card.hidden = false; this.card.focus();
+  },
+  build() {
+    const c = this.card = el('div', 'guide'); c.id = 'guide'; c.tabIndex = -1; c.setAttribute('role', 'dialog'); c.setAttribute('aria-label', 'Interactive guide'); c.hidden = true;
+    const r = this.ring = el('div', 'guide-ring'); r.hidden = true;
+    document.body.appendChild(r); document.body.appendChild(c);
+    c.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); this.close(); } else if (this.topic && e.key === 'ArrowRight') this.go(this.i + 1); else if (this.topic && e.key === 'ArrowLeft') this.go(this.i - 1); });
+    c.addEventListener('click', guard(async e => {
+      const b = e.target.closest('button, [data-topic]'); if (!b) return;
+      if (b.dataset.topic) return this.start(b.dataset.topic);
+      if (b.classList.contains('g-x')) return this.close();
+      if (b.classList.contains('g-menu')) return this.open();
+      if (b.classList.contains('g-next')) return this.go(this.i + 1);
+      if (b.classList.contains('g-back')) return this.go(this.i - 1);
+      if (b.classList.contains('g-show')) { b.disabled = true; try { await this.step().run(); } finally { b.disabled = false; } await sleep(350); this.place(); }
+    }));
+    addEventListener('resize', () => this.place());
+  },
+  step() { return this.topic.steps[this.i]; },
+  menu() {
+    this.ring.hidden = true; clearInterval(this.timer);
+    this.card.className = 'guide';
+    this.card.innerHTML = `<div class="g-head"><b>Interactive guide</b><span class="sp"></span><button class="g-x flat" title="Close the guide" aria-label="Close the guide">${ic('x')}</button></div>
+      <p class="g-p">Pick a topic. Each one opens small sample files, outlines the real buttons and lets you try things safely. Your own files are not touched.</p>
+      <div class="g-list">${this.TOPICS.map(t => `<button data-topic="${t.id}"><span class="gi">${t.ic}</span><span><b>${esc(t.t)}</b><small>${esc(t.d)}</small></span></button>`).join('')}</div>`;
+    this.place();
+  },
+  async start(id, at = 0) { this.topic = this.TOPICS.find(t => t.id === id); this.i = -1; this.card.hidden = false; await this.go(at); },
+  async go(n) {
+    if (this.busy || !this.topic) return; const T = this.topic;
+    if (n >= T.steps.length) { const k = this.TOPICS.indexOf(T); return this.done(k + 1 < this.TOPICS.length ? this.TOPICS[k + 1] : null); }
+    this.busy = true;
+    try {
+      this.menus();
+      if (n <= 0 || this.i < 0) { if (T.before) await T.before(); }
+      this.i = Math.max(0, n); const s = this.step(); if (s.before) await s.before();
+    } catch (e) { toast('The guide could not set up that step: ' + (e && e.message || e), 'error', 5000); }
+    finally { this.busy = false; }
+    this.render();
+  },
+  render() {
+    const T = this.topic, s = this.step(), last = this.i === T.steps.length - 1;
+    this.card.innerHTML = `<div class="g-head"><span class="g-top">${esc(T.t)} · ${this.i + 1} / ${T.steps.length}</span><span class="sp"></span><button class="g-menu flat" title="All topics">Topics</button><button class="g-x flat" title="Close the guide (Esc)" aria-label="Close the guide">${ic('x')}</button></div>
+      <div class="g-bar"><i style="width:${Math.round((this.i + 1) / T.steps.length * 100)}%"></i></div>
+      <h4>${esc(s.t)}</h4><p class="g-p">${s.p}</p>
+      <div class="g-foot">${s.run ? `<button class="g-show">${esc(s.runLabel || 'Show me')}</button>` : ''}<span class="sp"></span><button class="g-back" ${this.i ? '' : 'disabled'}>Back</button><button class="g-next primary">${last ? 'Finish' : 'Next'}</button></div>`;
+    this.place(); clearInterval(this.timer); this.timer = setInterval(() => this.place(), 400);
+  },
+  // outline the real control (if there is one) and park the card in a corner that does not cover it; nothing in the page moves
+  place() {
+    if (!this.card || this.card.hidden) return;
+    const s = this.topic && this.i >= 0 ? this.step() : null; let t = null;
+    try { t = s && s.sel ? s.sel() : null; } catch (_) { }
+    const R = t && t.isConnected ? t.getBoundingClientRect() : null, ok = R && R.width > 0 && R.height > 0 && R.bottom > 0 && R.top < innerHeight;
+    const r = this.ring;
+    if (ok) { r.hidden = false; r.style.cssText = `left:${R.left - 5}px;top:${R.top - 5}px;width:${R.width + 10}px;height:${R.height + 10}px`; } else r.hidden = true;
+    const w = this.card.offsetWidth || 360, h = this.card.offsetHeight || 220, m = 18, sb = 40;
+    const spots = [[innerWidth - w - m, innerHeight - h - sb], [m, innerHeight - h - sb], [innerWidth - w - m, 70], [m, 70]];
+    let pick = spots[0];
+    if (ok) for (const p of spots) { const hit = !(p[0] + w < R.left - 10 || p[0] > R.right + 10 || p[1] + h < R.top - 10 || p[1] > R.bottom + 10); if (!hit) { pick = p; break; } }
+    this.card.style.left = Math.max(8, pick[0]) + 'px'; this.card.style.top = Math.max(8, pick[1]) + 'px';
+  },
+  done(next) {
+    clearInterval(this.timer); this.ring.hidden = true; this.card.className = 'guide';
+    this.card.innerHTML = `<div class="g-head"><b>Well done</b><span class="sp"></span><button class="g-x flat" aria-label="Close the guide">${ic('x')}</button></div>
+      <p class="g-p">That was <b>${esc(this.topic.t)}</b>.${next ? ` Up next: <b>${esc(next.t)}</b>.` : ' You have seen every topic.'} The sample files close when you close the guide.</p>
+      <div class="g-foot">${next ? `<button data-topic="${next.id}" class="primary">${esc(next.t)}</button>` : ''}<span class="sp"></span><button class="g-menu">All topics</button><button class="g-x">${next ? 'Close' : 'Finish'}</button></div>`;
+    this.topic = null; this.place();
+  },
+  async close() {
+    clearInterval(this.timer); this.menus(); if (this.ring) this.ring.hidden = true; if (this.card) this.card.hidden = true; this.topic = null;
+    const s = this.samples.slice(); this.samples = [];
+    for (const t of s) if (Tabs.list.includes(t)) await Tabs.close(t, true);
   },
 };
 

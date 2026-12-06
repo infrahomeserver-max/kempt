@@ -983,6 +983,80 @@ pub fn update_check(chosen: &str) -> Result<serde_json::Value, String> {
     Ok(serde_json::json!({"current": cur, "latest": tag.trim_start_matches(['v', 'V']), "newer": is_newer(&tag, cur), "url": page}))
 }
 
+// ---- "Update now": runs the project's own installer (the same one the terminal command runs; it checks the download's checksum and test-runs the
+// new program before replacing anything). Only when a newer release exists, only from the fixed release address, into the folder this copy lives in.
+static UPD: std::sync::Mutex<(u8, String)> = std::sync::Mutex::new((0, String::new())); // 0 idle, 1 working, 2 done, 3 failed
+
+pub fn update_status() -> serde_json::Value {
+    let s = UPD.lock().map(|g| g.clone()).unwrap_or((0, String::new()));
+    let name = ["idle", "working", "done", "failed"][s.0 as usize % 4];
+    serde_json::json!({"state": name, "msg": s.1})
+}
+
+/// Keep the end of the installer's output as plain text (no colour codes, no control characters).
+fn plain_tail(raw: &[u8]) -> String {
+    let t = String::from_utf8_lossy(raw);
+    let mut out = String::new();
+    let mut esc = false;
+    for c in t.chars() {
+        if esc { if c.is_ascii_alphabetic() { esc = false; } continue; }
+        if c == '\u{1b}' { esc = true; continue; }
+        if c == '\n' || !c.is_control() { out.push(c); }
+    }
+    let lines: Vec<&str> = out.lines().map(str::trim).filter(|l| !l.is_empty()).collect();
+    let mut s = lines[lines.len().saturating_sub(3)..].join("\n");
+    if s.len() > 400 { let mut k = s.len() - 400; while !s.is_char_boundary(k) { k += 1; } s = s[k..].to_string(); }
+    s
+}
+
+pub fn update_install() -> Result<serde_json::Value, String> {
+    if UPD.lock().map(|g| g.0 == 1).unwrap_or(false) { return Ok(update_status()); }
+    let chk = update_check("")?;
+    if chk["newer"] != true { return Err("You already have the latest version.".into()); }
+    let r = repo();
+    let over = std::env::var("KEMPT_UPDATE_INSTALLER_URL").ok().filter(|s| !s.is_empty());
+    let win = cfg!(windows);
+    let (url, proto) = match over {
+        Some(u) if u.starts_with("https://") => (u, "=https"),
+        Some(u) if u.starts_with("http://127.0.0.1:") || u.starts_with("http://localhost:") => (u, "=http,https"),
+        Some(_) => return Err("KEMPT_UPDATE_INSTALLER_URL must be https or local.".into()),
+        None => (format!("https://github.com/{r}/releases/latest/download/{}", if win { "install.ps1" } else { "install.sh" }), "=https"),
+    };
+    let exe = std::env::current_exe().map_err(|_| "Kempt cannot tell where it is installed.".to_string())?;
+    let mut cmd;
+    if win {
+        cmd = Command::new("powershell");
+        cmd.args(["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", "irm $env:KEMPT_U | iex"]).env("KEMPT_U", &url);
+        #[cfg(windows)]
+        { use std::os::windows::process::CommandExt; cmd.creation_flags(0x0800_0000); }
+    } else {
+        // installed layout is <prefix>/bin/kempt; a build in a source folder is not an installed copy
+        let bin = exe.parent().ok_or("Kempt cannot tell where it is installed.")?;
+        let prefix = match (bin.file_name().and_then(|n| n.to_str()), bin.parent()) {
+            (Some("bin"), Some(p)) if !p.ends_with("target") => p.to_path_buf(),
+            _ => return Err("This copy was not put here by the installer (a build in a source folder, say), so it cannot update itself. Use the terminal command.".into()),
+        };
+        let probe = bin.join(format!(".kempt-update-probe-{}", std::process::id()));
+        if std::fs::File::create(&probe).is_err() { return Err("This copy is installed for all users, so updating needs administrator rights. Use the terminal command with sudo.".into()); }
+        let _ = std::fs::remove_file(&probe);
+        cmd = Command::new("bash");
+        cmd.args(["-c", r#"set -o pipefail; curl -q -fsSL --proto "$KEMPT_P" --proto-redir =https --max-redirs 5 --max-time 900 "$KEMPT_U" | bash -s -- --prefix "$KEMPT_X" -y"#])
+            .env("KEMPT_P", proto).env("KEMPT_U", &url).env("KEMPT_X", &prefix);
+    }
+    cmd.stdin(Stdio::null());
+    if let Ok(mut g) = UPD.lock() { *g = (1, "Downloading and checking the new version…".into()); }
+    std::thread::spawn(move || {
+        let res = cmd.output();
+        let st = match res {
+            Ok(o) if o.status.success() => (2, "Installed. Restart Kempt to use it.".to_string()),
+            Ok(o) => { let mut t = plain_tail(&o.stderr); if t.is_empty() { t = plain_tail(&o.stdout); } (3, if t.is_empty() { "The installer did not finish.".into() } else { t }) }
+            Err(_) => (3, "Could not start the installer (bash or curl missing?).".to_string()),
+        };
+        if let Ok(mut g) = UPD.lock() { *g = st; }
+    });
+    Ok(update_status())
+}
+
 #[cfg(test)]
 mod raise_tests {
     use super::pick_kempt_window;
