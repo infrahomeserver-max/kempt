@@ -64,7 +64,7 @@ for _ in range(60):
     time.sleep(0.3)
 check("a refused password prompt says nothing was changed", j["state"] == "failed" and "nothing was changed" in j["msg"], j)
 s3.stop()
-os.environ["PATH"] = os.environ["PATH"].replace(fb + os.pathsep, "") ; os.environ["PATH"] = "/usr/bin:/bin"
+only = tempfile.mkdtemp(); os.symlink(shutil.which("curl"), os.path.join(only, "curl")); os.environ["PATH"] = only   # a PATH with curl and nothing else (CI machines have a real pkexec)
 s4 = T.Server([]); st, j = s4.api("update/install", {}, ok=False)
 check("without pkexec it points to the terminal command", st == 409 and "sudo" in json.dumps(j), (st, j))
 s4.stop()
