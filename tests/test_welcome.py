@@ -44,7 +44,7 @@ with sync_playwright() as pw:
     check("planned stat cards shown", all(t in pg.inner_text(".wl-dark .stats") for t in ("Opened this week", "Largest file", "Fixed JSON", "Compared")))
     pg.locator(".wl-dark .w-restore").click()
     poll(lambda: pg.locator("#tabs .tab").count() >= 2, 40)   # a slow CI machine can take a while to open both files
-    check("restore opens the two tabs", pg.locator("#tabs .tab").count() == 2, pg.locator("#tabs .tab").count())
+    check("restore opens the two tabs", pg.locator("#tabs .tab").count() == 2, (pg.locator("#tabs .tab").count(), pg.inner_text("#toasts"), pg.evaluate("prefs.get('session', [])"), pg.evaluate("Tabs.list.map(t => t.kind + ':' + (t.info ? t.info.path : ''))")))
     pg.evaluate("() => { for (const t of Tabs.list.slice()) Tabs.close(t); }"); pg.wait_for_timeout(500)
     check("welcome returns", pg.locator("#welcome").count() == 1)
     check("no page errors", not errs, errs)

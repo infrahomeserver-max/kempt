@@ -5820,7 +5820,14 @@ const Welcome = {
     w.querySelectorAll('.w-new').forEach(b => b.onclick = () => actions.newFile());
     w.querySelectorAll('.w-paste').forEach(b => b.onclick = () => actions.paste());
     w.querySelectorAll('.w-shot').forEach(b => b.onclick = () => actions.shot());
-    w.querySelectorAll('.w-restore').forEach(b => b.onclick = async () => { for (const p of prefs.get('session', [])) { try { await actions.openPath(p); } catch (_) { } } });
+    w.querySelectorAll('.w-restore').forEach(b => b.onclick = async () => {
+      // one file that will not open (busy machine, file gone) must not stop the others; try again once, then say which one
+      for (const p of [...prefs.get('session', [])]) {
+        let ok = false;
+        for (let i = 0; i < 2 && !ok; i++) { try { await actions.openPath(p); ok = Tabs.list.some(t => t.info && t.info.path === p) || /\.(png|jpe?g|gif|webp|bmp|ico|svg|avif|pdf)$/i.test(p); } catch (_) { } if (!ok) await new Promise(r => setTimeout(r, 800)); }
+        if (!ok) toast(`Could not reopen ${this.base(p)}`, 'err');
+      }
+    });
     this.bindRows(w); this.fill(w);
   },
 };
