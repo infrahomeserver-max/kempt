@@ -46,6 +46,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.22] - 2026-12-06
+
 ### Changed
 - **New dark theme from the logo**: deep navy with the logo's cyan as the accent. The old neutral grey is still there as **Graphite** (Settings → Appearance).
 - **Tools menu**: JSON query, JSON schema, Convert and Redact only appear when a file is open (Decode, the panels and the compare tools are always there).
