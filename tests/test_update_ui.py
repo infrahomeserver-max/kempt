@@ -29,12 +29,14 @@ with sync_playwright() as pw:
     # failure first
     mode["script"] = 'echo "error: checksum does not match" >&2\nexit 1\n'
     pg.click("#au-upd"); pg.wait_for_timeout(3500)
+    check("the terminal command opens by itself after a failure", pg.locator(".au-more[open] .au-cmd").count() == 1)
     check("a failed update says why and the button is usable again", "checksum does not match" in pg.inner_text("#au-umsg") and pg.locator("#au-upd").is_enabled(), pg.inner_text("#au-umsg"))
     # success: the installer replaces the program; Kempt offers a restart
     mode["script"] = f'cp "{inst}" "{inst}.new"\necho x >> "{inst}.new"\nmv "{inst}.new" "{inst}"\n'
-    pg.click("#au-upd"); pg.wait_for_selector("#stale-note", timeout=20000)
-    check("after a good update the restart offer appears", "Restart" in pg.inner_text("#stale-note"))
-    check("the button is not offered again", pg.locator("#au-upd").is_disabled())
+    pg.click("#au-upd"); pg.wait_for_selector("#au-restart", timeout=20000)
+    check("after a good update there is no extra pop-up", pg.locator("#stale-note").count() == 0)
+    check("About shows only 'installed' and Restart now", pg.inner_text("#au-restart") == "Restart now" and "installed" in pg.inner_text("#au-msg"), pg.inner_text("#au-msg"))
+    check("Update now, Check for updates, the terminal command are gone", pg.locator("#au-upd").count() == 0 and not pg.locator("#au-check").is_visible() and pg.locator(".au-cmd").count() == 0)
     check("no page errors", not errs, errs)
     br.close(); g.stop()
 print(f"\n{PASS} passed, {FAIL} failed"); sys.exit(1 if FAIL else 0)

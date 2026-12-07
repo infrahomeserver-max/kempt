@@ -370,6 +370,7 @@ pub struct App {
     store: crate::state::Store,
     notes: crate::state::Store,
     calendar: crate::state::Store,
+    clip: Arc<crate::state::Store>,
     wake: (Mutex<bool>, std::sync::Condvar),
     own_window: bool,
     /// files a second `kempt gui <file>` handed to the window that is already open (the page long-polls `inbox`)
@@ -792,6 +793,7 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
 
         // ---- settings that survive restarts (a small JSON file; see state.rs)
         "state/get" => Ok(app.store.get()),
+        n if n.starts_with("clip/") => crate::clip::api(&app.clip, n, p).map_err(|e| ApiError { status: 400, msg: e }),
         "notes/get" => {
             let mut v = app.notes.get();
             v["caps"] = json!({"os": crate::service::notify_available(), "sound": crate::service::sound_available()});
@@ -2240,6 +2242,7 @@ pub fn run(o: GuiOpts) -> Result<()> {
         store: crate::state::Store::new(),
         notes: crate::state::Store::notes(),
         calendar: crate::state::Store::calendar(),
+        clip: Arc::new(crate::state::Store::clip()),
         wake: (Mutex::new(false), std::sync::Condvar::new()),
         own_window: o.app_window || crate::state::Store::new().get()["appwin"] == true,
         inbox: (Mutex::new(Vec::new()), std::sync::Condvar::new()),
@@ -2291,8 +2294,9 @@ pub fn run(o: GuiOpts) -> Result<()> {
         let a = app.clone();
         std::thread::spawn(move || reminder_loop(a));
     }
+    crate::clip::start(app.clip.clone());
     if std::env::var_os("KEMPT_NO_TRAY").is_none() {
-        crate::service::start_tray(url.clone(), app.own_window);
+        crate::service::start_tray(url.clone(), app.own_window, app.clip.clone());
     }
 
     let server = Arc::new(server);

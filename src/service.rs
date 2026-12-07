@@ -495,6 +495,20 @@ pub fn retire_hidden(i: &Instance) {
     }
 }
 
+/// The tray's "Open": the same as starting `kempt gui` again. The tab that is already open comes to the front (and shows the view asked for);
+/// a new tab is opened only when none is open. Falls back to opening one directly if this program cannot be started.
+#[cfg(target_os = "linux")]
+fn tray_open(suffix: &str, url: &str, own: bool) {
+    let mut c = Command::new(std::env::current_exe().unwrap_or_else(|_| "kempt".into()));
+    c.arg("gui");
+    if let Some(v) = suffix.strip_prefix("&view=") {
+        c.args(["--view", v]);
+    }
+    if !spawn_quiet(c) {
+        open_ui(&format!("{url}{suffix}"), own);
+    }
+}
+
 pub fn open_ui(url: &str, own_window: bool) {
     let _ = std::fs::write(opening_lock(), b"");   // a tab is being opened right now (see claim_opening)
     if own_window && open_app_window(url) {
@@ -745,11 +759,23 @@ pub fn icon_argb(size: i32) -> Vec<u8> {
 }
 
 #[cfg(target_os = "linux")]
-pub fn start_tray(url: String, own_window: bool) {
+pub fn start_tray(url: String, own_window: bool, clip: std::sync::Arc<crate::state::Store>) {
     use ksni::blocking::TrayMethods;
     struct Tray {
         url: String,
         own: bool,
+        clip: std::sync::Arc<crate::state::Store>,
+        on: bool,
+        paused: bool,
+        recent: Vec<(String, String)>,
+    }
+    impl Tray {
+        fn refresh(&mut self) {
+            let c = crate::clip::cfg_of(&self.clip.get());
+            self.on = c.enabled;
+            self.paused = c.paused;
+            self.recent = if c.enabled { crate::clip::recent(&self.clip, 10) } else { Vec::new() };
+        }
     }
     impl ksni::Tray for Tray {
         fn id(&self) -> String {
@@ -765,18 +791,34 @@ pub fn start_tray(url: String, own_window: bool) {
             vec![ksni::Icon { width: 32, height: 32, data: icon_argb(32) }]
         }
         fn activate(&mut self, _x: i32, _y: i32) {
-            open_ui(&self.url, self.own);
+            tray_open("", &self.url, self.own);
         }
         fn menu(&self) -> Vec<ksni::MenuItem<Self>> {
             use ksni::menu::*;
             let item = |label: &str, suffix: &'static str| -> ksni::MenuItem<Self> {
-                StandardItem { label: label.into(), activate: Box::new(move |t: &mut Self| open_ui(&format!("{}{}", t.url, suffix), t.own)), ..Default::default() }.into()
+                StandardItem { label: label.into(), activate: Box::new(move |t: &mut Self| tray_open(suffix, &t.url, t.own)), ..Default::default() }.into()
             };
-            vec![
-                item("Open Kempt", ""),
-                item("Checklist & reminders", "&view=notes"),
-                item("World clock", "&view=clock"),
-                MenuItem::Separator,
+            let mut v = vec![item("Open Kempt", ""), item("Checklist & reminders", "&view=notes"), item("World clock", "&view=clock")];
+            v.push(MenuItem::Separator);
+            if self.on {
+                // the newest copies; clicking one puts it back on the clipboard (the underscore is a menu shortcut marker, so it is doubled)
+                let mut sub: Vec<ksni::MenuItem<Self>> = Vec::new();
+                if self.recent.is_empty() {
+                    sub.push(StandardItem { label: "Nothing copied yet".into(), enabled: false, ..Default::default() }.into());
+                }
+                for (id, label) in &self.recent {
+                    let id = id.clone();
+                    sub.push(StandardItem { label: label.replace('_', "__"), activate: Box::new(move |t: &mut Self| { let _ = crate::clip::copy_id(&t.clip, &id); }), ..Default::default() }.into());
+                }
+                sub.push(MenuItem::Separator);
+                sub.push(item("Open the full history…", "&view=clip"));
+                sub.push(CheckmarkItem { label: "Pause".into(), checked: self.paused, activate: Box::new(|t: &mut Self| { crate::clip::set_paused(&t.clip, !t.paused); t.refresh(); }), ..Default::default() }.into());
+                v.push(SubMenu { label: "Clipboard history".into(), submenu: sub, ..Default::default() }.into());
+            } else {
+                v.push(item("Clipboard history…", "&view=clip"));
+            }
+            v.push(MenuItem::Separator);
+            v.push(
                 StandardItem {
                     label: "Quit Kempt".into(),
                     activate: Box::new(|_| {
@@ -786,12 +828,27 @@ pub fn start_tray(url: String, own_window: bool) {
                     ..Default::default()
                 }
                 .into(),
-            ]
+            );
+            v
         }
     }
     std::thread::spawn(move || {
         // no tray host on this desktop (or no session bus)? then there is simply no icon
-        if let Ok(h) = (Tray { url, own: own_window }).spawn() {
+        let mut t = Tray { url, own: own_window, clip, on: false, paused: false, recent: Vec::new() };
+        t.refresh();
+        if let Ok(h) = t.spawn() {
+            // keep the clipboard submenu current: refresh whenever the history or its settings change
+            let mut seen = crate::clip::CHANGES.load(std::sync::atomic::Ordering::SeqCst);
+            loop {
+                std::thread::sleep(std::time::Duration::from_millis(800));
+                let now = crate::clip::CHANGES.load(std::sync::atomic::Ordering::SeqCst);
+                if now != seen {
+                    seen = now;
+                    if h.update(|t: &mut Tray| t.refresh()).is_none() {
+                        break;
+                    }
+                }
+            }
             std::mem::forget(h);
             loop {
                 std::thread::park();
@@ -801,7 +858,7 @@ pub fn start_tray(url: String, own_window: bool) {
 }
 
 #[cfg(not(target_os = "linux"))]
-pub fn start_tray(_url: String, _own_window: bool) {}
+pub fn start_tray(_url: String, _own_window: bool, _clip: std::sync::Arc<crate::state::Store>) {}
 
 #[cfg(test)]
 mod tests {
@@ -987,10 +1044,19 @@ pub fn update_check(chosen: &str) -> Result<serde_json::Value, String> {
 // new program before replacing anything). Only when a newer release exists, only from the fixed release address, into the folder this copy lives in.
 static UPD: std::sync::Mutex<(u8, String)> = std::sync::Mutex::new((0, String::new())); // 0 idle, 1 working, 2 done, 3 failed
 
+/// how far the update is, 0 to 100, or -1 when it cannot tell (the page then shows a bar that just moves)
+static PCT: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(-1);
+
 pub fn update_status() -> serde_json::Value {
     let s = UPD.lock().map(|g| g.clone()).unwrap_or((0, String::new()));
     let name = ["idle", "working", "done", "failed"][s.0 as usize % 4];
-    serde_json::json!({"state": name, "msg": s.1})
+    let p = PCT.load(std::sync::atomic::Ordering::Relaxed);
+    serde_json::json!({"state": name, "msg": s.1, "pct": if s.0 == 2 { serde_json::json!(100) } else if (0..=100).contains(&p) { serde_json::json!(p) } else { serde_json::Value::Null }})
+}
+
+#[cfg(target_os = "linux")]
+fn set_pct(p: i32) {
+    PCT.store(p, std::sync::atomic::Ordering::Relaxed);
 }
 
 /// Keep the end of the installer's output as plain text (no colour codes, no control characters).
@@ -1043,12 +1109,31 @@ fn sums_line(text: &str, file: &str) -> Option<String> {
     })
 }
 
+/// Download one file with curl. With `span` = (from, to) the page's progress bar moves from `from` to `to` percent as the file grows
+/// (the size comes from the response headers curl writes to a side file).
 #[cfg(target_os = "linux")]
-fn curl_to(url: &str, proto: &str, dest: &std::path::Path, max: &str) -> Result<(), String> {
-    let o = Command::new("curl")
-        .args(["-q", "-fsSL", "--proto", proto, "--proto-redir", "=https", "--max-redirs", "5", "--max-time", "900", "--max-filesize", max, "-A", "kempt-update", "-o"])
-        .arg(dest).arg(url).stdin(Stdio::null()).output().map_err(|_| "curl was not found on this computer.".to_string())?;
-    if o.status.success() { Ok(()) } else { Err("The download did not work (offline, or the release has no package for this computer). Nothing was changed.".into()) }
+fn curl_to(url: &str, proto: &str, dest: &std::path::Path, max: &str, span: Option<(i32, i32)>) -> Result<(), String> {
+    let hdr = dest.with_extension("hdr");
+    let mut child = Command::new("curl")
+        .args(["-q", "-fsSL", "--proto", proto, "--proto-redir", "=https", "--max-redirs", "5", "--max-time", "900", "--max-filesize", max, "-A", "kempt-update", "-D"])
+        .arg(&hdr).arg("-o").arg(dest).arg(url).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn().map_err(|_| "curl was not found on this computer.".to_string())?;
+    let bad = || "The download did not work (offline, or the release has no package for this computer). Nothing was changed.".to_string();
+    let status = loop {
+        match child.try_wait() {
+            Ok(Some(st)) => break st,
+            Ok(None) => {
+                if let Some((from, to)) = span {
+                    let total = std::fs::read_to_string(&hdr).unwrap_or_default().lines().filter_map(|l| l.to_ascii_lowercase().strip_prefix("content-length:").and_then(|v| v.trim().parse::<u64>().ok())).last().unwrap_or(0);
+                    let got = std::fs::metadata(dest).map(|m| m.len()).unwrap_or(0);
+                    if total > 0 { set_pct(from + ((to - from) as u64 * got.min(total) / total) as i32); }
+                }
+                std::thread::sleep(std::time::Duration::from_millis(150));
+            }
+            Err(_) => return Err(bad()),
+        }
+    };
+    let _ = std::fs::remove_file(&hdr);
+    if status.success() { Ok(()) } else { Err(bad()) }
 }
 
 #[cfg(target_os = "linux")]
@@ -1078,11 +1163,15 @@ fn update_deb(tag: &str) -> Result<String, String> {
         let _ = std::fs::set_permissions(dir.path(), std::fs::Permissions::from_mode(0o755)); // the package manager's own user has to read it
     }
     let (sums, deb) = (dir.path().join("SHA256SUMS"), dir.path().join(&file));
-    curl_to(&format!("{base}/SHA256SUMS"), proto, &sums, "200000")?;
+    set_pct(2);
+    curl_to(&format!("{base}/SHA256SUMS"), proto, &sums, "200000", None)?;
+    set_pct(5);
     let want = sums_line(&std::fs::read_to_string(&sums).unwrap_or_default(), &file).ok_or("The release has no checksum for this computer's package, so nothing was changed.")?;
-    curl_to(&format!("{base}/{file}"), proto, &deb, "200000000")?;
+    curl_to(&format!("{base}/{file}"), proto, &deb, "200000000", Some((5, 88)))?;
+    set_pct(90);
     if let Ok(mut g) = UPD.lock() { *g = (1, "Checking the download…".into()); }
     if sha256_of(&deb)? != want { return Err("The download did not match its checksum (damaged or changed on the way), so nothing was installed.".into()); }
+    set_pct(94);
     if let Ok(mut g) = UPD.lock() { *g = (1, "Waiting for your password…".into()); }
     let pk = which("pkexec").ok_or("No password window (pkexec) was found. Use the terminal command.")?;
     let helper = std::env::var("KEMPT_UPDATE_HELPER").ok().filter(|s| !s.is_empty()).unwrap_or_else(|| HELPER.to_string());
@@ -1111,6 +1200,7 @@ fn update_deb(tag: &str) -> Result<String, String> {
 
 pub fn update_install() -> Result<serde_json::Value, String> {
     if UPD.lock().map(|g| g.0 == 1).unwrap_or(false) { return Ok(update_status()); }
+    PCT.store(-1, std::sync::atomic::Ordering::Relaxed);
     let chk = update_check("")?;
     if chk["newer"] != true { return Err("You already have the latest version.".into()); }
     let r = repo();
@@ -1126,6 +1216,7 @@ pub fn update_install() -> Result<serde_json::Value, String> {
     #[cfg(target_os = "linux")]
     if deb_copy(&exe) {
         let tag = format!("v{}", chk["latest"].as_str().unwrap_or(""));
+        set_pct(0);
         if let Ok(mut g) = UPD.lock() { *g = (1, "Downloading the new version…".into()); }
         std::thread::spawn(move || {
             let st = match update_deb(&tag) { Ok(m) => (2, m), Err(e) => (3, e) };

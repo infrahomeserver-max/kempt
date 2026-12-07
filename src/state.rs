@@ -14,6 +14,10 @@ const NOTE_KEYS: &[&str] = &["items", "pad", "docs"];
 const NOTE_MAX_BYTES: usize = 512 * 1024;
 
 /// The calendar lives in its own file too: events (with sync-ready ids, change times and deletion markers) and view settings.
+/// Clipboard history (off until switched on): the entries and its settings, stored encrypted like the notes.
+const CLIP_KEYS: &[&str] = &["items", "cfg"];
+const CLIP_MAX_BYTES: usize = 24 * 1024 * 1024;
+
 const CAL_KEYS: &[&str] = &["events", "cfg"];
 const CAL_MAX_BYTES: usize = 4 * 1024 * 1024;
 
@@ -33,6 +37,11 @@ impl Store {
     /// the notes file: checklist, reminders and the scratchpad
     pub fn notes() -> Store {
         Store { path: crate::plat::config_dir().join("notes.json"), lock: Mutex::new(()), encrypt: true, keys: NOTE_KEYS, max: NOTE_MAX_BYTES }
+    }
+
+    /// the clipboard history file
+    pub fn clip() -> Store {
+        Store { path: crate::plat::config_dir().join("clipboard.json"), lock: Mutex::new(()), encrypt: true, keys: CLIP_KEYS, max: CLIP_MAX_BYTES }
     }
 
     /// the calendar file

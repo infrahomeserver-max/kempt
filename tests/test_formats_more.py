@@ -57,7 +57,7 @@ with sync_playwright() as pw:
     pg.evaluate("document.getElementById('btn-tools').click()"); pg.wait_for_timeout(300)
     heads = pg.evaluate("[...document.querySelectorAll('.tmenu .tgrp')].map(x => x.textContent)")
     check("Tools menu has groups", heads == ["Panels", "Compare", "Decode"], heads)
-    check("every tool is still there", pg.evaluate("document.querySelectorAll('.tmenu [role=menuitem]').length") == 7)
+    check("every tool is still there", pg.evaluate("document.querySelectorAll('.tmenu [role=menuitem]').length") == 8)
     pg.keyboard.press("Escape"); pg.evaluate("document.getElementById('btn-help').click()"); pg.wait_for_selector(".hp-tabs")
     pg.locator(".hp-tabs [data-p=fmt]").click(); pg.wait_for_timeout(500)
     tools = pg.evaluate("[...document.querySelectorAll('.hp-fmt .tl')].map(x => x.dataset.t)")

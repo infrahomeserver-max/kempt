@@ -37,6 +37,7 @@ check("idle at the start", s.api("update/status")["state"] == "idle")
 mode["script"] = f'echo "$@" > {marker}\necho done\n'
 st, j = s.api("update/install", {}, ok=False); check("install starts", st == 200 and j["state"] in ("working", "done"), (st, j))
 j = wait(("done", "failed")); check("it finishes as done", j["state"] == "done", j)
+check("a finished update reports 100 percent", j.get("pct") == 100, j)
 args = open(marker).read().split() if os.path.exists(marker) else []
 check("the installer got --prefix of this copy ", args == ["--archive", "--prefix", root], args)
 # no newer release: refused, installer not run

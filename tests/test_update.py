@@ -74,7 +74,7 @@ with sync_playwright() as pw:
     check("a newer version shows as a small dot, not a popup", p.locator(".toast:has-text('99.0.0')").count() == 0)
     p.click("#btn-settings"); p.click(".s-nav [data-p=about]"); p.wait_for_selector("#au-msg:has-text('99.0.0')")
     check("About says which version is available", "99.0.0" in p.inner_text("#au-msg"), p.inner_text("#au-msg"))
-    check("About shows the install command for this project", "https://github.com/a/b/releases/latest/download/install" in p.inner_text("#au-how"), p.inner_text("#au-how"))
+    check("About shows the install command for this project", "https://github.com/a/b/releases/latest/download/install" in p.eval_on_selector("#au-how", "e=>e.textContent"), p.inner_text("#au-how"))
     check("the release link opens safely in a new tab", p.locator("#au-how a[href='https://github.com/a/b/releases/tag/x'][rel*=noopener][target=_blank]").count() == 1)
     check("General has only the switch (no extra button)", p.locator(".s-body [data-p=general] #au-check, #set-updnow").count() == 0)
     n2 = len(seen); p.click("#au-check"); p.wait_for_timeout(1500)
@@ -97,12 +97,17 @@ deps = open(os.path.join(ROOT, "Cargo.toml")).read().split("[dependencies]")[1].
 check("no HTTP/TLS/socket crate is a dependency", not re.search(r"(?im)^(ureq|reqwest|hyper|isahc|attohttpc|surf|curl|openssl|rustls|native-tls|tokio|async-std|socket2|trust-dns|hickory)\b", deps), deps[:400])
 conn = [os.path.basename(k) for k, v in src.items() if re.search(r"TcpStream::connect|UdpSocket|ToSocketAddrs", re.sub(r"(?m)^\s*//.*$", "", v))]
 check("outgoing sockets only talk to 127.0.0.1 (service.rs)", set(conn) <= {"service.rs"} and "TcpStream::connect_timeout(&addr" in src[os.path.join(ROOT, "src/service.rs")], conn)
-curl_users = [os.path.basename(k) for k, v in src.items() if re.search(r'Command::new\("(curl|wget|powershell|pwsh|nc|ncat|ssh|scp|ftp)"', v)]
+curl_users = [os.path.basename(k) for k, v in src.items() if re.search(r'Command::new\("(curl|wget|pwsh|nc|ncat|ssh|scp|ftp)"', v)]
 check("only service.rs starts curl", curl_users == ["service.rs"], curl_users)
+# PowerShell is also how Windows hands over the clipboard text (clip.rs). It may only run fixed Get-Clipboard / Set-Clipboard commands, never anything built from data.
+ps_users = sorted(os.path.basename(k) for k, v in src.items() if re.search(r'Command::new\("powershell"', v))
+clipsrc = src[os.path.join(ROOT, "src/clip.rs")]
+ps_args = re.findall(r'Command::new\("powershell"\);\s*c\.args\(\[(.*?)\]\);', clipsrc, re.S)
+check("PowerShell is started only by service.rs and clip.rs, and clip.rs runs only fixed Get-Clipboard / Set-Clipboard text", ps_users == ["clip.rs", "service.rs"] and len(ps_args) == 2 and all("format!" not in a and ("Get-Clipboard" in a or "Set-Clipboard" in a) for a in ps_args), (ps_users, ps_args))
 sv = src[os.path.join(ROOT, "src/service.rs")]
 check("the update address is built from a fixed host", 'format!("https://api.github.com/repos/{r}/releases/latest")' in sv)
 check("curl is told: ignore .curlrc, https only, size and time limits", all(x in sv for x in ('"-q"', '"--proto"', '"--max-filesize"', '"--max-time"')))
-cmds = re.findall(r'Command::new\("curl"\)(.*?)\.output\(\)', sv, re.S)
+cmds = re.findall(r'Command::new\("curl"\)(.*?)\.(?:output|spawn)\(\)', sv, re.S)
 bad = r'"(-d|--data|-F|--form|-T|--upload-file|-X|--json|-b|--cookie)"|--data'
 # two places: the check (a plain read, by itself) and the Update now download (only when you click it); neither can send anything
 check("curl runs in two places only (the check; the Update now download), and neither can upload", len(cmds) == 2 and not any(re.search(bad, c) for c in cmds) and all('"--proto"' in c and '"--max-filesize"' in c for c in cmds), cmds)

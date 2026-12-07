@@ -46,8 +46,16 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
-## [0.2.27] - 2026-12-07
+### Added
+- **Clipboard history** (off until you tick "Keep history"): Kempt keeps the text you copy, also with no window open, and the tray icon lists the newest copies (click one to put it back). Open the full panel from Tools, Alt+Shift+H, or the tray: search, pin, edit, delete, click to copy back, insert into the open file, pause, a limit and an ignore list. Text only, stored encrypted on this computer; nothing is looked at while it is off or paused; copies marked secret by a password manager are skipped. Needs `xclip` (or `xsel`, or `wl-clipboard` on Wayland) on Linux.
+- **Update now** shows a **Restart now** button right in About once the update is installed.
 
+### Changed
+- **Update now** shows a progress bar with a percentage while it downloads. When it is installed, About shows just "installed" and one **Restart now** button: no extra pop-up, and the terminal command is tucked under "Do it in a terminal instead" (it opens by itself only if the update failed).
+- The tray icon's **Open Kempt** (and Checklist, World clock, Clipboard) brings the tab that is already open to the front instead of opening another one.
+- Every Settings page uses the same grouped cards with the explanation shown under each setting (no hidden "i" buttons). Pages reordered: Appearance, General, Editor, Calendar & tools, Features, About. The fonts credit line left About (the licences stay in the README and THIRD_PARTY_NOTICES.md).
+
+## [0.2.27] - 2026-12-07
 ### Changed
 - **Update now** on a copy installed from the .deb now downloads the package and checks its checksum as you, never as root, then asks for your password through a small helper the package installs. The password window reads "Kempt needs your permission to install an update" instead of showing a command. Older copies without the helper use apt-get through the same window; a restricted start (no setuid) falls back to PackageKit.
 

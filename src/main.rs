@@ -1,4 +1,5 @@
 mod calendar;
+mod clip;
 mod codefmt;
 mod convert;
 mod diff;
@@ -194,8 +195,8 @@ enum Cmd {
         /// with --background: return to the terminal at once and keep running on its own
         #[arg(long)]
         detach: bool,
-        /// open straight to a tool: `notes` (checklist & reminders) or `clock`
-        #[arg(long, value_parser = ["notes", "clock"])]
+        /// open straight to a tool: `notes` (checklist & reminders), `clock` or `clip` (clipboard history)
+        #[arg(long, value_parser = ["notes", "clock", "clip"])]
         view: Option<String>,
         /// open in its own app window (needs a Chromium-based browser) instead of a browser tab
         #[arg(long)]
