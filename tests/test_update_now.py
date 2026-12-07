@@ -30,7 +30,7 @@ mode["script"] = f'echo "$@" > {marker}\necho done\n'
 st, j = s.api("update/install", {}, ok=False); check("install starts", st == 200 and j["state"] in ("working", "done"), (st, j))
 j = wait(("done", "failed")); check("it finishes as done", j["state"] == "done", j)
 args = open(marker).read().split() if os.path.exists(marker) else []
-check("the installer got --prefix of this copy ", args == ["--prefix", root], args)
+check("the installer got --prefix of this copy ", args == ["--archive", "--prefix", root], args)
 # no newer release: refused, installer not run
 os.remove(marker); mode["tag"] = "v0.0.1"
 st, j = s.api("update/install", {}, ok=False); check("refused when already up to date", st == 409 and "latest" in j["error"] if isinstance(j, dict) and "error" in j else st == 409, (st, j))
@@ -55,7 +55,7 @@ for _ in range(60):
     if j["state"] in ("done", "failed"): break
     time.sleep(0.3)
 check("a system-wide copy updates through pkexec", j["state"] == "done" and os.path.exists(log) and root in open(log).read() and "KEMPT_" not in open(log).read().split("curl")[0], (j, open(log).read() if os.path.exists(log) else ""))
-check("the installer still got --prefix ", open(marker).read().split() == ["--prefix", root], open(marker).read())
+check("the installer still got --prefix ", open(marker).read().split() == ["--archive", "--prefix", root], open(marker).read())
 open(os.path.join(root, "deny"), "w").write("x")
 st, j = s3.api("update/install", {}, ok=False)
 for _ in range(60):

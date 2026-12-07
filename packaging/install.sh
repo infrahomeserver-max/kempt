@@ -177,6 +177,8 @@ case "$FORCE" in
   archive) METHOD=archive ;;
   *) if [ "$HAVE_DEB" = 1 ]; then METHOD=deb; else METHOD=archive; fi ;;
 esac
+# older copies of Kempt (Update now) say --prefix /usr for a copy that came from the .deb; that is the .deb, so there is nothing to ask for
+if [ "$METHOD" = deb ] && [ -z "$FORCE" ] && [ "${#PASS[@]}" -eq 2 ] && [ "${PASS[0]}" = --prefix ] && [ "${PASS[1]}" = /usr ]; then PASS=(); fi
 if [ "$METHOD" = deb ] && [ "${#PASS[@]}" -gt 0 ]; then die "${PASS[*]} only applies to the archive install; add --archive"; fi
 
 # ---- 2. preflight: everything this path needs, checked before anything is downloaded ---------------------------------

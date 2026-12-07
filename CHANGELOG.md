@@ -46,6 +46,9 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- **Update now** on a copy installed from the .deb (in /usr) failed with "--prefix /usr only applies to the archive install". Copies in other folders now ask the installer for an archive install by name, so Debian and Ubuntu do not pick the .deb for them. The installer also accepts the old `--prefix /usr` for a .deb copy.
+
 ## [0.2.26] - 2026-12-07
 
 ### Fixed

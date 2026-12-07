@@ -1009,6 +1009,12 @@ fn plain_tail(raw: &[u8]) -> String {
     s
 }
 
+/// what the installer is told: a copy in /usr came from the .deb (the installer's own default on Debian and Ubuntu, and it refuses --prefix there);
+/// any other folder is an archive install, which has to be asked for by name or Debian and Ubuntu would pick the .deb instead
+fn installer_args(prefix: &str) -> Vec<String> {
+    if prefix == "/usr" { Vec::new() } else { vec!["--archive".into(), "--prefix".into(), prefix.into()] }
+}
+
 pub fn update_install() -> Result<serde_json::Value, String> {
     if UPD.lock().map(|g| g.0 == 1).unwrap_or(false) { return Ok(update_status()); }
     let chk = update_check("")?;
@@ -1042,7 +1048,7 @@ pub fn update_install() -> Result<serde_json::Value, String> {
         let px = prefix.to_string_lossy().to_string();
         let sq = |t: &str| format!("'{}'", t.replace('\'', "'\\''"));
         // no environment variables and no extra flags: this text is also what the password window shows
-        let script = format!("set -o pipefail; curl -q -fsSL --proto {} --proto-redir =https --max-redirs 5 --max-time 900 {} | bash -s -- --prefix {}", sq(proto), sq(&url), sq(&px));
+        let script = format!("set -o pipefail; curl -q -fsSL --proto {} --proto-redir =https --max-redirs 5 --max-time 900 {} | bash -s -- {}", sq(proto), sq(&url), installer_args(&px).iter().map(|a| sq(a)).collect::<Vec<_>>().join(" "));
         if writable {
             cmd = Command::new("bash");
             cmd.args(["-c", &script]);
@@ -1075,6 +1081,17 @@ pub fn update_install() -> Result<serde_json::Value, String> {
         if let Ok(mut g) = UPD.lock() { *g = st; }
     });
     Ok(update_status())
+}
+
+#[cfg(test)]
+mod installer_arg_tests {
+    use super::installer_args;
+    #[test]
+    fn deb_copies_get_no_prefix_and_other_copies_an_archive_install() {
+        assert!(installer_args("/usr").is_empty());
+        assert_eq!(installer_args("/home/a/.local"), ["--archive", "--prefix", "/home/a/.local"]);
+        assert_eq!(installer_args("/usr/local"), ["--archive", "--prefix", "/usr/local"]);
+    }
 }
 
 #[cfg(test)]
