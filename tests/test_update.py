@@ -103,7 +103,10 @@ sv = src[os.path.join(ROOT, "src/service.rs")]
 check("the update address is built from a fixed host", 'format!("https://api.github.com/repos/{r}/releases/latest")' in sv)
 check("curl is told: ignore .curlrc, https only, size and time limits", all(x in sv for x in ('"-q"', '"--proto"', '"--max-filesize"', '"--max-time"')))
 cmds = re.findall(r'Command::new\("curl"\)(.*?)\.output\(\)', sv, re.S)
-check("exactly one place runs curl, and it adds no data/upload option", len(cmds) == 1 and not re.search(r'"(-d|--data|-F|--form|-T|--upload-file|-X|--json|-b|--cookie)"|--data', cmds[0]), cmds)
+bad = r'"(-d|--data|-F|--form|-T|--upload-file|-X|--json|-b|--cookie)"|--data'
+# two places: the check (a plain read, by itself) and the Update now download (only when you click it); neither can send anything
+check("curl runs in two places only (the check; the Update now download), and neither can upload", len(cmds) == 2 and not any(re.search(bad, c) for c in cmds) and all('"--proto"' in c and '"--max-filesize"' in c for c in cmds), cmds)
+check("Update now's download only starts from the click and only from this project's release address", sv.count("fn update_deb") == 1 and "releases/download/{tag}" in sv and "update_deb(&tag)" in sv)
 ui = open(os.path.join(ROOT, "ui/index.html"), encoding="utf-8").read()
 check("page CSP still only allows its own origin", "connect-src 'self'" in src[os.path.join(ROOT, "src/server.rs")] and "connect-src 'self';" in src[os.path.join(ROOT, "src/server.rs")])
 ext = set(re.findall(r"""(?:src|href)\s*=\s*["'](https?://[^"']+)""", ui)) | set(re.findall(r"""@import\s+url\(["']?(https?://[^)"']+)""", ui)) | set(re.findall(r"""fetch\(\s*[`'"](https?://[^`'"]+)""", ui))

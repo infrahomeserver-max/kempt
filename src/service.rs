@@ -944,7 +944,7 @@ fn valid_tag(t: &str) -> bool {
     !n.is_empty() && n.len() <= 20 && n.split('.').count() <= 4 && n.split('.').all(|p| !p.is_empty() && p.len() <= 6 && p.bytes().all(|b| b.is_ascii_digit()))
 }
 
-/// Ask GitHub for the newest release. This is the ONLY place where Kempt itself goes online, and it is a plain read:
+/// Ask GitHub for the newest release. This is the only place where Kempt goes online by itself (the Update now download only happens when you click it), and it is a plain read:
 /// one HTTPS GET to a fixed address. Nothing from any document, setting, path, name or version is put in the request (not even
 /// the program's own version), the answer is size-limited and checked, and nothing is downloaded or installed.
 /// It uses the system `curl`, so the program carries no network or TLS code of its own. `-q` makes curl ignore any `.curlrc`.
