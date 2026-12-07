@@ -1,0 +1,23 @@
+#!/bin/sh
+# Installs a Kempt update that the app already downloaded and checked.
+# Started only through pkexec (so the person has just typed their administrator password):
+#   kempt-update <path to the .deb in /tmp/kempt-update-*/> <sha256 the app verified>
+# It re-checks everything itself before touching the system package manager.
+set -eu
+umask 022
+[ "$#" -eq 2 ] || exit 64
+deb=$1; sum=$2
+[ -n "${PKEXEC_UID:-}" ] || exit 64                       # refuse to run unless started through pkexec
+case $deb in /tmp/kempt-update-*/kempt_*-1_amd64.deb|/tmp/kempt-update-*/kempt_*-1_arm64.deb|/var/tmp/kempt-update-*/kempt_*-1_amd64.deb|/var/tmp/kempt-update-*/kempt_*-1_arm64.deb) ;; *) exit 64 ;; esac
+case $deb in *..*|*[!A-Za-z0-9._/-]*) exit 64 ;; esac     # no odd characters, no path tricks
+case $sum in *[!0-9a-f]*) exit 64 ;; esac
+[ "${#sum}" -eq 64 ] || exit 64
+[ -f "$deb" ] && [ ! -L "$deb" ] || exit 66
+[ "$(stat -c %u "$deb")" = "$PKEXEC_UID" ] || exit 77     # the file must belong to the person who asked
+work=$(mktemp -d /var/tmp/kempt-update.XXXXXX)
+trap 'rm -rf "$work"' EXIT INT TERM
+cp --no-dereference -- "$deb" "$work/update.deb"          # install a private copy, so the file cannot change after the checks
+chmod 755 "$work"; chmod 644 "$work/update.deb"
+printf '%s  %s\n' "$sum" "$work/update.deb" | sha256sum -c --status - || exit 65
+[ "$(dpkg-deb -f "$work/update.deb" Package 2>/dev/null)" = "kempt" ] || exit 65
+DEBIAN_FRONTEND=noninteractive /usr/bin/apt-get install -y "$work/update.deb"

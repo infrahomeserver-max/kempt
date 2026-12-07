@@ -1015,6 +1015,100 @@ fn installer_args(prefix: &str) -> Vec<String> {
     if prefix == "/usr" { Vec::new() } else { vec!["--archive".into(), "--prefix".into(), prefix.into()] }
 }
 
+// ---- Update now for a copy that came from the .deb (Debian, Ubuntu): the package is downloaded and checked as the person, never as root,
+// and only then handed to a small root-owned helper that the .deb itself installed (with a polkit entry, so the password window reads
+// "Kempt needs your permission to install an update"). Copies from before that helper existed fall back to apt-get through pkexec.
+#[cfg(target_os = "linux")]
+const HELPER: &str = "/usr/lib/kempt/kempt-update";
+
+#[cfg(target_os = "linux")]
+fn which(name: &str) -> Option<std::path::PathBuf> {
+    std::env::var_os("PATH").and_then(|p| std::env::split_paths(&p).map(|d| d.join(name)).find(|f| f.is_file()))
+}
+
+/// Is this copy the one the .deb put in /usr/bin? (KEMPT_UPDATE_FORCE_DEB is for tests.)
+#[cfg(target_os = "linux")]
+fn deb_copy(exe: &std::path::Path) -> bool {
+    let forced = std::env::var_os("KEMPT_UPDATE_FORCE_DEB").is_some();
+    (forced || exe == std::path::Path::new("/usr/bin/kempt")) && which("pkexec").is_some() && (forced || which("dpkg").is_some())
+}
+
+/// `<sha256>  <file>` lines as written by sha256sum
+#[cfg(target_os = "linux")]
+fn sums_line(text: &str, file: &str) -> Option<String> {
+    text.lines().find_map(|l| {
+        let mut it = l.split_whitespace();
+        let (h, f) = (it.next()?, it.next()?);
+        (f.trim_start_matches('*') == file && h.len() == 64 && h.bytes().all(|b| b.is_ascii_hexdigit())).then(|| h.to_ascii_lowercase())
+    })
+}
+
+#[cfg(target_os = "linux")]
+fn curl_to(url: &str, proto: &str, dest: &std::path::Path, max: &str) -> Result<(), String> {
+    let o = Command::new("curl")
+        .args(["-q", "-fsSL", "--proto", proto, "--proto-redir", "=https", "--max-redirs", "5", "--max-time", "900", "--max-filesize", max, "-A", "kempt-update", "-o"])
+        .arg(dest).arg(url).stdin(Stdio::null()).output().map_err(|_| "curl was not found on this computer.".to_string())?;
+    if o.status.success() { Ok(()) } else { Err("The download did not work (offline, or the release has no package for this computer). Nothing was changed.".into()) }
+}
+
+#[cfg(target_os = "linux")]
+fn sha256_of(f: &std::path::Path) -> Result<String, String> {
+    for (c, a) in [("sha256sum", vec![]), ("shasum", vec!["-a", "256"])] {
+        if let Ok(o) = Command::new(c).args(&a).arg(f).output() {
+            if o.status.success() { if let Some(h) = String::from_utf8_lossy(&o.stdout).split_whitespace().next() { return Ok(h.to_ascii_lowercase()); } }
+        }
+    }
+    Err("sha256sum was not found, so the download could not be checked. Nothing was changed.".into())
+}
+
+#[cfg(target_os = "linux")]
+fn update_deb(tag: &str) -> Result<String, String> {
+    let ver = tag.trim_start_matches('v');
+    let arch = match std::env::consts::ARCH { "x86_64" => "amd64", "aarch64" => "arm64", _ => return Err("This kind of computer cannot update itself. Use the terminal command.".into()) };
+    let file = format!("kempt_{ver}-1_{arch}.deb");
+    let (base, proto) = match std::env::var("KEMPT_UPDATE_DEB_BASE").ok().filter(|s| !s.is_empty()) {
+        Some(u) if u.starts_with("https://") => (u, "=https"),
+        Some(u) if u.starts_with("http://127.0.0.1:") || u.starts_with("http://localhost:") => (u, "=http,https"),
+        Some(_) => return Err("KEMPT_UPDATE_DEB_BASE must be https or local.".into()),
+        None => (format!("https://github.com/{}/releases/download/{tag}", repo()), "=https"),
+    };
+    let dir = tempfile::Builder::new().prefix("kempt-update-").tempdir_in("/tmp").map_err(|_| "Could not make a temporary folder.".to_string())?;
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = std::fs::set_permissions(dir.path(), std::fs::Permissions::from_mode(0o755)); // the package manager's own user has to read it
+    }
+    let (sums, deb) = (dir.path().join("SHA256SUMS"), dir.path().join(&file));
+    curl_to(&format!("{base}/SHA256SUMS"), proto, &sums, "200000")?;
+    let want = sums_line(&std::fs::read_to_string(&sums).unwrap_or_default(), &file).ok_or("The release has no checksum for this computer's package, so nothing was changed.")?;
+    curl_to(&format!("{base}/{file}"), proto, &deb, "200000000")?;
+    if let Ok(mut g) = UPD.lock() { *g = (1, "Checking the download…".into()); }
+    if sha256_of(&deb)? != want { return Err("The download did not match its checksum (damaged or changed on the way), so nothing was installed.".into()); }
+    if let Ok(mut g) = UPD.lock() { *g = (1, "Waiting for your password…".into()); }
+    let pk = which("pkexec").ok_or("No password window (pkexec) was found. Use the terminal command.")?;
+    let helper = std::env::var("KEMPT_UPDATE_HELPER").ok().filter(|s| !s.is_empty()).unwrap_or_else(|| HELPER.to_string());
+    let debs = deb.to_string_lossy().to_string();
+    let mut c = Command::new(&pk);
+    if std::path::Path::new(&helper).is_file() { c.args([helper.as_str(), &debs, &want]); } else { c.args(["env", "DEBIAN_FRONTEND=noninteractive", "apt-get", "install", "-y", &debs]); }
+    let o = c.stdin(Stdio::null()).output().map_err(|_| "Could not start the password window.".to_string())?;
+    let code = o.status.code().unwrap_or(1);
+    let err = String::from_utf8_lossy(&o.stderr).to_lowercase();
+    let blocked = code == 127 && (err.contains("setuid") || err.contains("no_new_privs") || err.contains("new privileges"));
+    if code == 0 { return Ok("Installed. Restart Kempt to use it.".into()); }
+    if blocked {
+        // this copy was started in a restricted way, so no setuid helper works; PackageKit (over D-Bus) does not need one
+        if let Some(pkcon) = which("pkcon") {
+            if Command::new(pkcon).args(["-y", "install-local", &debs]).stdin(Stdio::null()).output().map(|o| o.status.success()).unwrap_or(false) { return Ok("Installed. Restart Kempt to use it.".into()); }
+        }
+        return Err("Kempt was started in a restricted way (a sandbox, say), so the system could not ask for your password. Nothing was changed. Use the terminal command.".into());
+    }
+    Err(match code {
+        126 => "The password prompt was closed or refused, so nothing was changed.".to_string(),
+        127 => "The password was not accepted, or this desktop could not show a password window. Nothing was changed.".to_string(),
+        65 => "The downloaded file did not match the checked copy, so nothing was installed.".to_string(),
+        _ => { let t = plain_tail(&o.stderr); if t.is_empty() { format!("The package manager reported an error (code {code}).") } else { t } }
+    })
+}
+
 pub fn update_install() -> Result<serde_json::Value, String> {
     if UPD.lock().map(|g| g.0 == 1).unwrap_or(false) { return Ok(update_status()); }
     let chk = update_check("")?;
@@ -1029,6 +1123,16 @@ pub fn update_install() -> Result<serde_json::Value, String> {
         None => (format!("https://github.com/{r}/releases/latest/download/{}", if win { "install.ps1" } else { "install.sh" }), "=https"),
     };
     let exe = std::env::current_exe().map_err(|_| "Kempt cannot tell where it is installed.".to_string())?;
+    #[cfg(target_os = "linux")]
+    if deb_copy(&exe) {
+        let tag = format!("v{}", chk["latest"].as_str().unwrap_or(""));
+        if let Ok(mut g) = UPD.lock() { *g = (1, "Downloading the new version…".into()); }
+        std::thread::spawn(move || {
+            let st = match update_deb(&tag) { Ok(m) => (2, m), Err(e) => (3, e) };
+            if let Ok(mut g) = UPD.lock() { *g = st; }
+        });
+        return Ok(update_status());
+    }
     let mut cmd;
     if win {
         cmd = Command::new("powershell");
@@ -1081,6 +1185,19 @@ pub fn update_install() -> Result<serde_json::Value, String> {
         if let Ok(mut g) = UPD.lock() { *g = st; }
     });
     Ok(update_status())
+}
+
+#[cfg(all(test, target_os = "linux"))]
+mod deb_update_tests {
+    use super::sums_line;
+    #[test]
+    fn finds_the_checksum_of_one_file() {
+        let t = format!("{}  kempt_0.2.27-1_amd64.deb\n{} *kempt-0.2.27-linux-x86_64.tar.gz\nnonsense\n", "a".repeat(64), "B".repeat(64));
+        assert_eq!(sums_line(&t, "kempt_0.2.27-1_amd64.deb").as_deref(), Some("a".repeat(64).as_str()));
+        assert_eq!(sums_line(&t, "kempt-0.2.27-linux-x86_64.tar.gz").as_deref(), Some("b".repeat(64).as_str()));
+        assert_eq!(sums_line(&t, "kempt_0.2.27-1_arm64.deb"), None);
+        assert_eq!(sums_line("abc  kempt_1-1_amd64.deb", "kempt_1-1_amd64.deb"), None);
+    }
 }
 
 #[cfg(test)]

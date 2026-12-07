@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN" "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>Kempt</vendor>
+  <vendor_url>https://github.com/infrahomeserver-max/kempt</vendor_url>
+  <action id="io.github.infrahomeservermax.kempt.update">
+    <description>Install a Kempt update</description>
+    <message>Kempt needs your permission to install an update. It was downloaded from the official Kempt release and checked.</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/kempt/kempt-update</annotate>
+  </action>
+</policyconfig>

@@ -46,6 +46,9 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- **Update now** on a copy installed from the .deb now downloads the package and checks its checksum as you, never as root, then asks for your password through a small helper the package installs. The password window reads "Kempt needs your permission to install an update" instead of showing a command. Older copies without the helper use apt-get through the same window; a restricted start (no setuid) falls back to PackageKit.
+
 ### Fixed
 - **Update now** on a copy installed from the .deb (in /usr) failed with "--prefix /usr only applies to the archive install". Copies in other folders now ask the installer for an archive install by name, so Debian and Ubuntu do not pick the .deb for them. The installer also accepts the old `--prefix /usr` for a .deb copy.
 
