@@ -46,6 +46,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.27] - 2026-12-07
+
 ### Changed
 - **Update now** on a copy installed from the .deb now downloads the package and checks its checksum as you, never as root, then asks for your password through a small helper the package installs. The password window reads "Kempt needs your permission to install an update" instead of showing a command. Older copies without the helper use apt-get through the same window; a restricted start (no setuid) falls back to PackageKit.
 
