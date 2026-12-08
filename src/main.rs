@@ -5,6 +5,7 @@ mod convert;
 mod diff;
 mod diffcmd;
 mod diffview;
+mod desk;
 mod dircmp;
 mod docs;
 mod external;
@@ -21,6 +22,7 @@ mod render;
 mod schema;
 mod search;
 mod service;
+mod shot;
 mod server;
 mod sdiff;
 mod source;
@@ -176,6 +178,19 @@ enum Cmd {
         #[arg(short, long)]
         quiet: bool,
     },
+    /// The clipboard history in a small window at the mouse: pick an entry and it is pasted where you were.
+    /// Bind it to a key (Settings → General).
+    Clip {
+        /// only put the entry on the clipboard; do not paste it for you
+        #[arg(long)]
+        no_paste: bool,
+    },
+    /// Take a screenshot: drag an area or click a window, then mark it up in Kempt. Bind it to the Print key (Settings → General).
+    Shot {
+        /// save the picture to this PNG file instead of opening it in Kempt
+        #[arg(long, value_name = "FILE")]
+        out: Option<PathBuf>,
+    },
     /// Open the graphical interface in your browser (find/replace, Fix, side-by-side compare with copy buttons, themes).
     /// One file opens it; two files open a comparison.
     Gui {
@@ -309,6 +324,8 @@ fn real_main() -> anyhow::Result<i32> {
             }
             Ok(0)
         }
+        Cmd::Shot { out } => server::shot_command(out),
+        Cmd::Clip { no_paste } => server::clip_command(no_paste),
         Cmd::Doctor => Ok(external::doctor()),
         Cmd::NotesExport => {
             println!("{}", state::export_notes());

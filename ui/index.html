@@ -177,7 +177,8 @@ mark.cm { background:#ff9f1c; color:#111; outline:2px solid #ff9f1c; border-radi
 .ce.wrap .ce-ta { width:calc(100% - 20px); }
 .ce.wrap .ce-gi { white-space:normal; }
 .ce .ce-l { min-height:20px; }
-.cell-edit { width:100%; font:inherit; color:var(--fg); background:var(--bg); border:1px solid var(--accent); border-radius:3px; padding:0 4px; margin:0; outline:none; height:18px; }
+.cell-edit { position:fixed; z-index:300; box-sizing:border-box; font-family:var(--mono); line-height:1.5; color:var(--fg); background:var(--bg); border:1px solid var(--accent); border-radius:5px; padding:2px 6px; margin:0; outline:none; resize:none; white-space:pre-wrap; overflow-wrap:anywhere; overflow-y:auto; box-shadow:0 10px 28px rgba(0,0,0,.35); min-height:24px; }
+.cell-edit-hint { position:fixed; z-index:300; font:500 11px var(--ui); color:var(--fg-dim); background:var(--bg2); border:1px solid var(--border); border-radius:5px; padding:1px 6px; pointer-events:none; }
 .tcell-edit { position:fixed; z-index:50; box-sizing:border-box; border-width:2px; padding:0 6px; font:inherit; font-size:13px; }
 .ce-pane { position:relative; flex:1; min-height:0; }
 .sy-k { color:var(--sy-k); } .sy-s { color:var(--sy-s); } .sy-n { color:var(--sy-n); } .sy-cm { color:var(--sy-cm); font-style:italic; } .sy-f { color:var(--sy-f); }
@@ -241,6 +242,8 @@ mark.cm { background:#ff9f1c; color:#111; outline:2px solid #ff9f1c; border-radi
 .find .grip:hover { opacity:1; background:var(--bg-hover); } .find.dragging, .find.dragging * { cursor:grabbing !important; user-select:none; }
 .find .rsz { position:absolute; right:0; bottom:0; width:12px; height:12px; cursor:ew-resize; background:linear-gradient(135deg, transparent 50%, var(--fg-dim) 50%, var(--fg-dim) 58%, transparent 58%, transparent 70%, var(--fg-dim) 70%, var(--fg-dim) 78%, transparent 78%); opacity:.5; border-bottom-right-radius:8px; }
 .find .rsz:hover { opacity:1; }
+.find .rsz-e, .find .rsz-w { position:absolute; top:6px; bottom:12px; width:7px; cursor:ew-resize; z-index:1; } .find .rsz-e { right:-3px; } .find .rsz-w { left:-3px; }
+.find .rsz-e::after, .find .rsz-w::after { content:''; position:absolute; top:50%; left:2px; width:3px; height:22px; margin-top:-11px; border-radius:2px; background:var(--fg-dim); opacity:0; transition:opacity .12s; } .find:hover .rsz-e::after, .find:hover .rsz-w::after { opacity:.35; } .find .rsz-e:hover::after, .find .rsz-w:hover::after, .find.dragging .rsz-e::after { opacity:.9; background:var(--accent); }
 .find .qw { position:relative; display:flex; align-items:center; min-width:0; }
 .find .qw input.q { padding-right:22px !important; }
 .find .qw .qx { position:absolute; right:2px; top:50%; transform:translateY(-50%) !important; width:18px; min-width:18px; height:18px; padding:0; border:0; background:transparent; color:var(--fg-dim); font-size:11px; border-radius:4px; display:flex; align-items:center; justify-content:center; }
@@ -377,7 +380,7 @@ button.primary kbd { background:rgba(255,255,255,.18); border-color:rgba(255,255
 .tab:hover { background:var(--bg3); }
 .tab.active { background:var(--bg); color:var(--fg); border-color:var(--border); box-shadow:inset 0 2px 0 var(--accent); margin-bottom:-1px; height:35px; }
 .tab .ico { display:flex; opacity:.75; } .tab.active .ico { color:var(--accent); opacity:1; }
-.tab .x { display:flex; width:20px; height:20px; padding:0; border-radius:5px; align-items:center; justify-content:center; opacity:.6; }
+.tab .x { display:flex; width:24px; height:24px; margin-right:-4px; padding:0; border-radius:6px; align-items:center; justify-content:center; opacity:.75; flex:0 0 auto; } .tab .x svg { width:15px; height:15px; }
 .tab .x:hover { opacity:1; } .tab .dot { font-size:10px; }
 .topright { gap:4px; padding:0 10px 0 6px; }
 .vsep { width:1px; height:18px; background:var(--border); margin:0 4px; }
@@ -584,6 +587,11 @@ input[type=range]::-moz-range-thumb { width:12px; height:12px; border-radius:50%
 .shot .sbar { display:flex; align-items:center; flex-wrap:wrap; gap:4px; padding:6px 10px; border-bottom:1px solid var(--border); background:var(--bg); }
 .shot .sbar .st { width:30px; padding:0; display:inline-flex; align-items:center; justify-content:center; } .shot .sbar .st.on { background:var(--accent); color:var(--accent-fg); border-color:transparent; }
 .shot .shcol { display:inline-flex; gap:6px; align-items:center; margin:0 4px; } .shot .shc { width:20px; height:20px; min-width:0; padding:0; border-radius:50%; border:2px solid var(--border); } .shot .shc.on { outline:2px solid var(--accent); outline-offset:2px; }
+.shot .shpick { position:relative; width:22px; height:22px; border-radius:50%; border:2px dashed var(--border); display:inline-flex; align-items:center; justify-content:center; color:var(--fg-dim); font-weight:700; cursor:pointer; overflow:hidden; } .shot .shpick input, .shpal .shpick input { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%; padding:0; border:0; }
+.shot .shsz { display:inline-flex; align-items:center; gap:6px; margin:0 6px; } .shot .shsz input { width:96px; accent-color:var(--accent); } .shot .shsz b { min-width:18px; font:600 12px var(--ui); color:var(--fg-dim); }
+.shring { position:fixed; z-index:500; pointer-events:none; border:2px solid; border-radius:50%; box-shadow:0 0 0 1px rgba(0,0,0,.5); opacity:0; transition:opacity .25s; } .shring.on { opacity:1; } .shring::after { content:attr(data-v); position:absolute; left:100%; top:100%; margin:4px; padding:1px 6px; border-radius:6px; background:rgba(0,0,0,.75); color:#fff; font:600 11px var(--ui); }
+.shpal { position:fixed; z-index:600; padding:10px; border-radius:12px; background:var(--bg2); border:1px solid var(--border); box-shadow:0 12px 32px rgba(0,0,0,.4); } .shpal .g { display:grid; grid-template-columns:repeat(6, 26px); gap:7px; } .shpal .shc { width:26px; height:26px; min-width:0; padding:0; border-radius:50%; border:2px solid var(--border); } .shpal .shc.on { outline:2px solid var(--accent); outline-offset:2px; }
+.shpal .r { display:flex; align-items:center; gap:8px; margin-top:10px; } .shpal .shpick { position:relative; width:26px; height:26px; border-radius:50%; border:2px dashed var(--border); display:inline-flex; align-items:center; justify-content:center; color:var(--fg-dim); font-weight:700; overflow:hidden; } .shpal .r input[type=range] { width:110px; accent-color:var(--accent); } .shpal .r b { font:600 12px var(--ui); min-width:18px; }
 .shot .sbar .sp { flex:1; } .shot .sbar .si { color:var(--fg-dim); font-size:12px; margin-left:8px; }
 .shot .sstage { flex:1; overflow:auto; display:flex; align-items:safe center; justify-content:safe center; padding:12px; }
 .shot .scv { display:block; box-shadow:var(--shadow); background:repeating-conic-gradient(var(--bg3) 0 25%, var(--bg) 0 50%) 0 0/16px 16px; touch-action:none; }
@@ -723,6 +731,8 @@ article.md .md-tw { overflow:auto; } article.md img { max-width:100%; } article.
 .clp { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .cpop { position:fixed; top:48px; right:14px; z-index:9400; width:min(460px, calc(100vw - 28px)); height:min(560px, calc(100vh - 70px)); display:flex; flex-direction:column; background:var(--bg2); border:1px solid var(--border); border-radius:12px; box-shadow:var(--shadow); overflow:hidden; }
 .cpop[hidden] { display:none; }
+.kb-set { min-width:120px; font-family:var(--mono); } .kb-set.on { border-color:var(--accent); } .kb-set.rec { background:var(--accent); color:var(--accent-fg); }
+.popwin body > *:not(.cpop):not(#toasts):not(.modal-back) { display:none !important; } .popwin .cpop { inset:0; top:0; right:0; width:auto; height:auto; border:0; border-radius:0; box-shadow:none; } .popwin .cpop .c-set, .popwin .cpop .c-clear, .popwin .cpop .con, .popwin .cpop .c-pause, .popwin .cpop [data-a=mark], .popwin .cpop [data-a=ins] { display:none; }
 .cpop-h { display:flex; align-items:center; justify-content:space-between; padding:8px 10px 6px 14px; border-bottom:1px solid var(--border); font-weight:600; }
 .cpop-t { display:inline-flex; gap:7px; align-items:center; }
 .cpop-m { flex:1; min-height:0; display:flex; flex-direction:column; }
@@ -752,6 +762,7 @@ article.md .md-tw { overflow:auto; } article.md img { max-width:100%; } article.
 .clp .ci:hover, .clp .ci:focus-within { background: var(--bg-hover); border-color: var(--border); }
 .clp .ci.pin { border-left: 3px solid var(--accent); }
 .clp .ct { white-space: pre-wrap; word-break: break-word; font-family: var(--mono); font-size: 12px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.clp .ct.cimg { display:block; -webkit-line-clamp:unset; } .clp .ct.cimg img { display:block; max-width:100%; max-height:120px; border-radius:6px; border:1px solid var(--border); background:repeating-conic-gradient(#8883 0 25%, transparent 0 50%) 0 0/12px 12px; }
 .clp .cm { color: var(--fg-dim); font-size: 11.5px; grid-column: 1; }
 .clp .ca { grid-row: 1 / span 2; grid-column: 2; display: flex; gap: 2px; align-items: flex-start; opacity: 0; }
 .clp .ci:hover .ca, .clp .ci:focus-within .ca, .clp .ci.pin .ca { opacity: 1; }
@@ -1177,6 +1188,9 @@ button:active:not(:disabled) { transform:translateY(1px); }
 <script>
 'use strict';
 const TOKEN = new URLSearchParams(location.search).get('t') || '';
+// `kempt clip` opens this page as a small window of its own that only shows the clipboard (see Popup below)
+const POPUP = new URLSearchParams(location.search).get('popup') || '';
+if (POPUP) document.documentElement.classList.add('popwin');
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const $ = (s, r = document) => r.querySelector(s);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -1270,6 +1284,8 @@ const IC = {
   arrowt: '<path d="M5 19 19 5M9 5h10v10"/>',
   linet: '<path d="M5 19 19 5"/>',
   pent: '<path d="M4 20l1-4L16 5l3 3L8 19z"/>',
+  ellt: '<ellipse cx="12" cy="12" rx="8.5" ry="6.5"/>',
+  markt: '<path d="M5 19h6"/><path d="M8 16l-2-2 9-9 4 4-9 9z"/><path d="M13 7l4 4"/>',
   textt: '<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',
   numt: '<circle cx="12" cy="12" r="8"/><path d="M10.5 10 12 9v6"/>',
   blurt: '<rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 8h16M4 12h16M4 16h16M8 4v16M12 4v16M16 4v16" stroke-opacity=".45"/>',
@@ -1414,6 +1430,10 @@ function openSettings() {
             sw('set-appwin', 'Open in its own window', 'Gives Kempt its own window and taskbar icon (on by default). Needs Chrome, Edge, Brave or Chromium; without one it opens in a browser tab.'),
             sw('set-notify', 'Alert me when a file opens while Kempt is in the background', 'Browsers do not let a page jump to the front by itself. This shows a notification; clicking it brings Kempt up. (Notifications must be allowed for this page.)'),
             sw('set-stable', 'Keep the same address between runs', 'Kempt remembers its last port and access token, so a link from your browser history or a bookmark opens again after Kempt was restarted (if that port is still free). Turn off to get a new random address every time; this applies the next time Kempt starts.'))}
+          ${grp('Desktop shortcuts',
+            rw('Screenshot', 'Freezes the screen: drag an area or click a window, then mark it up. Works anywhere, also with Kempt in the background. Same as <code>kempt shot</code>.', '<button type="button" class="kb-set" id="set-key-shot" data-w="shot">…</button><button type="button" class="flat kb-del" data-w="shot" title="Remove this shortcut">Remove</button>'),
+            rw('Clipboard history', 'A small window at the mouse; pick an entry and it is pasted where you were. Same as <code>kempt clip</code>.', '<button type="button" class="kb-set" id="set-key-clip" data-w="clip">…</button><button type="button" class="flat kb-del" data-w="clip" title="Remove this shortcut">Remove</button>'),
+            '<p class="s-note" id="set-key-note" hidden></p>')}
           ${grp('Updates', sw('set-upd', 'Tell me when a new version is out', 'Kempt asks github.com once at start (at most twice a day) whether a newer release exists. It sends no document, no setting, no file name and not even your version, and never downloads or installs anything on its own. Only if you click Update now (under About) does it download the new version, check it against its published checksum and install it. GitHub can see your IP address, as with any website. Off = Kempt never goes online by itself.'))}
           ${grp('Backup & reset',
             rw('Backup', 'Settings, clock zones, alerts, checklist and notes in one file. Import replaces what is here.', '<button id="set-export" type="button">Export…</button><button id="set-import" type="button">Import…</button><input type="file" id="set-impfile" accept=".json,application/json" hidden>'),
@@ -1532,6 +1552,7 @@ function openSettings() {
   const sb = q('#set-stable'); sb.checked = prefs.get('stableAddr', true) !== false; sb.onchange = () => prefs.set('stableAddr', sb.checked);
   q('#set-tour').onclick = () => { close(); Tour.open(); };
   q('#set-guide').onclick = () => { close(); Guide.open(); };
+  DeskKeys.wire(q);
   const aw = q('#set-appwin'); { const v = prefs.get('appwin', null); aw.checked = v === null ? !['firefox'].includes(prefs.get('browser', '')) : v !== false; } aw.onchange = () => prefs.set('appwin', aw.checked);
   const ro = q('#set-readonly'); ro.checked = !!prefs.get('readonly', false); ro.onchange = () => prefs.set('readonly', ro.checked);
   const exp = q('#set-expand'); exp.checked = !!prefs.get('expand', false); exp.onchange = () => prefs.set('expand', exp.checked);
@@ -1867,7 +1888,7 @@ class FindWidget {
           <button class="lgo" title="Overview: errors and warnings over time, and the messages that repeat the most">Overview</button>
         </div>
       </div>
-      <span class="rsz" title="Drag to change the width" aria-hidden="true"></span>`;
+      <span class="rsz" title="Drag to change the width" aria-hidden="true"></span><span class="rsz-e" title="Drag to change the width" aria-hidden="true"></span><span class="rsz-w" title="Drag to change the width" aria-hidden="true"></span>`;
     host.appendChild(this.root);
     const q = s => this.root.querySelector(s);
     this.q = q('.q'); this.rep = q('.rep'); this.cnt = q('.cnt'); this.chips = q('.chips'); this.r2 = q('.r2'); this.mode = q('.mode'); this.hint = q('.hint');
@@ -1887,7 +1908,7 @@ class FindWidget {
     // clicking a button must not take the keyboard away from the search box (a blur in the middle of a click could swallow it)
     this.root.addEventListener('mousedown', e => { const b = e.target.closest('button'); if (b && e.button === 0) e.preventDefault(); });
     q('.svm').onclick = e => this.savedMenu(e.currentTarget);
-    this.initMove(q('.grip'), q('.rsz'));
+    this.initMove(q('.grip'), q('.rsz'), q('.rsz-e'), q('.rsz-w'));
     q('.rep1').onclick = () => this.cb.onReplace && this.cb.onReplace(this.rep.value);
     q('.repall').onclick = () => this.cb.onReplaceAll && this.cb.onReplaceAll(this.rep.value);
     q('.chev').onclick = () => this.showReplace(this.r2.hidden);
@@ -1954,7 +1975,7 @@ class FindWidget {
     setTimeout(() => { addEventListener('mousedown', off, true); addEventListener('keydown', key, true); }, 0);
   }
   /** drag the bar by its grip, widen it by the corner; the place is remembered (double-click the grip to put it back) */
-  initMove(grip, rsz) {
+  initMove(grip, rsz, edgeR, edgeL) {
     const R = this.root, host = () => R.offsetParent || R.parentNode;
     const apply = () => {
       const p = prefs.get('findPos', null); if (!p || typeof p !== 'object') { R.style.left = R.style.top = R.style.width = ''; R.style.right = ''; R.classList.remove('moved'); return; }
@@ -1971,6 +1992,7 @@ class FindWidget {
       const mv = ev => {
         const dx = ev.clientX - sx, dy = ev.clientY - sy;
         if (mode === 'move') { R.style.left = Math.max(0, Math.min(x0 + dx, h.width - w0 - 4)) + 'px'; R.style.top = Math.max(0, Math.min(y0 + dy, h.height - 40)) + 'px'; }
+        else if (mode === 'sizel') { const w = Math.max(320, Math.min(w0 - dx, x0 + w0)); R.style.width = w + 'px'; R.style.left = (x0 + w0 - w) + 'px'; }
         else R.style.width = Math.max(320, Math.min(w0 + dx, h.width - x0 - 4)) + 'px';
       };
       const up = () => { removeEventListener('mousemove', mv); removeEventListener('mouseup', up); R.classList.remove('dragging'); prefs.set('findPos', { x: parseFloat(R.style.left), y: parseFloat(R.style.top), w: parseFloat(R.style.width) }); };
@@ -1978,6 +2000,9 @@ class FindWidget {
     };
     grip.addEventListener('mousedown', e => drag(e, 'move'));
     rsz.addEventListener('mousedown', e => drag(e, 'size'));
+    // both side edges resize too (the corner alone was hard to find)
+    if (edgeR) edgeR.addEventListener('mousedown', e => drag(e, 'size'));
+    if (edgeL) edgeL.addEventListener('mousedown', e => drag(e, 'sizel'));
     grip.addEventListener('dblclick', () => { prefs.set('findPos', null); apply(); });
   }
   get active() { return !this.root.hidden && this.q.value.trim() !== ''; }
@@ -4083,11 +4108,19 @@ class DiffTab {
     const left = side === 'left', text = left ? row.lt : row.rt, line = left ? row.l : row.r;
     if (text == null) return toast('This side has no line here. Copy it across with the arrow buttons first.', 'info');
     if (left ? row.lx : row.rx) return toast('This line is too long to retype here. Open that file on its own tab to edit it.', 'info');
-    const inp = el('input', 'cell-edit mono'); inp.value = text; inp.spellcheck = false; inp.setAttribute('aria-label', 'Edit line ' + line);
-    cell.querySelector('.in').replaceChildren(inp); inp.focus(); inp.select(); inp.scrollLeft = 0;
+    // a box laid over the cell that wraps the whole line and grows with it (a one-line box hid most of a long JSON line)
+    const inp = el('textarea', 'cell-edit mono'); inp.value = text; inp.spellcheck = false; inp.rows = 1; inp.setAttribute('aria-label', 'Edit line ' + line);
+    const cr = cell.getBoundingClientRect(), fs = getComputedStyle(cell).fontSize;
+    const hint = el('div', 'cell-edit-hint', 'Enter saves · Esc cancels');
+    inp.style.cssText = `left:${Math.max(4, cr.left)}px;top:${cr.top - 3}px;width:${Math.min(cr.width, innerWidth - cr.left - 8)}px;font-size:${fs}`;
+    const fit = () => { inp.style.height = 'auto'; const h = Math.min(inp.scrollHeight + 2, Math.max(60, innerHeight * .6)); inp.style.height = h + 'px'; const r = inp.getBoundingClientRect(); if (r.bottom > innerHeight - 30) inp.style.top = Math.max(4, innerHeight - 30 - h) + 'px'; const r2 = inp.getBoundingClientRect(); hint.style.cssText = `left:${r2.left}px;top:${r2.bottom + 2}px`; };
+    document.body.append(inp, hint); fit(); inp.focus(); inp.select(); inp.scrollTop = 0;
+    // a line stays one line: typed or pasted line breaks become spaces
+    inp.oninput = () => { if (/[\r\n]/.test(inp.value)) { const p = inp.selectionStart; inp.value = inp.value.replace(/\r?\n|\r/g, ' '); inp.selectionStart = inp.selectionEnd = p; } fit(); };
+    const onScroll = () => inp.blur(); this.scroller.root.addEventListener('scroll', onScroll, { once: true });
     let done = false;
     const finish = async save => {
-      if (done) return; done = true;
+      if (done) return; done = true; inp.remove(); hint.remove(); this.scroller.root.removeEventListener('scroll', onScroll);
       try {
         if (save && inp.value !== text) { const s = await api('diff/edit', { sid: this.sid, side, line, text: inp.value }); this.cur = -1; this.curRowOfChange = null; this.applyState(s, false); }
         else { rowEl._s = null; this.scroller.render(); }
@@ -5143,6 +5176,53 @@ class MediaTab {
 /* ---- Clipboard history: the watcher lives in the program (it also runs with no window open); this is the panel */
 /** the clipboard history as a small window over Kempt, not a tab: type to filter, Enter or a click puts an entry on the
  * clipboard and closes it, then you paste with Ctrl+V. Esc or a click outside closes it. */
+// desktop-wide shortcuts (GNOME): Kempt adds its own entries to GNOME's custom shortcuts; see desk.rs
+const DeskKeys = {
+  // a key press as GNOME writes it: <Control><Alt>v, Print, <Shift>Print, <Super>F9
+  accel(e) {
+    const mods = (e.ctrlKey ? '<Control>' : '') + (e.altKey ? '<Alt>' : '') + (e.shiftKey ? '<Shift>' : '') + (e.metaKey ? '<Super>' : '');
+    let k = e.key;
+    if (['Control', 'Alt', 'Shift', 'Meta', 'OS', 'AltGraph'].includes(k)) return null;
+    if (k === 'PrintScreen' || e.code === 'PrintScreen') k = 'Print';
+    else if (/^F\d{1,2}$/.test(k)) { }
+    else if (k.length === 1 && /[a-z0-9]/i.test(k)) k = k.toLowerCase();
+    else if (e.code && /^Key[A-Z]$/.test(e.code)) k = e.code.slice(3).toLowerCase();
+    else if (e.code && /^Digit\d$/.test(e.code)) k = e.code.slice(5);
+    else if (['Insert', 'Pause', 'Home', 'End', 'Delete'].includes(k)) { }
+    else return null;
+    // a plain letter or digit alone would stop that key from typing anywhere
+    if (!mods && k.length === 1) return null;
+    return mods + k;
+  },
+  label(a) { return !a ? 'Not set' : a.replace(/<Control>/g, 'Ctrl+').replace(/<Alt>/g, 'Alt+').replace(/<Shift>/g, 'Shift+').replace(/<Super>/g, 'Super+').replace(/<Primary>/g, 'Ctrl+').replace(/\+([a-z])$/, (m, c) => '+' + c.toUpperCase()).replace(/^([a-z])$/, c => c.toUpperCase()); },
+  draw(q, r) {
+    const note = q('#set-key-note');
+    for (const w of ['shot', 'clip']) { const b = q('#set-key-' + w); b.textContent = r.gnome ? this.label(r[w]) : 'GNOME only'; b.disabled = !r.gnome; b.classList.toggle('on', !!r[w]); const d = q(`.kb-del[data-w="${w}"]`); d.hidden = !r.gnome || !r[w]; }
+    if (!r.gnome) { note.hidden = false; note.innerHTML = `Kempt can set these keys for you on GNOME. Here, add them in your desktop's keyboard settings with the commands <code>${esc(r.exe)} shot</code> and <code>${esc(r.exe)} clip</code>.`; }
+    else { note.hidden = false; note.innerHTML = 'Click a button, then press the keys you want (for example <b>Print</b>, or <b>Ctrl+Alt+V</b>). Giving <b>Print</b> to Kempt takes it from GNOME\'s own screenshot tool; Remove gives it back.'; }
+  },
+  async wire(q) {
+    let r; try { r = await api('desk/keys', {}); } catch (_) { return; }
+    this.draw(q, r);
+    q('#set-key-shot').closest('.s-grp, section').querySelectorAll('.kb-set').forEach(b => b.onclick = () => {
+      if (b.classList.contains('rec')) return;
+      const was = b.textContent; b.classList.add('rec'); b.textContent = 'Press the keys…';
+      const stop = () => { b.classList.remove('rec'); removeEventListener('keydown', key, true); removeEventListener('mousedown', out, true); };
+      const out = e => { if (e.target !== b) { stop(); b.textContent = was; } };
+      const key = async e => {
+        e.preventDefault(); e.stopPropagation();
+        if (e.key === 'Escape') { stop(); b.textContent = was; return; }
+        const a = this.accel(e); if (!a) return;   // a modifier alone: wait for the key
+        stop(); b.textContent = this.label(a);
+        try { r = await api('desk/keys/set', { which: b.dataset.w, binding: a }); this.draw(q, r); toast(`${this.label(a)} now ${b.dataset.w === 'shot' ? 'takes a screenshot' : 'opens the clipboard'}, everywhere.`, 'ok'); } catch (er) { fail(er); this.draw(q, r); }
+      };
+      addEventListener('keydown', key, true); setTimeout(() => addEventListener('mousedown', out, true), 0);
+    });
+    q('#set-key-shot').closest('.s-grp, section').querySelectorAll('.kb-del').forEach(b => b.onclick = async () => {
+      try { r = await api('desk/keys/set', { which: b.dataset.w, binding: '' }); this.draw(q, r); } catch (er) { fail(er); }
+    });
+  },
+};
 const ClipPop = {
   t: null, box: null,
   isOpen() { return !!this.box && !this.box.hidden; },
@@ -5175,6 +5255,7 @@ class ClipTab {
     this.panel.innerHTML = `<div class="clp">
       <div class="cbar"><input type="text" class="cq" placeholder="Search what you copied…" spellcheck="false" aria-label="Search the clipboard history">
         <label class="con"><input type="checkbox" class="c-on"> Keep history</label>
+        <label class="con" title="Screenshots and pictures you copy (up to 30; pinned ones stay)"><input type="checkbox" class="c-pics"> Pictures too</label>
         <button class="flat c-pause" title="Stop keeping new copies for now">Pause</button>
         <button class="flat c-set" aria-expanded="false" title="Limit and ignore list">Settings</button>
         <button class="flat c-clear" title="Remove everything except pinned entries">Clear</button></div>
@@ -5182,13 +5263,14 @@ class ClipTab {
         <label>Most entries to keep (10 to 1000; pinned entries are never dropped)<input type="number" class="c-max" min="10" max="1000" step="10"></label>
         <label>Ignore a copy that contains any of these words (one per line, case does not matter)<textarea class="c-ign" spellcheck="false" placeholder="password&#10;token"></textarea></label>
         <div><button class="primary c-save">Save</button></div>
-        <p class="cnote" style="padding:0">Text only: pictures and files are never read. The list is kept encrypted on this computer and never leaves it. Copies that a password manager marks as secret are skipped. Nothing is looked at while the history is off or paused.</p></div>
+        <p class="cnote" style="padding:0">Text, and pictures unless “Pictures too” is off (screenshots and copied images, up to 30). Files are never read. The list and the pictures are kept encrypted on this computer and never leaves it. Copies that a password manager marks as secret are skipped. Nothing is looked at while the history is off or paused.</p></div>
       <div class="cnote c-note" hidden></div>
       <div class="clist" role="list" aria-label="Copied text"></div></div>`;
     const q = s => $(s, this.panel);
     this.q = q('.cq'); this.on = q('.c-on'); this.list = q('.clist'); this.note = q('.c-note'); this.box = q('.cbox');
     this.q.oninput = () => { clearTimeout(this._t); this._t = setTimeout(() => this.refresh(), 150); };
     this.on.onchange = () => this.set({ enabled: this.on.checked });
+    q('.c-pics').onchange = e => this.set({ pics: e.target.checked });
     q('.c-pause').onclick = () => this.set({ paused: !(this.g && this.g.cfg.paused) });
     q('.c-set').onclick = e => { this.box.hidden = !this.box.hidden; e.currentTarget.setAttribute('aria-expanded', String(!this.box.hidden)); };
     q('.c-save').onclick = () => this.set({ max: +q('.c-max').value || 100, ignore: q('.c-ign').value.split('\n').map(x => x.trim()).filter(Boolean) });
@@ -5218,7 +5300,7 @@ class ClipTab {
   target() { const t = this.prev && Tabs.list.includes(this.prev) ? this.prev : null; return t && t.mode === 'edit' && t.ce ? t : null; }
   draw(cfgOnly) {
     const g = this.g; if (!g) return;
-    this.on.checked = g.cfg.enabled; const pb = $('.c-pause', this.panel); pb.hidden = !g.cfg.enabled; pb.textContent = g.cfg.paused ? 'Resume' : 'Pause';
+    this.on.checked = g.cfg.enabled; $('.c-pics', this.panel).checked = g.cfg.pics !== false; $('.c-pics', this.panel).parentNode.hidden = !g.cfg.enabled; const pb = $('.c-pause', this.panel); pb.hidden = !g.cfg.enabled; pb.textContent = g.cfg.paused ? 'Resume' : 'Pause';
     if (document.activeElement !== $('.c-max', this.panel)) $('.c-max', this.panel).value = g.cfg.max;
     if (!this.box.hidden && document.activeElement !== $('.c-ign', this.panel)) $('.c-ign', this.panel).value = g.cfg.ignore.join('\n'); else if (this.box.hidden) $('.c-ign', this.panel).value = g.cfg.ignore.join('\n');
     const msg = !g.tool ? `<b>No clipboard tool was found.</b> On Linux install one: <code>sudo apt install xclip</code> (or <code>wl-clipboard</code> on Wayland), then switch the history on again.`
@@ -5227,16 +5309,26 @@ class ClipTab {
     this.note.hidden = !msg; this.note.innerHTML = msg;
     if (cfgOnly && this.edit) return;
     const tg = this.target(); this.list.innerHTML = '';
-    if (g.cfg.enabled && !g.items.length) { this.list.append(el('div', 'cnote', this.q.value ? 'Nothing matches.' : 'Nothing kept yet. Copy some text and it appears here.')); }
+    if (g.cfg.enabled && !g.items.length) { this.list.append(el('div', 'cnote', this.q.value ? 'Nothing matches.' : 'Nothing kept yet. Copy some text (or a picture) and it appears here.')); }
     for (const it of g.items) {
       const row = el('div', 'ci' + (it.pinned ? ' pin' : '')); row.dataset.id = it.id; row.tabIndex = 0; row.setAttribute('role', 'listitem'); row.title = 'Click (or Enter) to put this on the clipboard, then press Ctrl+V where you want it';
       const k = this.list.querySelectorAll('.ci').length; if (k < 9) row.dataset.n = k + 1;
-      const t = el('div', 'ct'); t.textContent = it.text + (it.cut ? '…' : '');
-      row.append(t, el('div', 'cm', `${this.ago(it.ts)} · ${it.n.toLocaleString()} character${it.n === 1 ? '' : 's'}${it.pinned ? ' · pinned' : ''}`));
+      if (it.img) {
+        // a picture: a thumbnail, loaded once and kept while the list redraws
+        const t = el('div', 'ct cimg'), im = new Image(); im.alt = `Picture ${it.w} × ${it.h}`; t.append(im);
+        const c = (this._imgs = this._imgs || new Map()); if (c.has(it.id)) im.src = c.get(it.id); else api('clip/img', { id: it.id }).then(r => { const u = 'data:image/png;base64,' + r.png; c.set(it.id, u); im.src = u; }).catch(() => { });
+        row.append(t, el('div', 'cm', `${this.ago(it.ts)} · picture ${it.w} × ${it.h}${it.pinned ? ' · pinned' : ''}`));
+      } else {
+        const t = el('div', 'ct'); t.textContent = it.text + (it.cut ? '…' : '');
+        row.append(t, el('div', 'cm', `${this.ago(it.ts)} · ${it.n.toLocaleString()} character${it.n === 1 ? '' : 's'}${it.pinned ? ' · pinned' : ''}`));
+      }
       const a = el('div', 'ca');
       const btn = (k, label, ic_) => { const b = el('button', 'flat'); b.dataset.a = k; b.title = label; b.setAttribute('aria-label', label); b.innerHTML = ic_ ? ic(ic_, 14) : label; return b; };
-      if (tg) a.append(btn('ins', 'Insert into the open file', 'plus'));
-      a.append(btn('pin', it.pinned ? 'Unpin' : 'Pin to the top', 'star'), btn('edit', 'Edit', 'edit'), btn('del', 'Delete', 'trash'));
+      if (tg && !it.img) a.append(btn('ins', 'Insert into the open file', 'plus'));
+      if (it.img) a.append(btn('mark', 'Open in the picture editor', 'pent'));
+      a.append(btn('pin', it.pinned ? 'Unpin' : 'Pin to the top', 'star'));
+      if (!it.img) a.append(btn('edit', 'Edit', 'edit'));
+      a.append(btn('del', 'Delete', 'trash'));
       row.append(a); this.list.append(row);
     }
   }
@@ -5249,6 +5341,7 @@ class ClipTab {
       if (b.dataset.a === 'pin') { await api('clip/pin', { id, pinned: !row.classList.contains('pin') }); this.refresh(); }
       else if (b.dataset.a === 'del') { await api('clip/delete', { id }); this.refresh(); }
       else if (b.dataset.a === 'edit') await this.startEdit(row, id);
+      else if (b.dataset.a === 'mark') { const r = await api('clip/img', { id }); if (this.pop && this.pop.close) this.pop.close(); await openShotPng(r.png, 'Picture from the clipboard'); }
       else if (b.dataset.a === 'ins') { const t = this.target(), r = await api('clip/text', { id }); if (t) { Tabs.activate(t); t.ce.ins(r.text); toast('Inserted.', 'ok'); } }
     } catch (er) { fail(er); }
   }
@@ -5272,11 +5365,27 @@ class ClipTab {
 
 /* ---- Screenshot and picture markup: capture the screen or open any picture, draw boxes, arrows, text, numbers; blur or black out secrets.
    Everything happens on a canvas in this page; the saved picture is flattened (the covered pixels are really replaced) and carries no camera or location data. ---- */
-const SHOT_TOOLS = [['sel', 'V', 'cursor', 'Select and move'], ['rect', 'R', 'sq', 'Rectangle outline'], ['fill', 'H', 'hl', 'Highlight box'], ['arrow', 'A', 'arrowt', 'Arrow'], ['line', 'L', 'linet', 'Line'],
-  ['pen', 'P', 'pent', 'Pencil'], ['text', 'T', 'textt', 'Text'], ['num', 'N', 'numt', 'Numbered step'], ['blur', 'B', 'blurt', 'Blur (pixelate) to hide'], ['hide', 'X', 'hidet', 'Black box to hide'], ['crop', 'C', 'crop', 'Crop']];
+const SHOT_TOOLS = [['sel', 'V', 'cursor', 'Select and move'], ['rect', 'R', 'sq', 'Rectangle outline'], ['fill', 'H', 'hl', 'Highlight box'], ['arrow', 'A', 'arrowt', 'Arrow'], ['line', 'L', 'linet', 'Line'], ['ellipse', 'O', 'ellt', 'Circle / ellipse'],
+  ['pen', 'P', 'pent', 'Pencil'], ['marker', 'M', 'markt', 'Marker (see-through)'], ['text', 'T', 'textt', 'Text'], ['num', 'N', 'numt', 'Numbered step'], ['blur', 'B', 'blurt', 'Blur (pixelate) to hide'], ['hide', 'X', 'hidet', 'Black box to hide'], ['crop', 'C', 'crop', 'Crop']];
 const SHOT_COLORS = ['#ff3b30', '#ffcc00', '#34c759', '#22c4ea', '#7c4dff', '#ffffff', '#111111'];
+// the bigger palette a right click opens, plus your own colours
+const SHOT_PALETTE = ['#ff3b30', '#ff9500', '#ffcc00', '#a3e635', '#34c759', '#14b8a6', '#22c4ea', '#3b82f6', '#7c4dff', '#d946ef', '#ff2d92', '#8b5a2b', '#ffffff', '#c0c4cc', '#6b7280', '#111111'];
+// a picture from the server (base64 PNG) opened in the editor
+async function openShotPng(b64, name) {
+  const img = new Image(); img.src = 'data:image/png;base64,' + b64;
+  await img.decode();
+  const t = new ShotTab(img, name); Tabs.add(t); return t;
+}
+let shotBusy = false;
 async function captureScreen() {
-  if (!Features.on('shot')) return;
+  if (!Features.on('shot') || shotBusy) return;
+  // Kempt grabs the screen itself where it can (Linux with X11, macOS): drag an area or click a window.
+  // Elsewhere (Wayland, Windows) the browser's own screen picker is used.
+  shotBusy = true;
+  let r = null;
+  try { r = await api('shot/grab', {}); } catch (e) { r = { unsupported: e.message }; } finally { shotBusy = false; }
+  if (r.cancelled) return;
+  if (r.png) { try { await openShotPng(r.png); } catch (e) { toast('Could not open the screenshot: ' + e.message, 'error'); } return; }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) { toast('This browser cannot capture the screen. Open a picture and press Mark up instead.', 'error', 6000); return; }
   let stream;
   try { stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false }); }
@@ -5300,7 +5409,8 @@ class ShotTab {
     this.panel.innerHTML = `<div class="shot" tabindex="0"><div class="sbar">
       ${SHOT_TOOLS.map(([k, key, i, n]) => `<button class="st" data-t="${k}" title="${n} (${key})" aria-label="${n}">${ic(i)}</button>`).join('')}<span class="sep"></span>
       <span class="shcol">${SHOT_COLORS.map(c => `<button class="shc" data-c="${c}" style="background:${c}" title="Colour (${SHOT_COLORS.indexOf(c) + 1})" aria-label="Colour ${c}"></button>`).join('')}</span>
-      <select class="sw" title="Line thickness ([ and ] change it)" aria-label="Thickness"><option value="2">Thin</option><option value="4" selected>Medium</option><option value="8">Thick</option></select><span class="sep"></span>
+      <label class="shpick" title="Any colour (right-click the picture for the full palette)"><input type="color" class="shany" aria-label="Pick any colour"><span>+</span></label>
+      <span class="shsz" title="Size: thickness, text size, blur strength. Mouse wheel over the picture or [ and ] change it"><input type="range" class="sw" min="1" max="40" value="4" aria-label="Size"><b class="swv">4</b></span><span class="sep"></span>
       <button class="s-undo" title="Undo (Ctrl+Z)" aria-label="Undo">${ic('undo')}</button><button class="s-redo" title="Redo (Ctrl+Y)" aria-label="Redo">${ic('redo')}</button><span class="sep"></span>
       <button class="s-copy" title="Copy the picture (Ctrl+C)">${ic('copy')}<span class="lbl">Copy</span></button><button class="s-save primary" title="Save as a PNG (Ctrl+S)">${ic('save')}<span class="lbl">Save</span></button>
       <button class="s-new" title="Take another screenshot (Alt+Shift+S)" aria-label="Take another screenshot">${ic('camera')}</button><span class="sp"></span>
@@ -5309,7 +5419,14 @@ class ShotTab {
     const q = s => this.panel.querySelector(s); this.q = q; this.root = q('.shot'); this.cv = q('.scv'); this.stage = q('.sstage');
     this.panel.querySelectorAll('.st').forEach(b => b.onclick = () => this.setTool(b.dataset.t));
     this.panel.querySelectorAll('.shc').forEach(b => b.onclick = () => this.setColor(b.dataset.c));
-    q('.sw').onchange = e => { this.lw = +e.target.value; if (this.sel) { this.snap(); this.sel.lw = this.lw; this.redraw(); } };
+    q('.sw').oninput = e => this.setSize(+e.target.value, false);
+    q('.sw').onchange = () => { if (this.sel) this.setSize(this.lw, true); };
+    q('.shany').oninput = e => this.setColor(e.target.value);
+    q('.shany').onchange = e => this.addCustom(e.target.value);
+    this.renderCustom();
+    // : the wheel changes the size, Ctrl+wheel zooms, a right click opens the colour palette
+    this.cv.addEventListener('wheel', e => this.onWheel(e), { passive: false });
+    this.cv.addEventListener('contextmenu', e => { e.preventDefault(); this.palette(e.clientX, e.clientY); });
     q('.s-undo').onclick = () => this.undo(); q('.s-redo').onclick = () => this.redo();
     q('.s-copy').onclick = guard(() => this.copy()); q('.s-save').onclick = guard(() => this.save()); q('.s-new').onclick = () => captureScreen();
     q('.s-fit').onclick = () => { this.z = 0; this.fit(); }; q('.s-one').onclick = () => { this.z = 1; this.fit(); };
@@ -5324,9 +5441,48 @@ class ShotTab {
   unsaved() { return this.edited && this.objs.length > 0; }
   onShow() { setTimeout(() => this.root.focus({ preventScroll: true }), 0); const sb = document.getElementById('sb-path'); if (sb) sb.textContent = 'Screenshot (not saved to a file yet)'; }
   size() { this.cv.width = this.base.width; this.cv.height = this.base.height; this.q('.si').textContent = `${this.base.width} × ${this.base.height} px`; this.fit(); }
-  fit() { const c = this.cv, w = this.base.width, h = this.base.height, s = this.stage; if (!s.clientWidth) return; if (this.z === 0) { const k = Math.min(1, (s.clientWidth - 24) / w, (s.clientHeight - 24) / h); c.style.width = Math.max(40, Math.floor(w * k)) + 'px'; c.style.height = Math.max(30, Math.floor(h * k)) + 'px'; } else { c.style.width = w + 'px'; c.style.height = h + 'px'; } }
+  fit() { const c = this.cv, w = this.base.width, h = this.base.height, s = this.stage; if (!s.clientWidth) return; if (this.z === 0) { const k = Math.min(1, (s.clientWidth - 24) / w, (s.clientHeight - 24) / h); c.style.width = Math.max(40, Math.floor(w * k)) + 'px'; c.style.height = Math.max(30, Math.floor(h * k)) + 'px'; } else { c.style.width = Math.round(w * this.z) + 'px'; c.style.height = Math.round(h * this.z) + 'px'; } this.q('.si').textContent = `${w} × ${h} px` + (this.z && this.z !== 1 ? ` · ${Math.round(this.z * 100)}%` : ''); }
   setTool(t) { this.tool = t; this.panel.querySelectorAll('.st').forEach(b => b.classList.toggle('on', b.dataset.t === t)); this.cv.style.cursor = t === 'sel' ? 'default' : t === 'text' ? 'text' : 'crosshair'; if (t !== 'sel') { this.sel = null; this.redraw(); } }
-  setColor(c) { this.color = c; this.panel.querySelectorAll('.shc').forEach(b => b.classList.toggle('on', b.dataset.c === c)); if (this.sel && this.sel.c !== c) { this.snap(); this.sel.c = c; this.redraw(); } }
+  setColor(c) { this.color = c; this.panel.querySelectorAll('.shc').forEach(b => b.classList.toggle('on', b.dataset.c === c)); const a = this.q('.shany'); if (a && a.value !== c && /^#[0-9a-f]{6}$/i.test(c)) a.value = c; if (this.sel && this.sel.c !== c) { this.snap(); this.sel.c = c; this.redraw(); } }
+  // size 1-40: line thickness, text size, number size and blur block size all follow it
+  setSize(v, commit = true) {
+    v = Math.max(1, Math.min(40, Math.round(v))); this.lw = v; this.q('.sw').value = v; this.q('.swv').textContent = v;
+    if (this.sel && this.sel.lw !== v) { if (commit && !this._szSnap) { this.snap(); this._szSnap = true; clearTimeout(this._szT); this._szT = setTimeout(() => this._szSnap = false, 600); } this.sel.lw = v; this.redraw(); }
+  }
+  onWheel(e) {
+    e.preventDefault();
+    if (e.ctrlKey) { const r = this.cv.getBoundingClientRect(), cur = r.width / this.base.width; this.z = Math.max(0.1, Math.min(8, cur * (e.deltaY < 0 ? 1.15 : 1 / 1.15))); this.fit(); return; }
+    this.setSize(this.lw + (e.deltaY < 0 ? 1 : -1) * (e.shiftKey ? 5 : 1));
+    this.sizeHint(e.clientX, e.clientY);
+  }
+  sizeHint(x, y) {
+    // a ring the size of the pen at the pointer
+    let h = this._hint; if (!h) { h = this._hint = el('div', 'shring'); document.body.appendChild(h); }
+    const d = Math.max(6, (this.tool === 'text' ? this.tsize({ lw: this.lw }) : this.tool === 'num' ? this.nrad({ lw: this.lw }) * 2 : this.tool === 'blur' ? this.lw * 3 : this.lw) / this.scale());
+    h.style.cssText = `left:${x - d / 2}px;top:${y - d / 2}px;width:${d}px;height:${d}px;border-color:${this.color}`; h.dataset.v = this.lw; h.classList.add('on');
+    clearTimeout(this._hintT); this._hintT = setTimeout(() => h.classList.remove('on'), 700);
+  }
+  customs() { return prefs.get('shotColors', []).filter(c => /^#[0-9a-f]{6}$/i.test(c)).slice(0, 6); }
+  addCustom(c) { if (SHOT_PALETTE.includes(c.toLowerCase())) return; prefs.set('shotColors', [c, ...this.customs().filter(x => x !== c)].slice(0, 6)); this.renderCustom(); this.setColor(c); }
+  renderCustom() {
+    const box = this.q('.shcol'); box.querySelectorAll('.shc.cu').forEach(b => b.remove());
+    for (const c of this.customs().slice(0, 3)) { const b = el('button', 'shc cu'); b.dataset.c = c; b.style.background = c; b.title = 'Your colour ' + c; b.setAttribute('aria-label', 'Colour ' + c); b.onclick = () => this.setColor(c); box.appendChild(b); }
+    this.setColor(this.color);
+  }
+  palette(x, y) {
+    $$('.shpal').forEach(p => p.remove());
+    const p = el('div', 'shpal'); const all = [...SHOT_PALETTE, ...this.customs().filter(c => !SHOT_PALETTE.includes(c))];
+    p.innerHTML = `<div class="g">${all.map(c => `<button class="shc${c === this.color ? ' on' : ''}" data-c="${c}" style="background:${c}" title="${c}" aria-label="Colour ${c}"></button>`).join('')}</div>
+      <div class="r"><label class="shpick" title="Any colour"><input type="color" value="${/^#[0-9a-f]{6}$/i.test(this.color) ? this.color : '#ff3b30'}" aria-label="Pick any colour"><span>+</span></label><span class="dim">Size</span><input type="range" min="1" max="40" value="${this.lw}" aria-label="Size"><b>${this.lw}</b></div>`;
+    document.body.appendChild(p);
+    const r = p.getBoundingClientRect(); p.style.left = Math.max(6, Math.min(x - r.width / 2, innerWidth - r.width - 6)) + 'px'; p.style.top = Math.max(6, Math.min(y - r.height / 2, innerHeight - r.height - 6)) + 'px';
+    const close = () => { p.remove(); removeEventListener('pointerdown', out, true); removeEventListener('keydown', esc, true); this.root.focus({ preventScroll: true }); };
+    const out = e => { if (!p.contains(e.target)) close(); }, esc = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+    setTimeout(() => { addEventListener('pointerdown', out, true); addEventListener('keydown', esc, true); }, 0);
+    p.querySelectorAll('.g .shc').forEach(b => b.onclick = () => { this.setColor(b.dataset.c); close(); });
+    const any = p.querySelector('input[type=color]'); any.oninput = () => this.setColor(any.value); any.onchange = () => { this.addCustom(any.value); close(); };
+    const rg = p.querySelector('input[type=range]'), rv = p.querySelector('.r b'); rg.oninput = () => { this.setSize(+rg.value); rv.textContent = this.lw; };
+  }
   // ---- history: a snapshot is the (never edited) base picture plus the list of marks
   snap() { this.undos.push({ base: this.base, objs: JSON.stringify(this.objs) }); if (this.undos.length > 100) this.undos.shift(); this.redos = []; this.edited = true; Tabs.renderBar && Tabs.renderBar(); }
   restore(s) { const sameBase = this.base === s.base; this.base = s.base; this.objs = JSON.parse(s.objs); this.sel = null; if (!sameBase) this.size(); this.redraw(); }
@@ -5339,21 +5495,23 @@ class ShotTab {
     ctx.save(); ctx.lineWidth = o.lw || 4; ctx.strokeStyle = o.c; ctx.fillStyle = o.c; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     const bx = () => { const x = Math.min(o.x, o.x + o.w), y = Math.min(o.y, o.y + o.h); return [x, y, Math.abs(o.w), Math.abs(o.h)]; };
     if (o.t === 'rect') { const [x, y, w, h] = bx(); ctx.strokeRect(x, y, w, h); }
+    else if (o.t === 'ellipse') { const [x, y, w, h] = bx(); ctx.beginPath(); ctx.ellipse(x + w / 2, y + h / 2, Math.max(.5, w / 2), Math.max(.5, h / 2), 0, 0, 7); ctx.stroke(); }
     else if (o.t === 'fill') { const [x, y, w, h] = bx(); ctx.globalAlpha = .38; ctx.fillRect(x, y, w, h); }
     else if (o.t === 'hide') { const [x, y, w, h] = bx(); ctx.fillStyle = '#000'; ctx.fillRect(x, y, w, h); }
-    else if (o.t === 'blur') { const [x, y, w, h] = bx(); if (w >= 1 && h >= 1) this.pixelate(ctx, x, y, w, h); }
+    else if (o.t === 'blur') { const [x, y, w, h] = bx(); if (w >= 1 && h >= 1) this.pixelate(ctx, x, y, w, h, Math.max(3, Math.round((o.lw || 4) * 3))); }
     else if (o.t === 'line' || o.t === 'arrow') {
       ctx.beginPath(); ctx.moveTo(o.x1, o.y1); ctx.lineTo(o.x2, o.y2); ctx.stroke();
       if (o.t === 'arrow') { const a = Math.atan2(o.y2 - o.y1, o.x2 - o.x1), L = 10 + (o.lw || 4) * 3; ctx.beginPath(); ctx.moveTo(o.x2, o.y2); ctx.lineTo(o.x2 - L * Math.cos(a - .45), o.y2 - L * Math.sin(a - .45)); ctx.lineTo(o.x2 - L * Math.cos(a + .45), o.y2 - L * Math.sin(a + .45)); ctx.closePath(); ctx.fill(); }
     }
+    else if (o.t === 'marker') { ctx.globalAlpha = .4; ctx.lineWidth = Math.max(8, (o.lw || 4) * 3); ctx.lineCap = 'butt'; ctx.beginPath(); o.p.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); if (o.p.length === 1) ctx.lineTo(o.p[0][0] + .1, o.p[0][1]); ctx.stroke(); }
     else if (o.t === 'pen') { ctx.beginPath(); o.p.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); if (o.p.length === 1) ctx.lineTo(o.p[0][0] + .1, o.p[0][1]); ctx.stroke(); }
     else if (o.t === 'text') { const sz = this.tsize(o); ctx.font = `700 ${sz}px Inter, Arial, sans-serif`; ctx.textBaseline = 'top'; const lines = String(o.s).split('\n'); lines.forEach((l, i) => { ctx.lineWidth = Math.max(3, sz / 6); ctx.strokeStyle = o.c === '#ffffff' ? 'rgba(0,0,0,.75)' : 'rgba(255,255,255,.85)'; ctx.strokeText(l, o.x, o.y + i * sz * 1.2); ctx.fillText(l, o.x, o.y + i * sz * 1.2); }); }
     else if (o.t === 'num') { const r = this.nrad(o); ctx.beginPath(); ctx.arc(o.x, o.y, r, 0, 7); ctx.fill(); ctx.fillStyle = o.c === '#ffffff' || o.c === '#ffcc00' ? '#111' : '#fff'; ctx.font = `700 ${Math.round(r * 1.15)}px Inter, Arial, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(o.n), o.x, o.y + 1); }
     ctx.restore();
   }
   tsize(o) { return 14 + (o.lw || 4) * 4; } nrad(o) { return 11 + (o.lw || 4) * 2; }
-  pixelate(ctx, x, y, w, h) {
-    const bs = Math.max(8, Math.round(Math.max(this.base.width, this.base.height) / 140)), sw = Math.max(1, Math.ceil(w / bs)), sh = Math.max(1, Math.ceil(h / bs));
+  pixelate(ctx, x, y, w, h, bs) {
+    bs = bs || 12; const sw = Math.max(1, Math.ceil(w / bs)), sh = Math.max(1, Math.ceil(h / bs));
     const t = document.createElement('canvas'); t.width = sw; t.height = sh; const tc = t.getContext('2d'); tc.imageSmoothingEnabled = true; tc.drawImage(ctx.canvas, x, y, w, h, 0, 0, sw, sh);
     ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.imageSmoothingEnabled = false; ctx.drawImage(t, 0, 0, sw, sh, x, y, sw * bs, sh * bs); ctx.restore();
   }
@@ -5364,13 +5522,13 @@ class ShotTab {
     if (this.cur && this.cur.t === 'crop') { const [x, y, w, h] = this.box(this.cur); ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.beginPath(); ctx.rect(0, 0, this.cv.width, this.cv.height); ctx.rect(x, y, w, h); ctx.fill('evenodd'); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2 * k; ctx.setLineDash([6 * k, 4 * k]); ctx.strokeRect(x, y, w, h); ctx.restore(); }
     if (this.sel) { const [x, y, w, h] = this.bounds(this.sel); ctx.save(); ctx.strokeStyle = '#22c4ea'; ctx.lineWidth = 1.5 * k; ctx.setLineDash([5 * k, 3 * k]); ctx.strokeRect(x - 3 * k, y - 3 * k, w + 6 * k, h + 6 * k); ctx.setLineDash([]); ctx.fillStyle = '#fff'; if (this.isBox(this.sel)) for (const [hx, hy] of this.handles(this.sel)) { ctx.fillRect(hx - 4 * k, hy - 4 * k, 8 * k, 8 * k); ctx.strokeRect(hx - 4 * k, hy - 4 * k, 8 * k, 8 * k); } ctx.restore(); }
   }
-  isBox(o) { return ['rect', 'fill', 'blur', 'hide'].includes(o.t); }
+  isBox(o) { return ['rect', 'ellipse', 'fill', 'blur', 'hide'].includes(o.t); }
   box(o) { return [Math.min(o.x, o.x + o.w), Math.min(o.y, o.y + o.h), Math.abs(o.w), Math.abs(o.h)]; }
   handles(o) { const [x, y, w, h] = this.box(o); return [[x, y], [x + w, y], [x, y + h], [x + w, y + h]]; }
   bounds(o) {
     if (this.isBox(o) || o.t === 'crop') return this.box(o);
     if (o.t === 'line' || o.t === 'arrow') { const x = Math.min(o.x1, o.x2), y = Math.min(o.y1, o.y2); return [x, y, Math.abs(o.x2 - o.x1), Math.abs(o.y2 - o.y1)]; }
-    if (o.t === 'pen') { const xs = o.p.map(q => q[0]), ys = o.p.map(q => q[1]), x = Math.min(...xs), y = Math.min(...ys); return [x, y, Math.max(...xs) - x, Math.max(...ys) - y]; }
+    if (o.t === 'pen' || o.t === 'marker') { const xs = o.p.map(q => q[0]), ys = o.p.map(q => q[1]), x = Math.min(...xs), y = Math.min(...ys); return [x, y, Math.max(...xs) - x, Math.max(...ys) - y]; }
     if (o.t === 'num') { const r = this.nrad(o); return [o.x - r, o.y - r, 2 * r, 2 * r]; }
     if (o.t === 'text') { const sz = this.tsize(o), ls = String(o.s).split('\n'), c = document.createElement('canvas').getContext('2d'); c.font = `700 ${sz}px Inter, Arial, sans-serif`; return [o.x, o.y, Math.max(...ls.map(l => c.measureText(l).width)), ls.length * sz * 1.2]; }
     return [0, 0, 0, 0];
@@ -5379,8 +5537,8 @@ class ShotTab {
     const k = this.scale() * 7, [x, y, w, h] = this.bounds(o);
     const seg = (ax, ay, bx, by) => { const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy, t = l ? Math.max(0, Math.min(1, ((p.x - ax) * dx + (p.y - ay) * dy) / l)) : 0; return Math.hypot(p.x - ax - t * dx, p.y - ay - t * dy); };
     if (o.t === 'line' || o.t === 'arrow') return seg(o.x1, o.y1, o.x2, o.y2) <= (o.lw || 4) / 2 + k;
-    if (o.t === 'pen') { for (let i = 1; i < o.p.length; i++) if (seg(o.p[i - 1][0], o.p[i - 1][1], o.p[i][0], o.p[i][1]) <= (o.lw || 4) / 2 + k) return true; return o.p.length === 1 && Math.hypot(p.x - o.p[0][0], p.y - o.p[0][1]) <= k * 2; }
-    if (o.t === 'rect') { const inside = p.x >= x - k && p.x <= x + w + k && p.y >= y - k && p.y <= y + h + k, deep = p.x > x + k && p.x < x + w - k && p.y > y + k && p.y < y + h - k; return inside && !deep; }
+    if (o.t === 'pen' || o.t === 'marker') { const lw = o.t === 'marker' ? Math.max(8, (o.lw || 4) * 3) : (o.lw || 4); for (let i = 1; i < o.p.length; i++) if (seg(o.p[i - 1][0], o.p[i - 1][1], o.p[i][0], o.p[i][1]) <= lw / 2 + k) return true; return o.p.length === 1 && Math.hypot(p.x - o.p[0][0], p.y - o.p[0][1]) <= k * 2; }
+    if (o.t === 'rect' || o.t === 'ellipse') { const inside = p.x >= x - k && p.x <= x + w + k && p.y >= y - k && p.y <= y + h + k, deep = p.x > x + k && p.x < x + w - k && p.y > y + k && p.y < y + h - k; return inside && !deep; }
     return p.x >= x - k && p.x <= x + w + k && p.y >= y - k && p.y <= y + h + k;
   }
   hit(p) { for (let i = this.objs.length - 1; i >= 0; i--) if (this.near(this.objs[i], p)) return this.objs[i]; return null; }
@@ -5394,7 +5552,7 @@ class ShotTab {
     }
     if (t === 'text') { this.sel = null; this.editText({ t: 'text', x: p.x, y: p.y, s: '', c: this.color, lw: this.lw, _new: true }); return; }
     if (t === 'num') { this.snap(); const n = this.objs.filter(o => o.t === 'num').length + 1; this.objs.push({ t: 'num', x: p.x, y: p.y, n, c: this.color, lw: this.lw }); this.redraw(); return; }
-    if (t === 'pen') this.cur = { t: 'pen', p: [[p.x, p.y]], c: this.color, lw: this.lw };
+    if (t === 'pen' || t === 'marker') this.cur = { t, p: [[p.x, p.y]], c: this.color, lw: this.lw };
     else if (t === 'line' || t === 'arrow') this.cur = { t, x1: p.x, y1: p.y, x2: p.x, y2: p.y, c: this.color, lw: this.lw };
     else this.cur = { t, x: p.x, y: p.y, w: 0, h: 0, c: this.color, lw: this.lw };
     this.drag = { kind: 'new' }; this.redraw();
@@ -5403,7 +5561,7 @@ class ShotTab {
     const d = this.drag; if (!d) return; const p = this.pt(e), o = d.kind === 'new' ? this.cur : this.sel; if (!o) return;
     if (d.kind === 'move') { const dx = p.x - d.sx, dy = p.y - d.sy; if (!d.moved) { if (Math.hypot(dx, dy) < 3 * this.scale()) return; this.snap(); d.moved = true; } d.sx = p.x; d.sy = p.y; this.shift(o, dx, dy); }
     else if (d.kind === 'size') { o.w = p.x - d.ax; o.h = p.y - d.ay; }
-    else if (o.t === 'pen') o.p.push([p.x, p.y]);
+    else if (o.t === 'pen' || o.t === 'marker') { if (o.t === 'marker' && e.shiftKey && o.p.length) o.p = [o.p[0], [p.x, o.p[0][1]]]; else o.p.push([p.x, p.y]); }
     else if (o.t === 'line' || o.t === 'arrow') { let x = p.x, y = p.y; if (e.shiftKey) { const a = Math.round(Math.atan2(y - o.y1, x - o.x1) / (Math.PI / 4)) * (Math.PI / 4), L = Math.hypot(x - o.x1, y - o.y1); x = o.x1 + L * Math.cos(a); y = o.y1 + L * Math.sin(a); } o.x2 = x; o.y2 = y; }
     else { o.w = p.x - o.x; o.h = p.y - o.y; if (e.shiftKey && o.t !== 'crop') { const m = Math.max(Math.abs(o.w), Math.abs(o.h)); o.w = Math.sign(o.w || 1) * m; o.h = Math.sign(o.h || 1) * m; } }
     this.redraw();
@@ -5439,7 +5597,7 @@ class ShotTab {
     else if (k === 'Delete' || k === 'Backspace') { if (this.sel) { this.snap(); this.objs = this.objs.filter(o => o !== this.sel); this.sel = null; this.redraw(); } }
     else if (k === 'Escape') { this.sel = null; this.cur = null; this.drag = null; this.redraw(); }
     else if (k.startsWith('Arrow') && this.sel) { const s = e.shiftKey ? 10 : 1, [dx, dy] = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, -s], ArrowDown: [0, s] }[k]; this.snap(); this.shift(this.sel, dx, dy); this.redraw(); }
-    else if (k === '[' || k === ']') { const o = ['2', '4', '8'], i = Math.max(0, Math.min(2, o.indexOf(String(this.lw)) + (k === ']' ? 1 : -1))); this.lw = +o[i]; this.q('.sw').value = o[i]; if (this.sel) { this.snap(); this.sel.lw = this.lw; this.redraw(); } }
+    else if (k === '[' || k === ']' || k === '{' || k === '}') this.setSize(this.lw + (k === ']' || k === '}' ? 1 : -1) * (e.shiftKey ? 5 : 1));
     else if (/^[1-7]$/.test(k)) this.setColor(SHOT_COLORS[+k - 1]);
     else { const t = SHOT_TOOLS.find(x => x[1].toLowerCase() === k.toLowerCase()); if (t) this.setTool(t[0]); else used = false; }
     if (used) { e.preventDefault(); e.stopPropagation(); }
@@ -6068,7 +6226,7 @@ const Welcome = {
   },
   html() {
     const rec = prefs.get('recent', []), sess = prefs.get('session', []), at = prefs.get('recentAt', {}), ver = KEMPT_VERSION, last = rec[0];
-    const acts = `<button class="primary w-open" id="w-open">${ic('folder', 16)}Open a file<kbd>Ctrl+O</kbd></button><button class="w-new">${ic('plus', 16)}New<kbd>Alt+N</kbd></button><button class="w-cmp" id="w-cmp">${ic('columns', 16)}Compare</button><button class="w-paste">${ic('copy', 16)}Paste</button><button class="w-shot">${ic('camera', 16)}Screenshot</button>`;
+    const acts = `<button class="w-open" id="w-open">${ic('folder', 16)}Open a file<kbd>Ctrl+O</kbd></button><button class="w-new">${ic('plus', 16)}New<kbd>Alt+N</kbd></button><button class="w-cmp" id="w-cmp">${ic('columns', 16)}Compare</button><button class="w-paste" title="Paste two texts and see what differs (Alt+P)">${ic('copy', 16)}Paste &amp; compare</button><button class="w-shot">${ic('camera', 16)}Screenshot</button>`;
     const dark = `<div class="wl wl-dark"><div class="hd"><img class="lg-img logo-d" src="/logo-dark.png" width="46" height="46" alt=""><div><h1>${rec.length ? 'Welcome back' : 'Welcome to Kempt'}</h1><p>${sess.length ? `${sess.length} tab${sess.length === 1 ? ' was' : 's were'} open last time. <a href="#" class="w-restore-link">Restore ${sess.length === 1 ? 'it' : 'them'}</a>` : 'Open a file, drag one in, or pick up where you left off.'}</p></div><span class="sp"></span><div class="acts">${acts}</div></div>
       ${sess.length ? `<div class="box sess"><div class="ico" style="font-size:20px">⟲</div><div><b>Continue where you left off</b><small>${sess.length} tab${sess.length === 1 ? '' : 's'}: ${esc(sess.slice(0, 3).map(p => this.base(p)).join(', '))}${sess.length > 3 ? '…' : ''}</small></div><span class="sp"></span><button class="primary w-restore">Restore</button></div>` : ''}
       <div class="stats"><div class="stat"><small>Opened this week</small><b>${Stats.week()}</b><span>${Stats.week() === 1 ? 'file' : 'files'}</span></div><div class="stat"><small>Largest file</small><b>${Stats.get().big ? fmtSize(Stats.get().big.size) : '—'}</b><span>${Stats.get().big ? esc(this.base(Stats.get().big.name)) : 'nothing opened yet'}</span></div><div class="stat"><small>Fixed JSON</small><b>${Stats.get().fixed || 0}</b><span>broken files repaired</span></div><div class="stat"><small>Compared</small><b>${Stats.get().cmp || 0}</b><span>file pairs</span></div></div>
@@ -6130,11 +6288,11 @@ async function restoreWorkspace(n = 0) {
     else if (w.busy && n < 9 && !Tabs.list.length) setTimeout(() => restoreWorkspace(n + 1), 3000);
   } catch (_) { }
 }
-function openView(v) { if (v === 'notes') actions.notes(); else if (v === 'clock') actions.clock(); else if (v === 'calendar') actions.calendar(); else if (v === 'paste') actions.paste(); else if (v === 'clip') { if (Features.on('clip')) ClipPop.open(); } }
+function openView(v) { if (v && v.startsWith('shot:')) { api('shot/get', { id: +v.slice(5) }).then(r => openShotPng(r.png)).then(() => flashTab && flashTab()).catch(fail); return; } if (v === 'notes') actions.notes(); else if (v === 'clock') actions.clock(); else if (v === 'calendar') actions.calendar(); else if (v === 'paste') actions.paste(); else if (v === 'clip') { if (Features.on('clip')) ClipPop.open(); } }
 
 /** a second `kempt gui <file>` (double-clicking another file) hands it to this window; the request waits on the server until something arrives */
 const CID = Math.random().toString(36).slice(2) + Date.now().toString(36);
-addEventListener('pagehide', () => { try { fetch('/api/inbox', { method: 'POST', keepalive: true, headers: { 'X-Token': TOKEN, 'Content-Type': 'application/json' }, body: JSON.stringify({ bye: true, cid: CID }) }); } catch (_) { } });
+addEventListener('pagehide', () => { if (POPUP) return; try { fetch('/api/inbox', { method: 'POST', keepalive: true, headers: { 'X-Token': TOKEN, 'Content-Type': 'application/json' }, body: JSON.stringify({ bye: true, cid: CID }) }); } catch (_) { } });
 let lastOpened = '';
 function flashTab() { const t = $('#tabs .tab.active, #tabs .tab.on'); if (t) { t.classList.remove('newtab'); void t.offsetWidth; t.classList.add('newtab'); } }
 /** a page cannot raise itself above other tabs, so when something opens while Kempt is in the background: mark the tab title and, if allowed, send a notification whose click brings Kempt to the front */
@@ -6150,7 +6308,7 @@ function attention(what) {
   } catch (_) { }
 }
 /** tell the server which window is in front, so a new file goes to the one you are using */
-const touch = () => { try { api('inbox', { touch: true, cid: CID, vis: !document.hidden }).then(r => { if (r && r.retired) retireThisTab(); }).catch(() => { }); } catch (_) { } };
+const touch = () => { if (POPUP) return; try { api('inbox', { touch: true, cid: CID, vis: !document.hidden }).then(r => { if (r && r.retired) retireThisTab(); }).catch(() => { }); } catch (_) { } };
 document.addEventListener('visibilitychange', touch); addEventListener('focus', touch);
 /** a tab that loaded in the background may have drawn nothing yet: draw again when it comes to the front */
 const redraw = () => { if (document.hidden) return; try { for (const t of Tabs.list) { const sc = t.scroller || t.sc; if (sc && sc.render) { if (t.cache && t.cache.map && !t.cache.map.size) t.cache.clear(); sc.render(); } } } catch (_) { } };
@@ -6174,6 +6332,7 @@ function retireThisTab() {
   document.title = 'Kempt (moved)';
 }
 async function inboxLoop() {
+  if (POPUP) return;   // the clipboard window never takes files or tabs
   for (;;) {
     try {
       const r = await api('inbox', { wait: 15, cid: CID, vis: !document.hidden });
@@ -6511,8 +6670,25 @@ const Guide = {
   },
 };
 
+// the clipboard window of `kempt clip`: pick an entry and it is pasted into the app you came from
+const Popup = {
+  run() {
+    document.title = 'Kempt clipboard';
+    ClipPop.open(); const b = ClipPop.box;
+    $('.cpop-f', b).innerHTML = '<b>Click</b> or <b>Enter</b> (or <b>1</b>–<b>9</b>) pastes it where you were. Type to search. <b>Esc</b> closes.';
+    const bye = () => { try { window.close(); } catch (_) { } api('clip/popclose', {}).catch(() => { }); };
+    ClipPop.close = bye;
+    ClipPop.t.copy = async id => { try { await api('clip/copy', { id, paste: true }); } catch (e) { fail(e); return; } bye(); };
+    //: clicking anywhere else closes it (only after it has had the focus once)
+    let had = document.hasFocus();
+    addEventListener('focus', () => had = true);
+    addEventListener('blur', () => setTimeout(() => { if (had && !document.hasFocus()) bye(); }, 200));
+  },
+};
+
 Pick.start();
 (async () => {
+  if (POPUP === 'clip') { Popup.run(); return; }
   Tabs.updateWelcome();
   setTimeout(() => Tour.maybe(), 600);
   inboxLoop();   // listen for double-clicked files straight away, so a freshly opened tab is found within a moment

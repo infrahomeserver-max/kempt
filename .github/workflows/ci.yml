@@ -78,7 +78,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - run: cargo build --release
-      - run: pip install playwright pyte && playwright install --with-deps chromium
+      - run: pip install playwright pyte python-xlib && playwright install --with-deps chromium
       - run: |
           python3 tests/test_api.py
           python3 tests/test_security.py
@@ -93,6 +93,11 @@ jobs:
           python3 tests/test_shot.py
           python3 tests/test_clip.py
           python3 tests/test_clip_ui.py
+          python3 tests/test_clip_paste.py
+          python3 tests/test_shot_x11.py
+          python3 tests/test_shot_edit.py
+          python3 tests/test_desk_keys.py
+          python3 tests/test_findbar.py
           python3 tests/test_update_now.py
           python3 tests/test_update_ui.py
           python3 tests/test_restart.py

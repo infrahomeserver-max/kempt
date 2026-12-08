@@ -121,6 +121,21 @@ pub fn stop_running() -> Result<bool> {
     Ok(true)
 }
 
+/// Call an API of the running copy (`kempt clip`, `kempt shot`) and return its JSON answer. Only ever 127.0.0.1.
+pub fn call(i: &Instance, name: &str, body: &serde_json::Value) -> Result<serde_json::Value> {
+    let mut s = TcpStream::connect_timeout(&SocketAddr::from(([127, 0, 0, 1], i.port)), Duration::from_secs(1))?;
+    let _ = s.set_read_timeout(Some(Duration::from_secs(30)));
+    let body = body.to_string();
+    write!(s, "POST /api/{name} HTTP/1.0\r\nHost: 127.0.0.1:{}\r\nX-Token: {}\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n", i.port, i.token, body.len())?;
+    s.write_all(body.as_bytes())?;
+    let mut out = String::new();
+    s.read_to_string(&mut out)?;
+    if !(out.starts_with("HTTP/1.0 200") || out.starts_with("HTTP/1.1 200")) {
+        return Err(anyhow::anyhow!("the running Kempt did not accept '{name}' (an older version? quit it with: pkill -x kempt)"));
+    }
+    Ok(out.split("\r\n\r\n").nth(1).and_then(|b| serde_json::from_str::<serde_json::Value>(b).ok()).unwrap_or(serde_json::Value::Null))
+}
+
 /// Give files (or a tool name) to the Kempt window that is already open, so they appear there as new tabs.
 /// False when there is no open window (nobody is looking) or anything fails: the caller then opens a new browser tab as before.
 /// Give files to the Kempt window that is already open. Err says why that was not possible.
@@ -385,6 +400,64 @@ pub fn open_app_window(url: &str) -> bool {
         return spawn_quiet(c);
     }
     false
+}
+
+/// A small window of its own at (x, y), for the clipboard popup of `kempt clip`. It uses a separate browser profile so the size and
+/// place are honoured (the browser you use every day ignores them for extra windows) and so it never mixes with your own tabs.
+/// False when no Chrome-type browser is installed.
+pub fn open_popup(url: &str, x: i32, y: i32, w: i32, h: i32) -> bool {
+    let want = chosen_browser();
+    let want = if BROWSERS.iter().any(|b| b.0 == want && b.1) { want } else { String::new() };
+    let Some((_, mut c)) = find_browser(&want, true) else { return false };
+    let prog = c.get_program().to_string_lossy().to_string();
+    // a snap browser may only write below ~/snap/<name>/
+    let dir = match prog.strip_prefix("/snap/bin/") {
+        Some(name) => crate::plat::home_dir().join("snap").join(name).join("common").join("kempt-popup"),
+        None => crate::plat::config_dir().join("popup-browser"),
+    };
+    let _ = std::fs::create_dir_all(&dir);
+    c.arg(format!("--user-data-dir={}", dir.display()))
+        .arg(format!("--app={url}"))
+        .arg(format!("--window-size={w},{h}"))
+        .arg(format!("--window-position={x},{y}"))
+        .args(["--no-first-run", "--no-default-browser-check", "--disable-extensions", "--disable-sync", "--disable-background-networking", "--disable-component-update", "--disable-default-apps"]);
+    if cfg!(target_os = "linux") {
+        c.arg("--class=KemptClip");
+    }
+    spawn_quiet(c)
+}
+
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+fn popup_dirs() -> Vec<PathBuf> {
+    let mut v = vec![crate::plat::config_dir().join("popup-browser")];
+    if let Ok(rd) = std::fs::read_dir(crate::plat::home_dir().join("snap")) {
+        for e in rd.flatten() {
+            v.push(e.path().join("common").join("kempt-popup"));
+        }
+    }
+    v
+}
+
+/// Close the clipboard popup: its browser runs with a profile of its own, so ending that browser (a normal shutdown, SIGTERM)
+/// closes exactly that window and nothing else. Used when an entry is picked, on Escape and when you click elsewhere, in case the
+/// page could not close itself.
+pub fn close_popup() {
+    #[cfg(target_os = "linux")]
+    {
+        let marks: Vec<String> = popup_dirs().iter().map(|d| format!("--user-data-dir={}", d.display())).collect();
+        let Ok(rd) = std::fs::read_dir("/proc") else { return };
+        for e in rd.flatten() {
+            let pid = e.file_name().to_string_lossy().to_string();
+            if !pid.chars().all(|c| c.is_ascii_digit()) {
+                continue;
+            }
+            let Ok(cmd) = std::fs::read(e.path().join("cmdline")) else { continue };
+            let args: Vec<String> = cmd.split(|b| *b == 0).map(|a| String::from_utf8_lossy(a).to_string()).collect();
+            if args.iter().any(|a| marks.contains(a)) && args.iter().any(|a| a.starts_with("--app=")) {
+                let _ = Command::new("kill").args(["-TERM", &pid]).stdout(Stdio::null()).stderr(Stdio::null()).status();
+            }
+        }
+    }
 }
 
 /// Open the interface the way the user prefers: own window if asked for (and a Chromium browser exists), else the browser chosen in
@@ -754,6 +827,14 @@ pub fn start_tray(url: String, own_window: bool, clip: std::sync::Arc<crate::sta
                 StandardItem { label: label.into(), activate: Box::new(move |t: &mut Self| tray_open(suffix, &t.url, t.own)), ..Default::default() }.into()
             };
             let mut v = vec![item("Open Kempt", ""), item("Checklist & reminders", "&view=notes"), item("World clock", "&view=clock")];
+            // Kempt's own screenshot (see shot.rs) runs as `kempt shot` so the tray menu can close first
+            v.push(StandardItem { label: "Take screenshot".into(), activate: Box::new(|_| {
+                if let Ok(me) = std::env::current_exe() {
+                    if let Ok(mut ch) = std::process::Command::new(me).arg("shot").stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).spawn() {
+                        std::thread::spawn(move || ch.wait());   // no zombie left behind
+                    }
+                }
+            }), ..Default::default() }.into());
             v.push(MenuItem::Separator);
             if self.on {
                 // the newest copies; clicking one puts it back on the clipboard (the underscore is a menu shortcut marker, so it is doubled)

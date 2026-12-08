@@ -5,17 +5,18 @@
 #   scripts/release.sh minor      # 0.2.7 -> 0.3.0
 #   scripts/release.sh 1.0.0      # an explicit version
 #   scripts/release.sh --dry-run  # do all the checks and show what would change, write nothing
-#   scripts/release.sh --resume   # the release commit is pushed but CI failed on it (a flaky test): rerun the failed jobs, wait, tag
+#   scripts/release.sh --resume   # finish a release that stopped: CI failed on the release commit (rerun, wait, tag), or the
+#                                 # Release workflow failed after the tag (rerun its failed jobs, wait until the release is published)
 #
 # Day to day: write what changed under "## [Unreleased]" in CHANGELOG.md, commit and push as usual, wait for CI to go green,
 # then run this script from the main branch. It stops with a clear message if anything is not right. If this clone is only behind
 # GitHub (a merged pull request), it updates itself first; if GitHub changes while it works, it undoes its own version bump.
 set -euo pipefail
 
-BUMP=patch; DRY=0; YES=0; RESUME=0
+BUMP=patch; DRY=0; YES=0; RESUME=0; RELONLY=0
 for a in "$@"; do
   case "$a" in
-    --dry-run) DRY=1 ;; --yes|-y) YES=1 ;; --resume) RESUME=1 ;; -h|--help) sed -n 2,12p "$0"; exit 0 ;;
+    --dry-run) DRY=1 ;; --yes|-y) YES=1 ;; --resume) RESUME=1 ;; -h|--help) sed -n 2,13p "$0"; exit 0 ;;
     patch|minor|major) BUMP="$a" ;; [0-9]*.[0-9]*.[0-9]*) BUMP="$a" ;;
     *) echo "unknown argument: $a (try --help)" >&2; exit 2 ;;
   esac
@@ -46,8 +47,12 @@ if [[ $HEADSUB == "Release $CUR" ]] && ! git rev-parse -q --verify "refs/tags/v$
 It reruns the failed CI jobs, waits for green and tags v$CUR."; fi
   NEW=$CUR; TAG="v$CUR"; say "resuming release $NEW: rerun the failed jobs on $(git rev-parse --short HEAD), wait for CI, then tag $TAG"
 elif (( RESUME )); then
-  if [[ $HEADSUB == "Release $CUR" ]]; then die "nothing to resume: v$CUR is already tagged. The Release workflow builds the packages from it."; fi
-  die "nothing to resume: HEAD is '$HEADSUB', not an untagged release commit."
+  if [[ $HEADSUB == "Release $CUR" ]]; then
+    # tagged already: what is left is the Release workflow that builds and publishes the packages
+    RELONLY=1; NEW=$CUR; TAG="v$CUR"; say "v$CUR is tagged; checking the Release workflow that publishes it"
+  else
+    die "nothing to resume: HEAD is '$HEADSUB', not a release commit."
+  fi
 fi
 
 (( RESUME )) || say "release $CUR -> $NEW ($TAG)"
@@ -142,10 +147,64 @@ wait_ci() { # $1 = commit
     pending) say "waiting for CI on ${1:0:7} ..."; while [[ $(ci_state "$1") == pending ]]; do sleep 20; done; wait_ci "$1" ;;
   esac
 }
+# After the tag: the Release workflow builds the packages on GitHub's machines and publishes them. A job that failed because GitHub
+# had no machine for it ("not acquired by Runner", cancelled) is rerun, at most twice; a real build failure stops with its name.
+rel_state() { # $1 = commit; prints "none", "running", "success" or "failure <id>"
+  command -v gh >/dev/null && gh auth status >/dev/null 2>&1 || { echo unknown; return; }
+  local j; j=$(gh run list --workflow Release --commit "$1" --json databaseId,status,conclusion --limit 5 2>/dev/null) || { echo unknown; return; }
+  python3 - "$j" <<'PY'
+import json, sys
+runs = json.loads(sys.argv[1])
+if not runs: print("none")
+else:
+    r = runs[0]
+    if r["status"] != "completed": print("running")
+    elif r["conclusion"] == "success": print("success")
+    else: print("failure", r["databaseId"])
+PY
+}
+RELRERUNS=0
+wait_release() { # $1 = commit
+  local st waited=0
+  say "waiting for the Release workflow to build and publish $TAG (10 to 20 minutes; Ctrl+C is safe, then: scripts/release.sh --resume)"
+  while :; do
+    st=$(rel_state "$1")
+    case "$st" in
+      success) say "released: $TAG is published"; return 0 ;;
+      unknown) say "cannot check GitHub from here; see the Actions page"; return 0 ;;
+      none) (( waited > 300 )) && die "no Release workflow started for $TAG after 5 minutes. See the Actions page."; sleep 20; waited=$((waited + 20)) ;;
+      running) sleep 30 ;;
+      failure*)
+        local id=${st#failure }
+        local j; j=$(gh run view "$id" --json jobs 2>/dev/null) || die "the Release workflow failed (run $id): gh run view $id"
+        if python3 - "$j" <<'PY'
+import json, sys
+jobs = json.loads(sys.argv[1])["jobs"]
+bad = [j for j in jobs if j["conclusion"] not in ("success", "skipped", "neutral")]
+for j in bad: print(f"    {j['name']}: {j['conclusion']}", file=sys.stderr)
+# a job with a failed step is a real build failure; one that never got a machine, or was cancelled, is GitHub's hiccup
+real = [j for j in bad if j["conclusion"] not in ("cancelled", "startup_failure") and any(s["conclusion"] == "failure" for s in j.get("steps", []))]
+sys.exit(1 if real or not bad else 0)
+PY
+        then
+          (( RELRERUNS < 2 )) || die "the Release workflow still fails after 2 reruns (run $id). See: gh run view $id"
+          RELRERUNS=$((RELRERUNS + 1)); gh run rerun "$id" --failed >/dev/null || die "could not rerun the Release workflow (run $id)"
+          say "GitHub had a hiccup (no machine for a job), not a build failure: rerunning the failed jobs (try $RELRERUNS of 2)"; sleep 30
+        else
+          die "a package failed to build (run $id, failed jobs above). See: gh run view $id --log-failed"
+        fi ;;
+    esac
+  done
+}
+if (( RELONLY )); then
+  wait_release "$(git rev-list -n 1 "$TAG")"
+  exit 0
+fi
 if (( RESUME )); then
   wait_ci "$LOCAL"
   git tag "$TAG" && git push -q origin "$TAG"
-  say "tagged $TAG. The Release workflow is now building the packages (about 5 minutes)."
+  say "tagged $TAG."
+  wait_release "$LOCAL"
   exit 0
 fi
 wait_ci "$LOCAL"
@@ -180,7 +239,7 @@ git push -q origin main || undo_bump "GitHub refused the push (origin/main chang
 REL=$(git rev-parse HEAD); say "pushed ${REL:0:7}; waiting for CI on it"
 wait_ci "$REL"
 git tag "$TAG" && git push -q origin "$TAG"
-say "tagged $TAG. The Release workflow is now building the packages (about 5 minutes):"
-echo "    $(git remote get-url origin | sed -E 's#(git@github.com:|https://github.com/)#https://github.com/#; s#\.git$##')/actions"
+say "tagged $TAG."
+wait_release "$REL"
 echo "    Linux:   curl -fsSL https://github.com/infrahomeserver-max/kempt/releases/latest/download/install.sh | bash"
 echo "    Windows: irm https://github.com/infrahomeserver-max/kempt/releases/latest/download/install.ps1 | iex"

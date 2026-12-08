@@ -6,7 +6,8 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 
 /// Only these keys are ever stored.
-const KEYS: &[&str] = &["theme", "indent", "fs", "dir", "recent", "tdelim", "theader", "astext", "expand", "readonly", "zones", "clock12", "hols", "holc", "sound", "appwin", "notify", "pinned", "recentAt", "session", "tabIds", "tabAct", "features", "stats", "saved", "stableAddr", "tourDone", "notifyAsked", "season", "browser", "fold", "dstx", "dsta", "meet", "ws", "dfmt", "hdf", "keys", "updchk", "updlast", "updseen", "updrepo", "ncat", "nfilt", "nsort", "ndone", "wrap", "accent", "mono", "showhid", "closed", "psort"];
+const KEYS: &[&str] = &["theme", "indent", "fs", "dir", "recent", "tdelim", "theader", "astext", "expand", "readonly", "zones", "clock12", "hols", "holc", "sound", "appwin", "notify", "pinned", "recentAt", "session", "tabIds", "tabAct", "features", "stats", "saved", "stableAddr", "tourDone", "notifyAsked", "season", "browser", "fold", "dstx", "dsta", "meet", "ws", "dfmt", "hdf", "keys", "updchk", "updlast", "updseen", "updrepo", "ncat", "nfilt", "nsort", "ndone", "wrap", "accent", "mono", "showhid", "closed", "psort", "shotColors", "deskPrint",
+    "findPos", "foContent", "foL", "foR", "foSkip", "holx", "jqHist", "jqLast", "logRow", "pasteIndent", "pastePre", "redactCustom", "redactRules", "schemaPath", "schemaSrc", "wcsec", "wkend"];
 const MAX_BYTES: usize = 64 * 1024;
 
 /// Checklist items and the scratchpad live in their own file so they never compete with the settings for space.
@@ -168,6 +169,24 @@ fn seal(plain: &[u8]) -> Result<Vec<u8>, String> {
     Ok(out)
 }
 
+/// encrypt bytes with the notes key (the clipboard's pictures are stored this way)
+pub fn seal_bytes(plain: &[u8]) -> Result<Vec<u8>, String> {
+    seal(plain)
+}
+
+/// the bytes from [`seal_bytes`]; None when the file is not Kempt's or the key does not fit
+pub fn open_bytes(b: &[u8]) -> Option<Vec<u8>> {
+    use aes_gcm::aead::{Aead, KeyInit};
+    use aes_gcm::{Aes256Gcm, Nonce};
+    let body = b.strip_prefix(MAGIC)?;
+    if body.len() < 12 + 16 {
+        return None;
+    }
+    let key = std::fs::read(key_path()).ok().filter(|k| k.len() == 32)?;
+    let c = Aes256Gcm::new_from_slice(&key).ok()?;
+    c.decrypt(Nonce::from_slice(&body[..12]), &body[12..]).ok()
+}
+
 fn open_sealed(b: &[u8]) -> Option<String> {
     use aes_gcm::aead::{Aead, KeyInit};
     use aes_gcm::{Aes256Gcm, Nonce};
@@ -184,4 +203,21 @@ fn open_sealed(b: &[u8]) -> Option<String> {
 /// `kempt notes-export`: the decrypted notes file as JSON (for backups and scripts).
 pub fn export_notes() -> String {
     serde_json::to_string_pretty(&Store::notes().get()).unwrap_or_default()
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn every_setting_the_page_saves_is_kept() {
+        // the page saves settings with prefs.set('name', ...); a name missing from KEYS is silently dropped by the server
+        let ui = include_str!("../ui/index.html");
+        let mut missing = Vec::new();
+        for part in ui.split("prefs.set('").skip(1) {
+            let k = part.split('\'').next().unwrap_or("");
+            if !k.is_empty() && !super::KEYS.contains(&k) && !missing.contains(&k) {
+                missing.push(k);
+            }
+        }
+        assert!(missing.is_empty(), "add these to KEYS in state.rs, or the setting is lost: {missing:?}");
+    }
 }

@@ -380,6 +380,8 @@ pub struct App {
     retire_at: AtomicU64,
     /// windows that are listening: id -> until when they count as open (a window that closes says goodbye)
     pages: Mutex<HashMap<String, (Instant, bool, Instant)>>,   // window id -> (counts as open until, is in front, last seen in front)
+    /// screenshots waiting for the window to pick them up (id, PNG); only the last few are kept
+    shots: Mutex<Vec<(u64, Vec<u8>)>>,
 }
 
 fn expand(p: &str) -> PathBuf {
@@ -392,6 +394,17 @@ fn expand(p: &str) -> PathBuf {
 impl App {
     fn id(&self) -> u64 {
         self.next.fetch_add(1, Ordering::Relaxed)
+    }
+
+    fn keep_shot(&self, png: Vec<u8>) -> u64 {
+        let id = self.id();
+        let mut g = self.shots.lock().unwrap();
+        g.push((id, png));
+        let n = g.len();
+        if n > 4 {
+            g.drain(..n - 4);
+        }
+        id
     }
 
     fn doc(&self, p: &Value) -> std::result::Result<Arc<Doc>, ApiError> {
@@ -623,6 +636,32 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
             let tabs: Vec<Value> = ds.iter().map(|d| { let i = d.info(); json!({"kind": "doc", "info": info_json(&i), "minified": looks_minified(&i)}) }).collect();
             Ok(json!({"tabs": tabs}))
         }
+        // screenshots: Kempt grabs the screen itself (X11 / macOS) and the person picks an area or a window; see shot.rs
+        "shot/grab" => match crate::shot::take() {
+            crate::shot::Outcome::Taken(sh) => {
+                let png = crate::shot::b64(&sh.png);
+                crate::clip::add_picture(&app.clip, &sh.png);   // screenshots are remembered in the clipboard history too
+                app.keep_shot(sh.png);
+                Ok(json!({"png": png, "w": sh.width, "h": sh.height}))
+            }
+            crate::shot::Outcome::Cancelled => Ok(json!({"cancelled": true})),
+            crate::shot::Outcome::Unsupported(why) => Ok(json!({"unsupported": why})),
+        },
+        // `kempt shot` (the tray, a key shortcut) took one in its own process and hands it to this window
+        "shot/put" => {
+            let png = crate::shot::unb64(gs(p, "png").unwrap_or("")).ok_or(ApiError { status: 400, msg: "not a picture".into() })?;
+            if crate::shot::png_size(&png).is_none() {
+                return Err(ApiError { status: 400, msg: "not a PNG picture".into() });
+            }
+            crate::clip::add_picture(&app.clip, &png);
+            Ok(json!({"id": app.keep_shot(png)}))
+        }
+        "shot/get" => {
+            let id = gu(p, "id")?;
+            let g = app.shots.lock().unwrap();
+            let png = g.iter().find(|s| s.0 == id).map(|s| crate::shot::b64(&s.1)).ok_or(ApiError { status: 404, msg: "that screenshot is gone (Kempt was restarted)".into() })?;
+            Ok(json!({"png": png}))
+        }
         // the open window asks for files handed over by a second `kempt gui <file>`; the request waits (up to 20 s) until some arrive
         "inbox" => {
             let cid: String = gs(p, "cid").unwrap_or("").chars().take(40).collect();
@@ -815,6 +854,7 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
         // ---- settings that survive restarts (a small JSON file; see state.rs)
         "state/get" => Ok(app.store.get()),
         n if n.starts_with("clip/") => crate::clip::api(&app.clip, n, p).map_err(|e| ApiError { status: 400, msg: e }),
+        n if n.starts_with("desk/") => crate::desk::api(&app.store, n, p).map_err(|e| ApiError { status: 400, msg: e }),
         "notes/get" => {
             let mut v = app.notes.get();
             v["caps"] = json!({"os": crate::service::notify_available(), "sound": crate::service::sound_available()});
@@ -2268,6 +2308,7 @@ pub fn run(o: GuiOpts) -> Result<()> {
         seen: Mutex::new(HashMap::new()),
         retire_at: AtomicU64::new(0),
         pages: Mutex::new(HashMap::new()),
+        shots: Mutex::new(Vec::new()),
     });
     clean_drops();
 
@@ -2330,4 +2371,61 @@ pub fn run(o: GuiOpts) -> Result<()> {
         let _ = h.join();
     }
     Ok(())
+}
+
+/// `kempt shot`: grab the screen, let the person pick an area or a window, then open it in Kempt's picture editor. Meant for the tray
+/// and for a key shortcut such as Print. Starts Kempt in the background first if it is not running.
+pub fn shot_command(out: Option<PathBuf>) -> Result<i32> {
+    let sh = match crate::shot::take() {
+        crate::shot::Outcome::Taken(s) => s,
+        crate::shot::Outcome::Cancelled => return Ok(0),
+        crate::shot::Outcome::Unsupported(why) => {
+            eprintln!("{why}\nOpen Kempt and press the camera button (Alt+Shift+S) to use the browser's screen picker instead.");
+            return Ok(1);
+        }
+    };
+    if let Some(f) = out {
+        std::fs::write(&f, &sh.png)?;
+        println!("saved {} ({} x {})", f.display(), sh.width, sh.height);
+        return Ok(0);
+    }
+    let i = ensure_running()?;
+    let id = crate::service::call(&i, "shot/put", &json!({"png": crate::shot::b64(&sh.png)}))?["id"]
+        .as_u64().ok_or_else(|| anyhow::anyhow!("the running Kempt did not take the screenshot (an older version? quit it with: pkill -x kempt)"))?;
+    run(GuiOpts { files: vec![], port: 0, no_open: false, as_tabs: false, background: false, app_window: false, view: Some(format!("shot:{id}")) })?;
+    Ok(0)
+}
+
+/// the running Kempt, started in the background first if needed
+fn ensure_running() -> Result<crate::service::Instance> {
+    let mut inst = crate::service::running_instance();
+    if inst.is_none() {
+        crate::service::spawn_detached()?;
+        for _ in 0..100 {
+            std::thread::sleep(Duration::from_millis(100));
+            inst = crate::service::running_instance();
+            if inst.is_some() {
+                break;
+            }
+        }
+    }
+    inst.ok_or_else(|| anyhow::anyhow!("Kempt did not start"))
+}
+
+
+/// `kempt clip`: the clipboard history in a small window at the mouse. Picking an entry copies it, closes the window and
+/// pastes it into the app you were in (X11; elsewhere press Ctrl+V yourself). Bind it to a key (Settings → General).
+pub fn clip_command(no_paste: bool) -> Result<i32> {
+    let i = ensure_running()?;
+    let (target, x, y, sw, sh) = crate::clip::where_you_are().unwrap_or((0, 200, 200, 1920, 1080));
+    crate::service::call(&i, "clip/arm", &json!({"target": target, "paste": !no_paste && target != 0}))?;
+    let (w, h) = (460, 560);
+    // next to the pointer, kept on the screen
+    let (px, py) = ((x - w / 2).clamp(0, (sw - w).max(0)), (y - 40).clamp(0, (sh - h).max(0)));
+    let url = format!("http://127.0.0.1:{}/?t={}&popup=clip", i.port, i.token);
+    if !crate::service::open_popup(&url, px, py, w, h) {
+        // no Chrome-type browser: the clipboard opens in Kempt's own window instead
+        run(GuiOpts { files: vec![], port: 0, no_open: false, as_tabs: false, background: false, app_window: false, view: Some("clip".into()) })?;
+    }
+    Ok(0)
 }

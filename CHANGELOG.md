@@ -5,6 +5,22 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Screenshots of an area or a window** (Linux X11; macOS uses its own picker): the screen freezes and dims, the window under the mouse is outlined with its size; drag an area, click a window, **Enter** for the whole screen, **Esc** or right click to cancel. Start it from the tray (*Take screenshot*), **Alt+Shift+S**, `kempt shot` (`--out FILE` saves straight to a file) or a key of your choice. It works while another tab is being edited.
+- **Screenshot editor**: mouse wheel changes the size (a ring shows it), right click opens a palette, any colour with the picker (your colours are remembered), a size slider, **[** and **]**, Ctrl+wheel zooms; new *Ellipse* (O) and *Marker* (M); the blur strength follows the size.
+- **Clipboard for all your apps**: `kempt clip` opens a small list at the mouse; picking an entry pastes it into the app you were in (Ctrl+Shift+V in terminals). Needs `xclip` on X11.
+- **Pictures in the clipboard history** (screenshots too), stored encrypted; switch off with *Pictures too*. A picture opens in the screenshot editor.
+- **Settings → General → Desktop shortcuts** (GNOME): press a key for *Screenshot* (for example Print) and *Clipboard* (for example Ctrl+Alt+V). Taking Print from GNOME is undone by *Remove*.
+- The find bar can be made wider or narrower from its left and right edges; the size is remembered.
+
+### Fixed
+- **Compare: editing a JSON cell** opens a box over the cell that grows to show the whole value and wraps at spaces, instead of a narrow box that hid most of it.
+- 17 settings (find bar place, Redact rules, jq history, schema, paste options and more) were forgotten after a restart. A test now fails if a new setting is not kept.
+
+### Changed
+- Bigger tab close button. On the welcome screen *Paste* is now *Paste & compare*, and *Open a file* is no longer in the accent colour.
+- `scripts/release.sh` waits after tagging until the Release workflow has published the packages, reruns jobs that failed because GitHub had no machine for them, and `--resume` finishes a tagged release whose workflow failed.
+
 ## [0.2.30] - 2026-12-08
 
 ### Fixed
