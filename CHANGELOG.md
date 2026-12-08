@@ -46,6 +46,9 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+- serde_json updated to 1.0.157 (RUSTSEC-2026-0649, RUSTSEC-2026-0650); pin-project-lite 0.2.17 (yanked) replaced by 0.2.19.
+
 ### Added
 - **Clipboard history** (off until you tick "Keep history"): Kempt keeps the text you copy, also with no window open, and the tray icon lists the newest copies (click one to put it back). Open the full panel from Tools, Alt+Shift+H, or the tray: search, pin, edit, delete, click to copy back, insert into the open file, pause, a limit and an ignore list. Text only, stored encrypted on this computer; nothing is looked at while it is off or paused; copies marked secret by a password manager are skipped. Needs `xclip` (or `xsel`, or `wl-clipboard` on Wayland) on Linux.
 - **Update now** shows a **Restart now** button right in About once the update is installed.

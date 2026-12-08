@@ -59,6 +59,13 @@ body = [l for l in (m.group(1) if m else "").splitlines() if l.strip() and not l
 sys.exit(0 if body else 1)
 PY
 
+# the Security audit on GitHub runs cargo audit; run it here first so a new advisory is found before CI, with the fix shown
+if command -v cargo-audit >/dev/null; then
+  AUD=$(cargo audit -q 2>&1) || die "cargo audit found a problem in a dependency (the Security audit on GitHub will fail the same way):
+$(grep -E '^(Crate|Version|Title|Solution):' <<<"$AUD" | head -24)
+Usually: cargo update -p <crate>, then commit and push Cargo.lock, wait for CI, and run this again."
+fi
+
 # CI must be green on the commit that is about to be released
 ci_state() { # prints success / failure / pending / unknown
   command -v gh >/dev/null && gh auth status >/dev/null 2>&1 || { echo unknown; return; }
@@ -72,11 +79,34 @@ elif all(r["conclusion"] == "success" for r in runs): print("success")
 else: print("failure")
 PY
 }
+# A run that failed only because GitHub itself had trouble (no runner, cancelled job, "internal server error") is not our fault:
+# rerun its failed jobs, at most twice per commit. A real failure (a test, the audit) stops with the names of the failed jobs.
+RERUNS=0
+infra_rerun() { # $1 = commit; prints what it did; returns 0 if it started a rerun
+  (( RERUNS < 2 )) || return 1
+  local ids; ids=$(gh run list --commit "$1" --json databaseId,workflowName,conclusion --limit 20 -q '.[]|select((.workflowName=="CI" or .workflowName=="Security audit") and .conclusion!="success")|.databaseId') || return 1
+  local id any=1
+  for id in $ids; do
+    local j; j=$(gh run view "$id" --json jobs 2>/dev/null) || return 1
+    python3 - "$j" <<'PY' || return 1
+import json, sys
+jobs = json.loads(sys.argv[1])["jobs"]
+bad = [j for j in jobs if j["conclusion"] not in ("success", "skipped", "neutral")]
+real = [j for j in bad if j["conclusion"] not in ("cancelled", "startup_failure") and any(s["conclusion"] == "failure" for s in j.get("steps", []))]
+for j in bad: print(f"    {j['name']}: {j['conclusion']}", file=sys.stderr)
+sys.exit(1 if real or not bad else 0)
+PY
+  done
+  for id in $ids; do gh run rerun "$id" --failed >/dev/null && any=0; done
+  (( any == 0 )) && { RERUNS=$((RERUNS + 1)); say "GitHub had a hiccup (no runner / cancelled), not a real failure: rerunning the failed jobs (try $RERUNS of 2)"; sleep 15; }
+  return $any
+}
 wait_ci() { # $1 = commit
   local st; st=$(ci_state "$1")
   case "$st" in
     success) say "CI and Security audit are green on ${1:0:7}"; return 0 ;;
-    failure) die "CI failed on ${1:0:7}. Fix it first." ;;
+    failure) if infra_rerun "$1"; then wait_ci "$1"; return; fi
+             die "CI failed on ${1:0:7} (failed jobs above). See: gh run list --commit $1" ;;
     unknown) if [[ ${CI_OK:-} == 1 ]]; then return 0; fi
              read -r -p "==> Cannot check CI from here. Is CI AND Security audit green on ${1:0:7} on GitHub? Type yes: " r; [[ $r == yes ]] || die "stopped: wait for CI to go green." ;;
     pending) say "waiting for CI on ${1:0:7} ..."; while [[ $(ci_state "$1") == pending ]]; do sleep 20; done; wait_ci "$1" ;;
