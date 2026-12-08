@@ -46,6 +46,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.28] - 2026-12-08
+
 ### Security
 - serde_json updated to 1.0.157 (RUSTSEC-2026-0649, RUSTSEC-2026-0650); pin-project-lite 0.2.17 (yanked) replaced by 0.2.19.
 
