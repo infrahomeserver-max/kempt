@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.29] - 2026-12-08
+
 ### Fixed
 - **Tray "Open" with no Kempt tab open** no longer flicks through every browser tab: Kempt never presses keys in the browser any more. When its window cannot be brought forward it opens one fresh tab. Kempt's own app window is now recognised too.
 - **Find bar toggles** (Aa, ab, .*, “ ”) react to a single click: they are bigger, do not move while pressed and keep the keyboard in the search box.
