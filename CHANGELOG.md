@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.30] - 2026-12-08
+
 ### Fixed
 - **Save as** offers the full save dialog with a folder picker and *Browse…* (also when saving one side of a Compare), instead of a box for the full path.
 - **No flicker after saving**: the tab bar is updated in place and the rows stay on screen while they reload.
