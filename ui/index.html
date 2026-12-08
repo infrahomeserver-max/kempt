@@ -5476,9 +5476,13 @@ class ShotTab {
       <div class="r"><label class="shpick" title="Any colour"><input type="color" value="${/^#[0-9a-f]{6}$/i.test(this.color) ? this.color : '#ff3b30'}" aria-label="Pick any colour"><span>+</span></label><span class="dim">Size</span><input type="range" min="1" max="40" value="${this.lw}" aria-label="Size"><b>${this.lw}</b></div>`;
     document.body.appendChild(p);
     const r = p.getBoundingClientRect(); p.style.left = Math.max(6, Math.min(x - r.width / 2, innerWidth - r.width - 6)) + 'px'; p.style.top = Math.max(6, Math.min(y - r.height / 2, innerHeight - r.height - 6)) + 'px';
-    const close = () => { p.remove(); removeEventListener('pointerdown', out, true); removeEventListener('keydown', esc, true); this.root.focus({ preventScroll: true }); };
-    const out = e => { if (!p.contains(e.target)) close(); }, esc = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
-    setTimeout(() => { addEventListener('pointerdown', out, true); addEventListener('keydown', esc, true); }, 0);
+    let shut = false;
+    const close = () => { if (shut) return; shut = true; p.remove(); removeEventListener('pointerdown', out, true); removeEventListener('keydown', esc, true); this.root.focus({ preventScroll: true }); };
+    const out = e => { if (!p.contains(e.target)) close(); }, esc = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } };
+    addEventListener('keydown', esc, true);   // at once: Escape pressed right after the right click must close it
+    // the palette also takes the keyboard itself, so Escape reaches it wherever the focus was
+    p.tabIndex = -1; p.onkeydown = esc; p._close = close; p.focus({ preventScroll: true });
+    setTimeout(() => { if (p.isConnected) addEventListener('pointerdown', out, true); }, 0);
     p.querySelectorAll('.g .shc').forEach(b => b.onclick = () => { this.setColor(b.dataset.c); close(); });
     const any = p.querySelector('input[type=color]'); any.oninput = () => this.setColor(any.value); any.onchange = () => { this.addCustom(any.value); close(); };
     const rg = p.querySelector('input[type=range]'), rv = p.querySelector('.r b'); rg.oninput = () => { this.setSize(+rg.value); rv.textContent = this.lw; };
@@ -5595,6 +5599,7 @@ class ShotTab {
       else if (k === 's' || k === 'S') this.save(); else if ((k === 'c' || k === 'C') && !e.shiftKey) this.copy(); else used = false;
     } else if (e.altKey) used = false;
     else if (k === 'Delete' || k === 'Backspace') { if (this.sel) { this.snap(); this.objs = this.objs.filter(o => o !== this.sel); this.sel = null; this.redraw(); } }
+    else if (k === 'Escape' && $$('.shpal').length) { $$('.shpal').forEach(x => x._close ? x._close() : x.remove()); }
     else if (k === 'Escape') { this.sel = null; this.cur = null; this.drag = null; this.redraw(); }
     else if (k.startsWith('Arrow') && this.sel) { const s = e.shiftKey ? 10 : 1, [dx, dy] = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, -s], ArrowDown: [0, s] }[k]; this.snap(); this.shift(this.sel, dx, dy); this.redraw(); }
     else if (k === '[' || k === ']' || k === '{' || k === '}') this.setSize(this.lw + (k === ']' || k === '}' ? 1 : -1) * (e.shiftKey ? 5 : 1));

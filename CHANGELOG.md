@@ -5,6 +5,9 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- Screenshot editor: **Escape** always closes the colour palette (it takes the keyboard when it opens, and the editor's own Escape closes it too).
+
 ### Added
 - **Screenshots of an area or a window** (Linux X11; macOS uses its own picker): the screen freezes and dims, the window under the mouse is outlined with its size; drag an area, click a window, **Enter** for the whole screen, **Esc** or right click to cancel. Start it from the tray (*Take screenshot*), **Alt+Shift+S**, `kempt shot` (`--out FILE` saves straight to a file) or a key of your choice. It works while another tab is being edited.
 - **Screenshot editor**: mouse wheel changes the size (a ring shows it), right click opens a palette, any colour with the picker (your colours are remembered), a size slider, **[** and **]**, Ctrl+wheel zooms; new *Ellipse* (O) and *Marker* (M); the blur strength follows the size.

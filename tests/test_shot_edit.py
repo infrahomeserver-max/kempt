@@ -40,7 +40,11 @@ with sync_playwright() as pw:
     pg.click(".shpal .shc[data-c='#3b82f6']")
     check("picking one sets the colour and closes", pg.evaluate(f"{T}.color") == "#3b82f6" and pg.locator(".shpal").count() == 0)
     pg.mouse.click(*at(200, 150), button="right"); pg.wait_for_selector(".shpal")
-    pg.keyboard.press("Escape"); check("Escape closes the palette", pg.locator(".shpal").count() == 0)
+    pg.keyboard.press("Escape")
+    try: pg.wait_for_selector(".shpal", state="detached", timeout=2000)
+    except Exception: pass
+    check("Escape closes the palette", pg.locator(".shpal").count() == 0,
+          pg.evaluate("(() => { const a = document.activeElement; return {open: document.querySelectorAll('.shpal').length, focus: a ? a.tagName + '.' + a.className : null}; })()"))
     # any colour, remembered
     pg.evaluate("(() => { const i = document.querySelector('.panel.show .shany'); i.value = '#123456'; i.dispatchEvent(new Event('input')); i.dispatchEvent(new Event('change')); })()")
     check("any colour can be picked", pg.evaluate(f"{T}.color") == "#123456")
