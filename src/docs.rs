@@ -432,8 +432,17 @@ impl Doc {
         let lang = fmtcmd::lang_of_path(Path::new(&name)).map(|l| l.0);
         let r = self.transform_ex(true, |cur, w| {
             match lang {
-                Some(Lang::Json) => jsonfmt::format(cur.bytes(), &mut *w, Some(indent))?,
-                Some(Lang::Xml) => xmlfmt::format(BufReader::new(cur.bytes()), &mut *w, Some(indent))?,
+                // keep the file's own ending: formatting adds no empty last line
+                Some(Lang::Json) => {
+                    let mut ek = jsonfmt::EndKeeper::new(&mut *w);
+                    jsonfmt::format(cur.bytes(), &mut ek, Some(indent))?;
+                    ek.finish(jsonfmt::ends_with_newline(cur.bytes()))?;
+                }
+                Some(Lang::Xml) => {
+                    let mut ek = jsonfmt::EndKeeper::new(&mut *w);
+                    xmlfmt::format(BufReader::new(cur.bytes()), &mut ek, Some(indent))?;
+                    ek.finish(jsonfmt::ends_with_newline(cur.bytes()))?;
+                }
                 Some(Lang::Ext(_)) => {
                     let ext = Path::new(&name).extension().unwrap().to_string_lossy().to_ascii_lowercase();
                     let tool = external::tool_for_ext(&ext).unwrap();
@@ -471,10 +480,12 @@ impl Doc {
             }
         };
         let r = self.transform_ex(true, |cur, w| {
+            let mut ek = jsonfmt::EndKeeper::new(&mut *w);
             let rep = match lang {
-                Lang::Json => jsonfix::fix_deep(cur.bytes(), &mut *w, Some(indent))?,
-                _ => xmlfmt::format_opts(BufReader::new(cur.bytes()), &mut *w, Some(indent), true)?,
+                Lang::Json => jsonfix::fix_deep(cur.bytes(), &mut ek, Some(indent))?,
+                _ => xmlfmt::format_opts(BufReader::new(cur.bytes()), &mut ek, Some(indent), true)?,
             };
+            ek.finish(jsonfmt::ends_with_newline(cur.bytes()))?;
             Ok(Some(rep))
         })?;
         Ok(r.unwrap_or_default())
@@ -698,7 +709,17 @@ mod tests {
         let d = doc(b"{a:1, 'b':[1,2,],}", "x.json");
         let rep = d.fix(2).unwrap();
         assert!(!rep.is_empty());
-        assert_eq!(text(&d), "{\n  \"a\": 1,\n  \"b\": [\n    1,\n    2\n  ]\n}\n");
+        // the original had no final newline, so the result has none either (no extra empty last line)
+        assert_eq!(text(&d), "{\n  \"a\": 1,\n  \"b\": [\n    1,\n    2\n  ]\n}");
+        let d = doc(b"{a:1}\n", "x.json");
+        d.fix(2).unwrap();
+        assert_eq!(text(&d), "{\n  \"a\": 1\n}\n", "a final newline is kept");
+        let d = doc(br#"{"a":1}"#, "z.json");
+        d.format(2).unwrap();
+        assert_eq!(text(&d), "{\n  \"a\": 1\n}", "Format adds no empty last line");
+        let d = doc(b"<a><b>1</b></a>", "z.xml");
+        d.format(2).unwrap();
+        assert!(!text(&d).ends_with('\n'), "XML too");
         // valid JSON: an empty report; the unformatted text is laid out (a new version)
         let d = doc(br#"{"a":1}"#, "y.json");
         assert!(d.fix(2).unwrap().is_empty());

@@ -370,9 +370,8 @@ button.primary kbd { background:rgba(255,255,255,.18); border-color:rgba(255,255
 .brand .bn small:focus-visible { outline:2px solid var(--ring); }
 .logo { border-radius:5px; display:block; } .logo-l { display:none; } [data-theme="light"] .logo-l { display:block; } [data-theme="light"] .logo-d { display:none; }
 #tabs { align-items:flex-end; padding:6px 0 0 6px; gap:2px; flex:0 1 auto; }
-#btn-new.newtab, #btn-tabmenu.newtab { align-self:center; flex:none; width:30px; height:30px; min-width:30px; padding:0; margin:6px 0 0 2px; border-radius:8px; border-color:transparent; background:transparent; color:var(--fg-dim); display:flex; align-items:center; justify-content:center; }
-#btn-tabmenu.newtab { margin-left:0; width:22px; min-width:22px; } #btn-tabmenu.newtab svg { transform:rotate(90deg); }
-#btn-new.newtab:hover, #btn-tabmenu.newtab:hover { background:var(--bg-hover); color:var(--fg); }
+#btn-new.newtab { align-self:center; flex:none; width:30px; height:30px; min-width:30px; padding:0; margin:6px 0 0 2px; border-radius:8px; border-color:transparent; background:transparent; color:var(--fg-dim); display:flex; align-items:center; justify-content:center; }
+#btn-new.newtab:hover { background:var(--bg-hover); color:var(--fg); }
 #topbar .topright { margin-left:auto; }
 .tab { height:34px; padding:0 6px 0 11px; gap:7px; border:1px solid transparent; border-bottom:none; border-radius:8px 8px 0 0; font-weight:500; }
 .tab:hover { background:var(--bg3); }
@@ -1148,7 +1147,6 @@ button:active:not(:disabled) { transform:translateY(1px); }
     <div class="brand"><img class="logo logo-d" src="/logo-dark.png" width="22" height="22" alt=""><img class="logo logo-l" src="/logo-light.png" width="22" height="22" alt=""><span class="bn"><span>Kempt</span><small id="bv" role="button" tabindex="0" title="Kempt version @VERSION@. Click to open About.">@VERSION@</small></span></div>
     <div id="tabs"></div>
     <button id="btn-new" class="newtab" title="New file (Alt+N)" aria-label="New file"><i data-ic="plus"></i></button>
-    <button id="btn-tabmenu" class="newtab" title="Tabs: close all, reopen closed files and tools" aria-label="Tab list: close all or reopen closed tabs" aria-haspopup="menu"><i data-ic="chev"></i></button>
     <div class="topright">
       <button id="btn-open" title="Open file (Ctrl+O)" aria-label="Open a file"><i data-ic="folder"></i><span class="lbl">Open</span></button>
       <span class="vsep"></span>
@@ -1354,7 +1352,7 @@ const KEYS = {
     ['open', 'File', 'Open', 'Ctrl+O'], ['new', 'File', 'New file', 'Alt+N'], ['save', 'File', 'Save', 'Ctrl+S'], ['saveas', 'File', 'Save as', 'Ctrl+Shift+S'], ['format', 'File', 'Format', 'Ctrl+Shift+F'],
     ['view', 'View', 'Rendered view', 'Alt+V'], ['table', 'View', 'Table view', 'Alt+T'],
     ['notes', 'Panels', 'Checklist', 'Alt+J'], ['cal', 'Panels', 'Calendar', 'Alt+L'], ['clock', 'Panels', 'World clock', 'Alt+K'], ['paste', 'Panels', 'Paste & compare', 'Alt+P'], ['shot', 'Panels', 'Screenshot', 'Alt+Shift+S'], ['clip', 'Panels', 'Clipboard history', 'Alt+Shift+H'], ['help', 'Panels', 'Help', 'F1'],
-    ['wrap', 'View', 'Wrap current line', 'Alt+Z'], ['tabn', 'Tabs', 'Next tab', 'Ctrl+PageDown'], ['tabp', 'Tabs', 'Previous tab', 'Ctrl+PageUp'], ['tabx', 'Tabs', 'Close tab', 'Alt+W'], ['tabxa', 'Tabs', 'Close all tabs (asks once about unsaved changes)', 'Alt+Shift+W'], ['tabre', 'Tabs', 'Reopen the last closed tab', 'Alt+Shift+T'],
+    ['wrap', 'View', 'Wrap current line', 'Alt+Z'], ['tabn', 'Tabs', 'Next tab', 'Ctrl+PageDown'], ['tabp', 'Tabs', 'Previous tab', 'Ctrl+PageUp'], ['tabx', 'Tabs', 'Close tab', 'Alt+W'], ['tabxa', 'Tabs', 'Close all tabs (asks once about unsaved changes)', 'Alt+Shift+W'], ['tabre', 'Tabs', 'Reopen the last closed file', 'Alt+Shift+T'],
   ],
   def: id => (KEYS.ACT.find(a => a[0] === id) || [])[3],
   map() { const m = prefs.get('keys', {}); return m && typeof m === 'object' ? m : {}; },
@@ -1413,7 +1411,7 @@ function openSettings() {
           ${grp('Starting Kempt',
             sw('set-autostart', 'Start in the background at login', 'Keeps reminders and the tray icon working after you log in.'),
             rw('Browser', 'Used when Kempt opens itself (<code>kempt gui</code>, the tray icon, login). If it is not installed, the system default is used. <span id="set-bw-note"></span>', `<select id="set-browser" aria-label="Browser"><option value="">System default</option><option value="chrome">Google Chrome</option><option value="firefox">Firefox</option><option value="edge">Microsoft Edge</option><option value="brave">Brave</option><option value="chromium">Chromium</option><option value="vivaldi">Vivaldi</option><option value="safari">Safari (macOS)</option></select>`),
-            sw('set-appwin', 'Open in its own window', 'Gives Kempt its own taskbar icon. Needs Chrome, Edge, Brave or Chromium.'),
+            sw('set-appwin', 'Open in its own window', 'Gives Kempt its own window and taskbar icon (on by default). Needs Chrome, Edge, Brave or Chromium; without one it opens in a browser tab.'),
             sw('set-notify', 'Alert me when a file opens while Kempt is in the background', 'Browsers do not let a page jump to the front by itself. This shows a notification; clicking it brings Kempt up. (Notifications must be allowed for this page.)'),
             sw('set-stable', 'Keep the same address between runs', 'Kempt remembers its last port and access token, so a link from your browser history or a bookmark opens again after Kempt was restarted (if that port is still free). Turn off to get a new random address every time; this applies the next time Kempt starts.'))}
           ${grp('Updates', sw('set-upd', 'Tell me when a new version is out', 'Kempt asks github.com once at start (at most twice a day) whether a newer release exists. It sends no document, no setting, no file name and not even your version, and never downloads or installs anything on its own. Only if you click Update now (under About) does it download the new version, check it against its published checksum and install it. GitHub can see your IP address, as with any website. Off = Kempt never goes online by itself.'))}
@@ -1534,7 +1532,7 @@ function openSettings() {
   const sb = q('#set-stable'); sb.checked = prefs.get('stableAddr', true) !== false; sb.onchange = () => prefs.set('stableAddr', sb.checked);
   q('#set-tour').onclick = () => { close(); Tour.open(); };
   q('#set-guide').onclick = () => { close(); Guide.open(); };
-  const aw = q('#set-appwin'); aw.checked = !!prefs.get('appwin', false); aw.onchange = () => prefs.set('appwin', aw.checked);
+  const aw = q('#set-appwin'); { const v = prefs.get('appwin', null); aw.checked = v === null ? !['firefox'].includes(prefs.get('browser', '')) : v !== false; } aw.onchange = () => prefs.set('appwin', aw.checked);
   const ro = q('#set-readonly'); ro.checked = !!prefs.get('readonly', false); ro.onchange = () => prefs.set('readonly', ro.checked);
   const exp = q('#set-expand'); exp.checked = !!prefs.get('expand', false); exp.onchange = () => prefs.set('expand', exp.checked);
   const ast = q('#set-astext'); ast.checked = !!prefs.get('astext', false); ast.onchange = () => prefs.set('astext', ast.checked);
@@ -1800,6 +1798,8 @@ class ChunkCache {
   clear() { this.map.clear(); this.pending.clear(); this.stale = null; this.gen++; }
   /** like clear(), but keeps showing the old rows until the new ones arrive (no blank flash while typing in Find) */
   refresh() { this.stale = this.map.size ? new Map(this.map) : this.stale; this.map = new Map(); this.pending.clear(); this.gen++; }
+  /** after a change: keep the old rows on screen while the new ones load when the line count is the same (a save, a rename), start empty when it is not */
+  reset(same) { if (same) this.refresh(); else this.clear(); }
   fresh(i) { return this.map.has(Math.floor(i / this.size)); }
   get(i) { const c = Math.floor(i / this.size); const ch = this.map.get(c) || (this.stale && this.stale.get(c)); return ch ? ch[i - c * this.size] : undefined; }
   want(first, last) {
@@ -2231,18 +2231,32 @@ const Tabs = {
     }
     for (const t of tabs) await this.close(t, true);
   },
+  /** draw the tab bar. Each tab keeps its own element and only what changed is rewritten, so saving, typing or renaming never
+   * rebuilds the whole bar (that made it flicker and lose its scroll position and hover). */
   renderBar() {
-    const bar = $('#tabs'); bar.innerHTML = '';
+    const bar = $('#tabs'), keep = bar.scrollLeft, want = [];
     for (const t of this.list) {
-      const d = el('div', 'tab' + (t === this.active ? ' active' : '') + (['notes', 'cal', 'clock', 'paste', 'folders'].includes(t.kind) ? ' tool' : '')); d.title = t.tooltip ? t.tooltip() : t.title();
-      d.innerHTML = `<span class="ico">${t.icon}</span><span class="tt">${esc(t.kind === 'doc' ? t.info.name : t.title())}</span>${t.dirty && t.dirty() ? '<span class="dot" title="Unsaved changes">●</span>' : ''}<button class="x" title="Close tab" aria-label="Close tab">${ic('x', 12)}</button>`;
-      const mi = this.marks.indexOf(t); if (mi >= 0) { d.classList.add('mk'); d.insertAdjacentHTML('afterbegin', `<span class="mkn" title="Selected for compare">${mi + 1}</span>`); }
-      d.onclick = e => { if (e.target.closest('.x')) this.close(t); else if ((e.ctrlKey || e.metaKey || e.shiftKey) && t.kind === 'doc') this.toggleMark(t); else this.activate(t); };
-      d.oncontextmenu = e => { e.preventDefault(); this.tabMenu(t, e.clientX, e.clientY); };
-      d.onauxclick = e => { if (e.button === 1) this.close(t); };
-      if (t.kind === 'doc') { d.ondblclick = e => { if (!e.target.closest('.x')) { e.preventDefault(); this.startRename(t); } }; d.title += '\nDouble-click (or F2) to rename' + (t.info.dropped ? '\nA copy of a file dragged into Kempt: Save asks where to put it' : ''); }
-      bar.appendChild(d);
+      let d = t._tabEl;
+      if (!d) {
+        d = t._tabEl = el('div', 'tab');
+        d.onclick = e => { if (e.target.closest('.x')) this.close(t); else if ((e.ctrlKey || e.metaKey || e.shiftKey) && t.kind === 'doc') this.toggleMark(t); else this.activate(t); };
+        d.oncontextmenu = e => { e.preventDefault(); this.tabMenu(t, e.clientX, e.clientY); };
+        d.onauxclick = e => { if (e.button === 1) this.close(t); };
+        if (t.kind === 'doc') d.ondblclick = e => { if (!e.target.closest('.x')) { e.preventDefault(); this.startRename(t); } };
+      }
+      const cls = 'tab' + (t === this.active ? ' active' : '') + (['notes', 'cal', 'clock', 'paste', 'folders'].includes(t.kind) ? ' tool' : '');
+      let title = t.tooltip ? t.tooltip() : t.title();
+      if (t.kind === 'doc') { title += '\nDouble-click (or F2) to rename' + (t.info.dropped ? '\nA copy of a file dragged into Kempt: Save asks where to put it' : ''); }
+      const mi = this.marks.indexOf(t);
+      const html = (mi >= 0 ? `<span class="mkn" title="Selected for compare">${mi + 1}</span>` : '') + `<span class="ico">${t.icon}</span><span class="tt">${esc(t.kind === 'doc' ? t.info.name : t.title())}</span>${t.dirty && t.dirty() ? '<span class="dot" title="Unsaved changes">●</span>' : ''}<button class="x" title="Close tab" aria-label="Close tab">${ic('x', 12)}</button>`;
+      const c2 = cls + (mi >= 0 ? ' mk' : '') + (d.classList.contains('newtab') ? ' newtab' : '');
+      if (d.className !== c2) d.className = c2;
+      if (d._h !== html) { d.innerHTML = html; d._h = html; }
+      if (d.title !== title) d.title = title;
+      want.push(d);
     }
+    if (bar.children.length !== want.length || want.some((d, i) => bar.children[i] !== d)) bar.replaceChildren(...want);
+    if (bar.scrollLeft !== keep) bar.scrollLeft = keep;
     for (const [id, kind] of [['#btn-clock', 'clock'], ['#btn-cal', 'cal'], ['#btn-paste', 'paste'], ['#btn-notes', 'notes'], ['#btn-folders', 'folders']]) { const b = $(id), t = this.list.find(x => x.kind === kind); if (b) { b.classList.toggle('on', !!t && t === this.active); b.classList.toggle('open', !!t && t !== this.active); b.setAttribute('aria-pressed', String(!!t && t === this.active)); } }
     const tb = $('#btn-tools'); if (tb) { tb.classList.toggle('on', !!this.active && ['clock', 'cal', 'notes', 'paste', 'folders'].includes(this.active.kind)); tb.classList.toggle('open', this.list.some(x => ['clock', 'cal', 'notes', 'folders'].includes(x.kind)) && !tb.classList.contains('on')); }
   },
@@ -2263,15 +2277,13 @@ const Tabs = {
     // 1. this tab
     if (others.length) { head('Compare with'); for (const o of others.slice(0, 12)) add(o.info.name, () => actions.compareTabs([t, o])); }
     if (t) { head('This tab'); if (doc) { add(this.marks.includes(t) ? 'Unselect for compare' : 'Select for compare', () => this.toggleMark(t)); add('Rename', () => this.startRename(t), '', 'F2'); } add('Close', () => this.close(t), '', 'Alt+W'); }
-    // 2. closing several
-    if (this.list.length > (t ? 1 : 0)) { head('Tabs'); if (t) add('Close other tabs', () => this.closeAll(t)); add('Close all tabs', () => this.closeAll(), '', 'Alt+Shift+W'); }
-    // 3. reopen: files and tools are listed apart
-    { const rc = Closed.avail(), files = rc.filter(e => e.path), tools = rc.filter(e => !e.path);
-      head('Reopen');
-      const b0 = add(rc.length ? 'Last closed: ' + Closed.label(rc[0]) : 'Nothing closed yet', () => guard(() => Closed.reopen(rc[0]))(), '', rc.length ? 'Alt+Shift+T' : ''); if (!rc.length) b0.disabled = true;
-      const rest = e => e !== rc[0];
-      if (files.filter(rest).length) { head('Recent files'); for (const e of files.filter(rest)) { const b = add(Closed.label(e), () => guard(() => Closed.reopen(e))()); b.title = e.path; } }
-      if (tools.filter(rest).length) { head('Tools'); for (const e of tools.filter(rest)) add(Closed.label(e), () => guard(() => Closed.reopen(e))()); } }
+    // 2. close several
+    if (this.list.length > (t ? 1 : 0)) { if (m.children.length) m.appendChild(el('div', 'sep')); if (t) add('Close other tabs', () => this.closeAll(t)); add('Close all tabs', () => this.closeAll(), '', 'Alt+Shift+W'); }
+    // 3. reopen closed tab: files only (tools are in the Tools menu), the last closed first
+    { const files = Closed.avail().filter(e => e.path);
+      head('Reopen closed tab');
+      if (!files.length) { const b = add('Nothing closed yet', () => 0); b.disabled = true; }
+      files.forEach((e, i) => { const b = add(Closed.label(e), () => guard(() => Closed.reopen(e))(), '', i ? '' : 'Alt+Shift+T'); b.title = e.path; }); }
     document.body.appendChild(m); m.style.left = Math.min(x, innerWidth - m.offsetWidth - 8) + 'px'; m.style.top = Math.min(y, innerHeight - m.offsetHeight - 8) + 'px';
     const off = e => { if (!m.contains(e.target)) { m.remove(); removeEventListener('mousedown', off, true); } }; addEventListener('mousedown', off, true);
     addEventListener('keydown', function k(e) { if (e.key === 'Escape') { m.remove(); removeEventListener('keydown', k, true); } }, true);
@@ -2279,7 +2291,7 @@ const Tabs = {
   startRename(t) {
     const i = this.list.indexOf(t), tab = $('#tabs').children[i], span = tab && $('.tt', tab); if (!span) return;
     const inp = el('input', 'tt-edit'); inp.value = t.info.name; inp.spellcheck = false; inp.setAttribute('aria-label', 'Rename file');
-    span.replaceWith(inp); inp.focus(); const dot = t.info.name.lastIndexOf('.'); inp.setSelectionRange(0, dot > 0 ? dot : inp.value.length);
+    span.replaceWith(inp); tab._h = null; inp.focus(); const dot = t.info.name.lastIndexOf('.'); inp.setSelectionRange(0, dot > 0 ? dot : inp.value.length);
     let done = false;
     const fin = async ok => { if (done) return; done = true; const v = inp.value.trim(); this.renderBar(); if (ok && v && v !== t.info.name) { try { await t.rename(v); } catch (e) { fail(e); } } };
     inp.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); fin(true); } else if (e.key === 'Escape') { e.preventDefault(); fin(false); } };
@@ -2782,9 +2794,10 @@ class DocTab {
   async commitEdit(full) {
     const ce = this.ce; if (!ce || !ce.dirty) return;
     clearTimeout(this._ct); const text = ce.value; ce.dirty = false;
+    const n0 = this.info.lines;
     try { const r = await api('doc/set', { id: this.info.id, text }); this.info = r.info; this._vt = null; this.docOps = 0; this.docRedo = 0; }
     catch (e) { ce.dirty = true; throw e; }
-    if (full) await this.reload(false, true); else { this.cache.clear(); this.scroller.setTotal(this.info.lines); this.refreshInfo(); Tabs.renderBar(); }
+    if (full) await this.reload(false, true); else { this.cache.reset(n0 === this.info.lines); this.scroller.setTotal(this.info.lines); this.refreshInfo(); Tabs.renderBar(); }
   }
   ready() { return this.commitEdit(true); }
   async docText() {
@@ -2854,7 +2867,7 @@ class DocTab {
     return r.lines;
   }
   async reload(first, noSync) {
-    const i = await api('info', { id: this.info.id }); this.info = i; this.cache.clear(); this.scroller.setTotal(i.lines);
+    const i = await api('info', { id: this.info.id }), same = this.info && i.lines === this.info.lines; this.info = i; this.cache.reset(same); this.scroller.setTotal(i.lines);
     if (first) this.scroller.setTop(0);
     this.refreshInfo(); Tabs.renderBar(); this.updateStatus();
     if (this.tv.meta) this.tv.open().catch(() => { });    // the text changed: rebuild the table from it
@@ -3266,7 +3279,7 @@ class DocTab {
   /** the file name (so the extension) changed: colours, tools and the viewer follow it */
   nameChanged() {
     if (this.ce) this.ce.setLang(Syn.lang(this.info.name, this.info.kind));
-    if (this.cache) this.cache.clear();
+    if (this.cache) this.cache.refresh();
     if (this.scroller && this.scroller.render) this.scroller.render();
   }
   /** an unsaved untitled.txt that is clearly JSON or XML becomes untitled.json / .xml, so it is coloured and Format works */
@@ -3996,7 +4009,7 @@ class DiffTab {
     else b.hidden = true;
     Tabs.renderBar(); this.updateStatus();
     if (first || !prev || prev.total !== s.total) this.scroller.setTotal(s.total);
-    this.cache.clear(); this.scroller.render(); this.paintRuler();
+    this.cache.reset(!first && prev && prev.total === s.total); this.scroller.render(); this.paintRuler();
   }
   async fetchChunk(c) {
     const r = await api('diff/rows', { sid: this.sid, from: c * 100, count: 100, spec: this.spec });
@@ -4170,7 +4183,7 @@ class DiffTab {
   async saveSide(side) {
     const i = this.st[side];
     let path = null;
-    if (!i.path) { path = await promptBox('Save as', 'Full path of the new file', (prefs.get('dir', '') || '~') + '/' + i.name); if (!path) return; }
+    if (!i.path) { path = await saveDialog(i.name, prefs.get('dir', '')); if (!path) return; }
     const r = await api('doc/save', { id: i.id, path }); toast('Saved ' + r.path, 'ok'); rememberRecent(r.path); await this.syncState();
   }
   // find in compare
@@ -4636,7 +4649,6 @@ const actions = {
 };
 document.addEventListener('click', async e => { const cb = e.target.closest && e.target.closest('#bl, #br'); if (cb) { const inp = $(cb.id === 'bl' ? '#cl' : '#cr'); const dir = (inp.value.trim().replace(/[\\/][^\\/]*$/, '')) || null; const f = await pickFile(dir, cb.id === 'bl' ? 'Choose the left file' : 'Choose the right file'); if (f) inp.value = f; return; } const bb = e.target.closest && e.target.closest('#nf-browse'); if (bb) { const d = await pickFile($('#nf-dir').value.trim() || null, 'Choose a folder', false, true); if (d) $('#nf-dir').value = d; return; } const b = e.target.closest && e.target.closest('.nf-ext'); if (!b) return; const n = $('#nf-name'); if (!n) return; const v = n.value.trim() || 'untitled'; n.value = v.replace(/\.[^.]*$/, '') + '.' + b.dataset.x; n.focus(); });
 $('#btn-new').onclick = guard(() => actions.newFile());
-$('#btn-tabmenu').onclick = e => { const r = e.currentTarget.getBoundingClientRect(); Tabs.tabMenu(null, r.left, r.bottom + 4); };
 $('#btn-open').onclick = guard(() => actions.open());
 $('#btn-help').onclick = () => actions.help();
 { const tb = $('#btn-tools'), tm = $('.tmenu'); const shut = () => { tm.hidden = true; tb.setAttribute('aria-expanded', 'false'); };
@@ -4652,7 +4664,7 @@ $('#btn-clip').onclick = () => actions.clip();
 $('#btn-notes').onclick = () => actions.notes();
 $('#btn-cal').onclick = () => actions.calendar();
 
-$('#topbar').addEventListener('contextmenu', e => { if (!e.target.closest('.tab, button, .topright, .brand') && Tabs.list.length) { e.preventDefault(); Tabs.tabMenu(null, e.clientX, e.clientY); } });
+$('#topbar').addEventListener('contextmenu', e => { if (!e.target.closest('.tab, button, .topright, .brand')) { e.preventDefault(); Tabs.tabMenu(null, e.clientX, e.clientY); } });
 $('#tabs').addEventListener('wheel', e => { const b = e.currentTarget; if (b.scrollWidth > b.clientWidth) { e.preventDefault(); b.scrollLeft += e.deltaY || e.deltaX; } }, { passive: false });
 document.addEventListener('keydown', e => {
   if ($('#modals').children.length) return;
@@ -4672,7 +4684,7 @@ document.addEventListener('keydown', e => {
   if (t && e.altKey && !c && (e.code === 'PageDown' || e.code === 'PageUp' || e.code === 'Period' || e.code === 'Comma')) return nav(e.code === 'PageUp' || e.code === 'Comma' ? -1 : 1);
   if (t && e.altKey && !c && /^[1-9]$/.test(e.key) && Tabs.list.length) { e.preventDefault(); Tabs.activate(e.key === '9' ? Tabs.list[Tabs.list.length - 1] : Tabs.list[Math.min(+e.key, Tabs.list.length) - 1]); return; }
   if (e.altKey && e.shiftKey && !c && k === 'w') { e.preventDefault(); if (!e.repeat) guard(() => Tabs.closeAll())(); return; }
-  if (e.altKey && e.shiftKey && !c && k === 't') { e.preventDefault(); const rc = Closed.avail(); if (!e.repeat && rc.length) guard(() => Closed.reopen(rc[0]))(); return; }
+  if (e.altKey && e.shiftKey && !c && k === 't') { e.preventDefault(); const rc = Closed.avail().filter(x => x.path); if (!e.repeat && rc.length) guard(() => Closed.reopen(rc[0]))(); return; }
   if (t && e.altKey && !c && k === 'w') { e.preventDefault(); if (!e.repeat) guard(() => Tabs.close(t))(); return; }
   if (t && t.shortcut && t.shortcut(e)) { e.preventDefault(); }
   else if (c && 'fhgs'.includes(k) && t) e.preventDefault();

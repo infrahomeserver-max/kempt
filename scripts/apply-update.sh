@@ -126,5 +126,6 @@ if ! git push -q origin main; then
   git push -q origin main || die "the push failed again. Your commit is safe on main. Run: git push"
 fi
 H=$(git rev-parse HEAD); say "pushed ${H:0:7}"
-echo "    CI status:  gh run list --commit $H"
+R=$(git remote get-url origin 2>/dev/null | sed -E 's#\.git$##; s#^.*[:/]([^/:]+/[^/:]+)$#\1#')
+echo "    CI status:  gh run list -R $R --commit $H"
 echo "    when green: scripts/release.sh"

@@ -5,6 +5,17 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- **Save as** offers the full save dialog with a folder picker and *Browse…* (also when saving one side of a Compare), instead of a box for the full path.
+- **No flicker after saving**: the tab bar is updated in place and the rows stay on screen while they reload.
+- **No extra empty line at the end of JSON**: Format, Fix and Beautify keep the file's own ending (a final newline only if it had one, CRLF kept). XML the same.
+
+### Changed
+- **Tab menu**: the dropdown button next to **+** is gone; right-click the tab bar (also its empty part). The menu shows *Close other tabs* / *Close all tabs* and *Reopen closed tab* with the recently closed files; tools stay in the Tools menu. **Alt+Shift+T** reopens the last closed file.
+- **Open in its own window** is on by default (Chrome, Edge, Brave or Chromium). It stays off if you switched it off or chose Firefox.
+- `scripts/release.sh --resume`: when CI fails on the release commit (a flaky test), it reruns the failed jobs, waits for green and tags. A plain run no longer bumps the version again over an untagged release. `gh` finds the repository from the git remote, also through an SSH host alias.
+- The welcome-screen restore test waits for the tabs themselves (it failed on a slow CI machine).
+
 ## [0.2.29] - 2026-12-08
 
 ### Fixed

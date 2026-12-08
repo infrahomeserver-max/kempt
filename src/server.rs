@@ -524,7 +524,28 @@ impl App {
 
 /// Pretty-print pasted JSON or XML (JSON that is not strictly valid is repaired first). Anything else comes back unchanged.
 /// Returns the text, its kind ("json", "xml" or "text") and the repairs made.
+/// "Open in its own window" is on unless it was switched off (from update22 it is the default). Without Chrome, Edge, Brave or
+/// Chromium Kempt still opens in a normal browser tab.
+pub fn own_window_pref() -> bool {
+    let st = crate::state::Store::new().get();
+    crate::service::own_window_default(&st)
+}
+
 fn beautify_text(text: &[u8], indent: usize) -> std::result::Result<(Vec<u8>, &'static str, Value), ApiError> {
+    let (mut out, kind, rep) = beautify_raw(text, indent)?;
+    if kind != "text" {
+        // keep the original's ending: one newline if it had one, none if it had none (no extra empty last line)
+        while matches!(out.last(), Some(b'\n' | b'\r')) {
+            out.pop();
+        }
+        if crate::jsonfmt::ends_with_newline(text) {
+            out.extend_from_slice(if text.ends_with(b"\r\n") { b"\r\n" } else { b"\n" });
+        }
+    }
+    Ok((out, kind, rep))
+}
+
+fn beautify_raw(text: &[u8], indent: usize) -> std::result::Result<(Vec<u8>, &'static str, Value), ApiError> {
     use std::io::BufReader;
     let head = text.iter().copied().find(|b| !b.is_ascii_whitespace());
     let mut out: Vec<u8> = Vec::new();
@@ -2132,7 +2153,7 @@ pub fn run(o: GuiOpts) -> Result<()> {
                     Err(why) => {
                         // No window is listening yet. Several launches can arrive together while the browser is still starting, so exactly one
                         // of them (claim_opening) opens the tab; all of them then wait for it to load and hand their file to it.
-                        let own = o.app_window || crate::state::Store::new().get()["appwin"] == true;
+                        let own = o.app_window || crate::server::own_window_pref();
                         let first = crate::service::claim_opening();
                         if first {
                             let mut url = format!("http://127.0.0.1:{}/?t={}", i.port, i.token);
@@ -2200,7 +2221,7 @@ pub fn run(o: GuiOpts) -> Result<()> {
                 println!("{url}");
             }
             if !o.no_open {
-                let own = o.app_window || crate::state::Store::new().get()["appwin"] == true;
+                let own = o.app_window || crate::server::own_window_pref();
                 crate::service::open_ui(&url, own);
                 let _ = crate::service::raise_until(6000);   // a browser that was just started needs a moment before its window exists
             }
@@ -2241,7 +2262,7 @@ pub fn run(o: GuiOpts) -> Result<()> {
         calendar: crate::state::Store::calendar(),
         clip: Arc::new(crate::state::Store::clip()),
         wake: (Mutex::new(false), std::sync::Condvar::new()),
-        own_window: o.app_window || crate::state::Store::new().get()["appwin"] == true,
+        own_window: o.app_window || crate::server::own_window_pref(),
         inbox: (Mutex::new(Vec::new()), std::sync::Condvar::new()),
         pollers: AtomicUsize::new(0),
         seen: Mutex::new(HashMap::new()),

@@ -5,6 +5,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from ui_common import *
 d = tempfile.mkdtemp(); a = os.path.join(d, "a.log"); open(a, "w").write("one\ntwo\n")
 cfg = tempfile.mkdtemp(); bindir = tempfile.mkdtemp(); opens = os.path.join(d, "opens")
+json.dump({"appwin": False}, open(os.path.join(cfg, "state.json"), "w"))   # this test simulates browser tabs; own window (the default) is covered elsewhere
 open(opens, "w").close()
 x = os.path.join(bindir, "xdg-open"); open(x, "w").write('#!/bin/sh\necho "$1" >> %s\n' % opens); os.chmod(x, 0o755)
 env = dict(os.environ, KEMPT_CONFIG_DIR=cfg, PATH=bindir + ":" + os.environ["PATH"])

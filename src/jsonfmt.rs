@@ -382,6 +382,53 @@ fn embedded_json(raw: &[u8]) -> Option<String> {
 }
 
 /// Format (indent = Some(n)) or minify (indent = None) a JSON stream.
+/// Passes everything through but holds back the line breaks at the very end, so the result can end the way the original did:
+/// with one newline if it had one, with none if it had none. Formatting a file must not add an empty last line to it.
+pub struct EndKeeper<W: Write> {
+    w: W,
+    tail: Vec<u8>,
+}
+
+impl<W: Write> EndKeeper<W> {
+    pub fn new(w: W) -> Self {
+        EndKeeper { w, tail: Vec::new() }
+    }
+    /// `newline`: whether the original ended with a line break. A CRLF tail stays CRLF.
+    pub fn finish(mut self, newline: bool) -> std::io::Result<W> {
+        if newline {
+            let eol: &[u8] = if self.tail.contains(&b'\r') { b"\r\n" } else { b"\n" };
+            self.w.write_all(eol)?;
+        }
+        self.w.flush()?;
+        Ok(self.w)
+    }
+}
+
+impl<W: Write> Write for EndKeeper<W> {
+    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        match buf.iter().rposition(|&b| b != b'\n' && b != b'\r') {
+            Some(last) => {
+                if !self.tail.is_empty() {
+                    self.w.write_all(&self.tail)?;
+                    self.tail.clear();
+                }
+                self.w.write_all(&buf[..=last])?;
+                self.tail.extend_from_slice(&buf[last + 1..]);
+            }
+            None => self.tail.extend_from_slice(buf),
+        }
+        Ok(buf.len())
+    }
+    fn flush(&mut self) -> std::io::Result<()> {
+        self.w.flush()
+    }
+}
+
+/// true when the text ends with a line break (after any trailing spaces or tabs)
+pub fn ends_with_newline(b: &[u8]) -> bool {
+    b.iter().rev().find(|&&c| c != b' ' && c != b'\t').is_some_and(|&c| c == b'\n')
+}
+
 pub fn format<R: Read, W: Write>(mut r: R, w: W, indent: Option<usize>) -> Result<()> {
     let mut f = Fmt::new(w, indent);
     let mut buf = vec![0u8; 1 << 20];
@@ -539,5 +586,21 @@ mod tests {
         f.finish(src.len() as u64).unwrap();
         set_expand(false);
         assert_eq!(String::from_utf8(out).unwrap(), on);
+    }
+
+    #[test]
+    fn format_keeps_the_original_ending() {
+        let run = |src: &[u8]| {
+            let mut ek = EndKeeper::new(Vec::new());
+            format(src, &mut ek, Some(2)).unwrap();
+            ek.finish(ends_with_newline(src)).unwrap()
+        };
+        let a = run(b"{\"a\":[1,2]}");
+        assert!(!a.ends_with(b"\n"), "no newline added: {:?}", String::from_utf8_lossy(&a));
+        assert!(a.ends_with(b"}"));
+        let b = run(b"{\"a\":[1,2]}\n");
+        assert!(b.ends_with(b"}\n") && !b.ends_with(b"\n\n"));
+        let c = run(b"{\"a\":1}\n\n\n");
+        assert!(c.ends_with(b"}\n") && !c.ends_with(b"\n\n"), "one newline, not several");
     }
 }

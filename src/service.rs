@@ -326,6 +326,17 @@ pub fn installed_browsers() -> Vec<&'static str> {
     BROWSERS.iter().filter(|b| find_browser(b.0, false).is_some()).map(|b| b.0).collect()
 }
 
+/// Own window: what the user set, else on, unless they picked a browser that cannot make one (Firefox): then their browser wins.
+pub fn own_window_default(st: &serde_json::Value) -> bool {
+    match st["appwin"].as_bool() {
+        Some(v) => v,
+        None => {
+            let b = st["browser"].as_str().unwrap_or("");
+            b.is_empty() || b == "default" || BROWSERS.iter().any(|x| x.0 == b && x.1)
+        }
+    }
+}
+
 fn chosen_browser() -> String {
     crate::state::Store::new().get()["browser"].as_str().unwrap_or("").to_string()
 }
@@ -1275,6 +1286,13 @@ mod raise_tests {
         // welcome page and a document window together: the document wins
         let two = "0x01 0 google-chrome.Google-chrome nix Kempt - Google Chrome\n0x02 0 google-chrome.Google-chrome nix x.log \u{2014} Kempt - Google Chrome\n";
         assert_eq!(pick_kempt_window(two).as_deref(), Some("0x02"));
+        // own window is the default, unless switched off or a non-Chromium browser was picked
+        use serde_json::json;
+        assert!(crate::service::own_window_default(&json!({})));
+        assert!(crate::service::own_window_default(&json!({"browser": "chrome"})));
+        assert!(!crate::service::own_window_default(&json!({"browser": "firefox"})));
+        assert!(!crate::service::own_window_default(&json!({"appwin": false})));
+        assert!(crate::service::own_window_default(&json!({"appwin": true, "browser": "firefox"})));
         assert_eq!(pick_kempt_window(""), None);
         // never type into the user's browser (stepping through tabs with Ctrl+Tab flicked through every tab when Kempt was not there)
         let src = include_str!("service.rs").replace(concat!("\"", "key", "\""), "");

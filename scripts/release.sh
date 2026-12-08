@@ -5,16 +5,17 @@
 #   scripts/release.sh minor      # 0.2.7 -> 0.3.0
 #   scripts/release.sh 1.0.0      # an explicit version
 #   scripts/release.sh --dry-run  # do all the checks and show what would change, write nothing
+#   scripts/release.sh --resume   # the release commit is pushed but CI failed on it (a flaky test): rerun the failed jobs, wait, tag
 #
 # Day to day: write what changed under "## [Unreleased]" in CHANGELOG.md, commit and push as usual, wait for CI to go green,
 # then run this script from the main branch. It stops with a clear message if anything is not right. If this clone is only behind
 # GitHub (a merged pull request), it updates itself first; if GitHub changes while it works, it undoes its own version bump.
 set -euo pipefail
 
-BUMP=patch; DRY=0; YES=0
+BUMP=patch; DRY=0; YES=0; RESUME=0
 for a in "$@"; do
   case "$a" in
-    --dry-run) DRY=1 ;; --yes|-y) YES=1 ;; -h|--help) sed -n 2,11p "$0"; exit 0 ;;
+    --dry-run) DRY=1 ;; --yes|-y) YES=1 ;; --resume) RESUME=1 ;; -h|--help) sed -n 2,12p "$0"; exit 0 ;;
     patch|minor|major) BUMP="$a" ;; [0-9]*.[0-9]*.[0-9]*) BUMP="$a" ;;
     *) echo "unknown argument: $a (try --help)" >&2; exit 2 ;;
   esac
@@ -22,6 +23,12 @@ done
 cd "$(git rev-parse --show-toplevel)"
 die() { echo "error: $*" >&2; exit 1; }
 say() { echo "==> $*"; }
+# gh finds the repository from the git remote, but not through an SSH host alias (git@github-infra:owner/repo): tell it directly
+if [[ -z ${GH_REPO:-} ]]; then
+  GH_REPO=$(git remote get-url origin 2>/dev/null | sed -E 's#\.git$##; s#^.*[:/]([^/:]+/[^/:]+)$#\1#')
+  [[ $GH_REPO == */* ]] || GH_REPO=infrahomeserver-max/kempt
+  export GH_REPO
+fi
 
 CUR=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
 [[ $CUR =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]] || die "cannot read the version from Cargo.toml"
@@ -29,7 +36,21 @@ IFS=. read -r MA MI PA <<<"$CUR"
 case "$BUMP" in
   patch) NEW="$MA.$MI.$((PA + 1))" ;; minor) NEW="$MA.$((MI + 1)).0" ;; major) NEW="$((MA + 1)).0.0" ;; *) NEW="$BUMP" ;;
 esac
-TAG="v$NEW"; say "release $CUR -> $NEW ($TAG)"
+TAG="v$NEW"
+# a release commit that is pushed but not tagged yet (CI failed on it): never bump again, finish that release instead
+git fetch --quiet --force origin "refs/tags/*:refs/tags/*" 2>/dev/null || true
+HEADSUB=$(git log -1 --format=%s)
+if [[ $HEADSUB == "Release $CUR" ]] && ! git rev-parse -q --verify "refs/tags/v$CUR" >/dev/null; then
+  if (( ! RESUME )); then die "the release commit for $CUR is pushed but not tagged (CI failed on it?). Do not bump again. Run:
+    scripts/release.sh --resume
+It reruns the failed CI jobs, waits for green and tags v$CUR."; fi
+  NEW=$CUR; TAG="v$CUR"; say "resuming release $NEW: rerun the failed jobs on $(git rev-parse --short HEAD), wait for CI, then tag $TAG"
+elif (( RESUME )); then
+  if [[ $HEADSUB == "Release $CUR" ]]; then die "nothing to resume: v$CUR is already tagged. The Release workflow builds the packages from it."; fi
+  die "nothing to resume: HEAD is '$HEADSUB', not an untagged release commit."
+fi
+
+(( RESUME )) || say "release $CUR -> $NEW ($TAG)"
 
 # ---- checks: everything that has gone wrong by hand before ----
 [[ $(git rev-parse --abbrev-ref HEAD) == main ]] || die "you are on '$(git rev-parse --abbrev-ref HEAD)'; releases are made from main"
@@ -49,6 +70,7 @@ if [[ $LOCAL != "$REMOTE" ]]; then
   elif git merge-base --is-ancestor "$REMOTE" "$LOCAL"; then die "you have commits that are not pushed yet. Run: git push, wait for CI to go green, then run this again."
   else die "this clone and origin/main have diverged. Run: git pull --rebase, then push and wait for CI."; fi
 fi
+if (( ! RESUME )); then   # a resumed release was already bumped and committed: these were checked then
 git rev-parse -q --verify "refs/tags/$TAG" >/dev/null && die "tag $TAG already exists. Pick another version."
 python3 scripts/check-changelog.py || die "CHANGELOG.md sections are out of order (see above). Run: scripts/check-changelog.py --fix, check the file, commit, push."
 grep -q '^## \[Unreleased\]' CHANGELOG.md || die "CHANGELOG.md has no '## [Unreleased]' section. Add one above the newest version and list what changed."
@@ -59,6 +81,7 @@ m = re.search(r"^## \[Unreleased\][^\n]*\n(.*?)(?=^## \[|\Z)", s, re.M | re.S)
 body = [l for l in (m.group(1) if m else "").splitlines() if l.strip() and not l.startswith("#")]
 sys.exit(0 if body else 1)
 PY
+fi
 
 # the Security audit on GitHub runs cargo audit; run it here first so a new advisory is found before CI, with the fix shown
 if command -v cargo-audit >/dev/null; then
@@ -107,12 +130,24 @@ wait_ci() { # $1 = commit
   case "$st" in
     success) say "CI and Security audit are green on ${1:0:7}"; return 0 ;;
     failure) if infra_rerun "$1"; then wait_ci "$1"; return; fi
+             if (( RESUME && RERUNS < 2 )); then
+               local ids; ids=$(gh run list --commit "$1" --json databaseId,workflowName,conclusion --limit 20 -q '.[]|select((.workflowName=="CI" or .workflowName=="Security audit") and .conclusion!="success")|.databaseId')
+               local id; for id in $ids; do gh run rerun "$id" --failed >/dev/null || true; done
+               RERUNS=$((RERUNS + 1)); say "rerunning the failed jobs (try $RERUNS of 2)"; sleep 20; wait_ci "$1"; return
+             fi
+             if [[ $(git log -1 --format=%s "$1") == Release\ * ]]; then die "CI failed on the release commit ${1:0:7} (failed jobs above). If it is a flaky test, run:  scripts/release.sh --resume"; fi
              die "CI failed on ${1:0:7} (failed jobs above). See: gh run list --commit $1" ;;
     unknown) if [[ ${CI_OK:-} == 1 ]]; then return 0; fi
              read -r -p "==> Cannot check CI from here. Is CI AND Security audit green on ${1:0:7} on GitHub? Type yes: " r; [[ $r == yes ]] || die "stopped: wait for CI to go green." ;;
     pending) say "waiting for CI on ${1:0:7} ..."; while [[ $(ci_state "$1") == pending ]]; do sleep 20; done; wait_ci "$1" ;;
   esac
 }
+if (( RESUME )); then
+  wait_ci "$LOCAL"
+  git tag "$TAG" && git push -q origin "$TAG"
+  say "tagged $TAG. The Release workflow is now building the packages (about 5 minutes)."
+  exit 0
+fi
 wait_ci "$LOCAL"
 
 # ---- changes ----
