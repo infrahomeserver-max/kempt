@@ -144,7 +144,7 @@ pub fn hand_over(i: &Instance, files: &[String], as_tabs: bool, view: Option<&st
 }
 
 /// Best effort (Linux, X11): bring Kempt's browser tab to the front. A web page cannot do this itself, so this uses xdotool/wmctrl:
-/// raise a window whose current tab is Kempt, otherwise activate a browser window and step through its tabs (Ctrl+Tab) until the title is Kempt's.
+/// raise a window whose current tab is Kempt. It never presses keys in the browser: when the Kempt tab is not the one showing, a fresh tab is opened instead.
 /// Silently does nothing without those tools, or when the browser runs natively on Wayland.
 /// From `wmctrl -lx` output: the window id of a browser window whose title ends in "— Kempt" (the page title). Windows of other programs
 /// whose title happens to contain those words are left alone.
@@ -161,6 +161,13 @@ pub fn pick_kempt_window(listing: &str) -> Option<String> {
         for line in listing.lines() {
             let low = line.to_lowercase();
             // the class column can contain spaces (profile paths), so look at the whole line rather than splitting it into columns
+            // Kempt's own app window (`--app` with `--class=Kempt`): its class says Kempt and its title is the page title alone
+            let own = low.split_whitespace().nth(2).is_some_and(|c| c.split('.').any(|p| p == "kempt"));
+            if own && !welcome && (line.contains(" \u{2014} Kempt") || line.trim_end().ends_with(" Kempt")) {
+                if let Some(id) = line.split_whitespace().next().filter(|i| i.starts_with("0x")) {
+                    return Some(id.to_string());
+                }
+            }
             if !["chrom", "brave", "edge", "vivaldi", "firefox", "opera"].iter().any(|b| low.contains(b)) {
                 continue;
             }
@@ -192,67 +199,6 @@ pub enum Raise {
     NoTools,
 }
 
-/// The browser window that last held Kempt, remembered so that the Kempt tab can be found again when another tab of that window is in front.
-fn window_file() -> std::path::PathBuf {
-    plat::config_dir().join("window")
-}
-fn remember_window(id: &str) {
-    let _ = std::fs::write(window_file(), id);
-}
-
-/// True when a browser window titled `title` is showing a Kempt page.
-fn title_is_kempt(title: &str) -> bool {
-    pick_kempt_window(&format!("0x1 0 google-chrome.Google-chrome host {title}")).is_some()
-}
-
-/// Linux/X11: Kempt's tab is not the one showing in its browser window (another tab is in front, so the window title does not say Kempt).
-/// Step through that window's tabs with Ctrl+Tab until the title does. Needs xdotool. True when the Kempt tab is now in front.
-/// It only presses keys after the window was brought forward and only for as many tabs as it takes (at most 40).
-pub fn step_to_kempt() -> bool {
-    #[cfg(target_os = "linux")]
-    {
-        use std::process::{Command, Stdio};
-        use std::time::Duration;
-        fn run(cmd: &str, args: &[&str]) -> Option<String> {
-            let o = Command::new(cmd).args(args).stdin(Stdio::null()).stderr(Stdio::null()).output().ok()?;
-            if !o.status.success() {
-                return None;
-            }
-            Some(String::from_utf8_lossy(&o.stdout).trim().to_string())
-        }
-        if std::env::var("KEMPT_RAISE").is_ok_and(|v| v == "0") {
-            return false;
-        }
-        let Ok(id) = std::fs::read_to_string(window_file()) else { return false };
-        let id = id.trim().to_string();
-        if !id.starts_with("0x") {
-            return false;
-        }
-        if run("xdotool", &["version"]).is_none() {
-            log_launch("cannot look for the Kempt tab in its window: xdotool is not installed (sudo apt install xdotool)");
-            return false;
-        }
-        // the remembered window must still exist and still be a browser window
-        let Some(list) = run("wmctrl", &["-lx"]) else { return false };
-        let low = list.lines().find(|l| l.split_whitespace().next().is_some_and(|w| w.trim_start_matches("0x").trim_start_matches('0') == id.trim_start_matches("0x").trim_start_matches('0'))).map(|l| l.to_lowercase());
-        if !low.is_some_and(|l| ["chrom", "brave", "edge", "vivaldi", "firefox", "opera"].iter().any(|b| l.contains(b))) {
-            return false;
-        }
-        let _ = run("wmctrl", &["-i", "-a", &id]);
-        std::thread::sleep(Duration::from_millis(220));
-        for n in 0..40 {
-            let Some(title) = run("xdotool", &["getwindowname", &id]) else { return false };
-            if title_is_kempt(&title) {
-                log_launch(&format!("found the Kempt tab in window {id} after {n} Ctrl+Tab"));
-                return true;
-            }
-            let _ = run("xdotool", &["key", "--clearmodifiers", "ctrl+Tab"]);
-            std::thread::sleep(Duration::from_millis(150));
-        }
-        log_launch(&format!("no Kempt tab found in window {id} after 40 Ctrl+Tab"));
-    }
-    false
-}
 
 pub fn raise_window() {
     let _ = raise_until(1000);
@@ -300,7 +246,6 @@ pub fn raise_until(total_ms: u64) -> Raise {
                         let now = active();
                         if now.is_some() && now == num(&id) {
                             log_launch(&format!("raised {id} with {name} (try {tries}, {} ms)", start.elapsed().as_millis()));
-                            remember_window(&id);
                             return Raise::Raised;
                         }
                         if k == 0 {
@@ -309,8 +254,7 @@ pub fn raise_until(total_ms: u64) -> Raise {
                                 std::thread::sleep(Duration::from_millis(250));
                                 if active().is_some() && active() == num(&id) {
                                     log_launch(&format!("raised {id} with xdotool windowactivate (try {tries})"));
-                                    remember_window(&id);
-                                    return Raise::Raised;
+                                            return Raise::Raised;
                                 }
                             }
                         }
@@ -805,15 +749,23 @@ pub fn start_tray(url: String, own_window: bool, clip: std::sync::Arc<crate::sta
                 let mut sub: Vec<ksni::MenuItem<Self>> = Vec::new();
                 if self.recent.is_empty() {
                     sub.push(StandardItem { label: "Nothing copied yet".into(), enabled: false, ..Default::default() }.into());
+                } else {
+                    // say what a click does: it only puts the text on the clipboard, pasting is up to you
+                    sub.push(StandardItem { label: "Click one to copy it, then press Ctrl+V".into(), enabled: false, ..Default::default() }.into());
                 }
                 for (id, label) in &self.recent {
                     let id = id.clone();
-                    sub.push(StandardItem { label: label.replace('_', "__"), activate: Box::new(move |t: &mut Self| { let _ = crate::clip::copy_id(&t.clip, &id); }), ..Default::default() }.into());
+                    sub.push(StandardItem { label: label.replace('_', "__"), activate: Box::new(move |t: &mut Self| {
+                        match crate::clip::copy_id(&t.clip, &id) {
+                            Ok(()) => { let _ = notify("Copied", "Press Ctrl+V where you want it (Ctrl+Shift+V in a terminal)."); }
+                            Err(e) => { let _ = notify("Could not copy", &e); }
+                        }
+                    }), ..Default::default() }.into());
                 }
                 sub.push(MenuItem::Separator);
-                sub.push(item("Open the full history…", "&view=clip"));
+                sub.push(item("Open the clipboard window…", "&view=clip"));
                 sub.push(CheckmarkItem { label: "Pause".into(), checked: self.paused, activate: Box::new(|t: &mut Self| { crate::clip::set_paused(&t.clip, !t.paused); t.refresh(); }), ..Default::default() }.into());
-                v.push(SubMenu { label: "Clipboard history".into(), submenu: sub, ..Default::default() }.into());
+                v.push(SubMenu { label: "Clipboard".into(), submenu: sub, ..Default::default() }.into());
             } else {
                 v.push(item("Clipboard history…", "&view=clip"));
             }
@@ -1324,6 +1276,14 @@ mod raise_tests {
         let two = "0x01 0 google-chrome.Google-chrome nix Kempt - Google Chrome\n0x02 0 google-chrome.Google-chrome nix x.log \u{2014} Kempt - Google Chrome\n";
         assert_eq!(pick_kempt_window(two).as_deref(), Some("0x02"));
         assert_eq!(pick_kempt_window(""), None);
+        // never type into the user's browser (stepping through tabs with Ctrl+Tab flicked through every tab when Kempt was not there)
+        let src = include_str!("service.rs").replace(concat!("\"", "key", "\""), "");
+        assert!(!src.contains(concat!("\"xdotool\", &[\"", "key")), "do not send key presses to the browser");
+        assert!(!include_str!("service.rs").contains(concat!("ctrl+", "Tab")));
+        // Kempt's own app window (Settings: open in its own window)
+        assert_eq!(pick_kempt_window("0x06000004  0 kempt.Kempt  nix a.log \u{2014} Kempt").as_deref(), Some("0x06000004"));
+        assert_eq!(pick_kempt_window("0x06000004  0 crx_abc.Kempt  nix Kempt").as_deref(), Some("0x06000004"));
+        assert_eq!(pick_kempt_window("0x06000004  0 kempty.Kemptx  nix Kempt"), None);
         assert_eq!(pick_kempt_window("garbage"), None);
     }
 }

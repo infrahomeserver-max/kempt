@@ -1,0 +1,65 @@
+"""Find bar (update21): clear button in the box, toggles work on one click, drag and resize (remembered), Log button readable when on,
+log tools sit below Replace, saved searches in their own menu for every file."""
+import os, sys, tempfile
+sys.path.insert(0, os.path.dirname(__file__))
+from ui_common import *
+ok = True
+def chk(n, c, d=""):
+    global ok; print(("  PASS  " if c else "  FAIL  ") + n + ("" if c else "   -> " + str(d)[:240])); ok &= bool(c)
+d = tempfile.mkdtemp(); log = os.path.join(d, "app.log"); txt = os.path.join(d, "notes.txt")
+open(log, "w").write("".join(f"2025-01-15 10:{i%60:02d}:00 INFO request {i} subject\n" for i in range(2000)))
+open(txt, "w").write("alpha beta\ngamma\n")
+def lum(c):
+    import re
+    v = [int(x) for x in re.findall(r"[\d.]+", c)[:3]]; return 0.2126*v[0] + 0.7152*v[1] + 0.0722*v[2]
+with sync_playwright() as pw:
+    br = pw.chromium.launch(); g = Gui([log, txt], ["--tabs"]); errs = []
+    pg = br.new_page(viewport={"width": 1400, "height": 800}); pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.goto(g.url); pg.wait_for_function("() => Tabs.list.length >= 2"); pg.wait_for_timeout(700)
+    pg.evaluate("() => Tabs.activate(Tabs.list.find(t => t.info && t.info.name === 'app.log'))"); pg.wait_for_timeout(400)
+    pg.keyboard.press("Control+f"); pg.wait_for_timeout(300)
+    F = ".panel.show .find"; Q = F + " .q"
+    chk("clear button hidden while the box is empty", pg.eval_on_selector(F + " .qx", "e => getComputedStyle(e).visibility") == "hidden")
+    pg.keyboard.type("request subject"); pg.wait_for_timeout(500)
+    chk("clear button shows once something is typed", pg.eval_on_selector(F + " .qx", "e => getComputedStyle(e).visibility") == "visible")
+    pg.click(F + " .qx"); pg.wait_for_timeout(300)
+    chk("clear button empties the box and keeps the bar open", pg.input_value(Q) == "" and pg.locator(F).is_visible())
+    chk("focus stays in the box after clearing", pg.evaluate("() => document.activeElement.classList.contains('q')"))
+    pg.keyboard.type("request")
+    for k in ["case", "word", "re", "ph", "re", "case"]:
+        b = pg.locator(F + " ." + k); before = "on" in b.get_attribute("class"); b.click(); pg.wait_for_timeout(150)
+        chk(f"one click toggles {k}", ("on" in b.get_attribute("class")) != before)
+    chk("toggles keep the keyboard in the search box", pg.evaluate("() => document.activeElement.classList.contains('q')"))
+    chk("toggle buttons are at least 24px tall", pg.eval_on_selector(F + " .case", "e => e.getBoundingClientRect().height") >= 23.5)
+    # log button readable when on
+    lb = pg.locator(F + " .lgb"); lb.click(); pg.wait_for_timeout(300)
+    col, bg = pg.eval_on_selector(F + " .lgb", "e => [getComputedStyle(e).color, getComputedStyle(e.closest('.find')).backgroundColor]")
+    chk("Log button text stands out from the bar when on", abs(lum(col) - lum(bg)) > 90, (col, bg))
+    order = pg.eval_on_selector(F, "f => [...f.querySelectorAll('.col > .r')].map(r => r.className)")
+    chk("log tools come after Replace, not between find and replace", order.index("r lg") > order.index("r r2"), order)
+    chk("no saved-search select left in the log row", pg.locator(F + " .lg select").count() == 0)
+    # drag
+    box = pg.locator(F).bounding_box(); gb = pg.locator(F + " .grip").bounding_box()
+    pg.mouse.move(gb["x"] + 4, gb["y"] + 6); pg.mouse.down(); pg.mouse.move(gb["x"] - 300, gb["y"] + 200, steps=8); pg.mouse.up(); pg.wait_for_timeout(200)
+    nb = pg.locator(F).bounding_box()
+    chk("drag moves the bar", abs(nb["x"] - (box["x"] - 304)) < 12 and abs(nb["y"] - (box["y"] + 194)) < 12, (box, nb))
+    chk("the place is remembered", pg.evaluate("() => !!prefs.get('findPos', null)"))
+    rb = pg.locator(F + " .rsz").bounding_box()
+    pg.mouse.move(rb["x"] + 6, rb["y"] + 6); pg.mouse.down(); pg.mouse.move(rb["x"] - 200, rb["y"] + 6, steps=6); pg.mouse.up(); pg.wait_for_timeout(200)
+    nb2 = pg.locator(F).bounding_box()
+    chk("corner handle changes the width", abs(nb2["width"] - (nb["width"] - 206)) < 14 and abs(nb2["x"] - nb["x"]) < 2, (nb, nb2))
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(200); pg.keyboard.press("Control+f"); pg.wait_for_timeout(300)
+    nb3 = pg.locator(F).bounding_box()
+    chk("reopened in the same place and size", abs(nb3["x"] - nb2["x"]) < 3 and abs(nb3["width"] - nb2["width"]) < 3, (nb2, nb3))
+    pg.screenshot(path="/tmp/kt/findbar_moved.png")
+    pg.dblclick(F + " .grip"); pg.wait_for_timeout(200)
+    nb4 = pg.locator(F).bounding_box()
+    chk("double-click on the grip puts it back", abs(nb4["x"] - box["x"]) < 3 and abs(nb4["y"] - box["y"]) < 3, (box, nb4))
+    pg.screenshot(path="/tmp/kt/findbar.png", clip={"x": 300, "y": 0, "width": 1100, "height": 200})
+    # saved searches also for a plain text file
+    pg.keyboard.press("Escape"); pg.evaluate("() => Tabs.activate(Tabs.list.find(t => t.info && t.info.name === 'notes.txt'))"); pg.wait_for_timeout(300)
+    pg.keyboard.press("Control+f"); pg.wait_for_timeout(300)
+    chk("bookmark (saved searches) button on a non-log file", pg.locator(F + " .svm").is_visible())
+    chk("no errors", not errs, errs)
+    br.close(); g.stop()
+sys.exit(0 if ok else 1)

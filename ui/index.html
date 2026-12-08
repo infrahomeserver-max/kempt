@@ -229,14 +229,27 @@ mark.cm { background:#ff9f1c; color:#111; outline:2px solid #ff9f1c; border-radi
 .find.islog { width:min(1060px, calc(100% - 60px)); box-sizing:border-box; }   /* same width with the log tools open or closed, so nothing moves */
 .find.islog .col { flex:1; }
 .find.islog .lg input.gt { flex:1 1 150px; width:auto; min-width:120px; }
-.find.islog input.q { flex:1; width:auto; min-width:190px; }
+.find.islog .qw { flex:1; min-width:190px; } .find.islog input.q { flex:1; width:auto; min-width:0; }
 .find .lgb { gap:5px; padding:0 8px; }
 .find .lgb svg { width:14px; height:14px; flex:none; }
 .find .lg > button, .find .lg > input, .find .lg > select { height:26px; box-sizing:border-box; padding-top:0; padding-bottom:0; font-size:12px; line-height:1; }
 .find .lg .lv { align-items:center; height:26px; }
 .find .lg .lv button { height:22px; padding:0 8px; box-sizing:border-box; }
 .find .lg button:disabled { opacity:.6; cursor:progress; }
-.find .lgb.on { background:var(--bg3); }
+.find .lgb.on { background:color-mix(in srgb, var(--accent) 22%, transparent); color:var(--fg); border:1px solid var(--accent); }
+.find .grip { align-self:stretch; display:flex; align-items:center; padding:0 3px; color:var(--fg-dim); cursor:grab; border-radius:4px; opacity:.7; }
+.find .grip:hover { opacity:1; background:var(--bg-hover); } .find.dragging, .find.dragging * { cursor:grabbing !important; user-select:none; }
+.find .rsz { position:absolute; right:0; bottom:0; width:12px; height:12px; cursor:ew-resize; background:linear-gradient(135deg, transparent 50%, var(--fg-dim) 50%, var(--fg-dim) 58%, transparent 58%, transparent 70%, var(--fg-dim) 70%, var(--fg-dim) 78%, transparent 78%); opacity:.5; border-bottom-right-radius:8px; }
+.find .rsz:hover { opacity:1; }
+.find .qw { position:relative; display:flex; align-items:center; min-width:0; }
+.find .qw input.q { padding-right:22px !important; }
+.find .qw .qx { position:absolute; right:2px; top:50%; transform:translateY(-50%) !important; width:18px; min-width:18px; height:18px; padding:0; border:0; background:transparent; color:var(--fg-dim); font-size:11px; border-radius:4px; display:flex; align-items:center; justify-content:center; }
+.find .qw .qx:hover { background:var(--bg-hover); color:var(--fg); }
+.find button:active:not(:disabled) { transform:none; }
+.find .lgt { font-size:11px; font-weight:600; color:var(--fg-dim); text-transform:uppercase; letter-spacing:.05em; padding:0 4px 0 2px; cursor:help; }
+.find.moved .col { flex:1; } .find.moved input.q { width:auto; flex:1; } .find.moved .qw { flex:1; }
+.svmenu { min-width:260px; } .svmenu .sv-row { display:flex; align-items:center; gap:2px; }
+.svmenu .sv-row .sv-use { flex:1; min-width:0; } .svmenu .sv-row .sv-del { flex:none; width:auto; color:var(--danger); font-size:12px; padding:4px 8px; }
 .chip { font-size:11px; padding:0 6px; border-radius:9px; border:1px solid var(--border); }
 .chip.c0 { background:var(--t0); } .chip.c1 { background:var(--t1); } .chip.c2 { background:var(--t2); }
 .chip.c3 { background:var(--t3); } .chip.c4 { background:var(--t4); } .chip.c5 { background:var(--t5); }
@@ -340,7 +353,10 @@ button.primary kbd { background:rgba(255,255,255,.18); border-color:rgba(255,255
 .ctxm button { display:block; width:100%; text-align:left; border:0; background:transparent; padding:6px 10px; border-radius:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .ctxm button:hover { background:var(--bg-hover); }
 .ctxm .sep { height:1px; background:var(--border); margin:4px 2px; }
-.ctxm .hd { color:var(--fg-dim); font-size:11px; padding:4px 10px 2px; }
+.ctxm .hd { color:var(--fg-dim); font-size:11px; padding:4px 10px 2px; text-transform:uppercase; letter-spacing:.04em; }
+.ctxm button { display:flex; align-items:center; gap:12px; }
+.ctxm button .ml { flex:1; overflow:hidden; text-overflow:ellipsis; }
+.ctxm button kbd { margin-left:auto; color:var(--fg-dim); font:11px ui-monospace,monospace; background:none; border:0; padding:0; }
 * { scrollbar-width:thin; scrollbar-color:var(--bg-hover) transparent; }
 ::-webkit-scrollbar { width:10px; height:10px; } ::-webkit-scrollbar-thumb { background:var(--bg-hover); border-radius:5px; border:2px solid transparent; background-clip:content-box; } ::-webkit-scrollbar-track { background:transparent; }
 
@@ -354,8 +370,9 @@ button.primary kbd { background:rgba(255,255,255,.18); border-color:rgba(255,255
 .brand .bn small:focus-visible { outline:2px solid var(--ring); }
 .logo { border-radius:5px; display:block; } .logo-l { display:none; } [data-theme="light"] .logo-l { display:block; } [data-theme="light"] .logo-d { display:none; }
 #tabs { align-items:flex-end; padding:6px 0 0 6px; gap:2px; flex:0 1 auto; }
-#btn-new.newtab { align-self:center; flex:none; width:30px; height:30px; min-width:30px; padding:0; margin:6px 0 0 2px; border-radius:8px; border-color:transparent; background:transparent; color:var(--fg-dim); display:flex; align-items:center; justify-content:center; }
-#btn-new.newtab:hover { background:var(--bg-hover); color:var(--fg); }
+#btn-new.newtab, #btn-tabmenu.newtab { align-self:center; flex:none; width:30px; height:30px; min-width:30px; padding:0; margin:6px 0 0 2px; border-radius:8px; border-color:transparent; background:transparent; color:var(--fg-dim); display:flex; align-items:center; justify-content:center; }
+#btn-tabmenu.newtab { margin-left:0; width:22px; min-width:22px; } #btn-tabmenu.newtab svg { transform:rotate(90deg); }
+#btn-new.newtab:hover, #btn-tabmenu.newtab:hover { background:var(--bg-hover); color:var(--fg); }
 #topbar .topright { margin-left:auto; }
 .tab { height:34px; padding:0 6px 0 11px; gap:7px; border:1px solid transparent; border-bottom:none; border-radius:8px 8px 0 0; font-weight:500; }
 .tab:hover { background:var(--bg3); }
@@ -388,9 +405,9 @@ button.primary kbd { background:rgba(255,255,255,.18); border-color:rgba(255,255
 /* find widget */
 .find { border-radius:8px; padding:4px 5px; box-shadow:var(--shadow), 0 0 0 1px var(--border); border:none; }
 .find .cnt { font-variant-numeric:tabular-nums; }
-.find button, .find select, .find input { height:22px; min-height:0; font-size:12px; }
+.find button, .find select, .find input { height:24px; min-height:0; font-size:12px; }
 .find button { padding:0 6px; border-radius:5px; font-weight:400; gap:3px; }
-.find .tg { min-width:24px; padding:0 4px; }
+.find .tg { min-width:26px; padding:0 5px; }
 .find .flat { min-width:20px; padding:0 3px; }
 .find .chev { height:auto; padding:0 3px; }
 .find .col { gap:3px; }
@@ -587,11 +604,12 @@ input[type=range]::-moz-range-thumb { width:12px; height:12px; border-radius:50%
 .guide .g-p { margin:0 0 12px; line-height:1.5; color:var(--fg); }
 .guide .g-p kbd, .guide .g-p code { font-size:11.5px; }
 .guide .g-foot { display:flex; align-items:center; gap:8px; }
-.guide .g-list { display:flex; flex-direction:column; gap:4px; max-height:min(52vh, 420px); overflow:auto; }
-.guide .g-list button { display:flex; align-items:center; gap:10px; text-align:left; height:auto; padding:7px 10px; border-radius:8px; }
-.guide .g-list .gi { width:26px; text-align:center; font-size:17px; flex:none; }
+.guide .g-list { display:flex; flex-direction:column; gap:4px; max-height:min(56vh, 460px); overflow-y:auto; overflow-x:hidden; padding-right:2px; }
+.guide .g-list button { display:flex !important; align-items:center; justify-content:flex-start !important; gap:12px; width:100%; min-width:0; text-align:left; height:auto !important; padding:8px 10px !important; border-radius:8px; white-space:normal !important; box-sizing:border-box; }
+.guide .g-list button > span:last-child { flex:1; min-width:0; }
+.guide .g-list .gi { width:30px; height:30px; flex:none; display:flex; align-items:center; justify-content:center; border-radius:8px; background:color-mix(in srgb, var(--accent) 14%, transparent); color:var(--accent); }
 .guide .g-list b { display:block; font-size:13px; }
-.guide .g-list small { display:block; color:var(--fg-dim); font-size:11.5px; font-weight:400; }
+.guide .g-list small { display:block; color:var(--fg-dim); font-size:11.5px; font-weight:400; white-space:normal; overflow-wrap:anywhere; }
 .tmenu .tgrp { padding:8px 10px 3px; font-size:10.5px; font-weight:600; letter-spacing:.7px; text-transform:uppercase; color:var(--fg-dim); }
 .tmenu .tgrp:first-child, .tools .tmenu .tgrp:first-of-type { padding-top:4px; }
 .tmenu .mi { display:block; width:100%; text-align:left; border:0; background:transparent; padding:6px 8px; border-radius:5px; color:var(--fg); }
@@ -704,20 +722,38 @@ article.md .md-tw { overflow:auto; } article.md img { max-width:100%; } article.
 
 /* clipboard history */
 .clp { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.cpop { position:fixed; top:48px; right:14px; z-index:9400; width:min(460px, calc(100vw - 28px)); height:min(560px, calc(100vh - 70px)); display:flex; flex-direction:column; background:var(--bg2); border:1px solid var(--border); border-radius:12px; box-shadow:var(--shadow); overflow:hidden; }
+.cpop[hidden] { display:none; }
+.cpop-h { display:flex; align-items:center; justify-content:space-between; padding:8px 10px 6px 14px; border-bottom:1px solid var(--border); font-weight:600; }
+.cpop-t { display:inline-flex; gap:7px; align-items:center; }
+.cpop-m { flex:1; min-height:0; display:flex; flex-direction:column; }
+.cpop-body { flex:1; min-height:0; display:flex; flex-direction:column; }
+.cpop-f { padding:7px 14px; border-top:1px solid var(--border); font-size:11.5px; color:var(--fg-dim); background:var(--bg); }
+.cpop-f b { color:var(--fg); font-weight:600; }
+.cpop .clp .cbar { padding:8px 10px; gap:6px; }
+.cpop .clp .cbox { padding:8px 12px; }
+.cpop .clp .clist { padding:4px 6px 8px; }
+.clp .ci[data-n]::before { content:attr(data-n); position:absolute; left:-1px; top:8px; width:16px; text-align:center; font:10px ui-monospace,monospace; color:var(--fg-dim); }
+.clp .ci { position:relative; padding-left:18px !important; }
+.clp .ci:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+.clp .cbox input[type=number], .clp .cbox textarea { color:var(--fg); background:var(--bg); border:1px solid var(--border); border-radius:var(--r, 6px); padding:4px 8px; font:inherit; font-size:13px; outline:none; }
+.clp .cbox input[type=number]:focus, .clp .cbox textarea:focus { border-color:var(--accent); box-shadow:0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent); }
+.clp .cbox input[type=number] { width:110px; height:28px; box-sizing:border-box; }
+.clp .cbox textarea { resize:vertical; }
 .clp .cbar { display: flex; gap: 8px; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
 .clp .cq { flex: 1 1 220px; min-width: 160px; }
 .clp .con { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; user-select: none; }
 .clp .cbox { padding: 10px 14px; border-bottom: 1px solid var(--border); display: grid; gap: 8px; max-width: 640px; }
-.clp .cbox label { display: grid; gap: 3px; font-size: 12px; color: var(--muted); }
+.clp .cbox label { display: grid; gap: 3px; font-size: 12px; color: var(--fg-dim); }
 .clp .cbox textarea { min-height: 64px; font: inherit; }
-.clp .cnote { padding: 10px 14px; color: var(--muted); font-size: 12.5px; }
+.clp .cnote { padding: 10px 14px; color: var(--fg-dim); font-size: 12.5px; }
 .clp .cnote b { color: var(--fg); }
 .clp .clist { overflow: auto; flex: 1; min-height: 0; padding: 6px 10px 14px; }
 .clp .ci { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 8px 10px; border-radius: 8px; border: 1px solid transparent; cursor: pointer; }
-.clp .ci:hover, .clp .ci:focus-within { background: var(--hover, rgba(127,127,127,.12)); border-color: var(--border); }
+.clp .ci:hover, .clp .ci:focus-within { background: var(--bg-hover); border-color: var(--border); }
 .clp .ci.pin { border-left: 3px solid var(--accent); }
 .clp .ct { white-space: pre-wrap; word-break: break-word; font-family: var(--mono); font-size: 12px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.clp .cm { color: var(--muted); font-size: 11.5px; grid-column: 1; }
+.clp .cm { color: var(--fg-dim); font-size: 11.5px; grid-column: 1; }
 .clp .ca { grid-row: 1 / span 2; grid-column: 2; display: flex; gap: 2px; align-items: flex-start; opacity: 0; }
 .clp .ci:hover .ca, .clp .ci:focus-within .ca, .clp .ci.pin .ca { opacity: 1; }
 .clp .ca button { padding: 3px 7px; }
@@ -1112,6 +1148,7 @@ button:active:not(:disabled) { transform:translateY(1px); }
     <div class="brand"><img class="logo logo-d" src="/logo-dark.png" width="22" height="22" alt=""><img class="logo logo-l" src="/logo-light.png" width="22" height="22" alt=""><span class="bn"><span>Kempt</span><small id="bv" role="button" tabindex="0" title="Kempt version @VERSION@. Click to open About.">@VERSION@</small></span></div>
     <div id="tabs"></div>
     <button id="btn-new" class="newtab" title="New file (Alt+N)" aria-label="New file"><i data-ic="plus"></i></button>
+    <button id="btn-tabmenu" class="newtab" title="Tabs: close all, reopen closed files and tools" aria-label="Tab list: close all or reopen closed tabs" aria-haspopup="menu"><i data-ic="chev"></i></button>
     <div class="topright">
       <button id="btn-open" title="Open file (Ctrl+O)" aria-label="Open a file"><i data-ic="folder"></i><span class="lbl">Open</span></button>
       <span class="vsep"></span>
@@ -1317,7 +1354,7 @@ const KEYS = {
     ['open', 'File', 'Open', 'Ctrl+O'], ['new', 'File', 'New file', 'Alt+N'], ['save', 'File', 'Save', 'Ctrl+S'], ['saveas', 'File', 'Save as', 'Ctrl+Shift+S'], ['format', 'File', 'Format', 'Ctrl+Shift+F'],
     ['view', 'View', 'Rendered view', 'Alt+V'], ['table', 'View', 'Table view', 'Alt+T'],
     ['notes', 'Panels', 'Checklist', 'Alt+J'], ['cal', 'Panels', 'Calendar', 'Alt+L'], ['clock', 'Panels', 'World clock', 'Alt+K'], ['paste', 'Panels', 'Paste & compare', 'Alt+P'], ['shot', 'Panels', 'Screenshot', 'Alt+Shift+S'], ['clip', 'Panels', 'Clipboard history', 'Alt+Shift+H'], ['help', 'Panels', 'Help', 'F1'],
-    ['wrap', 'View', 'Wrap current line', 'Alt+Z'], ['tabn', 'Tabs', 'Next tab', 'Ctrl+PageDown'], ['tabp', 'Tabs', 'Previous tab', 'Ctrl+PageUp'], ['tabx', 'Tabs', 'Close tab', 'Alt+W'],
+    ['wrap', 'View', 'Wrap current line', 'Alt+Z'], ['tabn', 'Tabs', 'Next tab', 'Ctrl+PageDown'], ['tabp', 'Tabs', 'Previous tab', 'Ctrl+PageUp'], ['tabx', 'Tabs', 'Close tab', 'Alt+W'], ['tabxa', 'Tabs', 'Close all tabs (asks once about unsaved changes)', 'Alt+Shift+W'], ['tabre', 'Tabs', 'Reopen the last closed tab', 'Alt+Shift+T'],
   ],
   def: id => (KEYS.ACT.find(a => a[0] === id) || [])[3],
   map() { const m = prefs.get('keys', {}); return m && typeof m === 'object' ? m : {}; },
@@ -1794,10 +1831,11 @@ class FindWidget {
     this.cb = { onChange, onStep, onReplace, onReplaceAll, onClose, onTime, onRange, onOverview }; this.hasReplace = replace;
     this.root = el('div', 'find'); this.root.hidden = true;
     this.root.innerHTML = `
+      <span class="grip" title="Drag to move the find bar. Double-click: put it back" aria-hidden="true"><svg viewBox="0 0 8 14" width="8" height="14" fill="currentColor"><circle cx="2" cy="2" r="1.2"/><circle cx="6" cy="2" r="1.2"/><circle cx="2" cy="7" r="1.2"/><circle cx="6" cy="7" r="1.2"/><circle cx="2" cy="12" r="1.2"/><circle cx="6" cy="12" r="1.2"/></svg></span>
       <button class="chev" title="Show replace (Ctrl+H)" ${replace ? '' : 'hidden'}>▸</button>
       <div class="col">
         <div class="r">
-          <input type="text" class="q" placeholder='Find: several words, "exact phrase", -exclude' spellcheck="false" aria-label="Find">
+          <span class="qw"><input type="text" class="q" placeholder='Find: several words, "exact phrase", -exclude' spellcheck="false" aria-label="Find"><button class="qx" title="Clear the search box" aria-label="Clear the search box" tabindex="-1">✕</button></span>
           <select class="mode off" title="Several words (Alt+A): any word = a line with at least one of them, all words = a line with every one of them"><option value="or" title="A line matching any of the words counts">Any word</option><option value="and" title="A line must contain all of the words">All words</option></select>
           <span class="tgs">
           <button class="tg case" title="Match case (Alt+C)">Aa</button>
@@ -1806,29 +1844,30 @@ class FindWidget {
           <button class="tg ph" title="One phrase (Alt+P): search for exactly what is typed, spaces, quotes and dashes included, without splitting it into several words">“ ”</button>
           </span>
           <span class="cnt"></span>
+          <button class="flat svm" title="Saved searches: save this search, or use one you saved" aria-haspopup="menu"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 2.5h8v11l-4-3-4 3z"/></svg></button>
           <button class="flat lgb" title="Log tools: levels, go to time, extract a range, overview, saved searches" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.5 3.5h11M2.5 8h7M2.5 12.5h11"/><circle cx="12.5" cy="8" r="1.4" fill="currentColor" stroke="none"/></svg>Log</button>
           <button class="flat prev" title="Previous match (Shift+Enter)">↑</button>
           <button class="flat next" title="Next match (Enter)">↓</button>
-          <button class="flat x" title="Close (Esc)">✕</button>
+          <button class="flat x" title="Close the find bar (Esc)" aria-label="Close the find bar"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
         </div>
         <div class="chips"></div>
         <div class="hint" hidden></div>
+        <div class="r r2" hidden>
+          <input type="text" class="rep" placeholder="Replace with (regex mode: $1 groups)" spellcheck="false" aria-label="Replace">
+          <button class="rep1" title="Replace on the current line">Replace</button>
+          <button class="repall primary" title="Replace all">Replace All</button>
+        </div>
         <div class="r lg" hidden>
+          <span class="lgt" title="Tools for log files. Levels search for those words; Go jumps to a time; Extract opens the lines between two times in a new tab; Overview counts errors and warnings over time">Log</span>
           <span class="lv"><button data-l="ERROR|FATAL|CRITICAL|SEVERE" class="lv-e">Error</button><button data-l="WARN|WARNING" class="lv-w">Warn</button><button data-l="INFO" class="lv-i">Info</button><button data-l="DEBUG" class="lv-d">Debug</button><button data-l="TRACE" class="lv-t">Trace</button></span>
           <input type="text" class="gt" placeholder="Go to time: 10:30 or 2026-11-27 10:30:15" spellcheck="false" aria-label="Go to time" size="22">
           <button class="gtb" title="Go to time">Go</button>
           <input type="text" class="rf" placeholder="From" spellcheck="false" aria-label="Range start" size="9"><input type="text" class="rt" placeholder="To" spellcheck="false" aria-label="Range end" size="9">
           <button class="rgb" title="Open range in a new tab">Extract</button>
           <button class="lgo" title="Overview: errors and warnings over time, and the messages that repeat the most">Overview</button>
-          <select class="sv" title="Saved searches"><option value="">Saved searches…</option></select>
-          <button class="svb" title="Save search">Save</button><button class="svd" title="Delete the chosen saved search" hidden>✕</button>
         </div>
-        <div class="r r2" hidden>
-          <input type="text" class="rep" placeholder="Replace with (regex mode: $1 groups)" spellcheck="false" aria-label="Replace">
-          <button class="rep1" title="Replace on the current line">Replace</button>
-          <button class="repall primary" title="Replace all">Replace All</button>
-        </div>
-      </div>`;
+      </div>
+      <span class="rsz" title="Drag to change the width" aria-hidden="true"></span>`;
     host.appendChild(this.root);
     const q = s => this.root.querySelector(s);
     this.q = q('.q'); this.rep = q('.rep'); this.cnt = q('.cnt'); this.chips = q('.chips'); this.r2 = q('.r2'); this.mode = q('.mode'); this.hint = q('.hint');
@@ -1842,6 +1881,13 @@ class FindWidget {
     this.initLog(q);
     q('.next').onclick = () => this.cb.onStep(1); q('.prev').onclick = () => this.cb.onStep(-1);
     q('.x').onclick = () => this.close();
+    const qx = q('.qx'), showX = () => { qx.style.visibility = this.q.value ? 'visible' : 'hidden'; };
+    this.q.addEventListener('input', showX); this.showX = showX; showX();
+    qx.onclick = () => { this.q.value = ''; showX(); this.root.querySelectorAll('.lv button.on').forEach(b => b.classList.remove('on')); this.changed(); this.q.focus(); };
+    // clicking a button must not take the keyboard away from the search box (a blur in the middle of a click could swallow it)
+    this.root.addEventListener('mousedown', e => { const b = e.target.closest('button'); if (b && e.button === 0) e.preventDefault(); });
+    q('.svm').onclick = e => this.savedMenu(e.currentTarget);
+    this.initMove(q('.grip'), q('.rsz'));
     q('.rep1').onclick = () => this.cb.onReplace && this.cb.onReplace(this.rep.value);
     q('.repall').onclick = () => this.cb.onReplaceAll && this.cb.onReplaceAll(this.rep.value);
     q('.chev').onclick = () => this.showReplace(this.r2.hidden);
@@ -1859,7 +1905,8 @@ class FindWidget {
     b.hidden = false; this.root.classList.add('islog');
     const say = (t, bad) => sbMsg(t, bad ? 'err' : '');
     const tryit = async f => { try { if (!$('#sb-msg').classList.contains('busy')) say(''); await f(); } catch (e) { say(e.message, true); } };
-    b.onclick = () => { row.hidden = !row.hidden; b.classList.toggle('on', !row.hidden); if (!row.hidden) { this.loadSaved(); tryit(() => this.cb.onTime('')).then(() => 0); } };
+    b.onclick = () => { row.hidden = !row.hidden; b.classList.toggle('on', !row.hidden); b.setAttribute('aria-pressed', String(!row.hidden)); prefs.set('logRow', !row.hidden); if (!row.hidden) tryit(() => this.cb.onTime('')).then(() => 0); };
+    if (prefs.get('logRow', false)) { row.hidden = false; b.classList.add('on'); this._lgInit = () => tryit(() => this.cb.onTime('')); }
     const lv = [...row.querySelectorAll('.lv button')];
     lv.forEach(x => x.onclick = () => {
       x.classList.toggle('on'); const on = lv.filter(y => y.classList.contains('on')).map(y => y.dataset.l);
@@ -1873,28 +1920,72 @@ class FindWidget {
     const ob = q('.lgo');
     ob.onclick = () => { if (ob.disabled) return; ob.disabled = true; sbMsg('Reading the log…', 'busy', 0); tryit(() => this.cb.onOverview()).finally(() => { ob.disabled = false; if ($('#sb-msg').classList.contains('busy')) sbMsg(''); }); };
     for (const c of ['.rf', '.rt']) q(c).addEventListener('keydown', e => { if (e.key === 'Enter') { e.stopPropagation(); e.preventDefault(); q('.rgb').click(); } });
-    this.sv = q('.sv'); this.svd = q('.svd');
-    this.sv.onchange = () => {
-      const x = this.saved().find(v => v.n === this.sv.value); this.svd.hidden = !x; if (!x) return;
-      this.q.value = x.s.q; Object.assign(this.st, { case: !!x.s.case, word: !!x.s.word, regex: !!x.s.regex, phrase: !!x.s.phrase }); this.mode.value = x.s.mode || 'or';
-      for (const [k, key] of [['re', 'regex'], ['case', 'case'], ['word', 'word'], ['ph', 'phrase']]) q('.' + k).classList.toggle('on', !!this.st[key]);
-      this.changed(); this.q.focus();
-    };
-    q('.svb').onclick = async () => {
-      const sp = this.spec(); if (!sp) return say('Type a search first.', true);
-      const n = ((await promptBox('Save search', 'Name', sp.q.slice(0, 40))) || '').trim(); if (!n) return;
-      const l = this.saved().filter(v => v.n !== n); l.unshift({ n, s: sp }); prefs.set('saved', l.slice(0, 40)); this.loadSaved(n);
-    };
-    this.svd.onclick = () => { prefs.set('saved', this.saved().filter(v => v.n !== this.sv.value)); this.loadSaved(); };
   }
   saved() { const l = prefs.get('saved', []); return Array.isArray(l) ? l.filter(v => v && v.n && v.s && typeof v.s.q === 'string') : []; }
-  loadSaved(sel) { if (!this.sv) return; this.sv.innerHTML = '<option value="">Saved searches…</option>' + this.saved().map(v => `<option>${esc(v.n)}</option>`).join(''); this.sv.value = sel || ''; this.svd.hidden = !sel; }
+  /** apply a saved search */
+  useSaved(x) {
+    this.q.value = x.s.q; Object.assign(this.st, { case: !!x.s.case, word: !!x.s.word, regex: !!x.s.regex, phrase: !!x.s.phrase }); this.mode.value = x.s.mode || 'or';
+    for (const [k, key] of [['re', 'regex'], ['case', 'case'], ['word', 'word'], ['ph', 'phrase']]) this.root.querySelector('.' + k).classList.toggle('on', !!this.st[key]);
+    this.showX && this.showX(); this.changed(); this.q.focus();
+  }
+  /** the bookmark button: save what is typed now, or pick (or delete) a saved search. Works for every file, not only logs. */
+  savedMenu(anchor) {
+    document.querySelectorAll('.svmenu').forEach(m => m.remove());
+    const m = el('div', 'ctxm svmenu'); m.setAttribute('role', 'menu');
+    const close = () => { m.remove(); removeEventListener('mousedown', off, true); removeEventListener('keydown', key, true); };
+    const off = e => { if (!m.contains(e.target) && e.target !== anchor) close(); }, key = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+    const sp = this.spec(), list = this.saved();
+    const sv = el('button', 'sv-save'); sv.innerHTML = `<span class="ml">${sp ? 'Save this search…' : 'Type a search, then save it here'}</span>`; sv.disabled = !sp; m.appendChild(sv);
+    sv.onclick = async () => {
+      close(); const n = ((await promptBox('Save search', 'Name', sp.q.slice(0, 40))) || '').trim(); if (!n) return;
+      prefs.set('saved', [{ n, s: sp }, ...this.saved().filter(v => v.n !== n)].slice(0, 40)); toast('Saved “' + n + '”. Find it under the bookmark button.', 'ok');
+    };
+    const h = el('div', 'hd'); h.textContent = list.length ? 'Saved searches' : 'No saved searches yet'; m.appendChild(el('div', 'sep')); m.appendChild(h);
+    for (const x of list) {
+      const r = el('div', 'sv-row'), u = el('button', 'sv-use'), d = el('button', 'sv-del');
+      u.innerHTML = `<span class="ml">${esc(x.n)}</span><kbd>${esc(x.s.q.length > 24 ? x.s.q.slice(0, 23) + '…' : x.s.q)}</kbd>`; u.title = 'Search for: ' + x.s.q;
+      d.textContent = 'Delete'; d.title = 'Delete the saved search “' + x.n + '”';
+      u.onclick = () => { close(); this.useSaved(x); };
+      d.onclick = () => { prefs.set('saved', this.saved().filter(v => v.n !== x.n)); r.remove(); if (!this.saved().length) h.textContent = 'No saved searches yet'; };
+      r.append(u, d); m.appendChild(r);
+    }
+    document.body.appendChild(m); const rc = anchor.getBoundingClientRect();
+    m.style.left = Math.max(8, Math.min(rc.right - m.offsetWidth, innerWidth - m.offsetWidth - 8)) + 'px'; m.style.top = Math.min(rc.bottom + 4, innerHeight - m.offsetHeight - 8) + 'px';
+    setTimeout(() => { addEventListener('mousedown', off, true); addEventListener('keydown', key, true); }, 0);
+  }
+  /** drag the bar by its grip, widen it by the corner; the place is remembered (double-click the grip to put it back) */
+  initMove(grip, rsz) {
+    const R = this.root, host = () => R.offsetParent || R.parentNode;
+    const apply = () => {
+      const p = prefs.get('findPos', null); if (!p || typeof p !== 'object') { R.style.left = R.style.top = R.style.width = ''; R.style.right = ''; R.classList.remove('moved'); return; }
+      const hw = host().clientWidth, hh = host().clientHeight, w = Math.min(Math.max(p.w || R.offsetWidth, 320), hw - 8);
+      R.style.width = p.w ? w + 'px' : ''; R.style.right = 'auto'; R.classList.add('moved');
+      R.style.left = Math.max(0, Math.min(p.x, hw - R.offsetWidth - 4)) + 'px'; R.style.top = Math.max(0, Math.min(p.y, hh - 40)) + 'px';
+    };
+    this.placeBar = apply;
+    const drag = (e, mode) => {
+      if (e.button !== 0) return; e.preventDefault();
+      const h = host().getBoundingClientRect(), r = R.getBoundingClientRect(), sx = e.clientX, sy = e.clientY;
+      const x0 = r.left - h.left, y0 = r.top - h.top, w0 = r.width;
+      R.style.right = 'auto'; R.style.left = x0 + 'px'; R.style.top = y0 + 'px'; R.style.width = w0 + 'px'; R.classList.add('moved', 'dragging');
+      const mv = ev => {
+        const dx = ev.clientX - sx, dy = ev.clientY - sy;
+        if (mode === 'move') { R.style.left = Math.max(0, Math.min(x0 + dx, h.width - w0 - 4)) + 'px'; R.style.top = Math.max(0, Math.min(y0 + dy, h.height - 40)) + 'px'; }
+        else R.style.width = Math.max(320, Math.min(w0 + dx, h.width - x0 - 4)) + 'px';
+      };
+      const up = () => { removeEventListener('mousemove', mv); removeEventListener('mouseup', up); R.classList.remove('dragging'); prefs.set('findPos', { x: parseFloat(R.style.left), y: parseFloat(R.style.top), w: parseFloat(R.style.width) }); };
+      addEventListener('mousemove', mv); addEventListener('mouseup', up);
+    };
+    grip.addEventListener('mousedown', e => drag(e, 'move'));
+    rsz.addEventListener('mousedown', e => drag(e, 'size'));
+    grip.addEventListener('dblclick', () => { prefs.set('findPos', null); apply(); });
+  }
   get active() { return !this.root.hidden && this.q.value.trim() !== ''; }
   spec() { const q = this.q.value; if (!q.trim() || this.root.hidden) return null; return { q, case: this.st.case, word: this.st.word, regex: this.st.regex, phrase: this.st.phrase, mode: this.mode.value }; }
   open(replaceMode, seed) {
-    this.root.hidden = false;
+    this.root.hidden = false; if (this.placeBar) this.placeBar(); if (this._lgInit) { const f = this._lgInit; this._lgInit = null; f(); }
     if (seed) {   // a selected phrase is searched as one phrase; a single word needs no phrase mode
-      this.q.value = seed; this.st.phrase = /\s/.test(seed); this.root.querySelector('.ph').classList.toggle('on', this.st.phrase); this.changed();
+      this.q.value = seed; this.showX && this.showX(); this.st.phrase = /\s/.test(seed); this.root.querySelector('.ph').classList.toggle('on', this.st.phrase); this.changed();
     }
     if (replaceMode) this.showReplace(true);
     this.q.focus(); this.q.select();
@@ -1929,12 +2020,12 @@ class FindWidget {
     const h = this.hint, none = !fresh && this.cnt.textContent === 'No results', q = this.q.value, tips = [];
     const act = (label, f) => ({ label, f });
     const plain = /\s/.test(q.trim()) && !/[\\^$.*+?()[\]{}|]/.test(q);
-    if (this.st.regex && plain) tips.push(['Regex is on, so the whole text is searched as one pattern and the words are not split.', act('Turn off regex', () => this.q.parentNode.querySelector('.re').click())]);
-    else if (none && this.st.phrase && /\s/.test(q.trim())) tips.push(['Searching for this exact phrase.', act('Search the words separately', () => this.q.parentNode.querySelector('.ph').click())]);
+    if (this.st.regex && plain) tips.push(['Regex is on, so the whole text is searched as one pattern and the words are not split.', act('Turn off regex', () => this.root.querySelector('.re').click())]);
+    else if (none && this.st.phrase && /\s/.test(q.trim())) tips.push(['Searching for this exact phrase.', act('Search the words separately', () => this.root.querySelector('.ph').click())]);
     else if (none && !this.st.regex && this.mode.value === 'and' && this.words().filter(t => !t.neg).length > 1) tips.push(['No line has all of these words.', act('Match any word', () => { this.mode.value = 'or'; this.changed(); })]);
     if (none && !this.st.regex) {
-      if (this.st.word) tips.push(['Whole word is on.', act('Turn it off', () => this.q.parentNode.querySelector('.word').click())]);
-      if (this.st.case) tips.push(['Match case is on.', act('Turn it off', () => this.q.parentNode.querySelector('.case').click())]);
+      if (this.st.word) tips.push(['Whole word is on.', act('Turn it off', () => this.root.querySelector('.word').click())]);
+      if (this.st.case) tips.push(['Match case is on.', act('Turn it off', () => this.root.querySelector('.case').click())]);
     }
     h.innerHTML = ''; h.hidden = !tips.length;
     for (const [t, a] of tips.slice(0, 2)) { const d = el('div', 'tip'); d.append(t + ' '); const b = el('button', 'hb'); b.textContent = a.label; b.onclick = a.f; d.appendChild(b); h.appendChild(d); }
@@ -2167,14 +2258,20 @@ const Tabs = {
   tabMenu(t, x, y) {
     document.querySelectorAll('.ctxm').forEach(m => m.remove());
     const doc = t && t.kind === 'doc', m = el('div', 'ctxm'), others = doc ? this.list.filter(o => o.kind === 'doc' && o !== t) : [];
-    const add = (label, fn, cls) => { const b = el('button', cls || ''); b.textContent = label; b.onclick = () => { m.remove(); fn(); }; m.appendChild(b); return b; };
-    if (others.length) { const h = el('div', 'hd'); h.textContent = 'Compare with'; m.appendChild(h); for (const o of others.slice(0, 12)) add(o.info.name, () => actions.compareTabs([t, o])); const sp = el('div', 'sep'); m.appendChild(sp); }
-    if (doc) { add(this.marks.includes(t) ? 'Unselect for compare' : 'Select for compare (then pick more tabs)', () => this.toggleMark(t)); add('Rename', () => this.startRename(t)); }
-    if (t) add('Close', () => this.close(t));
-    { const rc = Closed.avail(); const sp = el('div', 'sep'); m.appendChild(sp);
-      const b0 = add(rc.length ? 'Reopen closed tab: ' + Closed.label(rc[0]) : 'Reopen closed tab', () => guard(() => Closed.reopen(rc[0]))()); if (!rc.length) b0.disabled = true;
-      if (rc.length > 1) { const h = el('div', 'hd'); h.textContent = 'Recently closed'; m.appendChild(h); for (const e of rc.slice(1)) add(Closed.label(e), () => guard(() => Closed.reopen(e))()); } }
-    if (this.list.length > (t ? 1 : 0)) { if (t) add('Close other tabs', () => this.closeAll(t)); add('Close all tabs  (Alt+Shift+W)', () => this.closeAll()); }
+    const add = (label, fn, cls, key) => { const b = el('button', cls || ''); b.innerHTML = `<span class="ml">${esc(label)}</span>${key ? `<kbd>${esc(key)}</kbd>` : ''}`; b.title = label; b.onclick = () => { m.remove(); fn(); }; m.appendChild(b); return b; };
+    const head = txt => { if (m.children.length && !m.lastChild.classList.contains('sep')) m.appendChild(el('div', 'sep')); const h = el('div', 'hd'); h.textContent = txt; m.appendChild(h); };
+    // 1. this tab
+    if (others.length) { head('Compare with'); for (const o of others.slice(0, 12)) add(o.info.name, () => actions.compareTabs([t, o])); }
+    if (t) { head('This tab'); if (doc) { add(this.marks.includes(t) ? 'Unselect for compare' : 'Select for compare', () => this.toggleMark(t)); add('Rename', () => this.startRename(t), '', 'F2'); } add('Close', () => this.close(t), '', 'Alt+W'); }
+    // 2. closing several
+    if (this.list.length > (t ? 1 : 0)) { head('Tabs'); if (t) add('Close other tabs', () => this.closeAll(t)); add('Close all tabs', () => this.closeAll(), '', 'Alt+Shift+W'); }
+    // 3. reopen: files and tools are listed apart
+    { const rc = Closed.avail(), files = rc.filter(e => e.path), tools = rc.filter(e => !e.path);
+      head('Reopen');
+      const b0 = add(rc.length ? 'Last closed: ' + Closed.label(rc[0]) : 'Nothing closed yet', () => guard(() => Closed.reopen(rc[0]))(), '', rc.length ? 'Alt+Shift+T' : ''); if (!rc.length) b0.disabled = true;
+      const rest = e => e !== rc[0];
+      if (files.filter(rest).length) { head('Recent files'); for (const e of files.filter(rest)) { const b = add(Closed.label(e), () => guard(() => Closed.reopen(e))()); b.title = e.path; } }
+      if (tools.filter(rest).length) { head('Tools'); for (const e of tools.filter(rest)) add(Closed.label(e), () => guard(() => Closed.reopen(e))()); } }
     document.body.appendChild(m); m.style.left = Math.min(x, innerWidth - m.offsetWidth - 8) + 'px'; m.style.top = Math.min(y, innerHeight - m.offsetHeight - 8) + 'px';
     const off = e => { if (!m.contains(e.target)) { m.remove(); removeEventListener('mousedown', off, true); } }; addEventListener('mousedown', off, true);
     addEventListener('keydown', function k(e) { if (e.key === 'Escape') { m.remove(); removeEventListener('keydown', k, true); } }, true);
@@ -4457,7 +4554,7 @@ const actions = {
   calendar() { if (!Features.on('cal')) return; const t = Tabs.list.find(x => x.kind === 'cal'); if (t) Tabs.activate(t); else Tabs.add(new CalendarTab()); },
   clock() { if (!Features.on('clock')) return; const t = Tabs.list.find(x => x.kind === 'clock'); if (t) Tabs.activate(t); else Tabs.add(new ClockTab()); },
   shot() { captureScreen(); },
-  clip() { if (!Features.on('clip')) return; const t = Tabs.list.find(x => x.kind === 'clip'), prev = Tabs.active; if (t) { Tabs.activate(t); t.refresh(); } else { Tabs.add(new ClipTab(prev)); } },
+  clip() { if (!Features.on('clip')) return; ClipPop.toggle(); },
   paste() { if (!Features.on('paste')) return; const t = Tabs.list.find(x => x.kind === 'paste'); if (t) Tabs.activate(t); else Tabs.add(new PasteTab()); },
   async compare(prefL, prefR) {
     if (!Features.on('compare')) return;
@@ -4539,6 +4636,7 @@ const actions = {
 };
 document.addEventListener('click', async e => { const cb = e.target.closest && e.target.closest('#bl, #br'); if (cb) { const inp = $(cb.id === 'bl' ? '#cl' : '#cr'); const dir = (inp.value.trim().replace(/[\\/][^\\/]*$/, '')) || null; const f = await pickFile(dir, cb.id === 'bl' ? 'Choose the left file' : 'Choose the right file'); if (f) inp.value = f; return; } const bb = e.target.closest && e.target.closest('#nf-browse'); if (bb) { const d = await pickFile($('#nf-dir').value.trim() || null, 'Choose a folder', false, true); if (d) $('#nf-dir').value = d; return; } const b = e.target.closest && e.target.closest('.nf-ext'); if (!b) return; const n = $('#nf-name'); if (!n) return; const v = n.value.trim() || 'untitled'; n.value = v.replace(/\.[^.]*$/, '') + '.' + b.dataset.x; n.focus(); });
 $('#btn-new').onclick = guard(() => actions.newFile());
+$('#btn-tabmenu').onclick = e => { const r = e.currentTarget.getBoundingClientRect(); Tabs.tabMenu(null, r.left, r.bottom + 4); };
 $('#btn-open').onclick = guard(() => actions.open());
 $('#btn-help').onclick = () => actions.help();
 { const tb = $('#btn-tools'), tm = $('.tmenu'); const shut = () => { tm.hidden = true; tb.setAttribute('aria-expanded', 'false'); };
@@ -4574,6 +4672,7 @@ document.addEventListener('keydown', e => {
   if (t && e.altKey && !c && (e.code === 'PageDown' || e.code === 'PageUp' || e.code === 'Period' || e.code === 'Comma')) return nav(e.code === 'PageUp' || e.code === 'Comma' ? -1 : 1);
   if (t && e.altKey && !c && /^[1-9]$/.test(e.key) && Tabs.list.length) { e.preventDefault(); Tabs.activate(e.key === '9' ? Tabs.list[Tabs.list.length - 1] : Tabs.list[Math.min(+e.key, Tabs.list.length) - 1]); return; }
   if (e.altKey && e.shiftKey && !c && k === 'w') { e.preventDefault(); if (!e.repeat) guard(() => Tabs.closeAll())(); return; }
+  if (e.altKey && e.shiftKey && !c && k === 't') { e.preventDefault(); const rc = Closed.avail(); if (!e.repeat && rc.length) guard(() => Closed.reopen(rc[0]))(); return; }
   if (t && e.altKey && !c && k === 'w') { e.preventDefault(); if (!e.repeat) guard(() => Tabs.close(t))(); return; }
   if (t && t.shortcut && t.shortcut(e)) { e.preventDefault(); }
   else if (c && 'fhgs'.includes(k) && t) e.preventDefault();
@@ -5030,10 +5129,37 @@ class MediaTab {
   onShow() { const sb = document.getElementById('sb-path'); if (sb) sb.textContent = this.path; const img = this.panel.querySelector('img'), mi = this.panel.querySelector('.mi'); if (img && mi && !mi.textContent && img.complete && img.naturalWidth && img.onload) img.onload(); }
 }
 /* ---- Clipboard history: the watcher lives in the program (it also runs with no window open); this is the panel */
+/** the clipboard history as a small window over Kempt, not a tab: type to filter, Enter or a click puts an entry on the
+ * clipboard and closes it, then you paste with Ctrl+V. Esc or a click outside closes it. */
+const ClipPop = {
+  t: null, box: null,
+  isOpen() { return !!this.box && !this.box.hidden; },
+  toggle() { this.isOpen() ? this.close() : this.open(); },
+  open() {
+    if (!this.box) {
+      const b = el('div', 'cpop'); b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', 'Clipboard history'); b.hidden = true;
+      b.innerHTML = `<div class="cpop-h"><span class="cpop-t">${ic('clipb', 14)} Clipboard</span><button class="flat cpop-x" title="Close (Esc)" aria-label="Close">✕</button></div><div class="cpop-m"></div>
+        <div class="cpop-f"><b>Click</b> or <b>Enter</b> (or <b>1</b>–<b>9</b>) puts it on the clipboard, then press <b>Ctrl+V</b> where you want it. <b>Esc</b> closes. Also in the tray menu.</div>`;
+      document.body.appendChild(b); this.box = b;
+      $('.cpop-x', b).onclick = () => this.close();
+      b.addEventListener('keydown', e => { if (e.key === 'Escape' && !(this.t && this.t.edit)) { e.preventDefault(); e.stopPropagation(); this.close(); } });
+      this.off = e => { if (this.isOpen() && !b.contains(e.target) && !e.target.closest('#btn-clip, .modal-back, .toast')) this.close(); };
+      addEventListener('mousedown', this.off, true);
+    }
+    if (!this.t) { this.t = new ClipTab(null, this); $('.cpop-m', this.box).appendChild(this.t.panel); }
+    this.t.prev = Tabs.active || null; this.prevFocus = document.activeElement;
+    this.box.hidden = false; $('#btn-clip') && $('#btn-clip').classList.add('on');
+    this.t.q.value = ''; this.t.refresh(); setTimeout(() => this.t.q.focus(), 0);
+  },
+  close() {
+    if (!this.box || this.box.hidden) return; this.box.hidden = true; $('#btn-clip') && $('#btn-clip').classList.remove('on');
+    const p = this.prevFocus; if (p && p.isConnected && p !== document.body && p.focus) p.focus({ preventScroll: true }); else { const t = Tabs.active; if (t && t.focusMain) t.focusMain(); }
+  },
+};
 class ClipTab {
-  constructor(prev) {
-    this.kind = 'clip'; this.icon = ic('clipb', 14); this.prev = prev || null; this.g = null; this.edit = '';
-    this.panel = el('div', 'panel');
+  constructor(prev, pop) {
+    this.kind = 'clip'; this.icon = ic('clipb', 14); this.prev = prev || null; this.g = null; this.edit = ''; this.pop = pop || null;
+    this.panel = el('div', pop ? 'cpop-body' : 'panel');
     this.panel.innerHTML = `<div class="clp">
       <div class="cbar"><input type="text" class="cq" placeholder="Search what you copied…" spellcheck="false" aria-label="Search the clipboard history">
         <label class="con"><input type="checkbox" class="c-on"> Keep history</label>
@@ -5043,7 +5169,7 @@ class ClipTab {
       <div class="cbox" hidden>
         <label>Most entries to keep (10 to 1000; pinned entries are never dropped)<input type="number" class="c-max" min="10" max="1000" step="10"></label>
         <label>Ignore a copy that contains any of these words (one per line, case does not matter)<textarea class="c-ign" spellcheck="false" placeholder="password&#10;token"></textarea></label>
-        <div><button class="flat c-save">Save</button></div>
+        <div><button class="primary c-save">Save</button></div>
         <p class="cnote" style="padding:0">Text only: pictures and files are never read. The list is kept encrypted on this computer and never leaves it. Copies that a password manager marks as secret are skipped. Nothing is looked at while the history is off or paused.</p></div>
       <div class="cnote c-note" hidden></div>
       <div class="clist" role="list" aria-label="Copied text"></div></div>`;
@@ -5056,9 +5182,16 @@ class ClipTab {
     q('.c-save').onclick = () => this.set({ max: +q('.c-max').value || 100, ignore: q('.c-ign').value.split('\n').map(x => x.trim()).filter(Boolean) });
     q('.c-clear').onclick = async () => { if (!this.g || !this.g.total) return; if (!await confirmBox('Clear history', 'Remove everything except pinned entries?', 'Clear')) return; await api('clip/clear', {}); this.refresh(); };
     this.list.onclick = e => this.click(e);
-    this.list.onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('ci')) { e.preventDefault(); this.copy(e.target.dataset.id); } };
+    this.list.onkeydown = e => {
+      const rows = [...this.list.querySelectorAll('.ci:not(.edit)')], i = rows.indexOf(e.target);
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('ci')) { e.preventDefault(); this.copy(e.target.dataset.id); }
+      else if (e.key === 'ArrowDown' && i >= 0) { e.preventDefault(); (rows[i + 1] || rows[i]).focus(); }
+      else if (e.key === 'ArrowUp' && i >= 0) { e.preventDefault(); (i ? rows[i - 1] : this.q).focus(); }
+      else if (/^[1-9]$/.test(e.key) && !e.ctrlKey && !e.altKey && !e.metaKey && rows[+e.key - 1]) { e.preventDefault(); this.copy(rows[+e.key - 1].dataset.id); }
+    };
+    this.q.addEventListener('keydown', e => { const r = this.list.querySelector('.ci'); if (e.key === 'ArrowDown' && r) { e.preventDefault(); r.focus(); } else if (e.key === 'Enter' && r) { e.preventDefault(); this.copy(r.dataset.id); } });
     this.refresh();
-    this.timer = setInterval(() => { if (Tabs.active === this && !this.edit && document.visibilityState === 'visible') this.refresh(true); }, 2000);
+    this.timer = setInterval(() => { if ((this.pop ? this.pop.isOpen() : Tabs.active === this) && !this.edit && document.visibilityState === 'visible') this.refresh(true); }, 2000);
   }
   title() { return 'Clipboard history'; }
   tooltip() { return 'Clipboard history'; }
@@ -5084,7 +5217,8 @@ class ClipTab {
     const tg = this.target(); this.list.innerHTML = '';
     if (g.cfg.enabled && !g.items.length) { this.list.append(el('div', 'cnote', this.q.value ? 'Nothing matches.' : 'Nothing kept yet. Copy some text and it appears here.')); }
     for (const it of g.items) {
-      const row = el('div', 'ci' + (it.pinned ? ' pin' : '')); row.dataset.id = it.id; row.tabIndex = 0; row.setAttribute('role', 'listitem'); row.title = 'Click to copy this back';
+      const row = el('div', 'ci' + (it.pinned ? ' pin' : '')); row.dataset.id = it.id; row.tabIndex = 0; row.setAttribute('role', 'listitem'); row.title = 'Click (or Enter) to put this on the clipboard, then press Ctrl+V where you want it';
+      const k = this.list.querySelectorAll('.ci').length; if (k < 9) row.dataset.n = k + 1;
       const t = el('div', 'ct'); t.textContent = it.text + (it.cut ? '…' : '');
       row.append(t, el('div', 'cm', `${this.ago(it.ts)} · ${it.n.toLocaleString()} character${it.n === 1 ? '' : 's'}${it.pinned ? ' · pinned' : ''}`));
       const a = el('div', 'ca');
@@ -5106,7 +5240,13 @@ class ClipTab {
       else if (b.dataset.a === 'ins') { const t = this.target(), r = await api('clip/text', { id }); if (t) { Tabs.activate(t); t.ce.ins(r.text); toast('Inserted.', 'ok'); } }
     } catch (er) { fail(er); }
   }
-  async copy(id) { try { await api('clip/copy', { id }); toast('Copied. Paste it anywhere.', 'ok'); setTimeout(() => this.refresh(true), 900); } catch (e) { fail(e); } }
+  async copy(id) {
+    try {
+      await api('clip/copy', { id });
+      toast('On the clipboard now. Press Ctrl+V where you want it (Ctrl+Shift+V in a terminal).', 'ok', 5000);
+      if (this.pop) this.pop.close(); else setTimeout(() => this.refresh(true), 900);
+    } catch (e) { fail(e); }
+  }
   async startEdit(row, id) {
     const r = await api('clip/text', { id }); this.edit = id; row.className = 'ci edit'; row.innerHTML = '';
     const ta = el('textarea'); ta.value = r.text; ta.spellcheck = false; const ea = el('div', 'ea'), sv = el('button', 'primary', 'Save'), cn = el('button', 'flat', 'Cancel');
@@ -5978,7 +6118,7 @@ async function restoreWorkspace(n = 0) {
     else if (w.busy && n < 9 && !Tabs.list.length) setTimeout(() => restoreWorkspace(n + 1), 3000);
   } catch (_) { }
 }
-function openView(v) { if (v === 'notes') actions.notes(); else if (v === 'clock') actions.clock(); else if (v === 'calendar') actions.calendar(); else if (v === 'paste') actions.paste(); else if (v === 'clip') actions.clip(); }
+function openView(v) { if (v === 'notes') actions.notes(); else if (v === 'clock') actions.clock(); else if (v === 'calendar') actions.calendar(); else if (v === 'paste') actions.paste(); else if (v === 'clip') { if (Features.on('clip')) ClipPop.open(); } }
 
 /** a second `kempt gui <file>` (double-clicking another file) hands it to this window; the request waits on the server until something arrives */
 const CID = Math.random().toString(36).slice(2) + Date.now().toString(36);
@@ -6196,10 +6336,13 @@ const Guide = {
     g.fillStyle = '#26334d'; g.font = '16px Arial'; [['User', 'admin'], ['Password', 'hunter2-Winter!'], ['WAN IP', '203.0.113.42'], ['Serial', 'SN-4482-91A7']].forEach(([a, b], i) => { g.fillText(a, 40, 100 + i * 46); g.fillStyle = '#0b5cd5'; g.fillText(b, 200, 100 + i * 46); g.fillStyle = '#26334d'; });
     t = new ShotTab(c, 'Guide sample'); t._gk = 'shot'; Tabs.add(t); this.samples.push(t); await sleep(150); return t;
   },
+  /** type into the open search bar as if by hand */
+  async findType(v) { const t = Guide.doc(); if (!t) return; if (t.find.root.hidden) await t.openFind(false); t.find.q.value = v; t.find.q.dispatchEvent(new Event('input', { bubbles: true })); await sleep(300); },
+  async logRow(on) { const t = Guide.doc(); if (!t) return; if (t.find.root.hidden) await t.openFind(false); const row = t.find.root.querySelector('.lg'); if (row && row.hidden === on) t.find.root.querySelector('.lgb').click(); await sleep(200); },
   menus() { const b = $('#btn-tools'); if (b && b.getAttribute('aria-expanded') === 'true') b.click(); },
   click(sel, root) { const b = (root || document).querySelector(sel); if (b) b.click(); return !!b; },
   TOPICS: [
-    { id: 'screen', ic: '🧭', t: 'Find your way around', d: 'Tabs, Open, Tools, Settings and Help in one minute.', steps: [
+    { id: 'screen', ic: 'apps', t: 'Find your way around', d: 'Tabs, Open, Tools, Settings and Help in one minute.', steps: [
       { sel: () => $('.brand'), t: 'Kempt and its version', p: 'The small number under the name is the version. Click it to open About, where you can check for updates.' },
       { sel: () => $('#tabs'), t: 'Every file is a tab', p: 'Ctrl+Tab switches tabs, Ctrl+W closes one, and Ctrl+click on two tabs compares them. Closed tabs can be brought back from the tab menu.' },
       { sel: () => $('#btn-open'), t: 'Open a file', p: 'Click here or press <kbd>Ctrl+O</kbd>. You can also drag a file onto the window. In the Open dialog you can sort by name, size, date or type, and paste a full path.' },
@@ -6207,13 +6350,29 @@ const Guide = {
       { sel: () => $('#btn-help'), t: 'Help', p: 'Shortcuts (click a key to change it), the feature list, which formats work and the terminal commands. This guide is here too.' },
       { sel: () => $('#btn-settings'), t: 'Settings', p: 'Themes, fonts, date formats, the editor, and <b>Features</b> to switch off what you do not use. Updates are under <b>About</b>.' },
     ] },
-    { id: 'search', ic: '🔍', t: 'Search a big file', d: 'Find words, several at once, replace, jump to a line.', before: () => Guide.sample('log'), steps: [
+    { id: 'search', ic: 'search', t: 'Search a big file', d: 'Find words, several at once, replace, jump to a line.', before: () => Guide.sample('log'), steps: [
       { sel: () => Guide.Q('.toolbar'), t: 'The toolbar', p: 'Every button is an icon. Hover over one to see its name and shortcut. They act on the file in the current tab.' },
       { sel: () => Guide.Q('.b-find'), t: 'Find and replace', p: 'Opens the search bar (<kbd>Ctrl+F</kbd>). Every line with your word is marked and Enter jumps to the next one. <kbd>Ctrl+H</kbd> also replaces.',
         run: async () => { const t = Guide.doc(); await t.openFind(false); const i = t.find.root.querySelector('input'); if (i) { i.value = 'error'; i.dispatchEvent(new Event('input', { bubbles: true })); } }, runLabel: 'Search "error"' },
       { sel: () => Guide.doc() && Guide.doc().find.root.hidden === false ? Guide.doc().find.root : Guide.Q('.b-find'), t: 'Several words, phrases, exclusions', p: 'Words separated by spaces find either one (OR); switch to AND in the bar. Put a phrase in quotes, like <code>"connection reset"</code>, and use <code>-debug</code> to leave lines out. <kbd>Ctrl+G</kbd> jumps to a line number.' },
     ] },
-    { id: 'tables', ic: '▦', t: 'Tables: edit, filter, sort', d: 'CSV, TSV and spreadsheet files as tables.', before: () => Guide.sample('people'), steps: [
+    { id: 'findbar', ic: 'filter', t: 'The search bar in detail', d: 'Any or all words, phrases, the four switches, saved searches, moving it.', before: async () => { const t = await Guide.sample('log'); await t.openFind(false); }, steps: [
+      { sel: () => Guide.Q('.find .qw'), t: 'Type several words', p: 'Each word is searched on its own: <code>timeout reset</code> finds lines with <b>either</b> word. Put a phrase in quotes, <code>"connection reset"</code>, and leave lines out with a minus, <code>-INFO</code>. The <b>✕</b> inside the box clears it.',
+        run: () => Guide.findType('ERROR "connection reset" -payments'), runLabel: 'Try it' },
+      { sel: () => Guide.Q('.find .chips'), t: 'The coloured chips', p: 'Each word gets a chip in its own colour, and the same colour marks it in the text. Click a chip to drop that word. The box next to the switches picks <b>Any word</b> (a line needs one) or <b>All words</b> (a line needs every one).',
+        before: () => Guide.findType('ERROR timeout'), run: () => { const m = Guide.Q('.find .mode'); if (m) { m.value = 'and'; m.dispatchEvent(new Event('change')); } }, runLabel: 'Switch to All words' },
+      { sel: () => Guide.Q('.find .tgs'), t: 'The four switches', p: '<b>Aa</b> match capital letters exactly (<kbd>Alt+C</kbd>). <b>ab</b> whole words only, so <code>err</code> does not find <code>error</code> (<kbd>Alt+W</kbd>). <b>.*</b> treats the box as one regular expression (<kbd>Alt+R</kbd>). <b>“ ”</b> searches exactly what you typed as one phrase (<kbd>Alt+P</kbd>). A tip under the bar tells you when a switch hides results.' },
+      { sel: () => Guide.Q('.find .svm'), t: 'Saved searches', p: 'The bookmark button saves the search you typed, with its switches, under a name. It works in every file. Choose a saved one from the same menu; <b>Delete</b> there removes it. The <b>✕</b> at the end of the bar only closes the bar.', run: () => Guide.click('.find .svm', Guide.doc().panel), runLabel: 'Open the menu' },
+      { sel: () => Guide.Q('.find .grip'), t: 'Move it out of the way', p: 'Drag the dotted handle on the left to move the bar, and the corner at the bottom right to make it wider or narrower. Kempt remembers the place. Double-click the handle to put it back. <kbd>Esc</kbd> closes it, <kbd>Enter</kbd> and <kbd>Shift+Enter</kbd> step through the matches.' },
+    ] },
+    { id: 'logs', ic: 'info', t: 'Log tools: levels, time, extract, overview', d: 'For log files: jump to a time, cut out a time range, see errors over time.', before: async () => { const t = await Guide.sample('log'); await t.openFind(false); }, steps: [
+      { sel: () => Guide.Q('.find .lgb'), t: 'The Log button', p: 'In a log file the search bar has a <b>Log</b> button. It opens one extra row under the bar with the log tools; press it again to hide them. The row stays open the next time if you leave it open.', run: () => Guide.logRow(true), runLabel: 'Open the log tools' },
+      { sel: () => Guide.Q('.find .lv'), t: 'Levels', p: '<b>Error</b>, <b>Warn</b>, <b>Info</b>, <b>Debug</b>, <b>Trace</b> search for those words. Press two to see both, press one again to drop it. This is a normal search, so Enter steps through the lines.', before: () => Guide.logRow(true), run: () => Guide.click('.find .lv-e', Guide.doc().panel), runLabel: 'Show errors' },
+      { sel: () => Guide.Q('.find .gt'), t: 'Go to a time', p: 'Type a time like <code>09:03</code> or a full date and time, then <b>Go</b>. Kempt jumps to the first line at or after it, even in a file of many gigabytes. With the box empty the status bar shows the time the log covers.', before: () => Guide.logRow(true), run: async () => { const g = Guide.Q('.find .gt'); if (g) { g.value = '09:03'; Guide.click('.find .gtb', Guide.doc().panel); } }, runLabel: 'Go to 09:03' },
+      { sel: () => Guide.Q('.find .rgb'), t: 'Extract a time range', p: 'Fill <b>From</b> and <b>To</b> (times or dates) and press <b>Extract</b>. The lines in between open in a <b>new tab</b>, so you can search, save or share just that part. The original file is not changed.', before: () => Guide.logRow(true), run: async () => { const had = Tabs.list.slice(); Guide.Q('.find .rf').value = '09:01'; Guide.Q('.find .rt').value = '09:03'; Guide.click('.find .rgb', Guide.doc().panel); for (let k = 0; k < 30 && Tabs.list.length === had.length; k++) await sleep(100); for (const t of Tabs.list) if (!had.includes(t)) { t._gk = 'range'; Guide.samples.push(t); } }, runLabel: 'Extract 09:01 to 09:03' },
+      { sel: () => Guide.Q('.find .lgo'), t: 'Overview versus search', p: '<b>Search</b> finds and marks single lines. <b>Overview</b> reads the whole log once and sums it up: how many errors and warnings came in each stretch of time, and which messages repeat the most (numbers and ids are ignored, so the same message counts once). Click a bar or a message there to jump to it.', before: async () => { const t = await Guide.sample('log'); await t.openFind(false); await Guide.logRow(true); }, run: () => Guide.click('.find .lgo', Guide.doc().panel), runLabel: 'Open the overview' },
+    ] },
+    { id: 'tables', ic: 'table', t: 'Tables: edit, filter, sort', d: 'CSV, TSV and spreadsheet files as tables.', before: () => Guide.sample('people'), steps: [
       { sel: () => Guide.Q('.tgrid'), t: 'A file that is a table', p: 'CSV, TSV, spreadsheet and delimited text open as a grid. Click a cell, drag to select a block, <kbd>Ctrl+C</kbd> copies it. Drag a column edge to resize.' },
       { sel: () => Guide.Q('.tgrid .vs-row .td[data-c="1"]'), t: 'Change a cell', p: 'Double-click a cell, or press <kbd>F2</kbd> or <kbd>Enter</kbd>. <kbd>Enter</kbd> saves and moves down, <kbd>Tab</kbd> moves right, <kbd>Esc</kbd> cancels. Only that value changes.', run: () => Guide.doc().tv.edit(0, 1), runLabel: 'Edit a cell' },
       { sel: () => Guide.Q('.t-filter'), t: 'Filter rows', p: 'Keeps only rows that match. Use <b>Add condition</b> for more; click the <b>and</b> between conditions to switch to <b>or</b> (any one is enough).', run: async () => { Guide.click('.t-filter', Guide.doc().panel); await sleep(350); Guide.click('.tdetail .f-add', Guide.doc().panel); }, runLabel: 'Open the filter' },
@@ -6221,36 +6380,41 @@ const Guide = {
       { sel: () => Guide.Q('.t-dup'), t: 'Find duplicates', p: 'Pick the columns that should be unique and Kempt shows only the repeated rows.', run: () => Guide.click('.t-dup', Guide.doc().panel), runLabel: 'Open duplicates' },
       { sel: () => Guide.Q('.b-save'), t: 'Nothing is written until you save', p: 'Edits stay in Kempt until <b>Save</b> (<kbd>Ctrl+S</kbd>) or <b>Save as…</b>. <kbd>Ctrl+Z</kbd> undoes step by step, and the original file is untouched until then.' },
     ] },
-    { id: 'json', ic: '{ }', t: 'JSON: tree, search, fix', d: 'Browse as a tree, find a path, repair broken JSON.', before: () => Guide.sample('json'), steps: [
+    { id: 'json', ic: 'braces', t: 'JSON: tree, search, fix', d: 'Browse as a tree, find a path, repair broken JSON.', before: () => Guide.sample('json'), steps: [
       { sel: () => Guide.Q('.b-view'), t: 'See JSON as a tree', p: 'The eye button shows a collapsible tree. Click a row to fold or open it.', run: async () => { await Guide.doc().setMode('view'); }, runLabel: 'Show the tree' },
       { sel: () => Guide.Q('.jt-q'), t: 'Search keys, values and paths', p: 'Type a word to search keys and values, or a path. <code>items.sku</code> finds that key at any depth, also inside lists. <code>customer.address.city=paris</code> checks the value too. <code>$.items[1].qty</code> is an exact path.',
         before: async () => { const t = Guide.doc(); if (t && !Guide.Q('.jt-q')) await t.setMode('view'); }, run: async () => { const i = Guide.Q('.jt-q'); if (i) { i.focus(); i.value = 'items.sku'; i.dispatchEvent(new Event('input', { bubbles: true })); } }, runLabel: 'Search items.sku' },
       { sel: () => Guide.Q('.b-fix'), t: 'Fix broken JSON', p: 'This sample has single quotes, a trailing comma and a comment. <b>Fix</b> repairs it and says what it changed; <kbd>Ctrl+Z</kbd> undoes it.', before: () => Guide.sample('broken'), run: () => Guide.click('.b-fix', Guide.doc().panel), runLabel: 'Fix it' },
       { sel: () => Guide.Q('.b-fmt'), t: 'Format', p: '<b>Format</b> re-indents the file (the indent is in Settings, Editor). It works on files of any size.', run: () => Guide.click('.b-fmt', Guide.doc().panel), runLabel: 'Format it' },
     ] },
-    { id: 'format', ic: '✨', t: 'Format any file', d: 'SQL, CSS, HTML, YAML, TOML and Markdown are built in.', before: () => Guide.sample('sql'), steps: [
+    { id: 'format', ic: 'format', t: 'Format any file', d: 'SQL, CSS, HTML, YAML, TOML and Markdown are built in.', before: () => Guide.sample('sql'), steps: [
       { sel: () => Guide.Q('.b-fmt'), t: 'One button for many languages', p: 'This SQL is on one line. <b>Format</b> lays it out and writes keywords in capitals.', run: () => Guide.click('.b-fmt', Guide.doc().panel), runLabel: 'Format it' },
       { sel: () => $('#btn-help'), t: 'What is built in', p: 'Nothing to install for <b>JSON, XML, SQL, CSS, SCSS, Less, HTML, YAML, TOML and Markdown</b>. Python, shell, C, Go, Rust and more use free helper tools; <b>Help, Formats</b> shows which Kempt found on this computer. A file with a syntax error is refused, never damaged.' },
     ] },
-    { id: 'compare', ic: '⇄', t: 'Compare two files', d: 'Side by side, copy changes across, undo.', before: () => Guide.sample('a'), steps: [
+    { id: 'compare', ic: 'swap', t: 'Compare two files', d: 'Side by side, copy changes across, undo.', before: () => Guide.sample('a'), steps: [
       { sel: () => Guide.Q('.b-cmp'), t: 'Start a compare', p: '<b>Compare with…</b> picks another file. You can also Ctrl+click two tabs, or use <b>Paste & compare</b> (<kbd>Alt+P</kbd>) on text you paste.', run: async () => { const a = await Guide.sample('a'), b = await Guide.sample('b'); await actions.newDiff({ id: a.info.id }, { id: b.info.id }); }, runLabel: 'Compare two samples' },
       { sel: null, t: 'Read the differences', p: 'Changed lines are marked, down to the word. <kbd>F7</kbd> goes to the next change. <b>›</b> copies one line to the other side and <b>»</b> a whole block.' },
       { sel: null, t: 'Edit and undo', p: 'Click a line to edit it. <kbd>Ctrl+Z</kbd> and <kbd>Ctrl+Y</kbd> undo and redo copies and edits. <b>Save</b> writes the right-hand file.' },
     ] },
-    { id: 'shot', ic: '📸', t: 'Screenshot and hide secrets', d: 'Capture the screen, draw on it, blur or black out private parts.', steps: [
+    { id: 'shot', ic: 'camera', t: 'Screenshot and hide secrets', d: 'Capture the screen, draw on it, blur or black out private parts.', steps: [
       { sel: () => $('#btn-tools'), t: 'Take a screenshot', p: 'Tools → <b>Screenshot</b> (or <kbd>Alt+Shift+S</kbd>, or the Screenshot button on the welcome screen). Your browser asks which screen or window to capture. The picture opens in its own tab. Any picture tab also has a <b>Mark up</b> button.', run: () => $('#btn-tools').click(), runLabel: 'Open the menu' },
       { sel: null, t: 'Try it on a sample picture', p: 'This sample has made-up private details (a password, an address, a serial number). It opens in a markup tab so you can practise.', run: () => Guide.shotSample(), runLabel: 'Open a sample picture' },
       { sel: () => Guide.Q('.sbar'), t: 'One letter per tool', p: '<kbd>V</kbd> select and move, <kbd>R</kbd> rectangle, <kbd>H</kbd> highlight box, <kbd>A</kbd> arrow, <kbd>L</kbd> line, <kbd>P</kbd> pencil, <kbd>T</kbd> text, <kbd>N</kbd> numbered step, <kbd>B</kbd> blur, <kbd>X</kbd> black box, <kbd>C</kbd> crop. Keys <kbd>1</kbd>–<kbd>7</kbd> change the colour, <kbd>[</kbd> and <kbd>]</kbd> the thickness.', before: () => Guide.shotSample(true) },
       { sel: () => Guide.Q('.st[data-t="hide"]'), t: 'Hide private parts', p: 'Drag a <b>Black box</b> (<kbd>X</kbd>) or <b>Blur</b> (<kbd>B</kbd>) over a password, address or name. The covered pixels are really replaced in the saved picture, so they cannot be uncovered. For passwords prefer the black box: strong blur can sometimes be guessed back.', before: () => Guide.shotSample(true) },
       { sel: () => Guide.Q('.s-save'), t: 'Copy, save, undo', p: '<kbd>Ctrl+C</kbd> copies the picture, <kbd>Ctrl+S</kbd> saves a PNG (you choose the folder), <kbd>Ctrl+Z</kbd> undoes any step. Handles on a selected box resize it; arrow keys nudge it. The saved picture carries no camera or location data.', before: () => Guide.shotSample(true) },
     ] },
-    { id: 'extras', ic: '🧰', t: 'Clock, calendar, checklist', d: 'Private helpers that open as tabs.', steps: [
+    { id: 'clip', ic: 'clipb', t: 'Clipboard history', d: 'Find something you copied earlier and paste it again.', steps: [
+      { sel: () => $('#btn-tools'), t: 'Open it', p: 'Tools → <b>Clipboard</b>, <kbd>Alt+Shift+H</kbd>, or the Kempt icon in the top bar of your desktop (<b>Clipboard</b> in its menu). It is off until you tick <b>Keep history</b>; then Kempt keeps the text you copy, also with no window open.', run: () => actions.clip(), runLabel: 'Open the clipboard' },
+      { sel: () => $('.cpop .cq'), t: 'Pick and paste', p: 'Type to filter. Click an entry, or press <kbd>Enter</kbd>, or its number <kbd>1</kbd>–<kbd>9</kbd>: it goes on the clipboard and the window closes. Then press <kbd>Ctrl+V</kbd> where you want it (<kbd>Ctrl+Shift+V</kbd> in a terminal). The tray menu works the same way.', before: () => { if (!ClipPop.isOpen()) actions.clip(); } },
+      { sel: () => $('.cpop .clist'), t: 'Pin, edit, ignore', p: 'Hover an entry for <b>pin</b> (stays on top and is never dropped), <b>edit</b> and <b>delete</b>. <b>Settings</b> sets how many to keep and words to ignore, like <code>password</code>. Copies that a password manager marks as secret are never kept.', before: () => { if (!ClipPop.isOpen()) actions.clip(); } },
+    ] },
+    { id: 'extras', ic: 'clock', t: 'Clock, calendar, checklist', d: 'Private helpers that open as tabs.', steps: [
       { sel: () => $('#btn-tools'), t: 'They live in Tools', p: 'Open <b>Tools → Panels</b>. They never slow down opening files, and you can switch any of them off in Settings, Features.', run: () => $('#btn-tools').click(), runLabel: 'Open Tools' },
       { sel: null, t: 'World clock', p: 'Add any city, drag a strip to set a time, see daylight-saving changes and company holidays.', before: () => { Guide.menus(); }, run: () => actions.clock(), runLabel: 'Open the clock' },
       { sel: null, t: 'Calendar', p: 'Day, week, month, year and schedule views. In an event, <b>Find a time</b> picks a slot that suits every time zone.', run: () => actions.calendar(), runLabel: 'Open the calendar' },
       { sel: null, t: 'Checklist and notes', p: 'Tasks with reminders and repeats, plus notes. Both are stored encrypted on this computer.', run: () => actions.notes(), runLabel: 'Open the checklist' },
     ] },
-    { id: 'yours', ic: '⚙', t: 'Make it yours', d: 'Settings, shortcuts, updates, lite mode.', steps: [
+    { id: 'yours', ic: 'gear', t: 'Make it yours', d: 'Settings, shortcuts, updates, lite mode.', steps: [
       { sel: () => $('#btn-settings'), t: 'Settings', p: 'Themes, fonts, the editor, date formats and more. There is a search box at the top.', run: () => openSettings(), runLabel: 'Open Settings' },
       { sel: null, t: 'Features (lite mode)', p: 'Settings → Features switches off what you do not use, so the buttons and menus stay short.' },
       { t: 'Updates', p: 'Settings → About checks for updates. When a newer version exists, <b>Update now</b> downloads, checks and installs it, then offers to restart Kempt.', sel: () => $('#btn-settings') },
@@ -6283,7 +6447,7 @@ const Guide = {
     this.card.className = 'guide';
     this.card.innerHTML = `<div class="g-head"><b>Interactive guide</b><span class="sp"></span><button class="g-x flat" title="Close the guide" aria-label="Close the guide">${ic('x')}</button></div>
       <p class="g-p">Pick a topic. Each one opens small sample files, outlines the real buttons and lets you try things safely. Your own files are not touched.</p>
-      <div class="g-list">${this.TOPICS.map(t => `<button data-topic="${t.id}"><span class="gi">${t.ic}</span><span><b>${esc(t.t)}</b><small>${esc(t.d)}</small></span></button>`).join('')}</div>`;
+      <div class="g-list">${this.TOPICS.map(t => `<button data-topic="${t.id}"><span class="gi">${ic(t.ic, 16)}</span><span><b>${esc(t.t)}</b><small>${esc(t.d)}</small></span></button>`).join('')}</div>`;
     this.place();
   },
   async start(id, at = 0) { this.topic = this.TOPICS.find(t => t.id === id); this.i = -1; this.card.hidden = false; await this.go(at); },
@@ -6329,7 +6493,7 @@ const Guide = {
     this.topic = null; this.place();
   },
   async close() {
-    clearInterval(this.timer); this.menus(); if (this.ring) this.ring.hidden = true; if (this.card) this.card.hidden = true; this.topic = null;
+    clearInterval(this.timer); this.menus(); if (this.ring) this.ring.hidden = true; if (this.card) this.card.hidden = true; this.topic = null; if (ClipPop.isOpen()) ClipPop.close();
     const s = this.samples.slice(); this.samples = [];
     for (const t of s) if (Tabs.list.includes(t)) await Tabs.close(t, true);
   },

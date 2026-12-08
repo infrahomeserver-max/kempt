@@ -50,6 +50,7 @@ if [[ $LOCAL != "$REMOTE" ]]; then
   else die "this clone and origin/main have diverged. Run: git pull --rebase, then push and wait for CI."; fi
 fi
 git rev-parse -q --verify "refs/tags/$TAG" >/dev/null && die "tag $TAG already exists. Pick another version."
+python3 scripts/check-changelog.py || die "CHANGELOG.md sections are out of order (see above). Run: scripts/check-changelog.py --fix, check the file, commit, push."
 grep -q '^## \[Unreleased\]' CHANGELOG.md || die "CHANGELOG.md has no '## [Unreleased]' section. Add one above the newest version and list what changed."
 python3 - <<'PY' || die "the [Unreleased] section of CHANGELOG.md is empty: write what changed first."
 import re, sys

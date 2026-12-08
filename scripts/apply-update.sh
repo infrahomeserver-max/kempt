@@ -60,6 +60,7 @@ undo() { git reset -q --hard "$START"; git clean -qfd; die "$1 Everything was pu
 
 # ---- apply, build, test ----
 python3 "$AP" || undo "apply.py stopped."
+python3 scripts/check-changelog.py || undo "CHANGELOG.md is out of order after applying (see above)."
 say "building"; if ! cargo build --release 2>&1 | tail -3; then undo "the build failed (output above)."; fi
 say "testing"; LOG=$(mktemp); if ! cargo test --release >"$LOG" 2>&1; then grep -E "FAILED|panicked|error" "$LOG" | head -20; undo "tests failed."; fi
 grep -E "^test result" "$LOG" | tail -1

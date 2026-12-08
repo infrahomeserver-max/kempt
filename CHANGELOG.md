@@ -3,48 +3,25 @@
 All notable changes are listed here. Format: [Keep a Changelog](https://keepachangelog.com/);
 versioning: [SemVer](https://semver.org/).
 
-## [0.2.7] - 2026-11-28
-
-### Added
-- **First-run introduction**: a seven-step tour of what Kempt can do, shown once to new users (not to anyone who already has recent files) and available later from Settings → About, Help and the welcome screen.
-- **Same address after a restart**: Kempt reuses its last port and access token when that port is free, so a link from the browser history or a bookmark opens again after Kempt was restarted. Settings → General → *Keep the same address between runs* (on by default) turns it off. The token is kept in a private file (`address.json`, owner-only) outside the settings backup. `--port` is unchanged.
-
-## [0.2.6] - 2026-11-27
+## [Unreleased]
 
 ### Fixed
-- **Paste & compare**: Beautify, Beautify both, Clear, Swap and Paste can now be undone with Ctrl+Z, and each side has an Undo button.
-
-## [0.2.5] - 2026-11-27
+- **Tray "Open" with no Kempt tab open** no longer flicks through every browser tab: Kempt never presses keys in the browser any more. When its window cannot be brought forward it opens one fresh tab. Kempt's own app window is now recognised too.
+- **Find bar toggles** (Aa, ab, .*, “ ”) react to a single click: they are bigger, do not move while pressed and keep the keyboard in the search box.
+- **Log button** is readable when switched on.
+- **Clipboard settings** follow the theme (inputs and the Save button).
+- **Interactive guide**: the topic list is aligned, never scrolls sideways and uses Kempt's own icons instead of emoji that some systems lack.
+- CHANGELOG.md sections put back in order.
 
 ### Added
-- **Lite mode** (Settings → Features): switch off the parts you do not use (files, Compare, Paste & compare, Checklist & notes, Calendar, World clock). They disappear from the menus, welcome screen and shortcuts and are not started; with one thing left Kempt opens straight into it. Presets: Everything, Files only, Just the clock, Clock + calendar, Checklist only.
-- **Settings redesign**: a larger window with a search box, switches instead of tick boxes, cards for each group and new *Calendar & tools* and *Features* pages.
-- **Welcome screen** counters: files opened this week, largest file, JSON files fixed and comparisons made (kept only on this computer), and a "Restore them" link when the last session had tabs.
-- **Windows one-line installer**: `irm https://github.com/infrahomeserver-max/kempt/releases/latest/download/install.ps1 | iex` (checks the download against `SHA256SUMS`, adds "Open with Kempt").
+- **Find bar**: a clear button inside the search box; drag the bar by its grip and widen it by the corner (remembered; double-click the grip to put it back). Saved searches moved to a bookmark menu that works in every file, with a plain *Delete* per entry.
+- **Close all**: a tab-list button next to **+** with *Close all tabs* (one question about unsaved changes) and the recently closed files and tools; **Alt+Shift+T** reopens the last closed tab. The tab menu is grouped: This tab, Tabs, Reopen, Recent files, Tools.
+- **Clipboard window**: Alt+Shift+H or Tools → Clipboard opens a small window over Kempt instead of a tab. Type to filter; click, Enter or 1–9 puts an entry on the clipboard and closes it, then paste with Ctrl+V. The tray's Clipboard menu says so and confirms with a notification.
+- **Guide topics**: *The search bar in detail*, *Log tools* (levels, go to time, extract, overview versus search) and *Clipboard history*.
+- `scripts/check-changelog.py`: release.sh and apply-update.sh stop when CHANGELOG.md is out of order (`--fix` repairs it).
 
 ### Changed
-- **Big files open much faster on Windows.** Files of 64 MB and over are opened directly instead of being copied first (a 766 MB log no longer waits for a 766 MB copy). Saving over such a file needs Save As and says so.
-- The line index is built in parallel on all cores (about 25 % faster to open a 766 MB log with two cores; more with more cores).
-- Calendar, clock and reminder settings moved to *Calendar & tools*.
-
-### Fixed
-- **Tabs and unsaved edits are no longer lost** when the browser page is discarded or reloaded (for example after the laptop sleeps): the page takes the open files back from the running program.
-- Flaky welcome-screen and find-mode tests on slow CI machines.
-
-## [0.2.4] - 2026-11-27
-
-### Added
-- New landing page (dark and light designs) with recent files, pinned files and "restore last session".
-- Opening a file from the command line while Kempt is running now adds it to the open window (drag and drop supported too).
-- Compare any two open tabs (Ctrl+click, or right-click "Compare with...").
-- Same-word highlighting when text is selected.
-- Optional desktop notification and tab flash when a new file arrives.
-
-### Fixed
-- Selection colour no longer hides text in the editor.
-- Windows installer now shows the correct version.
-
-## [Unreleased]
+- The log tools row sits under Replace instead of between Find and Replace, and stays open next time if you leave it open.
 
 ## [0.2.28] - 2026-12-08
 
@@ -289,6 +266,47 @@ versioning: [SemVer](https://semver.org/).
 
 ### Added
 - Log tools in the Find box (⏱): level chips, go to a time (binary search), extract a time range into a new tab, and named saved searches. All on demand.
+
+## [0.2.7] - 2026-11-28
+
+### Added
+- **First-run introduction**: a seven-step tour of what Kempt can do, shown once to new users (not to anyone who already has recent files) and available later from Settings → About, Help and the welcome screen.
+- **Same address after a restart**: Kempt reuses its last port and access token when that port is free, so a link from the browser history or a bookmark opens again after Kempt was restarted. Settings → General → *Keep the same address between runs* (on by default) turns it off. The token is kept in a private file (`address.json`, owner-only) outside the settings backup. `--port` is unchanged.
+
+## [0.2.6] - 2026-11-27
+
+### Fixed
+- **Paste & compare**: Beautify, Beautify both, Clear, Swap and Paste can now be undone with Ctrl+Z, and each side has an Undo button.
+
+## [0.2.5] - 2026-11-27
+
+### Added
+- **Lite mode** (Settings → Features): switch off the parts you do not use (files, Compare, Paste & compare, Checklist & notes, Calendar, World clock). They disappear from the menus, welcome screen and shortcuts and are not started; with one thing left Kempt opens straight into it. Presets: Everything, Files only, Just the clock, Clock + calendar, Checklist only.
+- **Settings redesign**: a larger window with a search box, switches instead of tick boxes, cards for each group and new *Calendar & tools* and *Features* pages.
+- **Welcome screen** counters: files opened this week, largest file, JSON files fixed and comparisons made (kept only on this computer), and a "Restore them" link when the last session had tabs.
+- **Windows one-line installer**: `irm https://github.com/infrahomeserver-max/kempt/releases/latest/download/install.ps1 | iex` (checks the download against `SHA256SUMS`, adds "Open with Kempt").
+
+### Changed
+- **Big files open much faster on Windows.** Files of 64 MB and over are opened directly instead of being copied first (a 766 MB log no longer waits for a 766 MB copy). Saving over such a file needs Save As and says so.
+- The line index is built in parallel on all cores (about 25 % faster to open a 766 MB log with two cores; more with more cores).
+- Calendar, clock and reminder settings moved to *Calendar & tools*.
+
+### Fixed
+- **Tabs and unsaved edits are no longer lost** when the browser page is discarded or reloaded (for example after the laptop sleeps): the page takes the open files back from the running program.
+- Flaky welcome-screen and find-mode tests on slow CI machines.
+
+## [0.2.4] - 2026-11-27
+
+### Added
+- New landing page (dark and light designs) with recent files, pinned files and "restore last session".
+- Opening a file from the command line while Kempt is running now adds it to the open window (drag and drop supported too).
+- Compare any two open tabs (Ctrl+click, or right-click "Compare with...").
+- Same-word highlighting when text is selected.
+- Optional desktop notification and tab flash when a new file arrives.
+
+### Fixed
+- Selection colour no longer hides text in the editor.
+- Windows installer now shows the correct version.
 
 ## [0.2.3] - 2026-11-27
 

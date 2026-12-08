@@ -2178,13 +2178,10 @@ pub fn run(o: GuiOpts) -> Result<()> {
                         println!("Kempt is already open. (Install wmctrl, with: sudo apt install wmctrl, and Kempt can bring its window to the front.)");
                         return Ok(());
                     }
-                    Raise::NotFound if crate::service::step_to_kempt() => {
-                        println!("Kempt is already open; switched to its tab.");
-                        return Ok(());
-                    }
                     Raise::NotFound => {
-                        // the Kempt tab is not the one showing in its browser window (or the window is gone): open a fresh tab, which comes
-                        // to the front, and retire the old ones so only one stays
+                        // the Kempt tab is not the one showing in its browser window (or the tab was just closed): open a fresh tab, which
+                        // comes to the front, and retire the old ones so only one stays. No key presses are ever sent to the browser: stepping
+                        // through its tabs looking for Kempt made the whole window flick through every tab.
                         crate::service::log_launch("no Kempt window found to raise; opening a new tab");
                         crate::service::retire_hidden(&i);
                     }
@@ -2278,9 +2275,7 @@ pub fn run(o: GuiOpts) -> Result<()> {
                     });
                     if came_back {
                         crate::service::log_launch("restarted: the Kempt tab that was open reconnected, so no new tab was opened");
-                        if matches!(crate::service::raise_until(2500), crate::service::Raise::NotFound) {
-                            crate::service::step_to_kempt();
-                        }
+                        let _ = crate::service::raise_until(2500);
                         return;
                     }
                     crate::service::log_launch("restarted: no open Kempt tab came back; opening a new one");

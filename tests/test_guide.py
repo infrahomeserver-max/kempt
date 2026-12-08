@@ -15,7 +15,14 @@ with sync_playwright() as pw:
     pg = br.new_context(viewport={"width": 1500, "height": 800}).new_page(); pg.set_default_timeout(15000); pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto(g.url); pg.wait_for_timeout(1800)
     pg.evaluate("Guide.open()"); pg.wait_for_selector("#guide .g-list button")
-    check("topic list shown", pg.locator("#guide .g-list button").count() == 9)
+    check("topic list shown", pg.locator("#guide .g-list button").count() == 12)
+    al = pg.evaluate("""() => { const l = document.querySelector('#guide .g-list'), bs = [...l.querySelectorAll('button')];
+        return { over: l.scrollWidth - l.clientWidth, xs: [...new Set(bs.map(b => Math.round(b.querySelector('.gi').getBoundingClientRect().left)))], svg: bs.every(b => b.querySelector('.gi svg')),
+                 tx: [...new Set(bs.map(b => Math.round(b.querySelector('b').getBoundingClientRect().left)))] }; }""")
+    check("guide list: no sideways scrolling", al["over"] <= 0, al)
+    check("guide list: every icon and title starts at the same place", len(al["xs"]) == 1 and len(al["tx"]) == 1, al)
+    check("guide list: icons are drawn (no emoji that a font may lack)", al["svg"], al)
+    pg.screenshot(path="/tmp/kt/guide.png")
     pos = pg.evaluate("[document.querySelector('#tabs').getBoundingClientRect().top, document.querySelector('#main').getBoundingClientRect().top]")
     # every topic: walk all steps; each step renders; selectors resolve or are null
     for t in pg.evaluate("Guide.TOPICS.map(t=>t.id)"):
@@ -33,7 +40,19 @@ with sync_playwright() as pw:
     pg.evaluate("Guide.start('json')"); pg.wait_for_selector("#guide h4"); pg.click("#guide .g-show"); pg.wait_for_selector(".jt-q"); pg.click("#guide .g-next"); pg.wait_for_timeout(500)
     pg.click("#guide .g-show"); pg.wait_for_timeout(800)
     check("path search ran", pg.evaluate("document.querySelector('.jt-q').value") == "items.sku")
+    # log tools topic: show me for levels, go to time, extract, overview
+    pg.evaluate("Guide.start('logs')"); pg.wait_for_selector("#guide h4"); pg.click("#guide .g-show"); pg.wait_for_timeout(500)
+    check("log row opens", pg.evaluate("!Tabs.active.find.root.querySelector('.lg').hidden"))
+    pg.click("#guide .g-next"); pg.wait_for_timeout(400); pg.click("#guide .g-show"); pg.wait_for_timeout(900)
+    check("Error level searches errors", "ERROR" in pg.evaluate("Tabs.active.find.q.value"))
+    pg.click("#guide .g-next"); pg.wait_for_timeout(400); pg.click("#guide .g-next"); pg.wait_for_timeout(400); pg.click("#guide .g-show"); pg.wait_for_timeout(2000)
+    check("Extract opens a range tab that belongs to the guide", pg.evaluate("Tabs.list.some(t => t._gk === 'range')"))
+    pg.evaluate("Guide.start('findbar')"); pg.wait_for_selector("#guide h4"); pg.click("#guide .g-show"); pg.wait_for_timeout(800)
+    check("findbar Try it fills the box", "connection reset" in pg.evaluate("Tabs.active.find.q.value"))
+    pg.evaluate("Guide.start('clip')"); pg.wait_for_selector("#guide h4"); pg.click("#guide .g-show"); pg.wait_for_timeout(600)
+    check("clipboard topic opens the clipboard window", pg.evaluate("ClipPop.isOpen()"))
     pg.evaluate("Guide.close()"); pg.wait_for_timeout(600)
+    check("closing the guide closes the clipboard window", not pg.evaluate("ClipPop.isOpen()"))
     check("card hidden", pg.evaluate("document.querySelector('#guide').hidden"))
     check("sample tabs closed", pg.evaluate("Tabs.list.filter(t=>t._gk).length") == 0 and pg.evaluate("Tabs.list.length") == 1)
     check("no page errors", not errs, errs)
