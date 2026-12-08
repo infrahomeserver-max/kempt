@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.31] - 2026-12-09
+
 ### Fixed
 - Screenshot editor: **Escape** always closes the colour palette (it takes the keyboard when it opens, and the editor's own Escape closes it too).
 
