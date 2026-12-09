@@ -590,8 +590,39 @@ input[type=range]::-moz-range-thumb { width:12px; height:12px; border-radius:50%
 .shot .shpick { position:relative; width:22px; height:22px; border-radius:50%; border:2px dashed var(--border); display:inline-flex; align-items:center; justify-content:center; color:var(--fg-dim); font-weight:700; cursor:pointer; overflow:hidden; } .shot .shpick input, .shpal .shpick input { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%; padding:0; border:0; }
 .shot .shsz { display:inline-flex; align-items:center; gap:6px; margin:0 6px; } .shot .shsz input { width:96px; accent-color:var(--accent); } .shot .shsz b { min-width:18px; font:600 12px var(--ui); color:var(--fg-dim); }
 .shring { position:fixed; z-index:500; pointer-events:none; border:2px solid; border-radius:50%; box-shadow:0 0 0 1px rgba(0,0,0,.5); opacity:0; transition:opacity .25s; } .shring.on { opacity:1; } .shring::after { content:attr(data-v); position:absolute; left:100%; top:100%; margin:4px; padding:1px 6px; border-radius:6px; background:rgba(0,0,0,.75); color:#fff; font:600 11px var(--ui); }
-.shpal { position:fixed; z-index:600; padding:10px; border-radius:12px; background:var(--bg2); border:1px solid var(--border); box-shadow:0 12px 32px rgba(0,0,0,.4); } .shpal .g { display:grid; grid-template-columns:repeat(6, 26px); gap:7px; } .shpal .shc { width:26px; height:26px; min-width:0; padding:0; border-radius:50%; border:2px solid var(--border); } .shpal .shc.on { outline:2px solid var(--accent); outline-offset:2px; }
-.shpal .r { display:flex; align-items:center; gap:8px; margin-top:10px; } .shpal .shpick { position:relative; width:26px; height:26px; border-radius:50%; border:2px dashed var(--border); display:inline-flex; align-items:center; justify-content:center; color:var(--fg-dim); font-weight:700; overflow:hidden; } .shpal .r input[type=range] { width:110px; accent-color:var(--accent); } .shpal .r b { font:600 12px var(--ui); min-width:18px; }
+.shot { container:shot / inline-size; }
+.shot .sbar { gap:6px 12px; } .shot .sbar .shg { display:inline-flex; align-items:center; gap:4px; flex-wrap:nowrap; }
+.shot .sbar .st-shapes { width:auto; padding:0 5px 0 7px; gap:2px; } .shot .sbar .dd { font-size:9px; opacity:.65; margin-left:1px; }
+.shot .s-solid { width:30px; padding:0; display:inline-flex; align-items:center; justify-content:center; } .shot .s-solid.on { background:var(--accent); color:var(--accent-fg); border-color:transparent; }
+.shot .s-style { display:none; align-items:center; gap:6px; padding:0 8px; } .shot .s-style .dot { width:16px; height:16px; border-radius:50%; box-shadow:0 0 0 2px var(--bg), 0 0 0 3px var(--border); } .shot .s-style b { font:600 12px var(--ui); color:var(--fg-dim); min-width:14px; }
+@container shot (max-width: 1060px) { .shot .shcol, .shot .shpick, .shot .shsz { display:none !important; } .shot .s-style { display:inline-flex; } .shot .sbar .shg.tools { flex-basis:100%; } }
+@container shot (max-width: 760px) { .shot .sbar .lbl, .shot .sbar .si { display:none; } .shot .sbar { gap:6px 8px; } }
+@container shot (max-width: 560px) { .shot .sbar .shg.tools { display:grid; grid-template-columns:repeat(8, auto); justify-content:start; } }
+.shpal, .shshapes { position:fixed; z-index:600; padding:12px 14px 14px; border-radius:14px; background:color-mix(in srgb, var(--bg2) 94%, transparent); backdrop-filter:blur(10px); border:1px solid var(--border); box-shadow:0 18px 44px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.25); outline:none; animation:shpop .12s ease-out; }
+@keyframes shpop { from { opacity:0; transform:translateY(-4px) scale(.98); } }
+.shpal { width:272px; }
+.shpal .hd { display:flex; align-items:center; gap:10px; padding-bottom:12px; margin-bottom:4px; border-bottom:1px solid var(--border); }
+.shpal .cur { width:30px; height:30px; border-radius:9px; flex:none; box-shadow:inset 0 0 0 1px rgba(255,255,255,.18), 0 2px 8px rgba(0,0,0,.35); }
+.shpal .hex { width:78px; height:28px; padding:0 8px; font:600 12px var(--mono, monospace); text-transform:lowercase; background:var(--bg); border:1px solid var(--border); border-radius:7px; color:var(--fg); }
+.shpal .seg, .shshapes .seg { display:inline-flex; margin-left:auto; padding:2px; border-radius:8px; background:var(--bg); border:1px solid var(--border); }
+.shpal .seg button, .shshapes .seg button { height:24px; padding:0 8px; font-size:11.5px; border:0; background:transparent; color:var(--fg-dim); border-radius:6px; min-width:0; }
+.shpal .seg button.on, .shshapes .seg button.on { background:var(--accent); color:var(--accent-fg); }
+.shpal .lb { display:flex; align-items:baseline; gap:8px; margin:10px 0 7px; font:600 10.5px var(--ui); letter-spacing:.06em; text-transform:uppercase; color:var(--fg-dim); } .shpal .lb .hint { margin-left:auto; text-transform:none; letter-spacing:0; font-weight:500; opacity:.75; }
+.shpal .g, .shpal .yc { display:grid; grid-template-columns:repeat(8, 24px); gap:8px; } .shpal .yc { align-items:center; } .shpal .yc .none { grid-column:2 / -1; font-size:11.5px; color:var(--fg-dim); white-space:nowrap; }
+.shpal .shc, .shpal .shc:hover, .shpal .shc:active { background:var(--c); }
+.shpal .shc { position:relative; width:24px; height:24px; min-width:0; padding:0; border-radius:7px; border:0; background:var(--c); box-shadow:inset 0 0 0 1px rgba(255,255,255,.14), inset 0 -2px 0 rgba(0,0,0,.18); transition:transform .08s; cursor:pointer; }
+.shpal .shc:hover { transform:scale(1.14); } .shpal .shc:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.shpal .shc.on { box-shadow:0 0 0 2px var(--bg2), 0 0 0 4px var(--accent); }
+.shpal .shc.on::after { content:""; position:absolute; left:8px; top:5px; width:6px; height:11px; border:solid #fff; border-width:0 2.5px 2.5px 0; transform:rotate(45deg); } .shpal .shc.lt.on::after { border-color:#111; }
+.shpal .shpick { position:relative; width:24px; height:24px; border-radius:7px; border:1.5px dashed var(--fg-dim); display:inline-flex; align-items:center; justify-content:center; color:var(--fg-dim); font-weight:700; overflow:hidden; cursor:pointer; } .shpal .shpick:hover { border-color:var(--accent); color:var(--accent); }
+.shpal .r { display:flex; align-items:center; gap:10px; } .shpal .r input[type=range] { flex:1; accent-color:var(--accent); }
+.shpal .pv { width:32px; height:32px; flex:none; display:flex; align-items:center; justify-content:center; border-radius:8px; background:var(--bg); border:1px solid var(--border); } .shpal .pv i { border-radius:50%; box-shadow:0 0 0 1px rgba(255,255,255,.15); }
+.shpal .r b { font:600 12px var(--ui); min-width:18px; text-align:right; color:var(--fg); }
+.shshapes { width:276px; } .shshapes .g { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px; margin-bottom:12px; }
+.shshapes .shs span { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.shshapes .shs { display:flex; flex-direction:column; align-items:center; gap:4px; height:auto; padding:9px 4px 7px; border-radius:9px; font-size:11px; color:var(--fg-dim); background:var(--bg); border:1px solid var(--border); }
+.shshapes .shs svg { color:var(--fg); } .shshapes .shs:hover { border-color:var(--accent); } .shshapes .shs.on { background:var(--accent); color:var(--accent-fg); border-color:transparent; } .shshapes .shs.on svg { color:var(--accent-fg); }
+.shshapes .seg { display:flex; margin:0; } .shshapes .seg button { flex:1; }
 .shot .sbar .sp { flex:1; } .shot .sbar .si { color:var(--fg-dim); font-size:12px; margin-left:8px; }
 .shot .sstage { flex:1; overflow:auto; display:flex; align-items:safe center; justify-content:safe center; padding:12px; }
 .shot .scv { display:block; box-shadow:var(--shadow); background:repeating-conic-gradient(var(--bg3) 0 25%, var(--bg) 0 50%) 0 0/16px 16px; touch-action:none; }
@@ -995,6 +1026,10 @@ html[data-no~="clock"] #btn-clock { display: none !important; }
 html[data-no~="decode"] #btn-decode, html[data-no~="redact"] #btn-redact, html[data-no~="folders"] #btn-folders, html[data-no~="shot"] #btn-shot, html[data-no~="shot"] .w-shot, html[data-no~="shot"] .b-mark, html[data-no~="clip"] #btn-clip { display: none !important; }
 .modal.wide { width:min(840px,94vw); }
 .dc-in { width:100%; min-height:90px; max-height:40vh; resize:vertical; font:13px/1.45 var(--mono); }
+.dc-ex { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:10px 0 2px; } .dc-ex > span { color:var(--fg-dim); font-size:12px; margin-right:2px; }
+.dc-ex .chip { height:24px; padding:0 10px; font-size:12px; border-radius:999px; border:1px solid var(--border); background:var(--bg); color:var(--fg); }
+.dc-ex .chip:hover { border-color:var(--accent); } .dc-ex .chip.on { background:var(--accent); color:var(--accent-fg); border-color:transparent; }
+.dc-exnote { margin:8px 0 4px; padding:8px 10px; border-radius:8px; background:color-mix(in srgb, var(--accent) 10%, var(--bg)); border:1px solid color-mix(in srgb, var(--accent) 35%, var(--border)); font-size:12.5px; line-height:1.45; }
 .dc-row { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:8px 0 2px; color:var(--fg-dim); font-size:12px; }
 .dc-card { border:1px solid var(--border); border-radius:6px; margin-top:8px; background:var(--bg); }
 .dc-card .dh { display:flex; align-items:center; gap:8px; padding:4px 8px; background:var(--bg2); border-bottom:1px solid var(--border); border-radius:6px 6px 0 0; font-weight:600; }
@@ -1285,6 +1320,16 @@ const IC = {
   linet: '<path d="M5 19 19 5"/>',
   pent: '<path d="M4 20l1-4L16 5l3 3L8 19z"/>',
   ellt: '<ellipse cx="12" cy="12" rx="8.5" ry="6.5"/>',
+  rrectt: '<rect x="4" y="5" width="16" height="14" rx="4.5"/>',
+  trit: '<path d="M12 4.5 20.5 19h-17z"/>',
+  diat: '<path d="M12 3.5 20.5 12 12 20.5 3.5 12z"/>',
+  heartt: '<path d="M12 19.5s-7.5-4.6-7.5-10.1A4.1 4.1 0 0 1 12 7.2a4.1 4.1 0 0 1 7.5 2.2c0 5.5-7.5 10.1-7.5 10.1z"/>',
+  bubt: '<path d="M6 5h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7l-4.5 3.5V16H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/>',
+  darrowt: '<path d="M6 18 18 6M6 18v-6M6 18h6M18 6h-6M18 6v6"/>',
+  checkt: '<path d="M4.5 12.5 9.5 17.5 19.5 6.5"/>',
+  crosst: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+  shapest: '<rect x="3.5" y="11.5" width="8" height="8" rx="1"/><circle cx="16.5" cy="7.5" r="4"/><path d="M14 20l3.5-6 3.5 6z"/>',
+  solidt: '<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M5 18.5 19.5 5.5V17a2 2 0 0 1-2 2H6z" fill="currentColor" stroke="none"/>',
   markt: '<path d="M5 19h6"/><path d="M8 16l-2-2 9-9 4 4-9 9z"/><path d="M13 7l4 4"/>',
   textt: '<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',
   numt: '<circle cx="12" cy="12" r="8"/><path d="M10.5 10 12 9v6"/>',
@@ -4429,9 +4474,24 @@ const actions = {
   },
   decode(seed) {
     if (!Features.on('decode')) return;
+    // one example for every decoder: clicking fills the box and shows what Kempt makes of it
+    const EX = [
+      ['Base64', 'SGVsbG8gZnJvbSBLZW1wdCEgVGhpcyBsaW5lIHdhcyBCYXNlNjQu', 'Plain Base64 turns back into text.'],
+      ['Base64 URL-safe', 'eyJ1c2VyIjoiYW5hIiwibmV4dCI6Ii9hP2I-YyIsImV4cCI6MTc2NzIyNTYwMH0', 'The URL-safe kind (- and _ instead of + and /, no = at the end), as in tokens and links. The JSON inside is formatted.'],
+      ['JWT', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI0MiIsIm5hbWUiOiJBbmEgU2lsdmEiLCJpYXQiOjE3NjUyMzg0MDAsImV4cCI6MTc2NzIyNTYwMH0.tpP4FuaMh5n55tIG-fIdzc3-zjwQppV4kWCZ7Qdh__o', 'A login token: header, payload and its times in your time zone. Its secret is demo-secret, filled into the Secret box, so the signature is checked too. Change the secret to see it fail.', 'demo-secret'],
+      ['URL-encoded', 'name%3DJos%C3%A9%20P%C3%A9rez%26city%3DS%C3%A3o%20Paulo%26q%3D50%25%20off', 'Percent-encoding from a web address, accents included.'],
+      ['Hex', '48656c6c6f20776f726c6420f09f918b', 'Hex bytes that are text (an emoji too). 0x, spaces and colons are allowed.'],
+      ['Hex bytes', '89504e470d0a1a0a0000000d49484452', 'Hex that is not text (here the start of a PNG picture) is shown as a byte dump with offsets.'],
+      ['Escapes', 'Caf\\u00e9 \\u2615 \\x41\\nsecond line with a \\"quote\\"', 'Backslash escapes as in JSON, JavaScript or logs: \\u00e9, \\x41, \\n.'],
+      ['Unix time', '1767225600', 'Seconds since 1970, as a date in UTC and in your time zone, and how long ago or ahead.'],
+      ['Unix ms', '1767225600123', 'The same in milliseconds (13 digits), as JavaScript and Java write it.'],
+      ['Layered', 'JTdCJTIycSUyMiUzQSUyMmNhZiVDMyVBOSUyMiUyQyUyMnBhZ2UlMjIlM0EyJTdE', 'Encodings inside encodings are unwrapped step by step: first Base64, then the URL-encoding inside it, which gives the JSON.'],
+    ];
     const text = (seed != null ? seed : selectedText()).slice(0, 400000);
     modal('Decode', `<textarea class="dc-in" id="dc-in" spellcheck="false" placeholder="Paste or type here: base64, a JWT, %20-encoded text, hex, \\u00e9 escapes, a Unix timestamp…">${esc(text)}</textarea>
       <div class="dc-row"><span>Encode this text as:</span><button class="flat" data-e="base64">Base64</button><button class="flat" data-e="base64url">Base64 URL-safe</button><button class="flat" data-e="url">URL</button><button class="flat" data-e="hex">Hex</button><button class="flat" data-e="jwt" title="Turn the JSON in the box into a JWT">JWT</button><input type="text" id="dc-secret" placeholder="Secret (optional): signs a JWT, checks a pasted one" spellcheck="false" autocomplete="off" style="flex:1;min-width:200px;margin-left:6px"></div>
+      <div class="dc-ex"><span>Try an example:</span>${EX.map((x, i) => `<button class="chip" data-x="${i}" title="${esc(x[2])}">${esc(x[0])}</button>`).join('')}</div>
+      <div class="dc-exnote" id="dc-exnote" hidden></div>
       <div id="dc-out"></div>
       <p style="color:var(--fg-dim);font-size:12px;margin:8px 0 0">Everything is decoded in this page; nothing is sent anywhere. A JWT’s signature is checked only when you enter its secret.</p>`, [{ label: 'Close', value: null }]);
     const m = lastModal(); m.classList.add('wide'); const inp = $('#dc-in', m), out = $('#dc-out', m);
@@ -4443,6 +4503,13 @@ const actions = {
       if (sec.value && /^eyJ[\w-]*\.[\w-]+\.[\w-]*$/.test(v.trim())) Decode.checkJwt(v, sec.value).then(r => { if (r && inp.value === v) out.insertAdjacentHTML('afterbegin', `<div class="dc-card"><div class="dh"><span>Signature check</span></div><pre>${esc(r)}</pre></div>`); });
     };
     sec.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(run, 250); });
+    const note = $('#dc-exnote', m);
+    m.querySelectorAll('.dc-ex [data-x]').forEach(b => b.onclick = () => {
+      const x = EX[+b.dataset.x]; inp.value = x[1]; sec.value = x[3] || ''; clearTimeout(tm);
+      m.querySelectorAll('.dc-ex [data-x]').forEach(o => o.classList.toggle('on', o === b));
+      note.hidden = false; note.innerHTML = `<b>${esc(x[0])}:</b> ${esc(x[2])} Then try the <i>Encode this text as</i> buttons on your own text.`; run();
+    });
+    inp.addEventListener('input', () => { if (!note.hidden && !EX.some(x => x[1] === inp.value)) { note.hidden = true; m.querySelectorAll('.dc-ex .on').forEach(o => o.classList.remove('on')); } });
     let tm = null; inp.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(run, 150); });
     m.querySelectorAll('[data-e]').forEach(b => b.onclick = async () => {
       clearTimeout(tm); const v = inp.value; if (!v) return;
@@ -5368,6 +5435,13 @@ class ClipTab {
 const SHOT_TOOLS = [['sel', 'V', 'cursor', 'Select and move'], ['rect', 'R', 'sq', 'Rectangle outline'], ['fill', 'H', 'hl', 'Highlight box'], ['arrow', 'A', 'arrowt', 'Arrow'], ['line', 'L', 'linet', 'Line'], ['ellipse', 'O', 'ellt', 'Circle / ellipse'],
   ['pen', 'P', 'pent', 'Pencil'], ['marker', 'M', 'markt', 'Marker (see-through)'], ['text', 'T', 'textt', 'Text'], ['num', 'N', 'numt', 'Numbered step'], ['blur', 'B', 'blurt', 'Blur (pixelate) to hide'], ['hide', 'X', 'hidet', 'Black box to hide'], ['crop', 'C', 'crop', 'Crop']];
 const SHOT_COLORS = ['#ff3b30', '#ffcc00', '#34c759', '#22c4ea', '#7c4dff', '#ffffff', '#111111'];
+// more shapes, behind one Shapes button (key S picks the last one used); box shapes can be outline or filled (key F)
+const SHOT_SHAPES = [['rrect', 'rrectt', 'Rounded box', 'Rounded'], ['tri', 'trit', 'Triangle'], ['diamond', 'diat', 'Diamond'], ['star', 'star', 'Star'], ['heart', 'heartt', 'Heart'],
+  ['bubble', 'bubt', 'Speech bubble', 'Bubble'], ['darrow', 'darrowt', 'Double arrow', 'Two-way'], ['check', 'checkt', 'Tick'], ['cross', 'crosst', 'Cross']];
+const SHOT_BOXES = ['rect', 'ellipse', 'fill', 'blur', 'hide', 'rrect', 'tri', 'diamond', 'star', 'heart', 'bubble', 'check', 'cross'];
+const SHOT_LINES = ['line', 'arrow', 'darrow'];
+const SHOT_FILLABLE = ['rect', 'ellipse', 'rrect', 'tri', 'diamond', 'star', 'heart', 'bubble'];
+const SHOT_LIGHT = c => { const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(c || ''); return !!m && (0.299 * parseInt(m[1], 16) + 0.587 * parseInt(m[2], 16) + 0.114 * parseInt(m[3], 16)) > 170; };
 // the bigger palette a right click opens, plus your own colours
 const SHOT_PALETTE = ['#ff3b30', '#ff9500', '#ffcc00', '#a3e635', '#34c759', '#14b8a6', '#22c4ea', '#3b82f6', '#7c4dff', '#d946ef', '#ff2d92', '#8b5a2b', '#ffffff', '#c0c4cc', '#6b7280', '#111111'];
 // a picture from the server (base64 PNG) opened in the editor
@@ -5407,17 +5481,23 @@ class ShotTab {
     this.base = this.canvasOf(src); this.objs = []; this.undos = []; this.redos = []; this.sel = null; this.tool = 'rect'; this.color = SHOT_COLORS[0]; this.lw = 4; this.z = 0; this.edited = false; this.cur = null; this.drag = null;
     this.panel = el('div', 'panel');
     this.panel.innerHTML = `<div class="shot" tabindex="0"><div class="sbar">
-      ${SHOT_TOOLS.map(([k, key, i, n]) => `<button class="st" data-t="${k}" title="${n} (${key})" aria-label="${n}">${ic(i)}</button>`).join('')}<span class="sep"></span>
+      <span class="shg tools">${SHOT_TOOLS.slice(0, 6).map(([k, key, i, n]) => `<button class="st" data-t="${k}" title="${n} (${key})" aria-label="${n}">${ic(i)}</button>`).join('')}<button class="st st-shapes" title="More shapes: rounded box, triangle, diamond, star, heart, speech bubble, double arrow, tick, cross (S)" aria-label="More shapes" aria-haspopup="true">${ic('shapest')}<span class="dd">▾</span></button>${SHOT_TOOLS.slice(6).map(([k, key, i, n]) => `<button class="st" data-t="${k}" title="${n} (${key})" aria-label="${n}">${ic(i)}</button>`).join('')}</span>
+      <span class="shg style"><button class="s-solid" title="Filled shapes instead of outlines (F)" aria-label="Filled shapes" aria-pressed="false">${ic('solidt')}</button>
+      <button class="s-style" title="Colour and size (or right-click the picture)" aria-label="Colour and size" aria-haspopup="true"><i class="dot"></i><b class="swv2">4</b><span class="dd">▾</span></button>
       <span class="shcol">${SHOT_COLORS.map(c => `<button class="shc" data-c="${c}" style="background:${c}" title="Colour (${SHOT_COLORS.indexOf(c) + 1})" aria-label="Colour ${c}"></button>`).join('')}</span>
       <label class="shpick" title="Any colour (right-click the picture for the full palette)"><input type="color" class="shany" aria-label="Pick any colour"><span>+</span></label>
-      <span class="shsz" title="Size: thickness, text size, blur strength. Mouse wheel over the picture or [ and ] change it"><input type="range" class="sw" min="1" max="40" value="4" aria-label="Size"><b class="swv">4</b></span><span class="sep"></span>
-      <button class="s-undo" title="Undo (Ctrl+Z)" aria-label="Undo">${ic('undo')}</button><button class="s-redo" title="Redo (Ctrl+Y)" aria-label="Redo">${ic('redo')}</button><span class="sep"></span>
-      <button class="s-copy" title="Copy the picture (Ctrl+C)">${ic('copy')}<span class="lbl">Copy</span></button><button class="s-save primary" title="Save as a PNG (Ctrl+S)">${ic('save')}<span class="lbl">Save</span></button>
-      <button class="s-new" title="Take another screenshot (Alt+Shift+S)" aria-label="Take another screenshot">${ic('camera')}</button><span class="sp"></span>
-      <button class="mz s-fit" title="Fit to window">Fit</button><button class="mz s-one" title="Actual size">100%</button><span class="si"></span></div>
+      <span class="shsz" title="Size: thickness, text size, blur strength. Mouse wheel over the picture or [ and ] change it"><input type="range" class="sw" min="1" max="40" value="4" aria-label="Size"><b class="swv">4</b></span></span>
+      <span class="shg hist"><button class="s-undo" title="Undo (Ctrl+Z)" aria-label="Undo">${ic('undo')}</button><button class="s-redo" title="Redo (Ctrl+Y)" aria-label="Redo">${ic('redo')}</button></span>
+      <span class="shg outp"><button class="s-copy" title="Copy the picture (Ctrl+C)">${ic('copy')}<span class="lbl">Copy</span></button><button class="s-save primary" title="Save as a PNG (Ctrl+S)">${ic('save')}<span class="lbl">Save</span></button>
+      <button class="s-new" title="Take another screenshot (Alt+Shift+S)" aria-label="Take another screenshot">${ic('camera')}</button></span><span class="sp"></span>
+      <span class="shg view"><button class="mz s-fit" title="Fit to window">Fit</button><button class="mz s-one" title="Actual size">100%</button><span class="si"></span></span></div>
       <div class="sstage"><canvas class="scv"></canvas></div></div>`;
     const q = s => this.panel.querySelector(s); this.q = q; this.root = q('.shot'); this.cv = q('.scv'); this.stage = q('.sstage');
-    this.panel.querySelectorAll('.st').forEach(b => b.onclick = () => this.setTool(b.dataset.t));
+    this.panel.querySelectorAll('.st[data-t]').forEach(b => b.onclick = () => this.setTool(b.dataset.t));
+    this.solid = !!prefs.get('shotSolid', false); this.shape = 'rrect';
+    q('.st-shapes').onclick = e => { const r = e.currentTarget.getBoundingClientRect(); this.shapes(r.left, r.bottom + 6); };
+    q('.s-solid').onclick = () => this.setSolid(!this.solid);
+    q('.s-style').onclick = e => { const r = e.currentTarget.getBoundingClientRect(); this.palette(r.left, r.bottom + 6, true); };
     this.panel.querySelectorAll('.shc').forEach(b => b.onclick = () => this.setColor(b.dataset.c));
     q('.sw').oninput = e => this.setSize(+e.target.value, false);
     q('.sw').onchange = () => { if (this.sel) this.setSize(this.lw, true); };
@@ -5434,7 +5514,7 @@ class ShotTab {
     this.cv.addEventListener('dblclick', e => { const o = this.sel; if (o && o.t === 'text') this.editText(o); });
     this.root.addEventListener('keydown', e => this.onKey(e)); this.root.addEventListener('paste', e => this.paste(e));
     new ResizeObserver(() => this.fit()).observe(this.stage);
-    this.setTool('rect'); this.setColor(this.color); this.size(); this.redraw();
+    this.setTool('rect'); this.setColor(this.color); this.setSolid(this.solid); this.size(); this.redraw();
   }
   canvasOf(s) { const c = document.createElement('canvas'); c.width = s.naturalWidth || s.videoWidth || s.width; c.height = s.naturalHeight || s.videoHeight || s.height; c.getContext('2d').drawImage(s, 0, 0); return c; }
   title() { return this.name + (this.edited ? ' •' : ''); } tooltip() { return this.name; }
@@ -5442,11 +5522,14 @@ class ShotTab {
   onShow() { setTimeout(() => this.root.focus({ preventScroll: true }), 0); const sb = document.getElementById('sb-path'); if (sb) sb.textContent = 'Screenshot (not saved to a file yet)'; }
   size() { this.cv.width = this.base.width; this.cv.height = this.base.height; this.q('.si').textContent = `${this.base.width} × ${this.base.height} px`; this.fit(); }
   fit() { const c = this.cv, w = this.base.width, h = this.base.height, s = this.stage; if (!s.clientWidth) return; if (this.z === 0) { const k = Math.min(1, (s.clientWidth - 24) / w, (s.clientHeight - 24) / h); c.style.width = Math.max(40, Math.floor(w * k)) + 'px'; c.style.height = Math.max(30, Math.floor(h * k)) + 'px'; } else { c.style.width = Math.round(w * this.z) + 'px'; c.style.height = Math.round(h * this.z) + 'px'; } this.q('.si').textContent = `${w} × ${h} px` + (this.z && this.z !== 1 ? ` · ${Math.round(this.z * 100)}%` : ''); }
-  setTool(t) { this.tool = t; this.panel.querySelectorAll('.st').forEach(b => b.classList.toggle('on', b.dataset.t === t)); this.cv.style.cursor = t === 'sel' ? 'default' : t === 'text' ? 'text' : 'crosshair'; if (t !== 'sel') { this.sel = null; this.redraw(); } }
-  setColor(c) { this.color = c; this.panel.querySelectorAll('.shc').forEach(b => b.classList.toggle('on', b.dataset.c === c)); const a = this.q('.shany'); if (a && a.value !== c && /^#[0-9a-f]{6}$/i.test(c)) a.value = c; if (this.sel && this.sel.c !== c) { this.snap(); this.sel.c = c; this.redraw(); } }
+  setTool(t) {
+    this.tool = t; const sh = SHOT_SHAPES.find(x => x[0] === t); if (sh) this.shape = t;
+    const sb = this.q('.st-shapes'); sb.classList.toggle('on', !!sh); sb.firstElementChild.outerHTML = ic(sh ? sh[1] : 'shapest'); if (sh) sb.title = sh[2] + ' (S). Click for more shapes';
+    this.panel.querySelectorAll('.st[data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === t)); this.cv.style.cursor = t === 'sel' ? 'default' : t === 'text' ? 'text' : 'crosshair'; if (t !== 'sel') { this.sel = null; this.redraw(); } }
+  setColor(c) { this.color = c; this.panel.querySelectorAll('.shc').forEach(b => b.classList.toggle('on', b.dataset.c === c)); const dt = this.q('.s-style .dot'); if (dt) dt.style.background = c; const a = this.q('.shany'); if (a && a.value !== c && /^#[0-9a-f]{6}$/i.test(c)) a.value = c; if (this.sel && this.sel.c !== c) { this.snap(); this.sel.c = c; this.redraw(); } }
   // size 1-40: line thickness, text size, number size and blur block size all follow it
   setSize(v, commit = true) {
-    v = Math.max(1, Math.min(40, Math.round(v))); this.lw = v; this.q('.sw').value = v; this.q('.swv').textContent = v;
+    v = Math.max(1, Math.min(40, Math.round(v))); this.lw = v; this.q('.sw').value = v; this.q('.swv').textContent = v; this.q('.swv2').textContent = v;
     if (this.sel && this.sel.lw !== v) { if (commit && !this._szSnap) { this.snap(); this._szSnap = true; clearTimeout(this._szT); this._szT = setTimeout(() => this._szSnap = false, 600); } this.sel.lw = v; this.redraw(); }
   }
   onWheel(e) {
@@ -5462,30 +5545,56 @@ class ShotTab {
     h.style.cssText = `left:${x - d / 2}px;top:${y - d / 2}px;width:${d}px;height:${d}px;border-color:${this.color}`; h.dataset.v = this.lw; h.classList.add('on');
     clearTimeout(this._hintT); this._hintT = setTimeout(() => h.classList.remove('on'), 700);
   }
-  customs() { return prefs.get('shotColors', []).filter(c => /^#[0-9a-f]{6}$/i.test(c)).slice(0, 6); }
-  addCustom(c) { if (SHOT_PALETTE.includes(c.toLowerCase())) return; prefs.set('shotColors', [c, ...this.customs().filter(x => x !== c)].slice(0, 6)); this.renderCustom(); this.setColor(c); }
+  customs() { return prefs.get('shotColors', []).filter(c => /^#[0-9a-f]{6}$/i.test(c)).slice(0, 8); }
+  addCustom(c) { if (SHOT_PALETTE.includes(c.toLowerCase())) { this.setColor(c); return; } prefs.set('shotColors', [c, ...this.customs().filter(x => x !== c)].slice(0, 8)); this.renderCustom(); this.setColor(c); }
   renderCustom() {
     const box = this.q('.shcol'); box.querySelectorAll('.shc.cu').forEach(b => b.remove());
     for (const c of this.customs().slice(0, 3)) { const b = el('button', 'shc cu'); b.dataset.c = c; b.style.background = c; b.title = 'Your colour ' + c; b.setAttribute('aria-label', 'Colour ' + c); b.onclick = () => this.setColor(c); box.appendChild(b); }
     this.setColor(this.color);
   }
-  palette(x, y) {
-    $$('.shpal').forEach(p => p.remove());
-    const p = el('div', 'shpal'); const all = [...SHOT_PALETTE, ...this.customs().filter(c => !SHOT_PALETTE.includes(c))];
-    p.innerHTML = `<div class="g">${all.map(c => `<button class="shc${c === this.color ? ' on' : ''}" data-c="${c}" style="background:${c}" title="${c}" aria-label="Colour ${c}"></button>`).join('')}</div>
-      <div class="r"><label class="shpick" title="Any colour"><input type="color" value="${/^#[0-9a-f]{6}$/i.test(this.color) ? this.color : '#ff3b30'}" aria-label="Pick any colour"><span>+</span></label><span class="dim">Size</span><input type="range" min="1" max="40" value="${this.lw}" aria-label="Size"><b>${this.lw}</b></div>`;
-    document.body.appendChild(p);
-    const r = p.getBoundingClientRect(); p.style.left = Math.max(6, Math.min(x - r.width / 2, innerWidth - r.width - 6)) + 'px'; p.style.top = Math.max(6, Math.min(y - r.height / 2, innerHeight - r.height - 6)) + 'px';
+  setSolid(v) {
+    this.solid = !!v; prefs.set('shotSolid', this.solid);
+    const b = this.q('.s-solid'); b.classList.toggle('on', this.solid); b.setAttribute('aria-pressed', String(this.solid));
+    $$('.shpal .seg button, .shshapes .seg button').forEach(x => x.classList.toggle('on', (x.dataset.s === '1') === this.solid));
+    if (this.sel && SHOT_FILLABLE.includes(this.sel.t) && !!this.sel.f !== this.solid) { this.snap(); this.sel.f = this.solid ? 1 : 0; this.redraw(); }
+  }
+  // a small popup at (x, y); closes on a click outside or Escape. Used by the palette and the shapes menu.
+  popup(cls, html, x, y, below) {
+    $$('.shpal, .shshapes').forEach(p => p._close ? p._close() : p.remove());
+    const p = el('div', cls); p.innerHTML = html; document.body.appendChild(p);
+    const r = p.getBoundingClientRect();
+    p.style.left = Math.max(6, Math.min(below ? x : x - r.width / 2, innerWidth - r.width - 6)) + 'px';
+    p.style.top = Math.max(6, Math.min(below ? y : y - r.height / 2, innerHeight - r.height - 6)) + 'px';
     let shut = false;
     const close = () => { if (shut) return; shut = true; p.remove(); removeEventListener('pointerdown', out, true); removeEventListener('keydown', esc, true); this.root.focus({ preventScroll: true }); };
-    const out = e => { if (!p.contains(e.target)) close(); }, esc = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } };
+    const out = e => { if (!p.contains(e.target) && !e.target.closest('.st-shapes, .s-style')) close(); }, esc = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } };
     addEventListener('keydown', esc, true);   // at once: Escape pressed right after the right click must close it
-    // the palette also takes the keyboard itself, so Escape reaches it wherever the focus was
-    p.tabIndex = -1; p.onkeydown = esc; p._close = close; p.focus({ preventScroll: true });
     setTimeout(() => { if (p.isConnected) addEventListener('pointerdown', out, true); }, 0);
-    p.querySelectorAll('.g .shc').forEach(b => b.onclick = () => { this.setColor(b.dataset.c); close(); });
-    const any = p.querySelector('input[type=color]'); any.oninput = () => this.setColor(any.value); any.onchange = () => { this.addCustom(any.value); close(); };
-    const rg = p.querySelector('input[type=range]'), rv = p.querySelector('.r b'); rg.oninput = () => { this.setSize(+rg.value); rv.textContent = this.lw; };
+    // the popup also takes the keyboard itself, so Escape reaches it wherever the focus was
+    p.tabIndex = -1; p.onkeydown = esc; p._close = close; p.focus({ preventScroll: true });
+    p.querySelectorAll('.seg button').forEach(b => b.onclick = () => this.setSolid(b.dataset.s === '1'));
+    return [p, close];
+  }
+  seg() { return `<span class="seg" role="group" aria-label="Shape style"><button data-s="0" class="${this.solid ? '' : 'on'}" title="Outline (F)">Outline</button><button data-s="1" class="${this.solid ? 'on' : ''}" title="Filled (F)">Filled</button></span>`; }
+  shapes(x, y) {
+    const [p, close] = this.popup('shshapes', `<div class="g">${SHOT_SHAPES.map(([k, i, n, sh]) => `<button class="shs${this.tool === k ? ' on' : ''}" data-t="${k}" title="${n}" aria-label="${n}">${ic(i, 20)}<span>${sh || n}</span></button>`).join('')}</div>${this.seg()}`, x, y, true);
+    p.querySelectorAll('.shs').forEach(b => b.onclick = () => { this.setTool(b.dataset.t); close(); });
+  }
+  palette(x, y, below) {
+    const sw = c => `<button class="shc${c === this.color ? ' on' : ''}${SHOT_LIGHT(c) ? ' lt' : ''}" data-c="${c}" style="--c:${c}" title="${c}" aria-label="Colour ${c}"></button>`;
+    const mine = this.customs().filter(c => !SHOT_PALETTE.includes(c));
+    const [p, close] = this.popup('shpal', `<div class="hd"><span class="cur" style="background:${this.color}"></span><input class="hex" value="${this.color}" maxlength="7" spellcheck="false" aria-label="Colour code">${this.seg()}</div>
+      <div class="lb">Colours</div><div class="g">${SHOT_PALETTE.map(sw).join('')}</div>
+      <div class="lb">Your colours</div><div class="yc">${mine.map(sw).join('')}<label class="shpick" title="Any colour"><input type="color" value="${/^#[0-9a-f]{6}$/i.test(this.color) ? this.color : '#ff3b30'}" aria-label="Pick any colour"><span>+</span></label>${mine.length ? '' : '<span class="none">Pick one with +, it stays here</span>'}</div>
+      <div class="lb">Size <span class="hint">mouse wheel · [ ]</span></div><div class="r"><input type="range" min="1" max="40" value="${this.lw}" aria-label="Size"><span class="pv"><i></i></span><b>${this.lw}</b></div>`, x, y, below);
+    const cur = p.querySelector('.cur'), hex = p.querySelector('.hex'), pv = p.querySelector('.pv i');
+    const show = () => { cur.style.background = this.color; if (document.activeElement !== hex) hex.value = this.color; const d = Math.max(2, Math.min(30, this.lw)); pv.style.cssText = `width:${d}px;height:${d}px;background:${this.color}`; p.querySelectorAll('.shc').forEach(b => b.classList.toggle('on', b.dataset.c === this.color)); };
+    show();
+    p.querySelectorAll('.shc').forEach(b => b.onclick = () => { this.setColor(b.dataset.c); close(); });
+    hex.oninput = () => { const v = hex.value.trim(); if (/^#[0-9a-f]{6}$/i.test(v)) { this.setColor(v.toLowerCase()); show(); } };
+    hex.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); if (/^#[0-9a-f]{6}$/i.test(hex.value.trim())) this.addCustom(hex.value.trim().toLowerCase()); close(); } };
+    const any = p.querySelector('input[type=color]'); any.oninput = () => { this.setColor(any.value); show(); }; any.onchange = () => { this.addCustom(any.value); close(); };
+    const rg = p.querySelector('input[type=range]'), rv = p.querySelector('.r b'); rg.oninput = () => { this.setSize(+rg.value); rv.textContent = this.lw; show(); };
   }
   // ---- history: a snapshot is the (never edited) base picture plus the list of marks
   snap() { this.undos.push({ base: this.base, objs: JSON.stringify(this.objs) }); if (this.undos.length > 100) this.undos.shift(); this.redos = []; this.edited = true; Tabs.renderBar && Tabs.renderBar(); }
@@ -5498,13 +5607,16 @@ class ShotTab {
   draw(ctx, o) {
     ctx.save(); ctx.lineWidth = o.lw || 4; ctx.strokeStyle = o.c; ctx.fillStyle = o.c; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     const bx = () => { const x = Math.min(o.x, o.x + o.w), y = Math.min(o.y, o.y + o.h); return [x, y, Math.abs(o.w), Math.abs(o.h)]; };
-    if (o.t === 'rect') { const [x, y, w, h] = bx(); ctx.strokeRect(x, y, w, h); }
-    else if (o.t === 'ellipse') { const [x, y, w, h] = bx(); ctx.beginPath(); ctx.ellipse(x + w / 2, y + h / 2, Math.max(.5, w / 2), Math.max(.5, h / 2), 0, 0, 7); ctx.stroke(); }
+    const done = () => { if (o.f) ctx.fill(); else ctx.stroke(); };
+    if (o.t === 'rect') { const [x, y, w, h] = bx(); ctx.beginPath(); ctx.rect(x, y, w, h); done(); }
+    else if (o.t === 'ellipse') { const [x, y, w, h] = bx(); ctx.beginPath(); ctx.ellipse(x + w / 2, y + h / 2, Math.max(.5, w / 2), Math.max(.5, h / 2), 0, 0, 7); done(); }
+    else if (SHOT_SHAPES.some(s => s[0] === o.t) && o.t !== 'darrow') { const [x, y, w, h] = bx(); this.shapePath(ctx, o.t, x, y, w, h, o.lw || 4); if (o.t === 'check' || o.t === 'cross') { ctx.lineWidth = (o.lw || 4) * 1.6; ctx.stroke(); } else done(); }
     else if (o.t === 'fill') { const [x, y, w, h] = bx(); ctx.globalAlpha = .38; ctx.fillRect(x, y, w, h); }
     else if (o.t === 'hide') { const [x, y, w, h] = bx(); ctx.fillStyle = '#000'; ctx.fillRect(x, y, w, h); }
     else if (o.t === 'blur') { const [x, y, w, h] = bx(); if (w >= 1 && h >= 1) this.pixelate(ctx, x, y, w, h, Math.max(3, Math.round((o.lw || 4) * 3))); }
-    else if (o.t === 'line' || o.t === 'arrow') {
+    else if (SHOT_LINES.includes(o.t)) {
       ctx.beginPath(); ctx.moveTo(o.x1, o.y1); ctx.lineTo(o.x2, o.y2); ctx.stroke();
+      if (o.t === 'darrow') { for (const [ax, ay, bx2, by] of [[o.x1, o.y1, o.x2, o.y2], [o.x2, o.y2, o.x1, o.y1]]) { const a = Math.atan2(by - ay, bx2 - ax), L = 10 + (o.lw || 4) * 3; ctx.beginPath(); ctx.moveTo(bx2, by); ctx.lineTo(bx2 - L * Math.cos(a - .45), by - L * Math.sin(a - .45)); ctx.lineTo(bx2 - L * Math.cos(a + .45), by - L * Math.sin(a + .45)); ctx.closePath(); ctx.fill(); } }
       if (o.t === 'arrow') { const a = Math.atan2(o.y2 - o.y1, o.x2 - o.x1), L = 10 + (o.lw || 4) * 3; ctx.beginPath(); ctx.moveTo(o.x2, o.y2); ctx.lineTo(o.x2 - L * Math.cos(a - .45), o.y2 - L * Math.sin(a - .45)); ctx.lineTo(o.x2 - L * Math.cos(a + .45), o.y2 - L * Math.sin(a + .45)); ctx.closePath(); ctx.fill(); }
     }
     else if (o.t === 'marker') { ctx.globalAlpha = .4; ctx.lineWidth = Math.max(8, (o.lw || 4) * 3); ctx.lineCap = 'butt'; ctx.beginPath(); o.p.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); if (o.p.length === 1) ctx.lineTo(o.p[0][0] + .1, o.p[0][1]); ctx.stroke(); }
@@ -5526,12 +5638,27 @@ class ShotTab {
     if (this.cur && this.cur.t === 'crop') { const [x, y, w, h] = this.box(this.cur); ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.beginPath(); ctx.rect(0, 0, this.cv.width, this.cv.height); ctx.rect(x, y, w, h); ctx.fill('evenodd'); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2 * k; ctx.setLineDash([6 * k, 4 * k]); ctx.strokeRect(x, y, w, h); ctx.restore(); }
     if (this.sel) { const [x, y, w, h] = this.bounds(this.sel); ctx.save(); ctx.strokeStyle = '#22c4ea'; ctx.lineWidth = 1.5 * k; ctx.setLineDash([5 * k, 3 * k]); ctx.strokeRect(x - 3 * k, y - 3 * k, w + 6 * k, h + 6 * k); ctx.setLineDash([]); ctx.fillStyle = '#fff'; if (this.isBox(this.sel)) for (const [hx, hy] of this.handles(this.sel)) { ctx.fillRect(hx - 4 * k, hy - 4 * k, 8 * k, 8 * k); ctx.strokeRect(hx - 4 * k, hy - 4 * k, 8 * k, 8 * k); } ctx.restore(); }
   }
-  isBox(o) { return ['rect', 'ellipse', 'fill', 'blur', 'hide'].includes(o.t); }
+  shapePath(ctx, t, x, y, w, h, lw) {
+    const cx = x + w / 2, cy = y + h / 2; ctx.beginPath();
+    if (t === 'rrect') { const r = Math.min(w, h) * 0.2; ctx.roundRect(x, y, w, h, r); }
+    else if (t === 'tri') { ctx.moveTo(cx, y); ctx.lineTo(x + w, y + h); ctx.lineTo(x, y + h); ctx.closePath(); }
+    else if (t === 'diamond') { ctx.moveTo(cx, y); ctx.lineTo(x + w, cy); ctx.lineTo(cx, y + h); ctx.lineTo(x, cy); ctx.closePath(); }
+    else if (t === 'star') { for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, k = i % 2 ? 0.42 : 1; const px = cx + Math.cos(a) * w / 2 * k, py = y + h * 0.52 + Math.sin(a) * h * 0.52 * k; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.closePath(); }
+    else if (t === 'heart') { ctx.moveTo(cx, y + h); ctx.bezierCurveTo(x - w * 0.12, y + h * 0.55, x + w * 0.02, y - h * 0.12, cx, y + h * 0.26); ctx.bezierCurveTo(x + w * 0.98, y - h * 0.12, x + w * 1.12, y + h * 0.55, cx, y + h); ctx.closePath(); }
+    else if (t === 'bubble') {
+      const bh = h * 0.78, by = y + bh, r = Math.min(w, bh) * 0.22;
+      ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.arcTo(x + w, y, x + w, y + r, r); ctx.lineTo(x + w, by - r); ctx.arcTo(x + w, by, x + w - r, by, r);
+      ctx.lineTo(x + w * 0.4, by); ctx.lineTo(x + w * 0.16, y + h); ctx.lineTo(x + w * 0.24, by); ctx.lineTo(x + r, by); ctx.arcTo(x, by, x, by - r, r); ctx.lineTo(x, y + r); ctx.arcTo(x, y, x + r, y, r); ctx.closePath();
+    }
+    else if (t === 'check') { ctx.moveTo(x + w * 0.08, y + h * 0.55); ctx.lineTo(x + w * 0.38, y + h * 0.9); ctx.lineTo(x + w * 0.94, y + h * 0.1); }
+    else if (t === 'cross') { ctx.moveTo(x, y); ctx.lineTo(x + w, y + h); ctx.moveTo(x + w, y); ctx.lineTo(x, y + h); }
+  }
+  isBox(o) { return SHOT_BOXES.includes(o.t); }
   box(o) { return [Math.min(o.x, o.x + o.w), Math.min(o.y, o.y + o.h), Math.abs(o.w), Math.abs(o.h)]; }
   handles(o) { const [x, y, w, h] = this.box(o); return [[x, y], [x + w, y], [x, y + h], [x + w, y + h]]; }
   bounds(o) {
     if (this.isBox(o) || o.t === 'crop') return this.box(o);
-    if (o.t === 'line' || o.t === 'arrow') { const x = Math.min(o.x1, o.x2), y = Math.min(o.y1, o.y2); return [x, y, Math.abs(o.x2 - o.x1), Math.abs(o.y2 - o.y1)]; }
+    if (SHOT_LINES.includes(o.t)) { const x = Math.min(o.x1, o.x2), y = Math.min(o.y1, o.y2); return [x, y, Math.abs(o.x2 - o.x1), Math.abs(o.y2 - o.y1)]; }
     if (o.t === 'pen' || o.t === 'marker') { const xs = o.p.map(q => q[0]), ys = o.p.map(q => q[1]), x = Math.min(...xs), y = Math.min(...ys); return [x, y, Math.max(...xs) - x, Math.max(...ys) - y]; }
     if (o.t === 'num') { const r = this.nrad(o); return [o.x - r, o.y - r, 2 * r, 2 * r]; }
     if (o.t === 'text') { const sz = this.tsize(o), ls = String(o.s).split('\n'), c = document.createElement('canvas').getContext('2d'); c.font = `700 ${sz}px Inter, Arial, sans-serif`; return [o.x, o.y, Math.max(...ls.map(l => c.measureText(l).width)), ls.length * sz * 1.2]; }
@@ -5540,9 +5667,9 @@ class ShotTab {
   near(o, p) {
     const k = this.scale() * 7, [x, y, w, h] = this.bounds(o);
     const seg = (ax, ay, bx, by) => { const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy, t = l ? Math.max(0, Math.min(1, ((p.x - ax) * dx + (p.y - ay) * dy) / l)) : 0; return Math.hypot(p.x - ax - t * dx, p.y - ay - t * dy); };
-    if (o.t === 'line' || o.t === 'arrow') return seg(o.x1, o.y1, o.x2, o.y2) <= (o.lw || 4) / 2 + k;
+    if (SHOT_LINES.includes(o.t)) return seg(o.x1, o.y1, o.x2, o.y2) <= (o.lw || 4) / 2 + k;
     if (o.t === 'pen' || o.t === 'marker') { const lw = o.t === 'marker' ? Math.max(8, (o.lw || 4) * 3) : (o.lw || 4); for (let i = 1; i < o.p.length; i++) if (seg(o.p[i - 1][0], o.p[i - 1][1], o.p[i][0], o.p[i][1]) <= lw / 2 + k) return true; return o.p.length === 1 && Math.hypot(p.x - o.p[0][0], p.y - o.p[0][1]) <= k * 2; }
-    if (o.t === 'rect' || o.t === 'ellipse') { const inside = p.x >= x - k && p.x <= x + w + k && p.y >= y - k && p.y <= y + h + k, deep = p.x > x + k && p.x < x + w - k && p.y > y + k && p.y < y + h - k; return inside && !deep; }
+    if (SHOT_FILLABLE.includes(o.t) && !o.f) { const inside = p.x >= x - k && p.x <= x + w + k && p.y >= y - k && p.y <= y + h + k, deep = p.x > x + k && p.x < x + w - k && p.y > y + k && p.y < y + h - k; return inside && !deep; }
     return p.x >= x - k && p.x <= x + w + k && p.y >= y - k && p.y <= y + h + k;
   }
   hit(p) { for (let i = this.objs.length - 1; i >= 0; i--) if (this.near(this.objs[i], p)) return this.objs[i]; return null; }
@@ -5552,13 +5679,13 @@ class ShotTab {
     if (t === 'sel') {
       const k = this.scale() * 9;
       if (this.sel && this.isBox(this.sel)) { const hs = this.handles(this.sel), i = hs.findIndex(h => Math.hypot(h[0] - p.x, h[1] - p.y) <= k); if (i >= 0) { const [x, y, w, h] = this.box(this.sel), opp = hs[3 - i]; this.snap(); this.drag = { kind: 'size', ax: opp[0], ay: opp[1] }; this.sel.x = opp[0]; this.sel.y = opp[1]; this.sel.w = hs[i][0] - opp[0]; this.sel.h = hs[i][1] - opp[1]; return; } }
-      const o = this.hit(p); this.sel = o; this.drag = o ? { kind: 'move', sx: p.x, sy: p.y, moved: false } : null; if (o && o.lw) { this.lw = o.lw; this.q('.sw').value = String(o.lw); } this.redraw(); return;
+      const o = this.hit(p); this.sel = o; this.drag = o ? { kind: 'move', sx: p.x, sy: p.y, moved: false } : null; if (o && o.lw) { this.lw = o.lw; this.q('.sw').value = String(o.lw); } if (o && SHOT_FILLABLE.includes(o.t)) { this.solid = !!o.f; const sb = this.q('.s-solid'); sb.classList.toggle('on', this.solid); sb.setAttribute('aria-pressed', String(this.solid)); } this.redraw(); return;
     }
     if (t === 'text') { this.sel = null; this.editText({ t: 'text', x: p.x, y: p.y, s: '', c: this.color, lw: this.lw, _new: true }); return; }
     if (t === 'num') { this.snap(); const n = this.objs.filter(o => o.t === 'num').length + 1; this.objs.push({ t: 'num', x: p.x, y: p.y, n, c: this.color, lw: this.lw }); this.redraw(); return; }
     if (t === 'pen' || t === 'marker') this.cur = { t, p: [[p.x, p.y]], c: this.color, lw: this.lw };
-    else if (t === 'line' || t === 'arrow') this.cur = { t, x1: p.x, y1: p.y, x2: p.x, y2: p.y, c: this.color, lw: this.lw };
-    else this.cur = { t, x: p.x, y: p.y, w: 0, h: 0, c: this.color, lw: this.lw };
+    else if (SHOT_LINES.includes(t)) this.cur = { t, x1: p.x, y1: p.y, x2: p.x, y2: p.y, c: this.color, lw: this.lw };
+    else { this.cur = { t, x: p.x, y: p.y, w: 0, h: 0, c: this.color, lw: this.lw }; if (this.solid && SHOT_FILLABLE.includes(t)) this.cur.f = 1; }
     this.drag = { kind: 'new' }; this.redraw();
   }
   move(e) {
@@ -5566,14 +5693,14 @@ class ShotTab {
     if (d.kind === 'move') { const dx = p.x - d.sx, dy = p.y - d.sy; if (!d.moved) { if (Math.hypot(dx, dy) < 3 * this.scale()) return; this.snap(); d.moved = true; } d.sx = p.x; d.sy = p.y; this.shift(o, dx, dy); }
     else if (d.kind === 'size') { o.w = p.x - d.ax; o.h = p.y - d.ay; }
     else if (o.t === 'pen' || o.t === 'marker') { if (o.t === 'marker' && e.shiftKey && o.p.length) o.p = [o.p[0], [p.x, o.p[0][1]]]; else o.p.push([p.x, p.y]); }
-    else if (o.t === 'line' || o.t === 'arrow') { let x = p.x, y = p.y; if (e.shiftKey) { const a = Math.round(Math.atan2(y - o.y1, x - o.x1) / (Math.PI / 4)) * (Math.PI / 4), L = Math.hypot(x - o.x1, y - o.y1); x = o.x1 + L * Math.cos(a); y = o.y1 + L * Math.sin(a); } o.x2 = x; o.y2 = y; }
+    else if (SHOT_LINES.includes(o.t)) { let x = p.x, y = p.y; if (e.shiftKey) { const a = Math.round(Math.atan2(y - o.y1, x - o.x1) / (Math.PI / 4)) * (Math.PI / 4), L = Math.hypot(x - o.x1, y - o.y1); x = o.x1 + L * Math.cos(a); y = o.y1 + L * Math.sin(a); } o.x2 = x; o.y2 = y; }
     else { o.w = p.x - o.x; o.h = p.y - o.y; if (e.shiftKey && o.t !== 'crop') { const m = Math.max(Math.abs(o.w), Math.abs(o.h)); o.w = Math.sign(o.w || 1) * m; o.h = Math.sign(o.h || 1) * m; } }
     this.redraw();
   }
   up(e) {
     const d = this.drag; this.drag = null; if (!d) return; try { this.cv.releasePointerCapture(e.pointerId); } catch (_) { }
     if (d.kind !== 'new') { this.redraw(); return; }
-    const o = this.cur; this.cur = null; const small = this.isBox(o) || o.t === 'crop' ? Math.abs(o.w) < 4 || Math.abs(o.h) < 4 : o.t === 'line' || o.t === 'arrow' ? Math.hypot(o.x2 - o.x1, o.y2 - o.y1) < 4 : false;
+    const o = this.cur; this.cur = null; const small = this.isBox(o) || o.t === 'crop' ? Math.abs(o.w) < 4 || Math.abs(o.h) < 4 : SHOT_LINES.includes(o.t) ? Math.hypot(o.x2 - o.x1, o.y2 - o.y1) < 4 : false;
     if (small) { this.redraw(); return; }
     if (o.t === 'crop') { this.crop(o); return; }
     this.snap(); this.objs.push(o); this.redraw();
@@ -5599,7 +5726,9 @@ class ShotTab {
       else if (k === 's' || k === 'S') this.save(); else if ((k === 'c' || k === 'C') && !e.shiftKey) this.copy(); else used = false;
     } else if (e.altKey) used = false;
     else if (k === 'Delete' || k === 'Backspace') { if (this.sel) { this.snap(); this.objs = this.objs.filter(o => o !== this.sel); this.sel = null; this.redraw(); } }
-    else if (k === 'Escape' && $$('.shpal').length) { $$('.shpal').forEach(x => x._close ? x._close() : x.remove()); }
+    else if (k === 'Escape' && $$('.shpal, .shshapes').length) { $$('.shpal, .shshapes').forEach(x => x._close ? x._close() : x.remove()); }
+    else if (k === 's' || k === 'S') this.setTool(this.shape);
+    else if (k === 'f' || k === 'F') this.setSolid(!this.solid);
     else if (k === 'Escape') { this.sel = null; this.cur = null; this.drag = null; this.redraw(); }
     else if (k.startsWith('Arrow') && this.sel) { const s = e.shiftKey ? 10 : 1, [dx, dy] = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, -s], ArrowDown: [0, s] }[k]; this.snap(); this.shift(this.sel, dx, dy); this.redraw(); }
     else if (k === '[' || k === ']' || k === '{' || k === '}') this.setSize(this.lw + (k === ']' || k === '}' ? 1 : -1) * (e.shiftKey ? 5 : 1));

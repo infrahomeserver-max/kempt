@@ -75,6 +75,53 @@ with sync_playwright() as pw:
         return row
     small, big = blocks(2), blocks(15)
     check("a bigger size gives bigger blur blocks (fewer changes across a row)", big < small, (small, big))
+    # ---- more shapes, behind one button; outline or filled
+    pg.evaluate(f"{T}.objs = []; {T}.redraw()"); pg.click(".panel.show .st[data-t=rect]")
+    pg.click(".panel.show .st-shapes"); pg.wait_for_selector(".shshapes")
+    check("the Shapes button opens 9 more shapes", pg.locator(".shshapes .shs").count() == 9)
+    pg.click(".shshapes .shs[data-t=star]")
+    check("picking one selects it, lights the button and closes", pg.evaluate(f"{T}.tool") == "star" and pg.locator(".panel.show .st-shapes.on").count() == 1 and pg.locator(".shshapes").count() == 0)
+    drag(40, 40, 140, 140); o = pg.evaluate(f"{T}.objs.at(-1)")
+    check("the star is drawn as an outline", o and o["t"] == "star" and not o.get("f"), o)
+    pg.keyboard.press("r"); pg.keyboard.press("s")
+    check("S picks the last shape again", pg.evaluate(f"{T}.tool") == "star")
+    pg.keyboard.press("f")
+    check("F switches to filled (button shows it, remembered)", pg.evaluate(f"{T}.solid") is True and pg.locator(".panel.show .s-solid.on[aria-pressed=true]").count() == 1 and pg.evaluate("prefs.get('shotSolid')") is True)
+    pg.click(".panel.show .st-shapes"); pg.click(".shshapes .shs[data-t=heart]"); drag(200, 40, 300, 140); o = pg.evaluate(f"{T}.objs.at(-1)")
+    check("a new heart comes out filled", o and o["t"] == "heart" and o.get("f") == 1, o)
+    filled = pg.evaluate("(() => { const d = Tabs.active.flat().getContext('2d').getImageData(250, 95, 1, 1).data; return [...d]; })()")
+    check("filled means the inside is painted", filled[:3] == [0x3b, 0x82, 0xf6] or filled[0] != filled[2], filled)
+    # select the outline star, F fills it; one undo puts it back
+    pg.keyboard.press("v"); pg.mouse.click(*at(90, 40)); pg.wait_for_timeout(80)
+    check("selecting the outline star shows Outline", pg.evaluate(f"{T}.sel && {T}.sel.t") == "star" and pg.evaluate(f"{T}.solid") is False)
+    pg.keyboard.press("f"); check("F fills the selected shape", pg.evaluate(f"{T}.objs[0].f") == 1)
+    pg.keyboard.press("Control+z"); check("one undo makes it an outline again", not pg.evaluate(f"{T}.objs[0].f"))
+    for t in ["rrect", "tri", "diamond", "bubble", "check", "cross"]:
+        pg.evaluate(f"{T}.setTool('{t}')"); drag(20, 160, 120, 260)
+    pg.evaluate(f"{T}.setTool('darrow')"); drag(150, 200, 380, 280)
+    got = pg.evaluate(f"{T}.objs.map(o => o.t)")
+    check("every shape and the two-way arrow can be drawn", all(t in got for t in ["rrect", "tri", "diamond", "bubble", "check", "cross", "darrow"]), got)
+    o = pg.evaluate(f"{T}.objs.at(-1)"); check("the two-way arrow is a line (two ends)", "x1" in o and "x2" in o, o)
+    pg.click(".panel.show .st-shapes"); pg.wait_for_selector(".shshapes"); pg.keyboard.press("Escape")
+    try: pg.wait_for_selector(".shshapes", state="detached", timeout=2000)
+    except Exception: pass
+    check("Escape closes the shapes menu", pg.locator(".shshapes").count() == 0)
+    # the palette: a colour code, outline/filled
+    pg.mouse.click(*at(380, 280), button="right"); pg.wait_for_selector(".shpal")
+    check("the palette has a colour code box and Outline/Filled", pg.locator(".shpal .hex").count() == 1 and pg.locator(".shpal .seg button").count() == 2)
+    pg.fill(".shpal .hex", "#00ff88"); check("typing a colour code sets it", pg.evaluate(f"{T}.color") == "#00ff88")
+    pg.click(".shpal .seg button[data-s='0']"); check("Outline in the palette switches filled off", pg.evaluate(f"{T}.solid") is False)
+    pg.keyboard.press("Escape")
+    # narrow windows: colours and size move into one button; nothing sticks out
+    for w in (900, 470):
+        pg.set_viewport_size({"width": w, "height": 700}); pg.wait_for_timeout(250)
+        check(f"{w}px: one colour-and-size button instead of the row of colours", pg.is_visible(".panel.show .s-style") and not pg.is_visible(".panel.show .shcol"))
+        over = pg.evaluate("(() => { const b = document.querySelector('.panel.show .sbar'), r = b.getBoundingClientRect(); return [...b.querySelectorAll('button')].filter(x => x.offsetParent && (x.getBoundingClientRect().right > r.right + 1)).length; })()")
+        check(f"{w}px: no button sticks out of the toolbar", over == 0, over)
+    pg.click(".panel.show .s-style"); pg.wait_for_selector(".shpal")
+    check("the colour-and-size button opens the palette below it", pg.evaluate("document.querySelector('.shpal').getBoundingClientRect().top >= document.querySelector('.panel.show .s-style').getBoundingClientRect().bottom"))
+    pg.keyboard.press("Escape"); pg.set_viewport_size({"width": 1400, "height": 860}); pg.wait_for_timeout(200)
+    check("wide again: the row of colours is back", pg.is_visible(".panel.show .shcol") and not pg.is_visible(".panel.show .s-style"))
     check("no page errors", not errs, errs)
     pg.screenshot(path="/tmp/ui/shot_edit.png") if os.path.isdir("/tmp/ui") else None
     br.close()

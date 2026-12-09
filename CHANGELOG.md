@@ -5,6 +5,21 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **More shapes** in the screenshot editor, behind one *Shapes* button (key **S** picks the last one): rounded box, triangle, diamond, star, heart, speech bubble, two-way arrow, tick and cross.
+- **Outline or filled** shapes: the new button next to the colours, or **F**; it also changes the selected shape (one undo puts it back).
+- **Pick a screen** when more than one is connected: in the frozen screen **Enter** takes the screen under the mouse, **1**–**9** that screen, **A** all of them, and a click on the bare desktop takes that screen. Each screen shows its number. `kempt shot --screen 2` (or `all`) takes one without choosing; `kempt shot --list-screens` shows the numbers.
+- **Decode: Try an example** for every decoder (Base64, URL-safe Base64, a signed JWT with its secret, URL-encoded, hex text, hex bytes, escapes, Unix time in seconds and milliseconds, and a layered one), each with a short explanation.
+
+### Changed
+- **New colour palette** (right-click the picture): bigger swatches with a tick on the chosen one, a colour code box, *Outline / Filled*, up to 8 of your own colours, and a size slider with a live preview.
+- **The screenshot toolbar fits narrow windows**: below about 1060 px the colours and size move into one button and the tools get their own row; very narrow windows get an even grid of tools. Nothing wraps into odd places.
+- `kempt shot` and `kempt clip` run from a key shortcut or the tray: every step and any problem goes to the launch log, and a problem also shows as a desktop notification instead of failing silently.
+
+### Fixed
+- `kempt shot` no longer crashes when its output cannot be written (exit code 101 under some shortcut runners).
+- A "monitor" that only spans other monitors (as Xvfb and some setups list the whole desktop) is not counted as a screen.
+
 ## [0.2.32] - 2026-12-09
 
 ### Fixed

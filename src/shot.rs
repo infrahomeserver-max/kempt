@@ -22,8 +22,48 @@ pub enum Outcome {
     Unsupported(String),
 }
 
-/// Grab the screen and let the person choose an area or a window. Blocks until they do (or cancel).
-pub fn take() -> Outcome {
+/// What to take.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Pick {
+    /// freeze the screen and let the person drag an area, click a window or pick a screen
+    Choose,
+    /// one screen (monitor), counted from 1, left to right
+    Screen(usize),
+    /// all screens together
+    All,
+}
+
+impl Pick {
+    /// `--screen` on the command line: a number, or "all"
+    pub fn parse(s: &str) -> Result<Pick, String> {
+        let s = s.trim().to_ascii_lowercase();
+        if s == "all" {
+            return Ok(Pick::All);
+        }
+        match s.parse::<usize>() {
+            Ok(n) if n >= 1 => Ok(Pick::Screen(n)),
+            _ => Err(format!("--screen takes a screen number (1, 2, ...) or 'all', not '{s}'")),
+        }
+    }
+}
+
+/// The screens (monitors) as Kempt numbers them: left to right, then top to bottom. (area, is it the primary screen)
+pub fn screens() -> Result<Vec<(Rect, bool)>, String> {
+    #[cfg(target_os = "linux")]
+    {
+        if std::env::var_os("DISPLAY").is_none() {
+            return Err("No X11 display.".into());
+        }
+        x11::list_screens().map_err(|e| e.to_string())
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        Err("Listing screens works on Linux with X11.".into())
+    }
+}
+
+/// Grab the screen and let the person choose an area or a window (or take a given screen at once). Blocks until done or cancelled.
+pub fn take(pick: Pick) -> Outcome {
     #[cfg(target_os = "linux")]
     {
         if std::env::var_os("DISPLAY").is_none() {
@@ -33,7 +73,7 @@ pub fn take() -> Outcome {
             // XWayland only shows X11 windows, so a grab there would come out mostly black
             return Outcome::Unsupported("This is a Wayland session: the screenshot uses the browser's screen picker.".into());
         }
-        match x11::take() {
+        match x11::take(pick) {
             Ok(Some(s)) => Outcome::Taken(s),
             Ok(None) => Outcome::Cancelled,
             Err(e) => Outcome::Unsupported(format!("Could not capture the screen: {e}")),
@@ -42,7 +82,18 @@ pub fn take() -> Outcome {
     #[cfg(target_os = "macos")]
     {
         let p = std::env::temp_dir().join(format!("kempt-shot-{}.png", std::process::id()));
-        let ok = std::process::Command::new("screencapture").args(["-i", "-x"]).arg(&p).status().map(|s| s.success()).unwrap_or(false);
+        let mut cmd = std::process::Command::new("screencapture");
+        cmd.arg("-x");
+        match pick {
+            Pick::Choose => {
+                cmd.arg("-i");
+            }
+            Pick::Screen(n) => {
+                cmd.arg(format!("-D{n}"));
+            }
+            Pick::All => {}
+        }
+        let ok = cmd.arg(&p).status().map(|s| s.success()).unwrap_or(false);
         let r = match std::fs::read(&p) {
             Ok(b) if ok && b.len() > 24 => {
                 let (w, h) = png_size(&b).unwrap_or((0, 0));
@@ -55,6 +106,7 @@ pub fn take() -> Outcome {
     }
     #[cfg(not(any(target_os = "linux", target_os = "macos")))]
     {
+        let _ = pick;
         Outcome::Unsupported("Kempt uses the browser's screen picker here.".into())
     }
 }
@@ -356,10 +408,51 @@ mod x11 {
         out
     }
 
-    pub fn take() -> Res<Option<Shot>> {
+    /// the monitors from RandR, numbered left to right (then top to bottom); the whole screen when RandR has none
+    fn monitors(c: &RustConnection, root: Window, sw: i32, sh: i32) -> Vec<(Rect, bool)> {
+        use x11rb::protocol::randr::ConnectionExt as _;
+        let mut v: Vec<(Rect, bool)> = c
+            .randr_get_monitors(root, true)
+            .ok()
+            .and_then(|r| r.reply().ok())
+            .map(|r| {
+                r.monitors
+                    .iter()
+                    .filter_map(|m| Rect { x: m.x as i32, y: m.y as i32, w: m.width as i32, h: m.height as i32 }.clip(sw, sh).map(|r| (r, m.primary)))
+                    .collect()
+            })
+            .unwrap_or_default();
+        v.sort_by_key(|(r, _)| (r.x, r.y));
+        v.dedup_by_key(|(r, _)| *r);
+        // a "monitor" that holds two or more of the others (the whole desktop, as Xvfb and some setups list it) is not a screen
+        let inside = |a: &Rect, b: &Rect| a != b && b.x >= a.x && b.y >= a.y && b.x + b.w <= a.x + a.w && b.y + b.h <= a.y + a.h;
+        let all = v.clone();
+        v.retain(|(a, _)| all.iter().filter(|(b, _)| inside(a, b)).count() < 2);
+        if v.is_empty() {
+            v.push((Rect { x: 0, y: 0, w: sw, h: sh }, true));
+        }
+        v
+    }
+
+    pub fn list_screens() -> Res<Vec<(Rect, bool)>> {
+        let (c, n) = x11rb::connect(None)?;
+        let scr = &c.setup().roots[n];
+        Ok(monitors(&c, scr.root, scr.width_in_pixels as i32, scr.height_in_pixels as i32))
+    }
+
+    pub fn take(pick: super::Pick) -> Res<Option<Shot>> {
+        use super::Pick;
         let (c, n) = x11rb::connect(None)?;
         let scr = c.setup().roots[n].clone();
         let (root, sw, sh, depth) = (scr.root, scr.width_in_pixels, scr.height_in_pixels, scr.root_depth);
+        let mons: Vec<Rect> = monitors(&c, root, sw as i32, sh as i32).into_iter().map(|m| m.0).collect();
+        let full = Rect { x: 0, y: 0, w: sw as i32, h: sh as i32 };
+        let fixed = match pick {
+            Pick::All => Some(full),
+            Pick::Screen(i) => Some(*mons.get(i - 1).ok_or_else(|| format!("there is no screen {i}: this computer has {} (see kempt shot --list-screens)", mons.len()))?),
+            Pick::Choose if std::env::var_os("KEMPT_SHOT_FULL").is_some() => Some(full),   // tests, or a "whole screen" shortcut
+            Pick::Choose => None,
+        };
         let wins = windows(&c, root);
         // the screen as it is right now
         let img = c.get_image(ImageFormat::Z_PIXMAP, root, 0, 0, sw, sh, !0)?.reply()?;
@@ -374,9 +467,10 @@ mod x11 {
         let rgba = to_rgba(&img.data, sw as usize, sh as usize, &f)?;
         drop(img);
 
-        if std::env::var_os("KEMPT_SHOT_FULL").is_some() {
-            // no selection (tests, or a "whole screen" shortcut)
-            return Ok(Some(Shot { png: encode_png(sw as u32, sh as u32, &rgba), width: sw as u32, height: sh as u32 }));
+        if let Some(r) = fixed {
+            // no selection: one screen, or all of them
+            let part = if r == full { rgba } else { crop(&rgba, sw as u32, r) };
+            return Ok(Some(Shot { png: encode_png(r.w as u32, r.h as u32, &part), width: r.w as u32, height: r.h as u32 }));
         }
 
         // two frozen copies on the X server: bright (the selection) and dimmed (everything else)
@@ -407,10 +501,18 @@ mod x11 {
         c.create_gc(label, bright, &CreateGCAux::new().foreground(scr.white_pixel).background(scr.black_pixel).graphics_exposures(0).font(if have_font { Some(font) } else { None }))?;
 
         if have_font {
-            // what to do, once, on the dimmed copy (so it stays put when the highlight moves over it)
-            let hint = b"  Drag an area or click a window.  Enter: whole screen.  Esc or right click: cancel.  ";
-            let x = (sw as i32 - hint.len() as i32 * 6).max(4) / 2;
-            c.image_text8(dark, label, x as i16, 22, hint)?;
+            // what to do, once per screen on both copies (so it stays put, also where the highlight is)
+            for (i, m) in mons.iter().enumerate() {
+                let hint = if mons.len() > 1 {
+                    format!("  Screen {}:  drag an area or click a window.  Enter: this screen.  1-{}: that screen.  A: all screens.  Esc: cancel.  ", i + 1, mons.len())
+                } else {
+                    "  Drag an area or click a window.  Enter: whole screen.  Esc or right click: cancel.  ".to_string()
+                };
+                let x = m.x + (m.w - hint.len() as i32 * 6).max(8) / 2;
+                for pm in [dark, bright] {
+                    c.image_text8(pm, label, x as i16, (m.y + 22) as i16, hint.as_bytes())?;
+                }
+            }
         }
         // a borderless window over everything, showing the frozen screen
         let win = c.generate_id()?;
@@ -454,9 +556,11 @@ mod x11 {
         }
         let _ = c.set_input_focus(InputFocus::PARENT, win, x11rb::CURRENT_TIME);
         let esc = keycodes(&c, &[0xff1b]); // Escape
-        let enter = keycodes(&c, &[0xff0d, 0xff8d, 0x20]); // Return, keypad Enter, space: the whole screen
-
-        let full = Rect { x: 0, y: 0, w: sw as i32, h: sh as i32 };
+        let enter = keycodes(&c, &[0xff0d, 0xff8d, 0x20]); // Return, keypad Enter, space: the screen under the mouse
+        let all_key = keycodes(&c, &[0x61, 0x41]); // A: all screens
+        let digits: Vec<Vec<Keycode>> = (0..9u32).map(|i| keycodes(&c, &[0x31 + i, 0xffb1 + i])).collect(); // 1-9, also on the keypad
+        let mut ptr = c.query_pointer(root).ok().and_then(|r| r.reply().ok()).map(|p| (p.root_x as i32, p.root_y as i32)).unwrap_or((0, 0));
+        let screen_at = |x: i32, y: i32| mons.iter().find(|m| m.contains(x, y)).copied().unwrap_or(full);
         let mut shown: Option<Rect> = None; // what is drawn bright right now (plus its label)
         let mut start: Option<(i32, i32)> = None;
         let mut dragging = false;
@@ -499,8 +603,18 @@ mod x11 {
                             break;
                         }
                         if enter.contains(&k.detail) {
+                            result = Some(screen_at(ptr.0, ptr.1));
+                            break;
+                        }
+                        if all_key.contains(&k.detail) {
                             result = Some(full);
                             break;
+                        }
+                        if let Some(i) = digits.iter().position(|d| d.contains(&k.detail)) {
+                            if let Some(m) = mons.get(i) {
+                                result = Some(*m);
+                                break;
+                            }
                         }
                     }
                     Event::ButtonPress(b) => {
@@ -514,6 +628,7 @@ mod x11 {
                     }
                     Event::MotionNotify(m) => {
                         let (x, y) = (m.root_x as i32, m.root_y as i32);
+                        ptr = (x, y);
                         if let Some(s) = start {
                             if !dragging && ((x - s.0).abs() > 3 || (y - s.1).abs() > 3) {
                                 dragging = true;
@@ -523,8 +638,9 @@ mod x11 {
                                 draw(&c, &mut shown, cur)?;
                             }
                         } else {
-                            // no button down: light up the window under the pointer (a click takes it)
-                            let h = wins.iter().find(|r| r.contains(x, y)).copied();
+                            // no button down: light up the window under the pointer (a click takes it); over the bare desktop with
+                            // more than one screen, light up that screen
+                            let h = wins.iter().find(|r| r.contains(x, y)).copied().or_else(|| if mons.len() > 1 { Some(screen_at(x, y)) } else { None });
                             if h != hover {
                                 hover = h;
                                 cur = h;
@@ -538,7 +654,7 @@ mod x11 {
                             result = if dragging {
                                 Some(Rect::from_points(s, (x, y)))
                             } else {
-                                Some(wins.iter().find(|r| r.contains(x, y)).copied().unwrap_or(full))
+                                Some(wins.iter().find(|r| r.contains(x, y)).copied().unwrap_or_else(|| screen_at(x, y)))
                             };
                             break;
                         }

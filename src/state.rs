@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 
 /// Only these keys are ever stored.
-const KEYS: &[&str] = &["theme", "indent", "fs", "dir", "recent", "tdelim", "theader", "astext", "expand", "readonly", "zones", "clock12", "hols", "holc", "sound", "appwin", "notify", "pinned", "recentAt", "session", "tabIds", "tabAct", "features", "stats", "saved", "stableAddr", "tourDone", "notifyAsked", "season", "browser", "fold", "dstx", "dsta", "meet", "ws", "dfmt", "hdf", "keys", "updchk", "updlast", "updseen", "updrepo", "ncat", "nfilt", "nsort", "ndone", "wrap", "accent", "mono", "showhid", "closed", "psort", "shotColors", "deskPrint",
+const KEYS: &[&str] = &["theme", "indent", "fs", "dir", "recent", "tdelim", "theader", "astext", "expand", "readonly", "zones", "clock12", "hols", "holc", "sound", "appwin", "notify", "pinned", "recentAt", "session", "tabIds", "tabAct", "features", "stats", "saved", "stableAddr", "tourDone", "notifyAsked", "season", "browser", "fold", "dstx", "dsta", "meet", "ws", "dfmt", "hdf", "keys", "updchk", "updlast", "updseen", "updrepo", "ncat", "nfilt", "nsort", "ndone", "wrap", "accent", "mono", "showhid", "closed", "psort", "shotColors", "shotSolid", "deskPrint",
     "findPos", "foContent", "foL", "foR", "foSkip", "holx", "jqHist", "jqLast", "logRow", "pasteIndent", "pastePre", "redactCustom", "redactRules", "schemaPath", "schemaSrc", "wcsec", "wkend"];
 const MAX_BYTES: usize = 64 * 1024;
 

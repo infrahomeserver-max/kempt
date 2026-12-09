@@ -637,7 +637,7 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
             Ok(json!({"tabs": tabs}))
         }
         // screenshots: Kempt grabs the screen itself (X11 / macOS) and the person picks an area or a window; see shot.rs
-        "shot/grab" => match crate::shot::take() {
+        "shot/grab" => match crate::shot::take(match p["screen"].as_str().map(crate::shot::Pick::parse) { Some(Ok(p)) => p, _ => crate::shot::Pick::Choose }) {
             crate::shot::Outcome::Taken(sh) => {
                 let png = crate::shot::b64(&sh.png);
                 crate::clip::add_picture(&app.clip, &sh.png);   // screenshots are remembered in the clipboard history too
@@ -2177,6 +2177,10 @@ fn build_tabs(app: &Arc<App>, files: &[PathBuf], as_tabs: bool) -> std::result::
     Ok(tabs)
 }
 
+/// a line for the terminal that never stops Kempt when nobody can read it (a key shortcut's output closed, or a full disk)
+macro_rules! out_line { ($($t:tt)*) => {{ use std::io::Write as _; let _ = writeln!(std::io::stdout(), $($t)*); }} }
+macro_rules! err_line { ($($t:tt)*) => {{ use std::io::Write as _; let _ = writeln!(std::io::stderr(), $($t)*); }} }
+
 pub fn run(o: GuiOpts) -> Result<()> {
     // one Kempt per user: a second `kempt gui` just opens the running one (with the files you gave)
     if let Some(i) = crate::service::running_instance() {
@@ -2187,7 +2191,7 @@ pub fn run(o: GuiOpts) -> Result<()> {
                     Ok(()) => {
                         crate::service::log_launch(&format!("handed over to the open window: {}", abs.join(" ")));
                         crate::service::raise_window();
-                        println!("Kempt is already open; added to it.");
+                        out_line!("Kempt is already open; added to it.");
                         return Ok(());
                     }
                     Err(why) => {
@@ -2210,13 +2214,13 @@ pub fn run(o: GuiOpts) -> Result<()> {
                                 if crate::service::hand_over(&i, &abs, o.as_tabs, o.view.as_deref(), true).is_ok() {
                                     crate::service::log_launch(&format!("handed over after waiting for the new tab to load: {}", abs.join(" ")));
                                     crate::service::raise_window();
-                                    println!("Kempt is already open; added to it.");
+                                    out_line!("Kempt is already open; added to it.");
                                     return Ok(());
                                 }
                             }
                         }
                         crate::service::log_launch(&format!("the new tab never answered; opening one with the file in its address: {}", abs.join(" ")));
-                        eprintln!("Could not add to the open Kempt window: {why}. Opening a new browser tab instead.")
+                        err_line!("Could not add to the open Kempt window: {why}. Opening a new browser tab instead.")
                     }
                 }
             }
@@ -2232,11 +2236,11 @@ pub fn run(o: GuiOpts) -> Result<()> {
                 use crate::service::Raise;
                 match crate::service::raise_until(800) {   // the tab already has its title, so a long wait only slows the Kempt-behind-another-tab case
                     Raise::Raised | Raise::Found => {
-                        println!("Kempt is already open; brought it to the front.");
+                        out_line!("Kempt is already open; brought it to the front.");
                         return Ok(());
                     }
                     Raise::NoTools => {
-                        println!("Kempt is already open. (Install wmctrl, with: sudo apt install wmctrl, and Kempt can bring its window to the front.)");
+                        out_line!("Kempt is already open. (Install wmctrl, with: sudo apt install wmctrl, and Kempt can bring its window to the front.)");
                         return Ok(());
                     }
                     Raise::NotFound => {
@@ -2256,9 +2260,9 @@ pub fn run(o: GuiOpts) -> Result<()> {
             if let Some(v) = &o.view {
                 url.push_str(&format!("&view={v}"));
             }
-            println!("Kempt is already running; opening it.");
+            out_line!("Kempt is already running; opening it.");
             if o.no_open {
-                println!("{url}");
+                out_line!("{url}");
             }
             if !o.no_open {
                 let own = o.app_window || crate::server::own_window_pref();
@@ -2375,21 +2379,64 @@ pub fn run(o: GuiOpts) -> Result<()> {
 
 /// `kempt shot`: grab the screen, let the person pick an area or a window, then open it in Kempt's picture editor. Meant for the tray
 /// and for a key shortcut such as Print. Starts Kempt in the background first if it is not running.
-pub fn shot_command(out: Option<PathBuf>) -> Result<i32> {
-    let sh = match crate::shot::take() {
+/// A problem in `kempt shot` / `kempt clip`. These usually run from a key shortcut or the tray, where nobody sees the terminal, so
+/// it also goes to the launch log and to a desktop notification.
+fn shortcut_problem(what: &str, msg: &str) {
+    use std::io::{IsTerminal, Write};
+    let _ = writeln!(std::io::stderr(), "{msg}");
+    crate::service::log_launch(&format!("kempt {what}: {msg}"));
+    if !std::io::stderr().is_terminal() {
+        crate::service::notify(&format!("Kempt {what}"), msg);
+    }
+}
+
+pub fn shot_command(out: Option<PathBuf>, screen: Option<String>, list: bool) -> Result<i32> {
+    let r = shot_inner(out, screen, list);
+    if let Err(e) = &r {
+        shortcut_problem("screenshot", &format!("{e:#}"));
+    }
+    r
+}
+
+fn shot_inner(out: Option<PathBuf>, screen: Option<String>, list: bool) -> Result<i32> {
+    if list {
+        match crate::shot::screens() {
+            Ok(v) => {
+                for (i, (r, primary)) in v.iter().enumerate() {
+                    println!("{}: {} x {} at {},{}{}", i + 1, r.w, r.h, r.x, r.y, if *primary { "  (primary)" } else { "" });
+                }
+                return Ok(0);
+            }
+            Err(e) => {
+                eprintln!("{e}");
+                return Ok(1);
+            }
+        }
+    }
+    let pick = match screen.as_deref().map(crate::shot::Pick::parse) {
+        None => crate::shot::Pick::Choose,
+        Some(Ok(p)) => p,
+        Some(Err(e)) => {
+            eprintln!("{e}");
+            return Ok(2);
+        }
+    };
+    let sh = match crate::shot::take(pick) {
         crate::shot::Outcome::Taken(s) => s,
         crate::shot::Outcome::Cancelled => return Ok(0),
         crate::shot::Outcome::Unsupported(why) => {
-            eprintln!("{why}\nOpen Kempt and press the camera button (Alt+Shift+S) to use the browser's screen picker instead.");
+            shortcut_problem("screenshot", &format!("{why}\nOpen Kempt and press the camera button (Alt+Shift+S) to use the browser's screen picker instead."));
             return Ok(1);
         }
     };
+    crate::service::log_launch(&format!("kempt shot: took {} x {}", sh.width, sh.height));
     if let Some(f) = out {
         std::fs::write(&f, &sh.png)?;
         println!("saved {} ({} x {})", f.display(), sh.width, sh.height);
         return Ok(0);
     }
     let i = ensure_running()?;
+    crate::service::log_launch(&format!("kempt shot: handing the picture to Kempt on port {}", i.port));
     let id = crate::service::call(&i, "shot/put", &json!({"png": crate::shot::b64(&sh.png)}))?["id"]
         .as_u64().ok_or_else(|| anyhow::anyhow!("the running Kempt did not take the screenshot (an older version? quit it with: pkill -x kempt)"))?;
     run(GuiOpts { files: vec![], port: 0, no_open: false, as_tabs: false, background: false, app_window: false, view: Some(format!("shot:{id}")) })?;
@@ -2409,13 +2456,21 @@ fn ensure_running() -> Result<crate::service::Instance> {
             }
         }
     }
-    inst.ok_or_else(|| anyhow::anyhow!("Kempt did not start"))
+    inst.ok_or_else(|| anyhow::anyhow!("Kempt did not start in the background within 10 seconds (see the launch log: kempt doctor)"))
 }
 
 
 /// `kempt clip`: the clipboard history in a small window at the mouse. Picking an entry copies it, closes the window and
 /// pastes it into the app you were in (X11; elsewhere press Ctrl+V yourself). Bind it to a key (Settings → General).
 pub fn clip_command(no_paste: bool) -> Result<i32> {
+    let r = clip_inner(no_paste);
+    if let Err(e) = &r {
+        shortcut_problem("clipboard", &format!("{e:#}"));
+    }
+    r
+}
+
+fn clip_inner(no_paste: bool) -> Result<i32> {
     let i = ensure_running()?;
     let (target, x, y, sw, sh) = crate::clip::where_you_are().unwrap_or((0, 200, 200, 1920, 1080));
     crate::service::call(&i, "clip/arm", &json!({"target": target, "paste": !no_paste && target != 0}))?;

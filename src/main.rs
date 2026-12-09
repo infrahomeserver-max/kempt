@@ -190,6 +190,12 @@ enum Cmd {
         /// save the picture to this PNG file instead of opening it in Kempt
         #[arg(long, value_name = "FILE")]
         out: Option<PathBuf>,
+        /// take one screen at once, without choosing: its number (see --list-screens) or "all"
+        #[arg(long, value_name = "N|all")]
+        screen: Option<String>,
+        /// list the connected screens and their numbers
+        #[arg(long)]
+        list_screens: bool,
     },
     /// Open the graphical interface in your browser (find/replace, Fix, side-by-side compare with copy buttons, themes).
     /// One file opens it; two files open a comparison.
@@ -324,7 +330,7 @@ fn real_main() -> anyhow::Result<i32> {
             }
             Ok(0)
         }
-        Cmd::Shot { out } => server::shot_command(out),
+        Cmd::Shot { out, screen, list_screens } => server::shot_command(out, screen, list_screens),
         Cmd::Clip { no_paste } => server::clip_command(no_paste),
         Cmd::Doctor => Ok(external::doctor()),
         Cmd::NotesExport => {

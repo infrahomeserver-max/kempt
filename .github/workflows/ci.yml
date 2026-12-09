@@ -96,6 +96,8 @@ jobs:
           python3 tests/test_clip_paste.py
           python3 tests/test_shot_x11.py
           python3 tests/test_shot_edit.py
+          python3 tests/test_shot_screens.py
+          python3 tests/test_decode_examples.py
           python3 tests/test_desk_keys.py
           python3 tests/test_findbar.py
           python3 tests/test_update_now.py
