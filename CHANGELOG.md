@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.35] - 2026-12-09
+
 ### Fixed
 - **Find bar made narrower**: its buttons no longer stick out of it. They move to a second line inside the bar (the match count and the arrows stay together), also with the log tools open, and the bar cannot be made narrower than its widest piece.
 
