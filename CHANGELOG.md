@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.34] - 2026-12-09
+
 ### Added
 - **Adjust the screenshot area before taking it**: after a drag the area stays with 8 handles. Drag a corner or side to resize, drag inside to move, or drag outside for a new area; the arrow keys move it by a pixel and Shift+arrows resize it. **Enter** or a **double click** takes it; a click away drops it; Esc cancels. The pointer shows what a drag will do. A click on a window (without dragging) still takes it at once.
 - **HTML files render for real**: *View* runs the page's scripts and loads the stylesheets, scripts, pictures and data files next to it. The page runs sealed off: it cannot see Kempt's window, its API or files outside its folder. *Run scripts* and *Load from the web* switches (the web is off by default, so Kempt stays offline), *Reload* and *Open in browser*.
