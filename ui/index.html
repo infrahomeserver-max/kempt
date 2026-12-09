@@ -196,6 +196,10 @@ mark.cm { background:#ff9f1c; color:#111; outline:2px solid #ff9f1c; border-radi
 .find .col { display:flex; flex-direction:column; gap:4px; min-width:0; }
 .find select.mode { width:84px; font-size:12px; }
 .find .r { display:flex; align-items:center; gap:3px; }
+.find .col > .r:first-child { flex-wrap:wrap; row-gap:4px; }   /* a narrow bar: the buttons go to a second line, together, inside the bar */
+.find .fctl { display:inline-flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:4px 3px; flex:0 1 auto; max-width:100%; margin-left:auto; }
+.find .fnav { display:inline-flex; align-items:center; gap:3px; flex:none; }
+.find .qw { flex:1 1 170px; } .find .qw input.q { min-width:0; }
 .find input.q, .find input.rep { width:150px; font-size:12.5px; padding:2px 6px; }
 .find input.q { width:clamp(190px, 24vw, 330px); }
 .find input.bad { border-color:var(--danger); }
@@ -1913,6 +1917,7 @@ class FindWidget {
       <div class="col">
         <div class="r">
           <span class="qw"><input type="text" class="q" placeholder='Find: several words, "exact phrase", -exclude' spellcheck="false" aria-label="Find"><button class="qx" title="Clear the search box" aria-label="Clear the search box" tabindex="-1">✕</button></span>
+          <span class="fctl">
           <select class="mode off" title="Several words (Alt+A): any word = a line with at least one of them, all words = a line with every one of them"><option value="or" title="A line matching any of the words counts">Any word</option><option value="and" title="A line must contain all of the words">All words</option></select>
           <span class="tgs">
           <button class="tg case" title="Match case (Alt+C)">Aa</button>
@@ -1920,12 +1925,12 @@ class FindWidget {
           <button class="tg re" title="Regular expression (Alt+R): the whole text is one pattern, words are not split">.*</button>
           <button class="tg ph" title="One phrase (Alt+P): search for exactly what is typed, spaces, quotes and dashes included, without splitting it into several words">“ ”</button>
           </span>
-          <span class="cnt"></span>
+          <span class="fnav"><span class="cnt"></span>
           <button class="flat svm" title="Saved searches: save this search, or use one you saved" aria-haspopup="menu"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 2.5h8v11l-4-3-4 3z"/></svg></button>
           <button class="flat lgb" title="Log tools: levels, go to time, extract a range, overview, saved searches" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.5 3.5h11M2.5 8h7M2.5 12.5h11"/><circle cx="12.5" cy="8" r="1.4" fill="currentColor" stroke="none"/></svg>Log</button>
           <button class="flat prev" title="Previous match (Shift+Enter)">↑</button>
           <button class="flat next" title="Next match (Enter)">↓</button>
-          <button class="flat x" title="Close the find bar (Esc)" aria-label="Close the find bar"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+          <button class="flat x" title="Close the find bar (Esc)" aria-label="Close the find bar"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></span></span>
         </div>
         <div class="chips"></div>
         <div class="hint" hidden></div>
@@ -2031,11 +2036,18 @@ class FindWidget {
     setTimeout(() => { addEventListener('mousedown', off, true); addEventListener('keydown', key, true); }, 0);
   }
   /** drag the bar by its grip, widen it by the corner; the place is remembered (double-click the grip to put it back) */
+  /** the narrowest the bar may be: its widest piece beside the grip and the replace arrow, never less than 320 px */
+  minWidth() {
+    const f = this.root.querySelector('.fctl'), g = this.root.querySelector('.grip'), c = this.root.querySelector('.chev');
+    const pad = (g ? g.offsetWidth : 0) + (c && !c.hidden ? c.offsetWidth : 0) + 30;
+    const widest = f ? Math.max(0, ...[...f.children].map(x => x.offsetWidth)) : 0;   // the buttons may wrap, one piece never splits
+    return Math.max(320, Math.ceil(widest + pad));
+  }
   initMove(grip, rsz, edgeR, edgeL) {
     const R = this.root, host = () => R.offsetParent || R.parentNode;
     const apply = () => {
       const p = prefs.get('findPos', null); if (!p || typeof p !== 'object') { R.style.left = R.style.top = R.style.width = ''; R.style.right = ''; R.classList.remove('moved'); return; }
-      const hw = host().clientWidth, hh = host().clientHeight, w = Math.min(Math.max(p.w || R.offsetWidth, 320), hw - 8);
+      const hw = host().clientWidth, hh = host().clientHeight, w = Math.min(Math.max(p.w || R.offsetWidth, this.minWidth()), hw - 8);
       R.style.width = p.w ? w + 'px' : ''; R.style.right = 'auto'; R.classList.add('moved');
       R.style.left = Math.max(0, Math.min(p.x, hw - R.offsetWidth - 4)) + 'px'; R.style.top = Math.max(0, Math.min(p.y, hh - 40)) + 'px';
     };
@@ -2043,13 +2055,13 @@ class FindWidget {
     const drag = (e, mode) => {
       if (e.button !== 0) return; e.preventDefault();
       const h = host().getBoundingClientRect(), r = R.getBoundingClientRect(), sx = e.clientX, sy = e.clientY;
-      const x0 = r.left - h.left, y0 = r.top - h.top, w0 = r.width;
+      const x0 = r.left - h.left, y0 = r.top - h.top, w0 = r.width, minW = this.minWidth();
       R.style.right = 'auto'; R.style.left = x0 + 'px'; R.style.top = y0 + 'px'; R.style.width = w0 + 'px'; R.classList.add('moved', 'dragging');
       const mv = ev => {
         const dx = ev.clientX - sx, dy = ev.clientY - sy;
         if (mode === 'move') { R.style.left = Math.max(0, Math.min(x0 + dx, h.width - w0 - 4)) + 'px'; R.style.top = Math.max(0, Math.min(y0 + dy, h.height - 40)) + 'px'; }
-        else if (mode === 'sizel') { const w = Math.max(320, Math.min(w0 - dx, x0 + w0)); R.style.width = w + 'px'; R.style.left = (x0 + w0 - w) + 'px'; }
-        else R.style.width = Math.max(320, Math.min(w0 + dx, h.width - x0 - 4)) + 'px';
+        else if (mode === 'sizel') { const w = Math.max(minW, Math.min(w0 - dx, x0 + w0)); R.style.width = w + 'px'; R.style.left = (x0 + w0 - w) + 'px'; }
+        else R.style.width = Math.max(minW, Math.min(w0 + dx, h.width - x0 - 4)) + 'px';
       };
       const up = () => { removeEventListener('mousemove', mv); removeEventListener('mouseup', up); R.classList.remove('dragging'); prefs.set('findPos', { x: parseFloat(R.style.left), y: parseFloat(R.style.top), w: parseFloat(R.style.width) }); };
       addEventListener('mousemove', mv); addEventListener('mouseup', up);
@@ -5516,7 +5528,17 @@ function deskKeyTip() {
   api('desk/keys', {}).then(k => {
     if (!k.gnome || k.shot) return;
     prefs.set('deskTip', true);
-    toast('Alt+Shift+S works while Kempt is in front. For a key that works everywhere, also with Kempt closed: Settings → General → Desktop shortcuts.', 'info', 9000);
+    const t = el('div', 'toast info remind dk-tip');
+    t.innerHTML = '<span>Alt+Shift+S works only while Kempt is in front. Make it a desktop shortcut, and it works from any app, also with Kempt closed.</span><button class="primary dk-yes">Make it work everywhere</button><button class="dk-no">Not now</button>';
+    $('#toasts').appendChild(t);
+    const bye = () => { t.classList.add('out'); setTimeout(() => t.remove(), 300); };
+    const tm = setTimeout(bye, 30000);
+    $('.dk-no', t).onclick = () => { clearTimeout(tm); bye(); toast('You can set it any time: Settings → General → Desktop shortcuts.', 'info', 5000); };
+    $('.dk-yes', t).onclick = guard(async () => {
+      clearTimeout(tm); bye();
+      await api('desk/keys/set', { which: 'shot', binding: '<Alt><Shift>s' });
+      toast('Alt+Shift+S now takes a screenshot from any app, also with Kempt closed. Change it in Settings → General → Desktop shortcuts.', 'ok', 7000);
+    });
   }).catch(() => { });
 }
 async function captureScreen() {

@@ -5,6 +5,12 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- **Find bar made narrower**: its buttons no longer stick out of it. They move to a second line inside the bar (the match count and the arrows stay together), also with the log tools open, and the bar cannot be made narrower than its widest piece.
+
+### Changed
+- Pressing Alt+Shift+S inside Kempt when no desktop shortcut is set now offers, once, **Make it work everywhere**: one click makes Alt+Shift+S a GNOME shortcut that takes a screenshot from any app, also with Kempt's window closed.
+
 ## [0.2.34] - 2026-12-09
 
 ### Added

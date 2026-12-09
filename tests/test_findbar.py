@@ -67,6 +67,18 @@ with sync_playwright() as pw:
     nb7 = pg.locator(F).bounding_box()
     chk("place and size are kept after a reload", abs(nb7["x"] - nb6["x"]) < 3 and abs(nb7["width"] - nb6["width"]) < 3, (nb6, nb7))
     pg.screenshot(path="/tmp/kt/findbar_moved.png")
+    # made as narrow as it goes (also with the log tools open): everything stays inside the bar
+    outside = """(() => { const f = [...document.querySelectorAll('.find')].find(x => x.offsetParent), r = f.getBoundingClientRect();
+      return [...f.querySelectorAll('button, input, select, .cnt')].filter(x => x.offsetParent && getComputedStyle(x).visibility !== 'hidden' && (x.getBoundingClientRect().right > r.right + 1 || x.getBoundingClientRect().bottom > r.bottom + 1 || x.getBoundingClientRect().left < r.left - 1)).map(x => x.className); })()"""
+    nb8 = pg.locator(F).bounding_box(); pg.mouse.move(nb8["x"] + nb8["width"] - 1, nb8["y"] + 16); pg.mouse.down(); pg.mouse.move(nb8["x"] + 50, nb8["y"] + 16, steps=8); pg.mouse.up(); pg.wait_for_timeout(250)
+    nb9 = pg.locator(F).bounding_box()
+    chk("narrowest: 320 px or a little more, never less", 318 <= nb9["width"] <= 400, nb9)
+    chk("narrowest: every button and box stays inside the bar", pg.evaluate(outside) == [], pg.evaluate(outside))
+    lg = pg.locator(F + " .lgb")
+    if lg.is_visible():
+        lg.click(); pg.wait_for_timeout(250)
+        chk("narrowest with the log tools open: all inside too", pg.evaluate(outside) == [], pg.evaluate(outside))
+        lg.click(); pg.wait_for_timeout(150)
     pg.dblclick(F + " .grip"); pg.wait_for_timeout(200)
     nb4 = pg.locator(F).bounding_box()
     chk("double-click on the grip puts it back", abs(nb4["x"] - box["x"]) < 3 and abs(nb4["y"] - box["y"]) < 3, (box, nb4))
