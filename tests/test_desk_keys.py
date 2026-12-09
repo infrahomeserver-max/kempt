@@ -27,15 +27,26 @@ json.dump(d, open(db, "w"))
 os.chmod(fake, os.stat(fake).st_mode | stat.S_IEXEC)
 os.environ.update(KEMPT_GSETTINGS=fake, XDG_CURRENT_DESKTOP="ubuntu:GNOME", KEMPT_CONFIG_DIR=tempfile.mkdtemp())
 gs = lambda: json.load(open(db))
+import time
+def until(f, secs=20):
+    """wait for f() to be true (each GNOME change runs several gsettings calls, slow on a busy machine)"""
+    end = time.time() + secs
+    while time.time() < end:
+        try:
+            if f(): return True
+        except Exception: pass
+        time.sleep(0.1)
+    return False
 K = "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/"
 with sync_playwright() as pw:
     br = pw.chromium.launch(); g = Gui([]); errs = []
     pg = br.new_page(viewport={"width": 1300, "height": 860}); pg.set_default_timeout(15000); pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto(g.url); pg.wait_for_timeout(1200)
-    pg.click("#btn-settings"); pg.click(".s-nav [data-p=startup]"); pg.wait_for_selector("#set-key-shot:not([disabled])")
+    pg.click("#btn-settings"); pg.click(".s-nav [data-p=startup]"); pg.wait_for_selector("#set-key-shot:not([disabled])"); pg.wait_for_function("document.querySelector('#set-key-clip').textContent !== '…'")
     check("both start as 'Not set'", pg.inner_text("#set-key-shot") == "Not set" and pg.inner_text("#set-key-clip") == "Not set")
     pg.click("#set-key-shot"); check("clicking asks for the keys", "Press" in pg.inner_text("#set-key-shot"))
-    pg.keyboard.press("PrintScreen"); pg.wait_for_timeout(500)
+    with pg.expect_response(lambda r: "desk/keys/set" in r.url, timeout=30000): pg.keyboard.press("PrintScreen")
+    until(lambda: pg.inner_text("#set-key-shot") == "Print")
     d = gs()
     check("Print is shown as the screenshot key", pg.inner_text("#set-key-shot") == "Print", pg.inner_text("#set-key-shot"))
     lst = d[f"{MK} custom-keybindings"]
@@ -46,15 +57,17 @@ with sync_playwright() as pw:
     # the clipboard on Ctrl+Alt+V; a modifier alone waits for the key
     pg.click("#set-key-clip"); pg.keyboard.down("Control"); pg.keyboard.down("Alt"); pg.wait_for_timeout(100)
     check("modifiers alone keep waiting", "Press" in pg.inner_text("#set-key-clip"))
-    pg.keyboard.press("v"); pg.keyboard.up("Alt"); pg.keyboard.up("Control"); pg.wait_for_timeout(500)
+    with pg.expect_response(lambda r: "desk/keys/set" in r.url, timeout=30000): pg.keyboard.press("v")
+    pg.keyboard.up("Alt"); pg.keyboard.up("Control"); until(lambda: pg.inner_text("#set-key-clip") == "Ctrl+Alt+V")
     d = gs(); one = f"{MK}.custom-keybinding:{K}kempt-clip/"
     check("Ctrl+Alt+V opens the clipboard", d.get(f"{one} binding") == "'<Control><Alt>v'" and d.get(f"{one} command", "").endswith(" clip'"), d.get(f"{one} binding"))
     check("shown as Ctrl+Alt+V", pg.inner_text("#set-key-clip") == "Ctrl+Alt+V", pg.inner_text("#set-key-clip"))
     # Escape while recording changes nothing
-    pg.click("#set-key-clip"); pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
+    pg.click("#set-key-clip"); pg.keyboard.press("Escape"); until(lambda: "Press" not in pg.inner_text("#set-key-clip"))
     check("Escape keeps the old key", pg.inner_text("#set-key-clip") == "Ctrl+Alt+V")
     # Remove gives Print back to GNOME
-    pg.click(".kb-del[data-w=shot]"); pg.wait_for_timeout(500); d = gs()
+    with pg.expect_response(lambda r: "desk/keys/set" in r.url, timeout=30000): pg.click(".kb-del[data-w=shot]")
+    until(lambda: pg.inner_text("#set-key-shot") == "Not set"); d = gs()
     check("Remove takes Kempt's screenshot key away", "kempt-shot" not in d[f"{MK} custom-keybindings"] and "custom0" in d[f"{MK} custom-keybindings"], d[f"{MK} custom-keybindings"])
     check("and gives Print back to GNOME", d["org.gnome.shell.keybindings show-screenshot-ui"] == "['Print']", d["org.gnome.shell.keybindings show-screenshot-ui"])
     check("shown as Not set again", pg.inner_text("#set-key-shot") == "Not set")

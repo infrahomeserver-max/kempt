@@ -5,6 +5,9 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- Settings → Desktop shortcuts: the *Screenshot* and *Clipboard* buttons stay disabled until the current keys have been read from GNOME. Their test waits for each change to finish (it failed on a slow CI machine).
+
 ## [0.2.31] - 2026-12-09
 
 ### Fixed
