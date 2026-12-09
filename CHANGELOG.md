@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.33] - 2026-12-09
+
 ### Added
 - **More shapes** in the screenshot editor, behind one *Shapes* button (key **S** picks the last one): rounded box, triangle, diamond, star, heart, speech bubble, two-way arrow, tick and cross.
 - **Outline or filled** shapes: the new button next to the colours, or **F**; it also changes the selected shape (one undo puts it back).
