@@ -382,6 +382,8 @@ pub struct App {
     pages: Mutex<HashMap<String, (Instant, bool, Instant)>>,   // window id -> (counts as open until, is in front, last seen in front)
     /// screenshots waiting for the window to pick them up (id, PNG); only the last few are kept
     shots: Mutex<Vec<(u64, Vec<u8>)>>,
+    /// HTML previews: doc id -> (random key, what to serve). See `serve_html`.
+    sites: Mutex<HashMap<u64, (String, HtmlSite)>>,
 }
 
 fn expand(p: &str) -> PathBuf {
@@ -832,6 +834,29 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
         }
 
         // replace the whole text (what the editor sends when you stop typing / save)
+        "html/serve" => {
+            // show this HTML document rendered (its typed text): returns the address of the preview
+            let d = app.doc(p)?;
+            let id = gu(p, "id")?;
+            let text = gs(p, "text").ok_or(ApiError { status: 400, msg: "missing 'text'".into() })?;
+            let dir = d.path().and_then(|f| f.parent().map(|x| x.to_path_buf()));
+            let name = d.path().and_then(|f| f.file_name().map(|n| n.to_string_lossy().to_string())).filter(|n| !n.contains('/')).unwrap_or_else(|| "page.html".into());
+            let site = HtmlSite { dir, name: name.clone(), text: text.to_string(), scripts: p["scripts"].as_bool().unwrap_or(true), web: p["web"].as_bool().unwrap_or(false) };
+            let has_folder = site.dir.is_some();
+            let mut sites = app.sites.lock().unwrap();
+            let key = sites.get(&id).map(|(k, _)| k.clone()).unwrap_or_else(random_token);
+            sites.insert(id, (key.clone(), site));
+            if sites.len() > 40 {
+                // forget the oldest-looking extras (a preview is made again when it is shown)
+                let extra: Vec<u64> = sites.keys().copied().filter(|k| *k != id).take(sites.len() - 40).collect();
+                for k in extra {
+                    sites.remove(&k);
+                }
+            }
+            drop(sites);
+            let enc: String = name.bytes().map(|b| if b.is_ascii_alphanumeric() || b"-._~".contains(&b) { (b as char).to_string() } else { format!("%{b:02X}") }).collect();
+            Ok(json!({"url": format!("/hf/{key}/{enc}"), "folder": has_folder}))
+        }
         "doc/set" => {
             let d = app.doc(p)?;
             let text = gs(p, "text").ok_or(ApiError { status: 400, msg: "missing 'text'".into() })?;
@@ -1628,6 +1653,7 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
         "doc/close" => {
             if let Ok(id) = gu(p, "id") {
                 app.tables.lock().unwrap().remove(&id);
+                app.sites.lock().unwrap().remove(&id);
             }
             let id = gu(p, "id")?;
             app.docs.lock().unwrap().remove(&id);
@@ -2040,6 +2066,12 @@ fn handle(app: &Arc<App>, mut req: tiny_http::Request) {
         return;
     }
 
+    if *req.method() == Method::Get {
+        if let Some(rest) = path.strip_prefix("/hf/") {
+            return serve_html(app, req, rest);
+        }
+    }
+
     if *req.method() == Method::Get && path == "/ping" {
         let _ = req.respond(Response::from_string("kempt"));
         return;
@@ -2052,6 +2084,10 @@ fn handle(app: &Arc<App>, mut req: tiny_http::Request) {
     }
     if !header_value(&req, "X-Token").is_some_and(|t| same_secret(&t, &app.token)) {
         return respond_json(req, 403, &json!({"error": "missing or wrong token"}));
+    }
+    // only Kempt's own page (or a program, which sends no Origin) may call the API; a previewed HTML page never can
+    if header_value(&req, "Origin").is_some_and(|o| o != format!("http://127.0.0.1:{}", app.port) && o != format!("http://localhost:{}", app.port)) {
+        return respond_json(req, 403, &json!({"error": "not from Kempt's page"}));
     }
     if name == "upload" {
         return handle_upload(app, req, &url);
@@ -2116,6 +2152,105 @@ fn reminder_loop(app: Arc<App>) {
         let (m, c) = &app.wake;
         let g = m.lock().unwrap();
         let _ = c.wait_timeout(g, Duration::from_millis(wait));
+    }
+}
+
+/// An HTML file shown rendered: its text (as typed, saved or not), the folder its links point into, and what it may do.
+pub struct HtmlSite {
+    dir: Option<PathBuf>,
+    name: String,
+    text: String,
+    scripts: bool,
+    web: bool,
+}
+
+fn web_mime(name: &str) -> &'static str {
+    let ext = name.rsplit('.').next().unwrap_or("").to_ascii_lowercase();
+    match ext.as_str() {
+        "html" | "htm" | "xhtml" => "text/html; charset=utf-8",
+        "css" => "text/css; charset=utf-8",
+        "js" | "mjs" | "cjs" => "text/javascript; charset=utf-8",
+        "json" | "map" => "application/json; charset=utf-8",
+        "txt" | "md" | "csv" => "text/plain; charset=utf-8",
+        "xml" => "application/xml",
+        "svg" => "image/svg+xml",
+        "png" => "image/png",
+        "jpg" | "jpeg" => "image/jpeg",
+        "gif" => "image/gif",
+        "webp" => "image/webp",
+        "avif" => "image/avif",
+        "ico" => "image/x-icon",
+        "bmp" => "image/bmp",
+        "woff" => "font/woff",
+        "woff2" => "font/woff2",
+        "ttf" => "font/ttf",
+        "otf" => "font/otf",
+        "mp4" => "video/mp4",
+        "webm" => "video/webm",
+        "mp3" => "audio/mpeg",
+        "wav" => "audio/wav",
+        "ogg" => "audio/ogg",
+        "wasm" => "application/wasm",
+        "pdf" => "application/pdf",
+        _ => "application/octet-stream",
+    }
+}
+
+/// `/hf/<key>/<path>`: an HTML preview and the files next to it. The key is random per file and is not the access token, so the
+/// page cannot reach Kempt's API. Everything is sent with a sandbox policy without same-origin: the page runs as an unknown origin,
+/// cannot read Kempt's window, and loads from the web only when the person allowed that.
+fn serve_html(app: &Arc<App>, req: tiny_http::Request, rest: &str) {
+    let (key, file) = rest.split_once('/').unwrap_or((rest, ""));
+    let file = pct_decode(file);
+    let sites = app.sites.lock().unwrap();
+    let Some((_, site)) = sites.values().find(|(k, _)| same_secret(k, key)) else {
+        drop(sites);
+        let _ = req.respond(Response::from_string("This preview has been closed.").with_status_code(404));
+        return;
+    };
+    let src = if site.web { "'self' data: blob: https: http:" } else { "'self' data: blob:" };
+    let script = if site.scripts { format!("{src} 'unsafe-inline' 'unsafe-eval'") } else { "'none'".to_string() };
+    let sandbox = if site.scripts { "sandbox allow-scripts allow-modals allow-popups allow-popups-to-escape-sandbox allow-forms" } else { "sandbox allow-popups allow-popups-to-escape-sandbox" };
+    let csp = format!(
+        "default-src {src}; script-src {script}; style-src {src} 'unsafe-inline'; connect-src {}; worker-src {src}; form-action 'none'; base-uri 'self'; {sandbox}",
+        if site.web { "'self' https: http: wss: ws:" } else { "'self'" }
+    );
+    let head = |r: Response<std::io::Cursor<Vec<u8>>>, ct: &str| {
+        r.with_header(hdr("Content-Type", ct))
+            .with_header(hdr("Content-Security-Policy", &csp))
+            .with_header(hdr("Access-Control-Allow-Origin", "*"))
+            .with_header(hdr("Cache-Control", "no-store"))
+            .with_header(hdr("Referrer-Policy", "no-referrer"))
+            .with_header(hdr("X-Content-Type-Options", "nosniff"))
+    };
+    if file.is_empty() || file == site.name {
+        // the page itself, as typed; a small script keeps the scroll place across live updates (when scripts may run)
+        let mut page = site.text.clone();
+        if site.scripts {
+            page.push_str("\n<script>(function(){try{var y=+(new URLSearchParams(location.search).get('kempt-y')||0);if(y)addEventListener('load',function(){scrollTo(0,y)});var t;addEventListener('scroll',function(){clearTimeout(t);t=setTimeout(function(){parent.postMessage({kemptScroll:scrollY},'*')},120)})}catch(e){}})();</script>\n");
+        }
+        drop(sites);
+        let _ = req.respond(head(Response::from_data(page.into_bytes()), "text/html; charset=utf-8"));
+        return;
+    }
+    // another file: only inside the page's own folder
+    let found = site.dir.as_ref().and_then(|d| {
+        let root = d.canonicalize().ok()?;
+        let p = root.join(file.trim_start_matches('/')).canonicalize().ok()?;
+        (p.starts_with(&root) && p.is_file()).then_some(p)
+    });
+    drop(sites);
+    let Some(p) = found else {
+        let _ = req.respond(Response::from_string("Not found next to this page.").with_status_code(404).with_header(hdr("Access-Control-Allow-Origin", "*")));
+        return;
+    };
+    match std::fs::read(&p) {
+        Ok(b) => {
+            let _ = req.respond(head(Response::from_data(b), web_mime(&p.to_string_lossy())));
+        }
+        Err(_) => {
+            let _ = req.respond(Response::from_string("Cannot read that file.").with_status_code(404));
+        }
     }
 }
 
@@ -2313,6 +2448,7 @@ pub fn run(o: GuiOpts) -> Result<()> {
         retire_at: AtomicU64::new(0),
         pages: Mutex::new(HashMap::new()),
         shots: Mutex::new(Vec::new()),
+        sites: Mutex::new(HashMap::new()),
     });
     clean_drops();
 

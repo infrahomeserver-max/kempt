@@ -440,6 +440,38 @@ mod x11 {
         Ok(monitors(&c, scr.root, scr.width_in_pixels as i32, scr.height_in_pixels as i32))
     }
 
+    /// what a held mouse button is doing: a new area from a point, moving the area, or resizing it at some sides
+    #[derive(Clone, Copy)]
+    enum Op {
+        Fresh(i32, i32),
+        Move(i32, i32, Rect),
+        /// sides (1 left, 2 top, 4 right, 8 bottom), the area when it started, where it started
+        Size(u8, Rect, i32, i32),
+    }
+
+    /// where (x, y) is on the area: Some(0) inside, Some(sides) on a side or corner (a few pixels either way), None outside
+    fn zone(r: &Rect, x: i32, y: i32) -> Option<u8> {
+        let t = 7;
+        if x < r.x - t || x > r.x + r.w + t || y < r.y - t || y > r.y + r.h + t {
+            return None;
+        }
+        let mut m = 0u8;
+        if (x - r.x).abs() <= t { m |= 1; }
+        if (x - (r.x + r.w)).abs() <= t { m |= 4; }
+        if (y - r.y).abs() <= t { m |= 2; }
+        if (y - (r.y + r.h)).abs() <= t { m |= 8; }
+        if m & 5 == 5 { m &= !1; } // a very thin area: prefer the right and bottom sides
+        if m & 10 == 10 { m &= !2; }
+        if m == 0 && !r.contains(x, y) { return None; }
+        Some(m)
+    }
+
+    /// the 8 handles: corners and the middle of each side
+    fn handle_points(r: &Rect) -> [(i32, i32); 8] {
+        let (l, t, rr, b, cx, cy) = (r.x, r.y, r.x + r.w - 1, r.y + r.h - 1, r.x + r.w / 2, r.y + r.h / 2);
+        [(l, t), (cx, t), (rr, t), (rr, cy), (rr, b), (cx, b), (l, b), (l, cy)]
+    }
+
     pub fn take(pick: super::Pick) -> Res<Option<Shot>> {
         use super::Pick;
         let (c, n) = x11rb::connect(None)?;
@@ -504,9 +536,9 @@ mod x11 {
             // what to do, once per screen on both copies (so it stays put, also where the highlight is)
             for (i, m) in mons.iter().enumerate() {
                 let hint = if mons.len() > 1 {
-                    format!("  Screen {}:  drag an area or click a window.  Enter: this screen.  1-{}: that screen.  A: all screens.  Esc: cancel.  ", i + 1, mons.len())
+                    format!("  Screen {}:  drag an area (then adjust it) or click a window.  Enter: take.  1-{}: that screen.  A: all screens.  Esc: cancel.  ", i + 1, mons.len())
                 } else {
-                    "  Drag an area or click a window.  Enter: whole screen.  Esc or right click: cancel.  ".to_string()
+                    "  Drag an area (then adjust it) or click a window.  Enter: take (no area: whole screen).  Esc or right click: cancel.  ".to_string()
                 };
                 let x = m.x + (m.w - hint.len() as i32 * 6).max(8) / 2;
                 for pm in [dark, bright] {
@@ -520,6 +552,13 @@ mod x11 {
         let cursor = c.generate_id()?;
         c.open_font(cursor_font, b"cursor")?;
         c.create_glyph_cursor(cursor, cursor_font, cursor_font, 34, 35, 0, 0, 0, 0xffff, 0xffff, 0xffff)?; // XC_crosshair
+        // pointers over a selection: move (fleur), the four sides, the four corners
+        let mut shapes: Vec<(u8, Cursor)> = Vec::new();
+        for (m, glyph) in [(0u8, 52u16), (1, 70), (4, 96), (2, 138), (8, 16), (3, 134), (6, 136), (9, 12), (12, 14)] {
+            let cid = c.generate_id()?;
+            c.create_glyph_cursor(cid, cursor_font, cursor_font, glyph, glyph + 1, 0, 0, 0, 0xffff, 0xffff, 0xffff)?;
+            shapes.push((m, cid));
+        }
         c.create_window(
             depth,
             win,
@@ -558,17 +597,23 @@ mod x11 {
         let esc = keycodes(&c, &[0xff1b]); // Escape
         let enter = keycodes(&c, &[0xff0d, 0xff8d, 0x20]); // Return, keypad Enter, space: the screen under the mouse
         let all_key = keycodes(&c, &[0x61, 0x41]); // A: all screens
+        let arrows: Vec<Vec<Keycode>> = [0xff51u32, 0xff52, 0xff53, 0xff54].iter().map(|k| keycodes(&c, &[*k])).collect(); // left up right down
         let digits: Vec<Vec<Keycode>> = (0..9u32).map(|i| keycodes(&c, &[0x31 + i, 0xffb1 + i])).collect(); // 1-9, also on the keypad
         let mut ptr = c.query_pointer(root).ok().and_then(|r| r.reply().ok()).map(|p| (p.root_x as i32, p.root_y as i32)).unwrap_or((0, 0));
         let screen_at = |x: i32, y: i32| mons.iter().find(|m| m.contains(x, y)).copied().unwrap_or(full);
         let mut shown: Option<Rect> = None; // what is drawn bright right now (plus its label)
-        let mut start: Option<(i32, i32)> = None;
         let mut dragging = false;
         let mut hover: Option<Rect> = None;
         let mut result: Option<Rect> = None;
         let mut cur: Option<Rect> = None; // what is highlighted now
+        // after a drag the area stays and can be adjusted (like screenshot tools): moved, resized at its sides and corners, nudged with the
+        // arrow keys; Enter or a double click takes it
+        let mut sel: Option<Rect> = None;
+        let mut op: Option<Op> = None;
+        let mut last_click: Option<(u32, i32, i32)> = None;
+        let mut pointer_shape: Option<u8> = None;
 
-        let draw = |c: &RustConnection, shown: &mut Option<Rect>, r: Option<Rect>| -> Res<()> {
+        let draw = |c: &RustConnection, shown: &mut Option<Rect>, r: Option<Rect>, handles: bool| -> Res<()> {
             // put back the dimmed picture where the last selection was, then draw the new one bright with a frame and its size
             if let Some(o) = shown.take() {
                 c.clear_area(false, win, o.x as i16, o.y as i16, o.w as u16, o.h as u16)?;
@@ -576,13 +621,20 @@ mod x11 {
             if let Some(r) = r.and_then(|r| r.clip(sw as i32, sh as i32)) {
                 c.copy_area(bright, win, gc, r.x as i16, r.y as i16, r.x as i16, r.y as i16, r.w as u16, r.h as u16)?;
                 c.poly_rectangle(win, pen, &[Rectangle { x: r.x as i16, y: r.y as i16, width: (r.w - 1).max(0) as u16, height: (r.h - 1).max(0) as u16 }])?;
-                let text = format!(" {} x {} ", r.w, r.h);
+                let text = if handles { format!(" {} x {}   Enter or double-click: take ", r.w, r.h) } else { format!(" {} x {} ", r.w, r.h) };
                 let (lx, ly) = (r.x + 4, if r.y > 22 { r.y - 6 } else { r.y + r.h + 16 });
                 if have_font {
                     c.image_text8(win, label, lx as i16, ly.min(sh as i32 - 4) as i16, text.as_bytes())?;
                 }
                 let lab = Rect { x: lx - 2, y: ly.min(sh as i32 - 4) - 16, w: text.len() as i32 * 8 + 8, h: 22 };
-                *shown = Some(Rect { x: r.x - 2, y: r.y - 2, w: r.w + 4, h: r.h + 4 }.union(&lab));
+                let mut area = Rect { x: r.x - 2, y: r.y - 2, w: r.w + 4, h: r.h + 4 };
+                if handles {
+                    let boxes: Vec<Rectangle> = handle_points(&r).iter().map(|(x, y)| Rectangle { x: (x - 4) as i16, y: (y - 4) as i16, width: 8, height: 8 }).collect();
+                    c.poly_fill_rectangle(win, pen, &boxes)?;
+                    c.poly_rectangle(win, label, &boxes)?;
+                    area = Rect { x: r.x - 6, y: r.y - 6, w: r.w + 12, h: r.h + 12 };
+                }
+                *shown = Some(area.union(&lab));
             }
             c.flush()?;
             Ok(())
@@ -596,15 +648,28 @@ mod x11 {
                     Event::Expose(e) if e.count == 0 => {
                         // the window was (re)drawn with its dimmed background: put the highlight back
                         shown = None;
-                        draw(&c, &mut shown, cur)?;
+                        draw(&c, &mut shown, cur, sel.is_some())?;
                     }
                     Event::KeyPress(k) => {
                         if esc.contains(&k.detail) {
                             break;
                         }
                         if enter.contains(&k.detail) {
-                            result = Some(screen_at(ptr.0, ptr.1));
+                            result = Some(sel.unwrap_or_else(|| screen_at(ptr.0, ptr.1)));
                             break;
+                        }
+                        if let (Some(r), Some(i)) = (sel, arrows.iter().position(|d| d.contains(&k.detail))) {
+                            // arrows move the area by a pixel; with Shift they make it bigger or smaller
+                            let (dx, dy) = [(-1, 0), (0, -1), (1, 0), (0, 1)][i];
+                            let n = if k.state.contains(KeyButMask::SHIFT) {
+                                Rect { x: r.x, y: r.y, w: (r.w + dx).max(2), h: (r.h + dy).max(2) }
+                            } else {
+                                Rect { x: (r.x + dx).clamp(0, sw as i32 - r.w), y: (r.y + dy).clamp(0, sh as i32 - r.h), w: r.w, h: r.h }
+                            };
+                            sel = n.clip(sw as i32, sh as i32);
+                            cur = sel;
+                            draw(&c, &mut shown, cur, true)?;
+                            continue;
                         }
                         if all_key.contains(&k.detail) {
                             result = Some(full);
@@ -622,42 +687,108 @@ mod x11 {
                             break; // right click cancels
                         }
                         if b.detail == 1 {
-                            start = Some((b.root_x as i32, b.root_y as i32));
+                            let (x, y) = (b.root_x as i32, b.root_y as i32);
+                            if let Some(r) = sel {
+                                let double = last_click.is_some_and(|(t, lx, ly)| b.time.wrapping_sub(t) < 400 && (lx - x).abs() < 6 && (ly - y).abs() < 6);
+                                if double && r.contains(x, y) {
+                                    result = Some(r);
+                                    break;
+                                }
+                                op = Some(match zone(&r, x, y) {
+                                    Some(0) => Op::Move(x, y, r),
+                                    Some(m) => Op::Size(m, r, x, y),
+                                    None => Op::Fresh(x, y),
+                                });
+                            } else {
+                                op = Some(Op::Fresh(x, y));
+                            }
+                            last_click = Some((b.time, x, y));
                             dragging = false;
                         }
                     }
                     Event::MotionNotify(m) => {
                         let (x, y) = (m.root_x as i32, m.root_y as i32);
                         ptr = (x, y);
-                        if let Some(s) = start {
-                            if !dragging && ((x - s.0).abs() > 3 || (y - s.1).abs() > 3) {
-                                dragging = true;
+                        match op {
+                            Some(Op::Fresh(sx, sy)) => {
+                                if !dragging && ((x - sx).abs() > 3 || (y - sy).abs() > 3) {
+                                    dragging = true;
+                                    sel = None;
+                                }
+                                if dragging {
+                                    cur = Some(Rect::from_points((sx, sy), (x, y)));
+                                    draw(&c, &mut shown, cur, false)?;
+                                }
                             }
-                            if dragging {
-                                cur = Some(Rect::from_points(s, (x, y)));
-                                draw(&c, &mut shown, cur)?;
+                            Some(Op::Move(px, py, r)) => {
+                                sel = Some(Rect { x: (r.x + x - px).clamp(0, (sw as i32 - r.w).max(0)), y: (r.y + y - py).clamp(0, (sh as i32 - r.h).max(0)), w: r.w, h: r.h });
+                                cur = sel;
+                                draw(&c, &mut shown, cur, true)?;
                             }
-                        } else {
-                            // no button down: light up the window under the pointer (a click takes it); over the bare desktop with
-                            // more than one screen, light up that screen
-                            let h = wins.iter().find(|r| r.contains(x, y)).copied().or_else(|| if mons.len() > 1 { Some(screen_at(x, y)) } else { None });
-                            if h != hover {
-                                hover = h;
-                                cur = h;
-                                draw(&c, &mut shown, cur)?;
+                            Some(Op::Size(mask, r, px, py)) => {
+                                let (dx, dy) = (x - px, y - py);
+                                let (mut l, mut t, mut rr, mut bb) = (r.x, r.y, r.x + r.w - 1, r.y + r.h - 1); // corners, both inside the area
+                                if mask & 1 != 0 { l += dx; }
+                                if mask & 4 != 0 { rr += dx; }
+                                if mask & 2 != 0 { t += dy; }
+                                if mask & 8 != 0 { bb += dy; }
+                                sel = Rect::from_points((l, t), (rr, bb)).clip(sw as i32, sh as i32).filter(|n| n.w >= 2 && n.h >= 2).or(sel);
+                                cur = sel;
+                                draw(&c, &mut shown, cur, true)?;
+                            }
+                            None => {
+                                if let Some(r) = sel {
+                                    // over the selection: show what dragging would do
+                                    let z = zone(&r, x, y);
+                                    if z != pointer_shape {
+                                        pointer_shape = z;
+                                        let cid = z.and_then(|z| shapes.iter().find(|(m, _)| *m == z).map(|(_, c)| *c)).unwrap_or(cursor);
+                                        let _ = c.change_active_pointer_grab(cid, x11rb::CURRENT_TIME, EventMask::BUTTON_PRESS | EventMask::BUTTON_RELEASE | EventMask::POINTER_MOTION);
+                                        let _ = c.flush();
+                                    }
+                                } else {
+                                    // no button down: light up the window under the pointer (a click takes it); over the bare desktop
+                                    // with more than one screen, light up that screen
+                                    let h = wins.iter().find(|r| r.contains(x, y)).copied().or_else(|| if mons.len() > 1 { Some(screen_at(x, y)) } else { None });
+                                    if h != hover {
+                                        hover = h;
+                                        cur = h;
+                                        draw(&c, &mut shown, cur, false)?;
+                                    }
+                                }
                             }
                         }
                     }
                     Event::ButtonRelease(b) if b.detail == 1 => {
                         let (x, y) = (b.root_x as i32, b.root_y as i32);
-                        if let Some(s) = start.take() {
-                            result = if dragging {
-                                Some(Rect::from_points(s, (x, y)))
-                            } else {
-                                Some(wins.iter().find(|r| r.contains(x, y)).copied().unwrap_or_else(|| screen_at(x, y)))
-                            };
-                            break;
+                        match op.take() {
+                            Some(Op::Fresh(sx, sy)) => {
+                                if dragging {
+                                    // keep the area for adjusting
+                                    let r = Rect::from_points((sx, sy), (x, y));
+                                    sel = r.clip(sw as i32, sh as i32).filter(|n| n.w >= 2 && n.h >= 2);
+                                    cur = sel;
+                                    pointer_shape = None;
+                                    draw(&c, &mut shown, cur, sel.is_some())?;
+                                } else if sel.is_some() {
+                                    // a click away from the area drops it: back to picking
+                                    sel = None;
+                                    cur = None;
+                                    hover = None;
+                                    pointer_shape = None;
+                                    let _ = c.change_active_pointer_grab(cursor, x11rb::CURRENT_TIME, EventMask::BUTTON_PRESS | EventMask::BUTTON_RELEASE | EventMask::POINTER_MOTION);
+                                    draw(&c, &mut shown, None, false)?;
+                                } else {
+                                    result = Some(wins.iter().find(|r| r.contains(x, y)).copied().unwrap_or_else(|| screen_at(x, y)));
+                                    break;
+                                }
+                            }
+                            Some(_) => {
+                                pointer_shape = None; // the next motion sets the right pointer
+                            }
+                            None => {}
                         }
+                        dragging = false;
                     }
                     _ => {}
                 }

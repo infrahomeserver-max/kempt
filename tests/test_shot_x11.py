@@ -45,7 +45,9 @@ try:
     env = dict(os.environ, DISPLAY=disp, XDG_SESSION_TYPE="x11")
     out = os.path.join(tempfile.mkdtemp(), "s.png")
 
+    alive = []
     def run(actions):
+        alive.clear()
         if os.path.exists(out): os.remove(out)
         p = subprocess.Popen([BIN, "shot", "--out", out], env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         time.sleep(1.2)   # the frozen screen is up and holds the mouse
@@ -55,6 +57,10 @@ try:
             elif a[0] == "up": xtest.fake_input(d, X.ButtonRelease, a[1])
             elif a[0] == "key":
                 kc = d.keysym_to_keycode(a[1]); xtest.fake_input(d, X.KeyPress, kc); xtest.fake_input(d, X.KeyRelease, kc)
+            elif a[0] == "shiftkey":
+                sk = d.keysym_to_keycode(0xffe1); kc = d.keysym_to_keycode(a[1])
+                xtest.fake_input(d, X.KeyPress, sk); xtest.fake_input(d, X.KeyPress, kc); xtest.fake_input(d, X.KeyRelease, kc); xtest.fake_input(d, X.KeyRelease, sk)
+            elif a[0] == "probe": alive.append(p.poll() is None and not os.path.exists(out))
             d.sync(); time.sleep(0.15)
         try: so, se = p.communicate(timeout=15)
         except subprocess.TimeoutExpired: p.kill(); return None, b"timeout"
@@ -68,13 +74,41 @@ try:
         check("click on a window: exactly that window (300 x 200)", (W, H) == (300, 200), (W, H))
         mid = ((H // 2) * W + W // 2) * 4
         check("the window comes out red (not dimmed)", px[mid:mid + 3] == b"\xff\x00\x00", px[mid:mid + 4])
-    # 2. a drag takes the area
-    rc, o = run([("move", 10, 20), ("down", 1), ("move", 30, 30), ("move", 60, 50), ("up", 1)])
-    check("drag: saved", rc == 0 and os.path.exists(out), (rc, o))
+    # 2. a drag marks an area that stays for adjusting; Enter takes it
+    drag = [("move", 10, 20), ("down", 1), ("move", 30, 30), ("move", 60, 50), ("up", 1)]
+    rc, o = run(drag + [("probe",), ("key", 0xff0d)])
+    check("drag: the area waits to be adjusted (nothing taken yet)", alive == [True], alive)
+    check("drag, then Enter: saved", rc == 0 and os.path.exists(out), (rc, o))
     if os.path.exists(out):
         W, H, px = png(out); check("drag: the dragged area (51 x 31)", (W, H) == (51, 31), (W, H))
+    size = lambda: png(out)[:2] if os.path.exists(out) else None
+    # 2b. resize at the bottom-right corner, then Enter
+    run(drag + [("move", 60, 50), ("down", 1), ("move", 70, 60), ("move", 80, 70), ("up", 1), ("key", 0xff0d)])
+    check("dragging the corner handle makes it bigger (71 x 51)", size() == (71, 51), size())
+    # 2c. resize at the left side only
+    run(drag + [("move", 10, 35), ("down", 1), ("move", 5, 35), ("move", 0, 40), ("up", 1), ("key", 0xff0d)])
+    check("dragging the left side changes only the width (61 x 31)", size() == (61, 31), size())
+    # 2d. drag inside moves it (onto the red window): same size, red inside
+    run(drag + [("move", 35, 35), ("down", 1), ("move", 100, 100), ("move", 185, 135), ("up", 1), ("key", 0xff0d)])
+    if os.path.exists(out):
+        W, H, px = png(out); mid = ((H // 2) * W + W // 2) * 4
+        check("dragging inside moves it, same size (51 x 31)", (W, H) == (51, 31), (W, H))
+        check("and takes what is under it now (red)", px[mid:mid + 3] == b"\xff\x00\x00", px[mid:mid + 4])
+    else: check("dragging inside moves it", False, "no file")
+    # 2e. arrow keys: Shift+Right three times makes it 3 px wider
+    run(drag + [("shiftkey", 0xff53), ("shiftkey", 0xff53), ("shiftkey", 0xff53), ("key", 0xff0d)])
+    check("Shift+arrow resizes by a pixel (54 x 31)", size() == (54, 31), size())
+    # 2f. a double click inside takes it
+    rc, o = run(drag + [("move", 30, 30), ("down", 1), ("up", 1), ("down", 1), ("up", 1)])
+    check("a double click inside takes it", size() == (51, 31), (size(), rc, o))
+    # 2g. Escape with an area: nothing
+    rc, o = run(drag + [("key", 0xff1b)])
+    check("Escape with an area marked: nothing saved", rc == 0 and not os.path.exists(out), (rc, o))
+    # 2h. a click away drops the area; then a click on the window takes the window
+    rc, o = run(drag + [("move", 600, 500), ("down", 1), ("up", 1), ("probe",), ("move", 210, 160), ("move", 200, 150), ("down", 1), ("up", 1)])
+    check("a click away drops the area, then a click takes a window (300 x 200)", alive == [True] and size() == (300, 200), (alive, size()))
     # 3. a drag across the red window's edge keeps both parts, full brightness
-    rc, o = run([("move", 90, 70), ("down", 1), ("move", 120, 100), ("move", 130, 110), ("up", 1)])
+    rc, o = run([("move", 90, 70), ("down", 1), ("move", 120, 100), ("move", 130, 110), ("up", 1), ("key", 0xff0d)])
     if os.path.exists(out):
         W, H, px = png(out); last = ((H - 1) * W + (W - 1)) * 4
         check("drag over the window: its corner is red", px[last:last + 3] == b"\xff\x00\x00", px[last:last + 4])

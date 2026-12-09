@@ -5,6 +5,15 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Adjust the screenshot area before taking it**: after a drag the area stays with 8 handles. Drag a corner or side to resize, drag inside to move, or drag outside for a new area; the arrow keys move it by a pixel and Shift+arrows resize it. **Enter** or a **double click** takes it; a click away drops it; Esc cancels. The pointer shows what a drag will do. A click on a window (without dragging) still takes it at once.
+- **HTML files render for real**: *View* runs the page's scripts and loads the stylesheets, scripts, pictures and data files next to it. The page runs sealed off: it cannot see Kempt's window, its API or files outside its folder. *Run scripts* and *Load from the web* switches (the web is off by default, so Kempt stays offline), *Reload* and *Open in browser*.
+- **Live preview** (Alt+L, the new *Live* button) for HTML and Markdown: the editor and the rendered page side by side, updated as you type, keeping the scroll place.
+
+### Changed
+- Pressing Alt+Shift+S inside Kempt with no desktop shortcut set says once where to set a key that works everywhere, also with Kempt's window closed (Settings → General → Desktop shortcuts).
+- Kempt's API refuses calls from any other web page origin, even with the right token.
+
 ## [0.2.33] - 2026-12-09
 
 ### Added

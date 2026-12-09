@@ -71,6 +71,11 @@ with sync_playwright() as pw:
     check("Remove takes Kempt's screenshot key away", "kempt-shot" not in d[f"{MK} custom-keybindings"] and "custom0" in d[f"{MK} custom-keybindings"], d[f"{MK} custom-keybindings"])
     check("and gives Print back to GNOME", d["org.gnome.shell.keybindings show-screenshot-ui"] == "['Print']", d["org.gnome.shell.keybindings show-screenshot-ui"])
     check("shown as Not set again", pg.inner_text("#set-key-shot") == "Not set")
+    # with no desktop key, Kempt's own Alt+Shift+S tells once where to get one that works everywhere
+    pg.evaluate("deskKeyTip()"); until(lambda: "Desktop shortcuts" in pg.inner_text("#toasts"), 5)
+    check("the in-app key tells once about desktop shortcuts", "Desktop shortcuts" in pg.inner_text("#toasts") and pg.evaluate("prefs.get('deskTip')") is True)
+    pg.evaluate("document.querySelector('#toasts').innerHTML = ''; deskKeyTip()"); pg.wait_for_timeout(800)
+    check("only once", "Desktop shortcuts" not in pg.inner_text("#toasts"))
     check("no page errors", not errs, errs)
     br.close()
 g.p.kill()

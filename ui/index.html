@@ -724,6 +724,14 @@ button.tgl.on { border-color:var(--accent); }
 .rv-scroll { flex:1; min-height:0; overflow:auto; padding:22px 28px 60px; outline:none; }
 .rv-note { padding:5px 14px; font-size:12px; color:var(--fg-dim); background:var(--bg2); border-bottom:1px solid var(--border); }
 .rv iframe { flex:1; width:100%; border:0; background:#fff; }
+.ed-split { flex:1; min-height:0; display:flex; } .ed-split[hidden], .ed-split > .lp[hidden] { display:none; } .ed-split > .ce-pane { min-width:0; }
+.ed-split > .lp { flex:1; min-width:0; display:flex; flex-direction:column; border-left:1px solid var(--border); background:var(--bg); }
+@media (max-width: 820px) { .ed-split { flex-direction:column; } .ed-split > .lp { border-left:0; border-top:1px solid var(--border); } }
+.hp-bar { display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; padding:4px 10px; font-size:12px; color:var(--fg-dim); background:var(--bg2); border-bottom:1px solid var(--border); }
+.hp-bar button { display:inline-flex; align-items:center; gap:5px; padding:0 9px; } .hp-bar button .lbl { display:inline !important; }
+.hp-bar label { display:inline-flex; align-items:center; gap:5px; cursor:pointer; color:var(--fg); white-space:nowrap; }
+.hp-bar .hp-note { flex:1 1 0; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .hp-bar button { height:26px; }
+.hp-frame { flex:1; width:100%; min-height:0; border:0; background:#fff; }
 .rv-err { margin:30px auto; max-width:520px; padding:16px 20px; border:1px solid var(--border); border-radius:10px; background:var(--bg2); }
 article.md { max-width:880px; margin:0 auto; font-size:15px; line-height:1.65; font-family:var(--ui); overflow-wrap:anywhere; }
 article.md h1, article.md h2 { padding-bottom:.3em; border-bottom:1px solid var(--border); }
@@ -1321,6 +1329,9 @@ const IC = {
   pent: '<path d="M4 20l1-4L16 5l3 3L8 19z"/>',
   ellt: '<ellipse cx="12" cy="12" rx="8.5" ry="6.5"/>',
   rrectt: '<rect x="4" y="5" width="16" height="14" rx="4.5"/>',
+  livet: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14M6 9h3M6 12h3M6 15h2"/><path d="M14.5 12s1.2-2.2 2.5-2.2 2.5 2.2 2.5 2.2-1.2 2.2-2.5 2.2-2.5-2.2-2.5-2.2z"/>',
+  refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
+  external: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
   trit: '<path d="M12 4.5 20.5 19h-17z"/>',
   diat: '<path d="M12 3.5 20.5 12 12 20.5 3.5 12z"/>',
   heartt: '<path d="M12 19.5s-7.5-4.6-7.5-10.1A4.1 4.1 0 0 1 12 7.2a4.1 4.1 0 0 1 7.5 2.2c0 5.5-7.5 10.1-7.5 10.1z"/>',
@@ -2782,13 +2793,13 @@ class DocTab {
         <button class="b-cmp" title="Compare with another file…">${ic('columns')}<span class="lbl">Compare with…</span></button>
         <span class="sep"></span>
         <button class="b-wrap tgl" title="Wrap lines (Alt+Z)">${ic('wrap')}<span class="lbl">Wrap</span></button>
-        <button class="b-view tgl" title="Rendered view (Alt+V)">${ic('eye')}<span class="lbl">View</span></button>
+        <button class="b-view tgl" title="Rendered view (Alt+V)">${ic('eye')}<span class="lbl">View</span></button><button class="b-live tgl" title="Edit with a live preview beside it (Alt+L)" hidden>${ic('livet')}<span class="lbl">Live</span></button>
         <button class="b-tbl tgl" title="Table view">${ic('table')}<span class="lbl">Table</span></button>
         <span class="sp"></span><span class="info"></span>
       </div>
       <div class="banner info b-banner" hidden></div>
       <div class="editor"><div class="vsroot"></div></div>
-      <div class="ce-pane" hidden></div>
+      <div class="ed-split" hidden><div class="ce-pane" hidden></div><div class="lp" hidden></div></div>
       <div class="wrapp" hidden><div class="wph"><b></b><span class="sp"></span><button type="button" class="wpc">Copy line</button><button type="button" class="wpx" aria-label="Close">×</button></div><div class="wpb mono"></div></div>
       <div class="rv" hidden></div>
       <div class="tv-slot"></div>
@@ -2819,6 +2830,8 @@ class DocTab {
     this.vkind = ['md', 'markdown', 'mdown', 'mkd'].includes(ext) ? 'md' : ['html', 'htm', 'xhtml'].includes(ext) ? 'html' : info.kind === 'json' ? 'json' : '';
     this.cp = q('.ce-pane'); q('.b-copy').onclick = guard(() => this.copyText());
     this.rv = q('.rv'); q('.b-view').hidden = !this.vkind; this.allSel = false;
+    this.es = q('.ed-split'); this.lp = q('.lp'); this.live = false;
+    q('.b-live').hidden = !['md', 'html'].includes(this.vkind); q('.b-live').onclick = guard(() => this.toggleLive());
     q('.b-view').onclick = guard(() => this.setMode(this.mode === 'view' ? 'text' : 'view'));
     q('.b-view').title = { md: 'Markdown preview (Alt+V toggles the source)', html: 'HTML preview in a safe sandbox (Alt+V toggles the source)', json: 'JSON tree: collapse, expand, search (Alt+V toggles the text)' }[this.vkind] || '';
     if (minified) this.showBanner(`This ${info.kind.toUpperCase()} file is minified (${fmtNum(info.lines)} lines, ${fmtSize(info.size)}).`, [['Format it', () => this.doFormat()]]);
@@ -2844,17 +2857,59 @@ class DocTab {
     this.mode = m; this.clearAll();
     const t = m === 'table', v = m === 'view', e = m === 'edit';
     $('.editor', this.panel).hidden = t || v || e; $('.hbar:not(.tbar)', this.panel).hidden = t || v || e; this.banner.hidden = this.banner.hidden || t || v; this.tv.root.hidden = !t; this.rv.hidden = !v; this.cp.hidden = !e;
+    this.es.hidden = !e; if (!e) this.live = false; this.lp.hidden = !(e && this.live); $('.b-live', this.panel).classList.toggle('on', e && this.live);
     $('.b-tbl', this.panel).classList.toggle('on', t); $('.b-view', this.panel).classList.toggle('on', v); 
     if (e) this.mountEdit(et);
+    if (e && this.live) this.updateLive();
     this.wrapPane();
     this.refreshInfo(); this.updateStatus();
     if (t) { this.tv.relayout(); this.tv.focus(); } else if (v) this.focusMain(); else if (e) this.ce.ta.focus({ preventScroll: true }); else { this.scroller.render(); this.scroller.root.focus({ preventScroll: true }); }
+  }
+  /** edit with the rendered page beside it (HTML and Markdown), updated as you type */
+  async toggleLive() {
+    this.live = !this.live;
+    if (this.mode !== 'edit') { const want = this.live; await this.setMode('edit'); if (this.mode !== 'edit') { this.live = false; return; } this.live = want; }
+    this.lp.hidden = !this.live; $('.b-live', this.panel).classList.toggle('on', this.live);
+    if (this.live) await this.updateLive(); else this.lp.innerHTML = '';
+    this.ce.measure(); this.ce.size(); this.ce.paint();
+  }
+  async updateLive() {
+    if (!this.live || !this.ce) return;
+    const text = this.ce.value;
+    if (this.vkind === 'html') return this.htmlPane(this.lp, text);
+    let sc = $('.rv-scroll', this.lp); const top = sc ? sc.scrollTop : 0;
+    if (!sc) { this.lp.innerHTML = '<div class="rv-scroll" tabindex="0"><article class="md"></article></div>'; sc = $('.rv-scroll', this.lp); }
+    $('article', sc).innerHTML = mdToHtml(text); sc.scrollTop = top;
+  }
+  /** an HTML page, rendered by Kempt's own little web server: scripts (if allowed), the files next to it, the web only when allowed */
+  async htmlPane(box, text) {
+    let fr = $('iframe.hp-frame', box);
+    const scripts = prefs.get('htmlScripts', true) !== false, web = !!prefs.get('htmlWeb', false);
+    if (!fr) {
+      box.innerHTML = `<div class="hp-bar"><label title="Let the page's JavaScript run. It runs sealed off: it cannot see Kempt or your other files."><input type="checkbox" class="hp-js"> Run scripts</label>
+        <label title="Let the page load scripts, styles, fonts and pictures from the internet. Off: Kempt stays offline."><input type="checkbox" class="hp-web"> Load from the web</label>
+        <span class="hp-note"></span><button class="hp-reload" title="Load the page again">${ic('refresh')}<span class="lbl">Reload</span></button><button class="hp-open" title="Open this page in a browser tab (as rendered here)">${ic('external')}<span class="lbl">Open in browser</span></button></div><iframe class="hp-frame" title="Rendered page" referrerpolicy="no-referrer"></iframe>`;
+      fr = $('iframe.hp-frame', box);
+      const js = $('.hp-js', box), wb = $('.hp-web', box);
+      js.checked = scripts; wb.checked = web;
+      js.onchange = () => { prefs.set('htmlScripts', js.checked); box.innerHTML = ''; this.htmlPane(box, box._text).catch(fail); };
+      wb.onchange = () => { prefs.set('htmlWeb', wb.checked); box.innerHTML = ''; this.htmlPane(box, box._text).catch(fail); };
+      $('.hp-reload', box).onclick = () => { box._v = (box._v || 0) + 1; fr._y = 0; this.htmlPane(box, box._text).catch(fail); };
+      $('.hp-open', box).onclick = () => { if (box._url) window.open(box._url, '_blank', 'noopener'); };
+    }
+    box._text = text;
+    fr.setAttribute('sandbox', (scripts ? 'allow-scripts allow-modals allow-forms ' : '') + 'allow-popups allow-popups-to-escape-sandbox');
+    const r = await api('html/serve', { id: this.info.id, text, scripts, web });
+    box._url = r.url;
+    $('.hp-note', box).title = $('.hp-note', box).textContent = (r.folder ? 'Files next to it load too.' : 'Save it to load the files next to it.') + (web ? '' : ' Nothing from the web.');
+    box._v = (box._v || 0) + 1;
+    fr.src = r.url + '?v=' + box._v + (fr._y ? '&kempt-y=' + Math.round(fr._y) : '');
   }
   mountEdit(text) {
     if (!this.ce) this.ce = new CodeEditor(this.cp, {
       lang: Syn.lang(this.info.name, this.info.kind),
       unit: () => { const v = prefs.indent; return v === 'tab' ? '\t' : ' '.repeat(+v || 2); },
-      onChange: first => { if (first) { this.refreshInfo(); Tabs.renderBar(); } clearTimeout(this._ak); this._ak = setTimeout(() => this.autoKind().catch(() => {}), 800); clearTimeout(this._ct); this._ct = setTimeout(() => this.commitEdit(false).catch(fail), 900); },
+      onChange: first => { if (this.live) { clearTimeout(this._lt); this._lt = setTimeout(() => this.updateLive().catch(() => {}), 450); } if (first) { this.refreshInfo(); Tabs.renderBar(); } clearTimeout(this._ak); this._ak = setTimeout(() => this.autoKind().catch(() => {}), 800); clearTimeout(this._ct); this._ct = setTimeout(() => this.commitEdit(false).catch(fail), 900); },
       onCursor: (ln, col) => { this.curLine = ln; this.updateStatus(); },
       onWrapOff: () => this.wrapPane(),
     });
@@ -2887,6 +2942,7 @@ class DocTab {
         const art = $('article', rv); art.innerHTML = mdToHtml(text);
         art.addEventListener('click', e => { const a = e.target.closest('a[data-anchor]'); if (a) { e.preventDefault(); const t = art.querySelector('[id="' + CSS.escape(decodeURIComponent(a.dataset.anchor)) + '"]'); if (t) t.scrollIntoView(); } });
       } else {
+        return this.htmlPane(rv, text);
         rv.innerHTML = `<div class="rv-note">Preview only: scripts, forms and outside resources (images, fonts, styles from the web) are blocked, so some pages look plainer than in a browser. Alt+V shows the source.</div><iframe sandbox="" referrerpolicy="no-referrer" title="HTML preview"></iframe>`;
         $('iframe', rv).srcdoc = text;
       }
@@ -3378,6 +3434,7 @@ class DocTab {
     if (c && e.shiftKey && k === 'c' && this.mode !== 'table') { guard(() => this.copyText())(); return true; }
     if (c && e.altKey && !e.shiftKey && k === 'c' && this.mode !== 'table') { guard(() => this.copyJsonPath())(); return true; }
     if (e.altKey && !c && k === 'v' && this.vkind) { guard(() => this.setMode(this.mode === 'view' ? 'text' : 'view'))(); return true; }
+    if (e.altKey && !c && k === 'l' && ['md', 'html'].includes(this.vkind)) { guard(() => this.toggleLive())(); return true; }
     if (e.altKey && !c && k === 'z') { this.toggleWrap(); return true; }
     if (e.altKey && !c && k === 't' && !$('.b-tbl', this.panel).hidden) { guard(() => this.setMode(this.mode === 'table' ? 'text' : 'table'))(); return true; }
     if (this.mode === 'text' && !inText0 && c && !e.shiftKey && k === 'a') { this.allSel = true; this.scroller.root.classList.add('allsel'); setStatus(null, `all ${fmtNum(this.info.lines)} lines selected · Ctrl+C copies them`); return true; }
@@ -5434,6 +5491,8 @@ class ClipTab {
    Everything happens on a canvas in this page; the saved picture is flattened (the covered pixels are really replaced) and carries no camera or location data. ---- */
 const SHOT_TOOLS = [['sel', 'V', 'cursor', 'Select and move'], ['rect', 'R', 'sq', 'Rectangle outline'], ['fill', 'H', 'hl', 'Highlight box'], ['arrow', 'A', 'arrowt', 'Arrow'], ['line', 'L', 'linet', 'Line'], ['ellipse', 'O', 'ellt', 'Circle / ellipse'],
   ['pen', 'P', 'pent', 'Pencil'], ['marker', 'M', 'markt', 'Marker (see-through)'], ['text', 'T', 'textt', 'Text'], ['num', 'N', 'numt', 'Numbered step'], ['blur', 'B', 'blurt', 'Blur (pixelate) to hide'], ['hide', 'X', 'hidet', 'Black box to hide'], ['crop', 'C', 'crop', 'Crop']];
+// a previewed HTML page tells where it is scrolled to, so a live update keeps the place
+addEventListener('message', e => { if (e.data && typeof e.data.kemptScroll === 'number') { const f = [...document.querySelectorAll('iframe.hp-frame')].find(x => x.contentWindow === e.source); if (f) f._y = e.data.kemptScroll; } });
 const SHOT_COLORS = ['#ff3b30', '#ffcc00', '#34c759', '#22c4ea', '#7c4dff', '#ffffff', '#111111'];
 // more shapes, behind one Shapes button (key S picks the last one used); box shapes can be outline or filled (key F)
 const SHOT_SHAPES = [['rrect', 'rrectt', 'Rounded box', 'Rounded'], ['tri', 'trit', 'Triangle'], ['diamond', 'diat', 'Diamond'], ['star', 'star', 'Star'], ['heart', 'heartt', 'Heart'],
@@ -5451,6 +5510,15 @@ async function openShotPng(b64, name) {
   const t = new ShotTab(img, name); Tabs.add(t); return t;
 }
 let shotBusy = false;
+/** once: Alt+Shift+S works only inside Kempt; a desktop shortcut works everywhere, also with Kempt's window closed */
+function deskKeyTip() {
+  if (prefs.get('deskTip')) return;
+  api('desk/keys', {}).then(k => {
+    if (!k.gnome || k.shot) return;
+    prefs.set('deskTip', true);
+    toast('Alt+Shift+S works while Kempt is in front. For a key that works everywhere, also with Kempt closed: Settings → General → Desktop shortcuts.', 'info', 9000);
+  }).catch(() => { });
+}
 async function captureScreen() {
   if (!Features.on('shot') || shotBusy) return;
   // Kempt grabs the screen itself where it can (Linux with X11, macOS): drag an area or click a window.
@@ -5459,7 +5527,7 @@ async function captureScreen() {
   let r = null;
   try { r = await api('shot/grab', {}); } catch (e) { r = { unsupported: e.message }; } finally { shotBusy = false; }
   if (r.cancelled) return;
-  if (r.png) { try { await openShotPng(r.png); } catch (e) { toast('Could not open the screenshot: ' + e.message, 'error'); } return; }
+  if (r.png) { try { await openShotPng(r.png); } catch (e) { toast('Could not open the screenshot: ' + e.message, 'error'); } deskKeyTip(); return; }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) { toast('This browser cannot capture the screen. Open a picture and press Mark up instead.', 'error', 6000); return; }
   let stream;
   try { stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false }); }
