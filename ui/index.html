@@ -242,8 +242,8 @@ mark.cm { background:#ff9f1c; color:#111; outline:2px solid #ff9f1c; border-radi
 .find .lg .lv button { height:22px; padding:0 8px; box-sizing:border-box; }
 .find .lg button:disabled { opacity:.6; cursor:progress; }
 .find .lgb.on { background:color-mix(in srgb, var(--accent) 22%, transparent); color:var(--fg); border:1px solid var(--accent); }
-.find .grip { align-self:stretch; display:flex; align-items:center; padding:0 3px; color:var(--fg-dim); cursor:grab; border-radius:4px; opacity:.7; }
-.find .grip:hover { opacity:1; background:var(--bg-hover); } .find.dragging, .find.dragging * { cursor:grabbing !important; user-select:none; }
+.find { cursor:grab; } .find input, .find textarea { cursor:text; } .find button, .find select, .find a, .find label { cursor:pointer; }
+.find.dragging, .find.dragging * { cursor:grabbing !important; user-select:none; }
 .find .rsz { position:absolute; right:0; bottom:0; width:12px; height:12px; cursor:ew-resize; background:linear-gradient(135deg, transparent 50%, var(--fg-dim) 50%, var(--fg-dim) 58%, transparent 58%, transparent 70%, var(--fg-dim) 70%, var(--fg-dim) 78%, transparent 78%); opacity:.5; border-bottom-right-radius:8px; }
 .find .rsz:hover { opacity:1; }
 .find .rsz-e, .find .rsz-w { position:absolute; top:6px; bottom:12px; width:7px; cursor:ew-resize; z-index:1; } .find .rsz-e { right:-3px; } .find .rsz-w { left:-3px; }
@@ -477,7 +477,7 @@ button.danger:hover:not(:disabled) { background:var(--danger); border-color:var(
 
 /* welcome (dark: dashboard; light: product hero) */
 .wl { width:100%; max-width:1240px; margin:0 auto; padding:26px 40px; text-align:left; align-self:flex-start; }
-.wl-light { display:none; } [data-theme="light"] .wl-light { display:grid; } [data-theme="light"] .wl-dark { display:none; }
+.wl-light { display:none; } /* one welcome page for both themes (the light one used to be a shorter page without the guide, pins and news) */
 .panel#welcome { overflow:auto; display:flex; }
 .wl .hd { display:flex; align-items:center; gap:14px; margin-bottom:18px; } .wl .hd h1 { font-size:26px; margin:0; letter-spacing:-.4px; } .wl .hd p { margin:2px 0 0; color:var(--fg-dim); }
 .wl .hd .sp { flex:1; } .wl .hd .lg-img { border-radius:12px; }
@@ -496,6 +496,13 @@ button.danger:hover:not(:disabled) { background:var(--danger); border-color:var(
 .wl .row .nm { flex:1; min-width:0; } .wl .row .mt { color:var(--fg-dim); font-size:12px; white-space:nowrap; text-align:right; }
 .wl .star { border:0; background:transparent; color:var(--fg-dim); padding:0 4px; font-size:15px; cursor:pointer; line-height:1; } .wl .star.on { color:#f5c542; } .wl .star:hover { color:#f5c542; }
 .wl ul { list-style:none; margin:0; padding:0; font-size:13px; } .wl li { display:flex; justify-content:space-between; gap:10px; padding:5px 0; border-top:1px solid var(--border); } .wl li:first-child { border-top:0; }
+.wl a { color:var(--accent); text-decoration:none; font-weight:500; } .wl a:hover { text-decoration:underline; }
+.wl .hd .wl-guide { display:block; margin-top:3px; width:max-content; }
+[data-theme="light"] #welcome { background:#f4f6fa; }
+[data-theme="light"] .wl .stat, [data-theme="light"] .wl .box { background:#fff; border-color:#e2e7ef; box-shadow:0 1px 2px rgba(16,24,40,.05), 0 6px 18px rgba(16,24,40,.05); }
+[data-theme="light"] .wl .pin { background:#f4f6fa; } [data-theme="light"] .wl .pin:hover, [data-theme="light"] .wl .row:hover { background:#eef2f8; }
+[data-theme="light"] .wl .tip { background:#eef5ff; border-color:#cfe0fb; }
+[data-theme="light"] .wl .drop { background:#fafbfd; }
 .wl .tip { padding:11px 12px; border-radius:9px; background:color-mix(in srgb, var(--accent) 12%, transparent); border:1px solid color-mix(in srgb, var(--accent) 35%, transparent); font-size:13px; margin-bottom:14px; }
 .wl .sess { display:flex; align-items:center; gap:12px; margin-bottom:14px; border-color:color-mix(in srgb, var(--accent) 45%, var(--border)); }
 .wl .sess b { display:block; } .wl .sess small { color:var(--fg-dim); } .wl .sess .sp { flex:1; }
@@ -765,6 +772,11 @@ article.md .md-tw { overflow:auto; } article.md img { max-width:100%; } article.
 .jt-s { color:var(--sy-s); white-space:pre-wrap; overflow-wrap:anywhere; } .jt-n { color:var(--sy-n); } .jt-b { color:var(--sy-k); font-weight:600; } .jt-l { color:var(--fg-dim); font-style:italic; }
 .jt-sum { color:var(--fg-dim); } .jt-sum i { font-style:normal; opacity:.75; margin-left:4px; }
 .jt-showmore { padding:2px 0; color:var(--fg-dim); font-size:12px; }
+.jt-edit { font:inherit; color:var(--fg); background:var(--bg); border:1px solid var(--accent); border-radius:4px; padding:0 5px; height:20px; min-width:12ch; field-sizing:content; max-width:min(70vw, 900px); outline:none; box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+textarea.jt-edit { height:auto; white-space:pre-wrap; resize:vertical; width:min(70vw, 760px); padding:3px 6px; line-height:18px; } textarea.jt-block { white-space:pre; font-size:12.5px; }
+.jt-row:has(.jt-edit) { align-items:flex-start; } .jt-ehint { color:var(--fg-dim); font-size:11px; margin-left:8px; align-self:center; font-family:var(--ui); }
+.jt-row.jt-changed { background:color-mix(in srgb, var(--ok) 18%, transparent); transition:background .6s; }
+.jt-s, .jt-n, .jt-b, .jt-l { cursor:text; }
 .jt-err { margin:30px auto; max-width:560px; padding:16px 20px; border:1px solid var(--border); border-radius:10px; background:var(--bg2); white-space:normal; font-family:var(--ui); }
 .vs-root.allsel .vs-row, .allsel .vs-row { background:var(--sel); }
 
@@ -1037,6 +1049,20 @@ html[data-no~="cal"] #btn-cal { display: none !important; }
 html[data-no~="clock"] #btn-clock { display: none !important; }
 html[data-no~="decode"] #btn-decode, html[data-no~="redact"] #btn-redact, html[data-no~="folders"] #btn-folders, html[data-no~="shot"] #btn-shot, html[data-no~="shot"] .w-shot, html[data-no~="shot"] .b-mark, html[data-no~="clip"] #btn-clip { display: none !important; }
 .modal.wide { width:min(840px,94vw); }
+.gp-pop { position:fixed; z-index:400; width:300px; padding:12px 14px; border-radius:12px; background:var(--bg2); border:1px solid var(--border); box-shadow:0 16px 40px rgba(0,0,0,.3); font-size:12.5px; display:grid; gap:10px; animation:shpop .12s ease-out; }
+.gp-pop .gp-t { font-weight:600; font-size:13px; overflow-wrap:anywhere; } .gp-pop .gp-r { display:flex; align-items:center; justify-content:space-between; gap:8px; color:var(--fg); }
+.gp-pop .seg { display:inline-flex; padding:2px; border-radius:8px; background:var(--bg); border:1px solid var(--border); } .gp-pop .seg button { min-width:26px; height:22px; padding:0 6px; border:0; background:transparent; border-radius:6px; font-size:12px; color:var(--fg-dim); }
+.gp-pop .seg button.on { background:var(--accent); color:var(--accent-fg); } .gp-pop .gp-inv { justify-content:flex-start; cursor:pointer; }
+.gp-pop .gp-f { display:flex; align-items:center; gap:8px; } .gp-pop .gp-h { flex:1; color:var(--fg-dim); }
+.modal.compact { width:min(440px, 92vw); } .modal.compact h3:empty { display:none; } .modal.compact .body { padding:20px 20px 16px; }
+.modal-back:has(> .modal.compact) { align-items:center; padding-top:0; }
+.modal.compact .foot { gap:8px; padding:12px 16px; }
+.sv-box { display:flex; gap:14px; align-items:flex-start; }
+.sv-ic { width:38px; height:38px; flex:none; border-radius:50%; display:grid; place-items:center; color:#e9a23b; background:color-mix(in srgb, #e9a23b 15%, transparent); }
+.sv-t { font-size:15px; font-weight:650; line-height:1.35; margin:1px 0 6px; overflow-wrap:anywhere; color:var(--fg); }
+.sv-d { color:var(--fg-dim); font-size:13px; line-height:1.5; } .sv-list { margin:0 0 8px; padding-left:18px; font-size:12.5px; color:var(--fg); } .sv-list li { overflow-wrap:anywhere; }
+button.danger-ghost { color:var(--danger); background:transparent; border-color:color-mix(in srgb, var(--danger) 40%, var(--border)); }
+button.danger-ghost:hover { background:color-mix(in srgb, var(--danger) 12%, transparent); border-color:var(--danger); }
 .dc-in { width:100%; min-height:90px; max-height:40vh; resize:vertical; font:13px/1.45 var(--mono); }
 .dc-ex { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:10px 0 2px; } .dc-ex > span { color:var(--fg-dim); font-size:12px; margin-right:2px; }
 .dc-ex .chip { height:24px; padding:0 10px; font-size:12px; border-radius:999px; border:1px solid var(--border); background:var(--bg); color:var(--fg); }
@@ -1170,7 +1196,19 @@ button:active:not(:disabled) { transform:translateY(1px); }
 .vs-row.bm { box-shadow:inset 3px 0 0 #e9a23b; background:color-mix(in srgb, #e9a23b 10%, transparent); }
 .vs-row.bm .ln { color:#e9a23b; font-weight:700; }
 /* log overview */
-.modal .lo-sum { font-size:12.5px; color:var(--fg-dim); margin-bottom:6px; }
+.modal .lo-facts { color:var(--fg-dim); font-size:12.5px; margin:-2px 0 8px; } .lo-facts .lnk { cursor:pointer; }
+.lo-legs .lo-leg { background:transparent; border:1px solid transparent; border-radius:999px; height:24px; padding:0 8px; display:inline-flex; align-items:center; gap:6px; color:var(--fg); cursor:pointer; }
+.lo-legs .lo-leg:hover { border-color:var(--border); } .lo-legs .lo-leg.off { opacity:.45; text-decoration:line-through; }
+.lo-chart { position:relative; user-select:none; } .lo-selbox { position:absolute; top:0; bottom:0; background:color-mix(in srgb, var(--accent) 16%, transparent); border:1px solid var(--accent); border-radius:4px; pointer-events:none; }
+.lo-axis .lo-hint { color:var(--fg-dim); font-size:11px; opacity:.8; }
+.lo-selact { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; margin:6px 0 2px; padding:6px 10px; border-radius:8px; background:color-mix(in srgb, var(--accent) 9%, var(--bg)); border:1px solid color-mix(in srgb, var(--accent) 35%, var(--border)); font-size:12.5px; }
+.lo-selact .sp { flex:1; } .lo-selact .e, .lo-ew .e { color:var(--danger); } .lo-selact .w, .lo-ew .w { color:var(--warn, #d9a441); }
+.lo-tabs { display:flex; flex-wrap:wrap; align-items:center; gap:6px; } .lo-tabs .sp { flex:1; } .lo-tabs .lo-q { width:170px; margin-left:auto; }
+.lo-row .lo-ew { display:inline-flex; gap:8px; font-size:12px; white-space:nowrap; } .lo-row .lo-ew b { font-weight:600; }
+.lo-row .lo-bar { width:90px; height:6px; border-radius:3px; background:var(--bg3); flex:none; overflow:hidden; } .lo-row .lo-bar i { display:block; height:100%; background:var(--accent); }
+.lo-row .lo-fa { color:var(--accent); } .lo-row > button.flat, .lo-row > .lo-ph { min-width:66px; flex:none; text-align:right; } .lo-row > .lo-ph { display:inline-block; }
+.lo-note { display:flex; align-items:center; gap:10px; } .lo-note span { flex:1; } .lo-note .lo-copy { display:inline-flex; align-items:center; gap:5px; }
+.lo-sum { font-size:12.5px; color:var(--fg-dim); margin-bottom:6px; }
 .lo-legs { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:12px; margin-bottom:8px; }
 .lo-leg { display:inline-flex; align-items:center; gap:5px; } .lo-leg.dim { color:var(--fg-dim); }
 .lo-leg i, .lo-b .col i { display:block; } .lo-leg i { width:10px; height:10px; border-radius:2px; }
@@ -1426,7 +1464,7 @@ const KEYS = {
   ACT: [
     ['find', 'Find', 'Find', 'Ctrl+F'], ['replace', 'Find', 'Replace', 'Ctrl+H'], ['addsel', 'Find', 'Add selected word to Find', 'Ctrl+E'], ['next', 'Find', 'Next match', 'F3'], ['goto', 'Find', 'Go to line', 'Ctrl+G'],
     ['open', 'File', 'Open', 'Ctrl+O'], ['new', 'File', 'New file', 'Alt+N'], ['save', 'File', 'Save', 'Ctrl+S'], ['saveas', 'File', 'Save as', 'Ctrl+Shift+S'], ['format', 'File', 'Format', 'Ctrl+Shift+F'],
-    ['view', 'View', 'Rendered view', 'Alt+V'], ['table', 'View', 'Table view', 'Alt+T'],
+    ['view', 'View', 'Rendered view', 'Alt+V'], ['live', 'View', 'Live preview beside the editor (HTML, Markdown)', 'Alt+Shift+V'], ['table', 'View', 'Table view', 'Alt+T'], ['grep', 'Find', 'Only the matching lines, in a new tab (like grep)', 'Alt+G'],
     ['notes', 'Panels', 'Checklist', 'Alt+J'], ['cal', 'Panels', 'Calendar', 'Alt+L'], ['clock', 'Panels', 'World clock', 'Alt+K'], ['paste', 'Panels', 'Paste & compare', 'Alt+P'], ['shot', 'Panels', 'Screenshot', 'Alt+Shift+S'], ['clip', 'Panels', 'Clipboard history', 'Alt+Shift+H'], ['help', 'Panels', 'Help', 'F1'],
     ['wrap', 'View', 'Wrap current line', 'Alt+Z'], ['tabn', 'Tabs', 'Next tab', 'Ctrl+PageDown'], ['tabp', 'Tabs', 'Previous tab', 'Ctrl+PageUp'], ['tabx', 'Tabs', 'Close tab', 'Alt+W'], ['tabxa', 'Tabs', 'Close all tabs (asks once about unsaved changes)', 'Alt+Shift+W'], ['tabre', 'Tabs', 'Reopen the last closed file', 'Alt+Shift+T'],
   ],
@@ -1908,11 +1946,11 @@ class ChunkCache {
 
 /* ───────────── find widget (shared by viewer and compare) ───────────── */
 class FindWidget {
-  constructor(host, { replace = false, onChange, onStep, onReplace, onReplaceAll, onClose, onTime, onRange, onOverview }) {
-    this.cb = { onChange, onStep, onReplace, onReplaceAll, onClose, onTime, onRange, onOverview }; this.hasReplace = replace;
+  constructor(host, { replace = false, onChange, onStep, onReplace, onReplaceAll, onClose, onTime, onRange, onOverview, onGrep }) {
+    this.cb = { onChange, onStep, onReplace, onReplaceAll, onClose, onTime, onRange, onOverview, onGrep }; this.hasReplace = replace;
     this.root = el('div', 'find'); this.root.hidden = true;
     this.root.innerHTML = `
-      <span class="grip" title="Drag to move the find bar. Double-click: put it back" aria-hidden="true"><svg viewBox="0 0 8 14" width="8" height="14" fill="currentColor"><circle cx="2" cy="2" r="1.2"/><circle cx="6" cy="2" r="1.2"/><circle cx="2" cy="7" r="1.2"/><circle cx="6" cy="7" r="1.2"/><circle cx="2" cy="12" r="1.2"/><circle cx="6" cy="12" r="1.2"/></svg></span>
+
       <button class="chev" title="Show replace (Ctrl+H)" ${replace ? '' : 'hidden'}>▸</button>
       <div class="col">
         <div class="r">
@@ -1926,6 +1964,7 @@ class FindWidget {
           <button class="tg ph" title="One phrase (Alt+P): search for exactly what is typed, spaces, quotes and dashes included, without splitting it into several words">“ ”</button>
           </span>
           <span class="fnav"><span class="cnt"></span>
+          <button class="flat grp" title="Show only the lines that match, in a tab of their own (Alt+G)" aria-label="Show only matching lines" aria-haspopup="dialog"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h12l-4.5 5.2V13l-3 1.2V8.2z"/></svg></button>
           <button class="flat svm" title="Saved searches: save this search, or use one you saved" aria-haspopup="menu"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 2.5h8v11l-4-3-4 3z"/></svg></button>
           <button class="flat lgb" title="Log tools: levels, go to time, extract a range, overview, saved searches" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.5 3.5h11M2.5 8h7M2.5 12.5h11"/><circle cx="12.5" cy="8" r="1.4" fill="currentColor" stroke="none"/></svg>Log</button>
           <button class="flat prev" title="Previous match (Shift+Enter)">↑</button>
@@ -1969,7 +2008,8 @@ class FindWidget {
     // clicking a button must not take the keyboard away from the search box (a blur in the middle of a click could swallow it)
     this.root.addEventListener('mousedown', e => { const b = e.target.closest('button'); if (b && e.button === 0) e.preventDefault(); });
     q('.svm').onclick = e => this.savedMenu(e.currentTarget);
-    this.initMove(q('.grip'), q('.rsz'), q('.rsz-e'), q('.rsz-w'));
+    q('.grp').onclick = () => this.cb.onGrep && this.cb.onGrep(); q('.grp').hidden = !onGrep;
+    this.initMove(this.root, q('.rsz'), q('.rsz-e'), q('.rsz-w'));
     q('.rep1').onclick = () => this.cb.onReplace && this.cb.onReplace(this.rep.value);
     q('.repall').onclick = () => this.cb.onReplaceAll && this.cb.onReplaceAll(this.rep.value);
     q('.chev').onclick = () => this.showReplace(this.r2.hidden);
@@ -2038,8 +2078,8 @@ class FindWidget {
   /** drag the bar by its grip, widen it by the corner; the place is remembered (double-click the grip to put it back) */
   /** the narrowest the bar may be: its widest piece beside the grip and the replace arrow, never less than 320 px */
   minWidth() {
-    const f = this.root.querySelector('.fctl'), g = this.root.querySelector('.grip'), c = this.root.querySelector('.chev');
-    const pad = (g ? g.offsetWidth : 0) + (c && !c.hidden ? c.offsetWidth : 0) + 30;
+    const f = this.root.querySelector('.fctl'), c = this.root.querySelector('.chev');
+    const pad = (c && !c.hidden ? c.offsetWidth : 0) + 36;
     const widest = f ? Math.max(0, ...[...f.children].map(x => x.offsetWidth)) : 0;   // the buttons may wrap, one piece never splits
     return Math.max(320, Math.ceil(widest + pad));
   }
@@ -2066,12 +2106,14 @@ class FindWidget {
       const up = () => { removeEventListener('mousemove', mv); removeEventListener('mouseup', up); R.classList.remove('dragging'); prefs.set('findPos', { x: parseFloat(R.style.left), y: parseFloat(R.style.top), w: parseFloat(R.style.width) }); };
       addEventListener('mousemove', mv); addEventListener('mouseup', up);
     };
-    grip.addEventListener('mousedown', e => drag(e, 'move'));
+    // the bar moves by any empty part of it (not its boxes, buttons, links or edges)
+    const busy = t => t.closest('input, button, select, textarea, a, label, .lnk, .rsz, .rsz-e, .rsz-w, .chips, [contenteditable]');
+    grip.addEventListener('mousedown', e => { if (!busy(e.target)) drag(e, 'move'); });
     rsz.addEventListener('mousedown', e => drag(e, 'size'));
     // both side edges resize too (the corner alone was hard to find)
     if (edgeR) edgeR.addEventListener('mousedown', e => drag(e, 'size'));
     if (edgeL) edgeL.addEventListener('mousedown', e => drag(e, 'sizel'));
-    grip.addEventListener('dblclick', () => { prefs.set('findPos', null); apply(); });
+    grip.addEventListener('dblclick', e => { if (!busy(e.target)) { prefs.set('findPos', null); apply(); } });
   }
   get active() { return !this.root.hidden && this.q.value.trim() !== ''; }
   spec() { const q = this.q.value; if (!q.trim() || this.root.hidden) return null; return { q, case: this.st.case, word: this.st.word, regex: this.st.regex, phrase: this.st.phrase, mode: this.mode.value }; }
@@ -2136,14 +2178,14 @@ function restoreFocus(prev) {
     else { const t = Tabs.active; if (t && t.focusMain) t.focusMain(); else if (t && t.scroller) t.scroller.root.focus({ preventScroll: true }); }
   }, 0);
 }
-function modal(title, bodyHTML, buttons) {
+function modal(title, bodyHTML, buttons, opts) {
   return new Promise(resolve => {
-    const back = el('div', 'modal-back'); const m = el('div', 'modal');
+    const back = el('div', 'modal-back'); const m = el('div', 'modal' + (opts && opts.cls ? ' ' + opts.cls : ''));
     m.innerHTML = `<h3>${esc(title)}</h3><div class="body">${bodyHTML}</div><div class="foot"></div>`;
     const foot = $('.foot', m);
     const prevFocus = document.activeElement;
     const close = v => { back.remove(); restoreFocus(prevFocus); resolve(v); };
-    for (const b of buttons) { const bt = el('button', b.primary ? 'primary' : ''); bt.textContent = b.label; bt.onclick = () => close(b.value === undefined ? b.label : (typeof b.value === 'function' ? b.value(m) : b.value)); foot.appendChild(bt); }
+    for (const b of buttons) { const bt = el('button', (b.primary ? 'primary' : '') + (b.cls ? ' ' + b.cls : '')); if (b.left) bt.style.marginRight = 'auto'; bt.textContent = b.label; bt.onclick = () => close(b.value === undefined ? b.label : (typeof b.value === 'function' ? b.value(m) : b.value)); foot.appendChild(bt); }
     back.appendChild(m); $('#modals').appendChild(back);
     // the second click of a double-click on the button that opened this dialog lands on its backdrop a split second after it appeared:
     // that must not dismiss it
@@ -2171,6 +2213,18 @@ const Closed = {
     const f = { notes: 'notes', cal: 'calendar', clock: 'clock', paste: 'paste', folders: 'folders', clip: 'clip' }[e.k]; if (f && actions[f]) actions[f]();
   },
 };
+/** "Save changes?" for tabs with unsaved changes: 'save', 'discard' or null (cancel). Compact and centred, Save is the default. */
+function saveBox(tabs, closing = 'close') {
+  const nm = t => t.kind === 'doc' && t.info ? t.info.name : t.title().replace(/\s*●\s*$/, '');
+  const one = tabs.length === 1, canSave = tabs.every(t => typeof t.save === 'function');
+  const body = `<div class="sv-box"><span class="sv-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 22 20.5H2z"/><path d="M12 10v4.5M12 17.5v.5"/></svg></span>
+    <div><div class="sv-t">${one ? `Save changes to “${esc(nm(tabs[0]))}”?` : `Save changes to ${tabs.length} tabs?`}</div>
+    ${one ? '' : `<ul class="sv-list">${tabs.slice(0, 6).map(t => `<li>${esc(nm(t))}</li>`).join('')}${tabs.length > 6 ? `<li>and ${tabs.length - 6} more</li>` : ''}</ul>`}
+    <div class="sv-d">${one ? 'Your changes will be lost if you don\'t save them.' : 'Changes you don\'t save will be lost.'}</div></div></div>`;
+  const btns = [{ label: one ? 'Don\'t save' : 'Don\'t save any', value: 'discard', cls: 'danger-ghost', left: true }, { label: 'Cancel', value: null }];
+  if (canSave) btns.push({ label: one ? 'Save' : 'Save all', value: 'save', primary: true });
+  return modal('', body, btns, { cls: 'compact' });
+}
 const confirmBox = (title, msg, ok = 'OK') => modal(title, `<p style="white-space:pre-line">${esc(msg)}</p>`, [{ label: 'Cancel', value: false }, { label: ok, value: true, primary: true }]);
 /** a slim input that drops from the top edge (a quick input): Enter accepts, Esc or clicking away cancels. Nothing in the page moves. */
 function quickBox(placeholder, hint) {
@@ -2304,8 +2358,9 @@ const Tabs = {
     if (!force && unsaved(tab)) {
       if (tab._asking) return;   // a double-click or a repeating key must not stack a second question
       tab._asking = true;
-      let ok; try { ok = await confirmBox('Unsaved changes', `“${tab.title()}” has unsaved changes.\nClose it and discard them?`, 'Discard'); } finally { tab._asking = false; }
-      if (!ok) return;
+      let ans; try { ans = await saveBox([tab]); } finally { tab._asking = false; }
+      if (!ans) return;
+      if (ans === 'save') { try { await tab.save(); } catch (e) { fail(e); return; } if (unsaved(tab)) return; }   // Save as was cancelled: keep the tab
     }
     if (!this.list.includes(tab)) return;
     try { if (tab.kind === 'doc') { if (tab.info.path && !tab.info.dropped) Closed.push({ k: 'doc', path: tab.info.path, name: tab.info.name }); } else if (['notes', 'cal', 'clock', 'paste', 'folders'].includes(tab.kind)) Closed.push({ k: tab.kind }); } catch (_) { }
@@ -2319,8 +2374,8 @@ const Tabs = {
     const tabs = this.list.filter(t => t !== keep); if (!tabs.length) return;
     const dirty = tabs.filter(unsaved);
     if (dirty.length) {
-      const names = dirty.slice(0, 4).map(t => '“' + t.title() + '”').join(', ') + (dirty.length > 4 ? ` and ${dirty.length - 4} more` : '');
-      if (!await confirmBox('Unsaved changes', `${dirty.length === 1 ? '1 tab has' : dirty.length + ' tabs have'} unsaved changes: ${names}.\nClose ${keep ? 'the other tabs' : 'all tabs'} and discard them?`, 'Discard')) return;
+      const ans = await saveBox(dirty); if (!ans) return;
+      if (ans === 'save') for (const t of dirty) { this.activate(t); try { await t.save(); } catch (e) { fail(e); return; } if (unsaved(t)) return; }
     }
     for (const t of tabs) await this.close(t, true);
   },
@@ -2505,8 +2560,8 @@ function mdToHtml(src) {
 }
 
 class JsonTree {
-  constructor(host, getText, onFix) {
-    this.host = host; this.getText = getText; this.onFix = onFix; this.data = undefined; this.hits = []; this.hi = -1;
+  constructor(host, getText, onFix, onEdit) {
+    this.host = host; this.getText = getText; this.onFix = onFix; this.onEdit = onEdit; this.data = undefined; this.hits = []; this.hi = -1;
     host.innerHTML = `<div class="jt-bar"><button class="jt-tog" title="Expand all (up to a few thousand nodes)" aria-label="Expand all">${ic('unfold')}</button><span class="sep"></span><input type="text" class="jt-q" placeholder="Find a word, or a path such as address.street or city=spring" aria-label="Find key, value or path" title="Type a word to search keys and values. Or a path: address.street finds that key at any depth (also inside lists), $.roles[0] is exact from the top, address.city=spring also checks the value"><button class="jt-prev" title="Previous match">${ic('prev')}</button><button class="jt-next" title="Next match (Enter)">${ic('next')}</button><span class="jt-cnt"></span><span class="sp"></span><span class="jt-info"></span></div><div class="jt-body mono" tabindex="0"></div>`;
     this.body = $('.jt-body', host);
     { const tg = $('.jt-tog', host); tg.onclick = () => { this._ex = !this._ex; if (this._ex) this.expandAll(); else this.collapseAll(); tg.innerHTML = ic(this._ex ? 'fold' : 'unfold'); tg.title = this._ex ? 'Collapse all' : 'Expand all (up to a few thousand nodes)'; tg.setAttribute('aria-label', this._ex ? 'Collapse all' : 'Expand all'); }; }
@@ -2514,14 +2569,18 @@ class JsonTree {
     const q = $('.jt-q', host); q.oninput = () => { clearTimeout(this._t); this._t = setTimeout(() => this.search(q.value), 200); };
     q.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); this.step(e.shiftKey ? -1 : 1); } };
     this.body.addEventListener('click', e => this.click(e));
+    this.body.addEventListener('dblclick', e => this.dbl(e));
   }
-  async load() {
+  /** which nodes are open (by path) and where the view is scrolled, so a reload after an edit looks the same */
+  state() { const open = []; this.body.querySelectorAll('.jt-node.open').forEach(d => open.push(d._p)); return { open, top: this.body.scrollTop }; }
+  async load(keep) {
+    const was = keep && this.body.firstChild ? this.state() : null;
     const text = await this.getText(); this.body.textContent = ''; this.hits = []; this.hi = -1; $('.jt-cnt', this.host).textContent = '';
-    let data, label = '';
+    let data, label = ''; this.jsonl = false; this.text = text;
     try { data = JSON.parse(text); }
     catch (err) {
       const lines = text.split('\n').filter(l => l.trim());
-      if (lines.length > 1 && lines.length <= 300000) { try { data = lines.map(l => JSON.parse(l)); label = ' · one record per line (JSON Lines)'; } catch (e2) { data = undefined; } }
+      if (lines.length > 1 && lines.length <= 300000) { try { data = lines.map(l => JSON.parse(l)); label = ' · one record per line (JSON Lines)'; this.jsonl = true; } catch (e2) { data = undefined; } }
       if (data === undefined) {
         const d = el('div', 'jt-err'); d.innerHTML = `<b>This is not valid JSON.</b><br>${esc(err.message)}<br><br>`;
         if (this.onFix) { const b = el('button', 'primary'); b.innerHTML = `${ic('wrench')} Try Fix`; b.onclick = this.onFix; d.appendChild(b); }
@@ -2530,9 +2589,125 @@ class JsonTree {
     }
     this.data = data;
     const n = (function c(v) { return v && typeof v === 'object' ? 1 + Object.values(v).reduce((a, x) => a + (a < 5e6 ? c(x) : 0), 0) : 1; })(data);
-    $('.jt-info', this.host).textContent = `${fmtNum(n)} node${n === 1 ? '' : 's'}${label}`;
+    $('.jt-info', this.host).textContent = `${fmtNum(n)} node${n === 1 ? '' : 's'}${label}${this.onEdit ? ' · double-click to edit' : ''}`;
     this.body.appendChild(this.node(null, data, '$', 0, true));
     this.expandTo(this.body.firstChild, 1);
+    if (was) { for (const p of was.open) { const d = this.find(p); if (d) this.open(d, true); } this.body.scrollTop = was.top; }
+  }
+  /** the node at a path, opening and showing what is needed on the way; null when it is not there (any more) */
+  find(path) {
+    let d = this.body.firstChild; if (!d) return null;
+    for (const k of this.parsePath(path)) {
+      if (!d._c) return null; this.open(d, true);
+      const idx = typeof k === 'number' ? k : (d._keys || (d._keys = Object.keys(d._v))).indexOf(k);
+      if (idx < 0 || (typeof k === 'number' && !Array.isArray(d._v))) return null; if (d._shown <= idx) this.more(d, idx + 1);
+      const c = d._box.children[idx]; if (!c || !c.classList.contains('jt-node')) return null; d = c;
+    }
+    return d;
+  }
+  // ---- editing: only the characters of the changed value (or key) are replaced in the text, so formatting, key order and
+  // number spelling (1.50, big integers) elsewhere stay exactly as they were
+  /** where the value at `path` (an array of keys and indexes) is in `text`: {s, e} and, for an object member, its key {ks, ke} */
+  span(text, path) {
+    let i = 0, base = 0; const n = text.length;
+    if (this.jsonl) {
+      // one record per line: the first step picks the line (blank lines do not count)
+      let k = -1, at = 0;
+      for (const line of text.split('\n')) { if (line.trim() && ++k === path[0]) { base = at; break; } at += line.length + 1; }
+      if (k !== path[0]) return null; i = base; path = path.slice(1);
+    }
+    const ws = () => { while (i < n && (text[i] === ' ' || text[i] === '\t' || text[i] === '\n' || text[i] === '\r' || text[i] === '\ufeff')) i++; };
+    const str = () => { i++; while (i < n) { const c = text[i]; if (c === '\\') i += 2; else if (c === '"') { i++; return; } else i++; } throw new Error('unclosed string'); };
+    const skip = () => {
+      ws(); const c = text[i];
+      if (c === '"') return str();
+      if (c === '{' || c === '[') { let depth = 0; while (i < n) { const ch = text[i]; if (ch === '"') { str(); continue; } if (ch === '{' || ch === '[') depth++; else if (ch === '}' || ch === ']') { if (!--depth) { i++; return; } } i++; } throw new Error('unclosed'); }
+      while (i < n && !/[\s,\]}]/.test(text[i])) i++;
+    };
+    let ks = -1, ke = -1;
+    try {
+      for (const seg of path) {
+        ws(); const c = text[i];
+        if (c === '[' && typeof seg === 'number') {
+          i++; ws(); if (text[i] === ']') return null;
+          for (let k = 0; k < seg; k++) { skip(); ws(); if (text[i] !== ',') return null; i++; }
+          ks = ke = -1;
+        } else if (c === '{' && typeof seg === 'string') {
+          i++; let hit = -1, hk = -1, hke = -1;   // the last one with that name counts, as in JSON.parse
+          for (;;) {
+            ws(); if (text[i] === '}') break; if (text[i] !== '"') return null;
+            const a = i; str(); const key = JSON.parse(text.slice(a, i)), b = i; ws(); if (text[i] !== ':') return null; i++; ws();
+            if (key === seg) { hit = i; hk = a; hke = b; }
+            skip(); ws(); if (text[i] === ',') { i++; continue; } if (text[i] === '}') break; return null;
+          }
+          if (hit < 0) return null; i = hit; ks = hk; ke = hke;
+        } else return null;
+      }
+      ws(); const s0 = i; skip(); return { s: s0, e: i, ks, ke };
+    } catch (e) { return null; }
+  }
+  dbl(e) {
+    if (!this.onEdit || this.data === undefined) return;
+    if (prefs.get('readonly', false) && e.target.closest('.jt-k, .jt-s, .jt-n, .jt-b, .jt-l, .jt-sum')) { toast('Editing is off. Turn off "Open files read-only" in Settings, Editor.', 'info', 4500); return; }
+    // the first click may have redrawn the row (opening an object): then go by what is under the pointer now
+    const tg = e.target.isConnected ? e.target : document.elementFromPoint(e.clientX, e.clientY) || e.target;
+    const row = tg.closest('.jt-row'); if (!row || row.querySelector('.jt-edit')) return; const d = row.parentNode;
+    clearTimeout(this._kt);
+    const onKey = tg.closest('.jt-k'), onVal = tg.closest('.jt-s, .jt-n, .jt-b, .jt-l, .jt-sum');
+    if (onKey && typeof d._k === 'string') { e.preventDefault(); return this.edit(d, 'key'); }
+    if (onVal) { e.preventDefault(); getSelection().removeAllRanges(); return this.edit(d, d._c ? 'block' : 'value'); }
+    // an object or array: its summary shrinks when the first click opens it, so anywhere right of the key counts
+    if (d._c && !tg.closest('.jt-t, .jt-k, .jt-i') && tg.closest('.jt-row') === row) { e.preventDefault(); getSelection().removeAllRanges(); return this.edit(d, 'block'); }
+  }
+  /** an editor in place of a value, a key, or (for an object or array) the whole block as JSON */
+  edit(d, what) {
+    const row = d.firstChild, v = d._v, path = this.parsePath(d._p);
+    const indentOf = () => { const m = /\n([ \t]+)\S/.exec(this.text); return m ? (m[1][0] === '\t' ? '\t' : m[1].length) : 2; };
+    let start, box;
+    if (what === 'block') { start = JSON.stringify(v, null, indentOf()); box = el('textarea', 'jt-edit jt-block'); box.rows = Math.min(18, start.split('\n').length + 1); }
+    else { start = what === 'key' ? d._k : typeof v === 'string' ? v : JSON.stringify(v); box = el(start.length > 60 || start.includes('\n') ? 'textarea' : 'input', 'jt-edit'); if (box.tagName === 'TEXTAREA') box.rows = Math.min(8, Math.ceil(start.length / 60) + start.split('\n').length); }
+    box.value = start; box.spellcheck = false;
+    box.title = what === 'block' ? 'Ctrl+Enter saves · Esc cancels' : 'Enter saves · Esc cancels' + (what === 'value' && typeof v !== 'string' ? ' · a number, true, false or null stays one; anything else becomes text' : '');
+    const target = what === 'key' ? row.querySelector('.jt-k') : row.querySelector('.jt-s, .jt-n, .jt-b, .jt-l, .jt-sum');
+    if (!target) return;
+    const hidden = []; let n = target; while (n) { hidden.push(n); n.hidden = true; n = what === 'key' ? null : n.nextSibling; }
+    if (what === 'key') target.after(box); else row.appendChild(box);
+    const hint = el('span', 'jt-ehint'); hint.textContent = what === 'block' ? 'Ctrl+Enter saves · Esc cancels' : 'Enter saves · Esc cancels'; box.after(hint);
+    box.focus(); if (box.select) box.select();
+    let done = false;
+    const close = () => { done = true; box.remove(); hint.remove(); hidden.forEach(x => x.hidden = false); };
+    const save = async () => {
+      if (done) return; const val = box.value;
+      if (val === start) return close();
+      let piece;
+      if (what === 'key') {
+        const parent = d.parentNode.parentNode; if (parent && parent._v && Object.prototype.hasOwnProperty.call(parent._v, val)) { toast(`There is already a key “${val}” here`, 'err'); box.focus(); return; }
+        piece = JSON.stringify(val);
+      } else if (what === 'block') {
+        try { JSON.parse(val); } catch (er) { toast('Not valid JSON: ' + er.message, 'err', 6000); box.focus(); return; }
+        // keep the block lined up with the line it starts on
+        const sp = this.span(this.text, path), ls = sp ? this.text.lastIndexOf('\n', sp.s - 1) + 1 : 0, lead = sp ? /^[ \t]*/.exec(this.text.slice(ls))[0] : '';
+        piece = val.trim().split('\n').map((l, k) => k ? lead + l : l).join('\n');
+      } else if (typeof v === 'string') piece = JSON.stringify(val);
+      else { const t = val.trim(); let ok = false; try { const x = JSON.parse(t); ok = x === null || ['number', 'boolean'].includes(typeof x); } catch (er) { } piece = ok ? t : JSON.stringify(val); }
+      const sp = this.span(this.text, path);
+      if (!sp || (what === 'key' && sp.ks < 0)) { toast('Could not find this place in the text (was the file changed?)', 'err'); return close(); }
+      const next = what === 'key' ? this.text.slice(0, sp.ks) + piece + this.text.slice(sp.ke) : this.text.slice(0, sp.s) + piece + this.text.slice(sp.e);
+      done = true;
+      try { await this.onEdit(next, what === 'key' ? d._p.replace(/(\.[A-Za-z_$][\w$]*|\["(?:[^"\\]|\\.)*"\])$/, /^[A-Za-z_$][\w$]*$/.test(val) ? '.' + val : `[${JSON.stringify(val)}]`) : d._p); }
+      catch (er) { done = false; fail(er); box.focus(); }
+    };
+    box.onkeydown = ev => {
+      ev.stopPropagation();
+      if (ev.key === 'Escape') { ev.preventDefault(); close(); }
+      else if (ev.key === 'Enter' && (what !== 'block' || ev.ctrlKey || ev.metaKey) && !(box.tagName === 'TEXTAREA' && what !== 'block' && ev.shiftKey)) { ev.preventDefault(); save(); }
+    };
+    box.onblur = () => setTimeout(() => { if (!done && document.activeElement !== box) save(); }, 120);
+  }
+  /** after an edit: the same view, with the changed row marked */
+  async reloadAt(path) {
+    await this.load(true);
+    const d = this.find(path); if (d) { const r = d.firstChild; r.classList.add('jt-changed'); setTimeout(() => r.classList.remove('jt-changed'), 1600); }
   }
   isC(v) { return v !== null && typeof v === 'object'; }
   summary(v) { return Array.isArray(v) ? `[${fmtNum(v.length)}]` : `{${fmtNum(Object.keys(v).length)}}`; }
@@ -2580,9 +2755,10 @@ class JsonTree {
     const more = e.target.closest('.jt-showmore a'); if (more) { const d = more.closest('.jt-kids').parentNode; this.more(d, more.dataset.all ? Infinity : 0); return; }
     const full = e.target.closest('.jt-more'); if (full) { const d = full.closest('.jt-node'); full.previousSibling.textContent = `“${d._v}”`; full.remove(); return; }
     const row = e.target.closest('.jt-row'); if (!row) return; const d = row.parentNode;
-    if (e.target.closest('.jt-k, .jt-i')) { navigator.clipboard.writeText(d._p).then(() => toast('Copied path ' + d._p, 'ok', 1800)).catch(() => { }); return; }
-    if (e.target.closest('.jt-s, .jt-n, .jt-b, .jt-l') && e.detail === 2) { const v = typeof d._v === 'string' ? d._v : JSON.stringify(d._v); navigator.clipboard.writeText(v).then(() => toast('Copied value', 'ok', 1500)).catch(() => { }); return; }
-    if (d._c && !e.target.closest('.jt-s')) this.open(d, !d._open);
+    if (e.target.closest('.jt-edit')) return;
+    if (e.target.closest('.jt-k, .jt-i')) { clearTimeout(this._kt); if (e.detail > 1) return; this._kt = setTimeout(() => navigator.clipboard.writeText(d._p).then(() => toast('Copied path ' + d._p, 'ok', 1800)).catch(() => { }), 300); return; }
+    if (e.target.closest('.jt-s, .jt-n, .jt-b, .jt-l') && e.detail === 2 && !this.onEdit) { const v = typeof d._v === 'string' ? d._v : JSON.stringify(d._v); navigator.clipboard.writeText(v).then(() => toast('Copied value', 'ok', 1500)).catch(() => { }); return; }
+    if (d._c && !e.target.closest('.jt-s') && e.detail < 2) this.open(d, !d._open);
   }
   // search: walks the parsed data (keys and scalar values), stepping through hits and opening the path to each
   search(q) {
@@ -2805,7 +2981,7 @@ class DocTab {
         <button class="b-cmp" title="Compare with another file…">${ic('columns')}<span class="lbl">Compare with…</span></button>
         <span class="sep"></span>
         <button class="b-wrap tgl" title="Wrap lines (Alt+Z)">${ic('wrap')}<span class="lbl">Wrap</span></button>
-        <button class="b-view tgl" title="Rendered view (Alt+V)">${ic('eye')}<span class="lbl">View</span></button><button class="b-live tgl" title="Edit with a live preview beside it (Alt+L)" hidden>${ic('livet')}<span class="lbl">Live</span></button>
+        <button class="b-view tgl" title="Rendered view (Alt+V)">${ic('eye')}<span class="lbl">View</span></button><button class="b-live tgl" title="Edit with a live preview beside it (Alt+Shift+V)" hidden>${ic('livet')}<span class="lbl">Live</span></button>
         <button class="b-tbl tgl" title="Table view">${ic('table')}<span class="lbl">Table</span></button>
         <span class="sp"></span><span class="info"></span>
       </div>
@@ -2821,7 +2997,7 @@ class DocTab {
     this.cache = new ChunkCache(c => this.fetchChunk(c), () => this.scroller.render());
     this.scroller = new VScroll(q('.vsroot'), { rowH: 20, fill: (r, i) => this.fillRow(r, i), onRender: (f, n) => this.onRender(f, n), onHScroll: d => this.hscroll(d) });
     this.scroller.root.classList.add('mono');
-    this.find = new FindWidget(this.ed, { replace: true, onChange: s => this.setSpec(s), onStep: d => this.step(d), onReplace: guard(v => this.replaceHere(v)), onReplaceAll: guard(v => this.replaceAll(v)), onTime: v => this.logTime(v), onOverview: () => this.logOverview(), onRange: (a, b) => this.logRange(a, b), onClose: () => { this.scroller.root.focus(); if (this._back) { this._back = false; this.setMode('edit').catch(fail); } } });
+    this.find = new FindWidget(this.ed, { replace: true, onChange: s => this.setSpec(s), onStep: d => this.step(d), onReplace: guard(v => this.replaceHere(v)), onReplaceAll: guard(v => this.replaceAll(v)), onTime: v => this.logTime(v), onOverview: () => this.logOverview(), onGrep: () => this.grepAsk().catch(fail), onRange: (a, b) => this.logRange(a, b), onClose: () => { this.scroller.root.focus(); if (this._back) { this._back = false; this.setMode('edit').catch(fail); } } });
     q('.b-find').onclick = guard(() => this.openFind(true));
     q('.b-fmt').onclick = guard(() => this.doFormat()); q('.b-fix').onclick = guard(() => this.doFix()); q('.b-data').onclick = () => dataMenu(q('.b-data'));
     q('.b-undo').onclick = guard(() => this.undo()); q('.b-redo').onclick = guard(() => this.redo());
@@ -2830,7 +3006,15 @@ class DocTab {
     q('.hr').oninput = e => { this.hoff = +e.target.value * this.charW(); this.applyH(); };
     this.scroller.root.addEventListener('keydown', e => this.keydown(e));
     this.scroller.root.addEventListener('mousedown', e => { this.rowClick(e); this.selDown(e); });
-    this.scroller.root.addEventListener('dblclick', () => this.wordSelect());
+    this.scroller.root.addEventListener('dblclick', e => {
+      // in a matching-lines tab, a double-click shows that line in the file it came from
+      const g = this.opt.grep, row = e.target.closest('.vs-row');
+      if (g && row && row._i !== undefined) {
+        const l = this.cache.get(row._i), src = Tabs.list.find(x => x.info && x.info.id === g.src);
+        if (l && l.o !== null && l.o !== undefined) { if (!src) return toast(g.srcName + ' is closed', 'info'); Tabs.activate(src); (async () => { if (src.mode !== 'text') await src.setMode('viewer'); src.curLine = l.o; src.jump(l.o); })().catch(fail); return; }
+      }
+      this.wordSelect();
+    });
     this.scroller.root.addEventListener('copy', e => { if (this.csel && this._cselText != null) { e.preventDefault(); e.clipboardData.setData('text/plain', this._cselText); } });
     this.scroller.root.addEventListener('click', e => { if (e.detail === 1) setTimeout(() => this.plainClick(), 0); });
     this.banner = q('.b-banner');
@@ -2854,7 +3038,7 @@ class DocTab {
     else if (this.vkind === 'md' || this.vkind === 'html') this.setMode('view').catch(fail);
   }
   /** the plain-text view of this file: the editor, or the read-only viewer for files too big to edit */
-  srcMode() { return this.info.size <= EDIT_MAX && !prefs.get('readonly', false) ? 'edit' : 'text'; }
+  srcMode() { return this.info.size <= EDIT_MAX && !prefs.get('readonly', false) && !this.opt.grep ? 'edit' : 'text'; }
   async setMode(m) {
     if (m === 'text') m = this.srcMode(); else if (m === 'viewer') m = 'text';
     if (m === this.mode) return;
@@ -2945,8 +3129,13 @@ class DocTab {
     const rv = this.rv; this._vt = this._vt && this._vt.ver === this.info.version ? this._vt : null;
     try {
       if (this.vkind === 'json') {
-        if (!this.jt) this.jt = new JsonTree(rv, () => this.docText(), () => this.doFix().catch(fail));
-        await this.jt.load(); return;
+        if (!this.jt) this.jt = new JsonTree(rv, () => this.docText(), () => this.doFix().catch(fail), async (text, path) => {
+          const r = await api('doc/set', { id: this.info.id, text });
+          this.docOps = (this.docOps || 0) + 1; this.docRedo = 0; this.info = r.info; this._vt = null; this._jtAt = path;
+          this.refreshInfo(); Tabs.renderBar(); await this.jt.reloadAt(path);
+          if (!prefs.get('jtEditTip')) { prefs.set('jtEditTip', true); toast('Changed in Kempt. Ctrl+S saves the file, Ctrl+Z undoes.', 'ok', 5000); }
+        });
+        await this.jt.load(true); return;   // after Undo or a reload: the same nodes stay open
       }
       const text = await this.docText(); this.jt = null;
       if (this.vkind === 'md') {
@@ -3036,7 +3225,7 @@ class DocTab {
   }
   refreshInfo() {
     const i = this.info, q = s => $(s, this.panel);
-    q('.info').innerHTML = `${esc(i.kind === 'table' ? 'DELIMITED' : this.vkind === 'md' ? 'MARKDOWN' : this.vkind === 'html' ? 'HTML' : i.kind.toUpperCase())} · ${fmtNum(i.lines)} lines · ${fmtSize(i.size)}${i.dirty ? ' · <span class="dirty">unsaved changes</span>' : ''}`;
+    q('.info').innerHTML = `${esc(i.kind === 'table' ? 'DELIMITED' : this.vkind === 'md' ? 'MARKDOWN' : this.vkind === 'html' ? 'HTML' : i.kind.toUpperCase())} · ${fmtNum(i.lines)} lines · ${fmtSize(i.size)}${i.dirty && !this.opt.grep ? ' · <span class="dirty">unsaved changes</span>' : this.opt.grep ? ' · matching lines' : ''}`;
     const ed = this.mode === 'edit'; q('.b-undo').disabled = !ed && !i.can_undo; q('.b-redo').disabled = !ed && !i.can_redo;
     q('.b-save').disabled = !i.dirty && !!i.path && !(this.ce && this.ce.dirty); q('.b-cmp-disk').disabled = !i.path || !i.dirty;
     if (this._pv !== i.version) { this._pv = i.version; this.probe(); }
@@ -3057,20 +3246,22 @@ class DocTab {
 
   // ---- rendering
   fillRow(r, i) {
-    const t = this.info.lines, w = String(t).length;
-    const l = this.cache.get(i);
+    const t = this.opt.grep ? Math.max(this.info.lines, this.opt.grep.max) : this.info.lines, w = String(t).length;
+    const l = this.cache.get(i); r._i = i;
+    // a matching-lines tab shows each line's number in the file it came from ("⋯" between groups)
+    const num = l && this.opt.grep ? (l.o === null || l.o === undefined ? '⋯' : l.o + 1) : i + 1;
     // class-only changes (current line) never rewrite the DOM, so text selection survives clicks
     const cls = 'vs-row line' + (i === this.curLine ? ' cur' : '') + (this.bms && this.bms.has(i) ? ' bm' : '') + (l ? '' : ' loading');
     if (r._c !== cls) { r.className = cls; r._c = cls; }
     const isCm = i === this.curMatch, sl = this.selSpan(i, l ? l.t.length : 0);
     const sig = i + ':' + this.cache.gen + ':' + (l ? (this.cache.fresh(i) ? 2 : 1) : 0) + ':' + this.word + ':' + t + ':' + (isCm ? 1 : 0) + ':' + (sl ? sl.join('-') : '');
     if (r._s === sig) return; r._s = sig;
-    if (!l) { r.innerHTML = `<span class="ln" style="width:${w * 8 + 22}px">${i + 1}</span><span class="tx"><span class="in">…</span></span>`; r._h = null; return; }
+    if (!l) { r.innerHTML = `<span class="ln" style="width:${w * 8 + 22}px">${this.opt.grep ? '' : i + 1}</span><span class="tx"><span class="in">…</span></span>`; r._h = null; return; }
     let text = l.t; const marks = baseMarks(text, this.info.kind, this.info.name).concat(wordMarks(text, this.word), findMarks(l.m, isCm));
     if (sl) marks.push({ s: sl[0], e: sl[1], c: 'sl', tag: 'mark' });
     let html = decorate(text, marks);
     if (l.x) html += `<span class="more">  … (+${fmtNum(l.x - 8000)} more bytes not shown — use Format to break long lines)</span>`;
-    const out = `<span class="ln" style="width:${w * 8 + 22}px">${i + 1}</span><span class="tx"><span class="in">${html || ' '}</span></span>`;
+    const out = `<span class="ln" style="width:${w * 8 + 22}px">${num}</span><span class="tx"><span class="in">${html || ' '}</span></span>`;
     if (r._h !== out) { r.innerHTML = out; r._h = out; }   // same markup: leave the DOM alone (no flash, selection kept)
   }
   onRender(first, n) { this.cache.want(Math.max(0, first - 20), Math.min(this.info.lines - 1, first + n + 40)); this.applyH(false); }
@@ -3238,38 +3429,152 @@ class DocTab {
     this.jump(r.line); sbMsg((r.outside ? 'Outside the log, nearest line: ' : 'Line ' + fmtNum(r.line + 1) + ' · ') + (r.found || ''));
   }
   /** errors / warnings over time (click a bar to go there) and the messages that repeat the most */
-  async logOverview() {
+  /** grep without commands: the lines that match the find bar (or that do not), with a few lines around each, in a tab of their
+   * own. A small box asks for the two choices that matter; Enter opens the tab. */
+  async grepAsk() {
+    if (!this.spec || !this.spec.q || !this.spec.q.trim()) { await this.openFind(false); toast('Type what to look for, then press Alt+G (or the funnel button) to see only those lines.', 'info', 5000); return; }
+    $$('.gp-pop').forEach(x => x.remove());
+    const btn = this.find.root.querySelector('.grp'), r = btn.getBoundingClientRect();
+    const ctx = +prefs.get('grepCtx', 0) || 0, inv = false;
+    const p = el('div', 'gp-pop'); p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Show only matching lines');
+    p.innerHTML = `<div class="gp-t">Only the lines with “${esc(this.spec.q.length > 40 ? this.spec.q.slice(0, 40) + '…' : this.spec.q)}”</div>
+      <div class="gp-r"><span title="Lines before and after each match, like grep -C">Lines around</span><span class="seg gp-ctx">${[0, 1, 2, 3, 5, 10].map(n => `<button data-n="${n}" class="${n === ctx ? 'on' : ''}">${n}</button>`).join('')}</span></div>
+      <label class="gp-r gp-inv"><input type="checkbox"${inv ? ' checked' : ''}> The lines <b>without</b> it instead</label>
+      <div class="gp-f"><span class="gp-h">${this.matchTotal ? fmtNum(this.matchTotal) + ' matching line' + (this.matchTotal === 1 ? '' : 's') : ''}</span><button class="primary gp-go">Show lines</button></div>`;
+    document.body.appendChild(p);
+    const pr = p.getBoundingClientRect();
+    p.style.left = Math.max(8, Math.min(r.right - pr.width, innerWidth - pr.width - 8)) + 'px'; p.style.top = (r.bottom + 6) + 'px';
+    let n = ctx;
+    p.querySelectorAll('.gp-ctx button').forEach(b => b.onclick = () => { n = +b.dataset.n; p.querySelectorAll('.gp-ctx button').forEach(x => x.classList.toggle('on', x === b)); });
+    const close = () => { p.remove(); removeEventListener('mousedown', out, true); removeEventListener('keydown', key, true); };
+    const out = e => { if (!p.contains(e.target) && !e.target.closest('.grp')) close(); };
+    const key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } else if (e.key === 'Enter' && p.contains(document.activeElement) && !e.target.closest('.gp-ctx')) { e.preventDefault(); e.stopPropagation(); go(); } };
+    const go = () => { const invert = $('.gp-inv input', p).checked; close(); prefs.set('grepCtx', n); this.grep(n, invert).catch(fail); };
+    $('.gp-go', p).onclick = go;
+    setTimeout(() => addEventListener('mousedown', out, true), 0); addEventListener('keydown', key, true);
+    $('.gp-go', p).focus();
+  }
+  async grep(context, invert) {
+    const spec = this.spec; sbMsg('Collecting the lines…', 'busy', 0);
+    let r; try { r = await api('doc/grep', { id: this.info.id, spec, context, invert }); } finally { sbMsg(''); }
+    const t = new DocTab(r.info, false, { grep: { src: this.info.id, srcName: this.info.name, q: spec.q, matched: r.matched, total: r.total, invert, context, max: r.max_line } });
+    // a view of lines, not a document being written: closing it asks nothing (Save as still keeps it)
+    t.unsaved = () => false; t.dirty = () => false;
+    Tabs.add(t);
+    const g = t.opt.grep, what = `${fmtNum(g.matched)} of ${fmtNum(g.total)} lines ${invert ? 'without' : 'with'} “${g.q}” from ${g.srcName}${context ? `, ${context} line${context === 1 ? '' : 's'} around each` : ''}. The numbers on the left are the lines in ${g.srcName}; double-click a line to see it there.`;
+    t.showBanner(what, [[`Back to ${g.srcName}`, () => { const s0 = Tabs.list.find(x => x.info && x.info.id === g.src); if (s0) Tabs.activate(s0); else toast(g.srcName + ' is closed', 'info'); }]]);
+    if (!invert) { t.spec = spec; t.cache.refresh(); t.scroller.render(); }
+  }
+  /** put a search for `re` (a regular expression) into the find bar, so every line like it can be stepped through */
+  async findPattern(re) {
+    await this.openFind(false); const f = this.find;
+    f.q.value = re; f.st.regex = true; f.st.phrase = false; f.st.word = false; f.st.case = true;
+    for (const [k, key] of [['re', 'regex'], ['case', 'case'], ['ph', 'phrase'], ['wd', 'word']]) { const x = f.root.querySelector('.' + k); if (x) x.classList.toggle('on', !!f.st[key]); }
+    f.changed();
+  }
+  async logOverview(zoom) {
     const t = this; if (t._ovBusy) return;
     let r; t._ovBusy = true;
     try {
-      if (t._ov && t._ov.info === t.info) r = t._ov.r;                    // same text as last time: no need to read the file again
-      else { r = await api('log/overview', { id: t.info.id, buckets: 60 }); t._ov = { info: t.info, r }; }
+      if (!zoom && t._ov && t._ov.info === t.info) r = t._ov.r;          // same text as last time: no need to read the file again
+      else { r = await api('log/overview', Object.assign({ id: t.info.id, buckets: 60 }, zoom || {})); if (!zoom) t._ov = { info: t.info, r }; }
     } finally { t._ovBusy = false; }
-    if (document.querySelector('#modals .lo-sum')) return;                // already showing
-    const T = r.totals, tot = r.lines, peak = Math.max(1, ...r.buckets.map(b => b.o + b.e + b.w + b.i + b.d));
-    const bars = r.buckets.map((b, k) => {
-      const n = b.o + b.e + b.w + b.i + b.d, h = n ? Math.max(3, Math.round(100 * n / peak)) : 0, seg = (c, v) => v ? `<i class="${c}" style="flex:${v}"></i>` : '';
-      return `<button class="lo-b${n ? '' : ' empty'}" data-l="${b.line}" title="${esc(b.t)} · ${fmtNum(n)} line${n === 1 ? '' : 's'}${b.e ? ' · ' + fmtNum(b.e) + ' error' + (b.e === 1 ? '' : 's') : ''}${b.w ? ' · ' + fmtNum(b.w) + ' warning' + (b.w === 1 ? '' : 's') : ''}" aria-label="${esc(b.t)}"><span class="col" style="height:${h}%">${seg('e', b.e)}${seg('w', b.w)}${seg('i', b.i)}${seg('d', b.d)}${seg('o', b.o)}</span></button>`;
-    }).join('');
-    const row = x => `<div class="lo-row"><span class="cnt">${fmtNum(x.count)}×</span><span class="lv lv${x.lvl}">${['', 'ERROR', 'WARN', 'INFO', 'DEBUG'][x.lvl] || '·'}</span><code title="${esc(x.text)}">${esc(x.text)}</code><button class="flat" data-l="${x.first}" title="Go to the first one">line ${fmtNum(x.first + 1)}</button>${x.last !== x.first ? `<button class="flat" data-l="${x.last}" title="Go to the last one">… ${fmtNum(x.last + 1)}</button>` : ''}</div>`;
-    const leg = (c, n, w) => `<span class="lo-leg"><i class="${c}"></i>${fmtNum(n)} ${w}</span>`;
+    let m = $('#modals .lo-wrap') && $('#modals .lo-wrap').closest('.modal');
+    if (!m) { modal('Log overview', '<div class="lo-wrap"></div>', [{ label: 'Close', value: null }]); m = lastModal(); m.classList.add('wide'); }
+    const W = $('.lo-wrap', m), lvn = ['', 'ERROR', 'WARN', 'INFO', 'DEBUG'];
+    const hidden = t._ovHide || (t._ovHide = new Set());
+    const T = r.totals, B = r.buckets, sum = b => (hidden.has('o') ? 0 : b.o) + (hidden.has('e') ? 0 : b.e) + (hidden.has('w') ? 0 : b.w) + (hidden.has('i') ? 0 : b.i) + (hidden.has('d') ? 0 : b.d);
+    // a message without the time in front, so rows read as messages (the whole line is in the tooltip)
+    const msgOf = x => x.replace(/^.{0,40}?\d{1,2}:\d{2}(?::\d{2})?(?:[.,]\d+)?(?:Z|[+-]\d{2}:?\d{2})?\]?\s*[:|\-]?\s*/, '') || x;
+    const reOf = x => msgOf(x).slice(0, 160).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\b(?=[0-9a-fA-F]*\d)[0-9a-fA-F]{4,}\b/g, '\u0001').replace(/\d+/g, '\\d+').replace(/\u0001/g, '[0-9a-fA-F]+');
+    const dur = s => s >= 86400 ? `${Math.floor(s / 86400)} d ${Math.floor(s % 86400 / 3600)} h` : s >= 3600 ? `${Math.floor(s / 3600)} h ${Math.floor(s % 3600 / 60)} min` : s >= 60 ? `${Math.floor(s / 60)} min ${s % 60 ? s % 60 + ' s' : ''}` : `${s} s`;
+    const lnk = (l, txt) => `<a class="lnk" data-l="${l}">${txt}</a>`;
+    const busiest = B.map((b, k) => ({ b, k })).filter(x => x.b.e + x.b.w + x.b.i + x.b.d + x.b.o).sort((x, y) => (y.b.e - x.b.e) || (y.b.w - x.b.w) || ((y.b.e + y.b.w + y.b.i + y.b.d + y.b.o) - (x.b.e + x.b.w + x.b.i + x.b.d + x.b.o))).slice(0, 12);
+    const facts = [
+      r.first_err ? `First error ${r.first_err.t ? 'at ' + esc(r.first_err.t) + ' ' : ''}(${lnk(r.first_err.line, 'line ' + fmtNum(r.first_err.line + 1))})` : 'No errors',
+      r.last_err && r.last_err.line !== (r.first_err || {}).line ? `last ${r.last_err.t ? 'at ' + esc(r.last_err.t) + ' ' : ''}(${lnk(r.last_err.line, 'line ' + fmtNum(r.last_err.line + 1))})` : '',
+      r.gaps.length ? `longest quiet gap ${dur(r.gaps[0].secs)} after ${esc(r.gaps[0].from)}` : '',
+    ].filter(Boolean).join(' · ');
     const span = r.timed ? `${esc(r.span[0])} → ${esc(r.span[1])}` : 'no timestamps found: bars show positions in the file';
-    modal('Log overview', `<div class="lo-sum">${fmtNum(r.lines)} lines · ${span}</div>
+    const peak = Math.max(1, ...B.map(sum));
+    const bars = B.map((b, k) => {
+      const n = sum(b), h = n ? Math.max(3, Math.round(100 * n / peak)) : 0, seg = (c, v) => v && !hidden.has(c) ? `<i class="${c}" style="flex:${v}"></i>` : '';
+      return `<button class="lo-b${n ? '' : ' empty'}" data-k="${k}" data-l="${b.line}" title="${esc(b.t)} · ${fmtNum(b.o + b.e + b.w + b.i + b.d)} lines${b.e ? ' · ' + fmtNum(b.e) + ' error' + (b.e === 1 ? '' : 's') : ''}${b.w ? ' · ' + fmtNum(b.w) + ' warning' + (b.w === 1 ? '' : 's') : ''}" aria-label="${esc(b.t)}"><span class="col" style="height:${h}%">${seg('e', b.e)}${seg('w', b.w)}${seg('i', b.i)}${seg('d', b.d)}${seg('o', b.o)}</span></button>`;
+    }).join('');
+    const leg = (c, n, w) => `<button class="lo-leg${hidden.has(c) ? ' off' : ''}" data-c="${c}" aria-pressed="${!hidden.has(c)}" title="Show or hide ${w} in the chart and the lists"><i class="${c}"></i>${fmtNum(n)} ${w}</button>`;
+    const tabs = [['top_err', 'Errors and warnings that repeat'], ['top', 'All repeated messages'], ['sources', `Sources${r.sources.length ? ' (' + r.sources.length + ')' : ''}`], ['busy', 'Busiest moments'], ['gaps', `Quiet gaps${r.gaps.length ? ' (' + r.gaps.length + ')' : ''}`]];
+    W.innerHTML = `<div class="lo-sum">${r.zoom ? '<button class="lo-back">← Whole log</button> ' : ''}${fmtNum(B.reduce((a, b) => a + b.o + b.e + b.w + b.i + b.d, 0))} lines · ${span}</div>
+      <div class="lo-facts">${facts}</div>
       <div class="lo-legs">${leg('e', T.e, 'errors')}${leg('w', T.w, 'warnings')}${leg('i', T.i, 'info')}${leg('d', T.d, 'debug / trace')}${leg('o', T.o, 'no level')}${T.cont ? `<span class="lo-leg dim">${fmtNum(T.cont)} continuation lines (stack traces …) not counted</span>` : ''}</div>
-      <div class="lo-chart" role="group" aria-label="Lines over time">${bars}</div>
-      <div class="lo-axis"><span>${esc(r.buckets[0].t)}</span><span>${esc(r.buckets[r.buckets.length - 1].t)}</span></div>
-      <div class="lo-tabs"><button class="on" data-k="top_err">Errors and warnings that repeat</button><button data-k="top">All repeated messages</button></div>
+      <div class="lo-chart" role="group" aria-label="Lines over time. Drag across it to choose a time range">${bars}<div class="lo-selbox" hidden></div></div>
+      <div class="lo-axis"><span>${esc(B[0].t)}</span><span class="lo-hint">${r.timed ? 'Click a bar to go there · drag across bars to pick a time range' : 'Click a bar to go there'}</span><span>${esc(B[B.length - 1].t)}</span></div>
+      <div class="lo-selact" hidden></div>
+      <div class="lo-tabs">${tabs.map(([k, n]) => `<button data-k="${k}">${n}</button>`).join('')}<span class="sp"></span><input class="lo-q" type="text" placeholder="Filter the list" aria-label="Filter the list"></div>
       <div class="lo-list"></div>
-      <div class="lo-note">Numbers, ids and hex strings are ignored when messages are grouped. ${r.capped ? 'There are very many different messages, so some rare ones were not grouped.' : ''}</div>`, [{ label: 'Close', value: null }]);
-    const m = lastModal(); m.classList.add('wide'); const list = $('.lo-list', m);
+      <div class="lo-note"><span>Numbers, ids and hex strings are ignored when messages are grouped. ${r.capped ? 'There are very many different messages, so some rare ones were not grouped.' : ''}</span><button class="lo-copy" title="Copy a short report (Markdown) of what is shown here">${ic('copy')} Copy report</button></div>`;
+    const list = $('.lo-list', W), qf = $('.lo-q', W);
     const go = l => { $('.foot button', m).click(); t.jump(+l); };
-    const show = k => {
-      $$('.lo-tabs button', m).forEach(b => b.classList.toggle('on', b.dataset.k === k));
-      const rows = r[k]; list.innerHTML = rows.length ? rows.map(row).join('') : '<div class="dc-none">' + (k === 'top_err' ? 'No errors or warnings found.' : 'Nothing to show.') + '</div>';
-      list.querySelectorAll('button[data-l]').forEach(b => b.onclick = () => go(b.dataset.l));
+    const lvOk = x => !hidden.has(['o', 'e', 'w', 'i', 'd'][x.lvl] || 'o');
+    const row = x => `<div class="lo-row"><span class="cnt">${fmtNum(x.count)}×</span><span class="lv lv${x.lvl}">${lvn[x.lvl] || '·'}</span><code title="${esc(x.text)}">${esc(msgOf(x.text))}</code><button class="flat lo-fa" data-re="${esc(reOf(x.text))}" title="Find every line like this one (in the find bar)">Find all</button><button class="flat" data-l="${x.first}" title="Go to the first one">line ${fmtNum(x.first + 1)}</button>${x.count > 1 ? `<button class="flat" data-l="${x.last}" title="Go to the last one">… ${fmtNum(x.last + 1)}</button>` : '<span class="lo-ph"></span>'}</div>`;
+    const views = {
+      top_err: () => r.top_err.filter(lvOk).map(row), top: () => r.top.filter(lvOk).map(row),
+      sources: () => r.sources.map(x => `<div class="lo-row"><span class="cnt">${fmtNum(x.count)}</span><code>${esc(x.name)}</code><span class="lo-ew">${x.e ? `<b class="e">${fmtNum(x.e)} error${x.e === 1 ? '' : 's'}</b>` : ''}${x.w ? `<b class="w">${fmtNum(x.w)} warning${x.w === 1 ? '' : 's'}</b>` : ''}</span><span class="lo-bar"><i style="width:${Math.round(100 * x.count / Math.max(1, r.sources[0] ? Math.max(...r.sources.map(s => s.count)) : 1))}%"></i></span><button class="flat lo-fa" data-re="${esc(x.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))}" title="Find every line from ${esc(x.name)}">Find all</button><button class="flat" data-l="${x.first}">line ${fmtNum(x.first + 1)}</button></div>`),
+      busy: () => busiest.map(({ b, k }) => `<div class="lo-row"><span class="cnt">${fmtNum(b.o + b.e + b.w + b.i + b.d)}</span><code>${esc(b.t)}${B[k + 1] ? ' → ' + esc(B[k + 1].t) : ''}</code><span class="lo-ew">${b.e ? `<b class="e">${fmtNum(b.e)} error${b.e === 1 ? '' : 's'}</b>` : ''}${b.w ? `<b class="w">${fmtNum(b.w)} warning${b.w === 1 ? '' : 's'}</b>` : ''}</span>${r.timed ? `<button class="flat lo-zk" data-a="${k}" title="Zoom into this moment">Zoom in</button>` : ''}<button class="flat" data-l="${b.line}">line ${fmtNum(b.line + 1)}</button></div>`),
+      gaps: () => r.gaps.map(g => `<div class="lo-row"><span class="cnt">${dur(g.secs)}</span><code>nothing logged ${esc(g.from)} → ${esc(g.to)}</code><button class="flat" data-l="${g.after}" title="The last line before the gap">line ${fmtNum(g.after + 1)}</button><button class="flat" data-l="${g.before}" title="The first line after it">line ${fmtNum(g.before + 1)}</button></div>`),
     };
-    $$('.lo-tabs button', m).forEach(b => b.onclick = () => show(b.dataset.k)); show(r.top_err.length ? 'top_err' : 'top');
-    $$('.lo-b', m).forEach(b => b.onclick = () => go(b.dataset.l));
+    const empty = { top_err: 'No errors or warnings found.', top: 'Nothing to show.', sources: 'No worker, thread, logger or module names found next to the levels.', busy: 'Nothing to show.', gaps: r.timed ? 'No quiet gaps of 30 seconds or more.' : 'Needs timestamps.' };
+    const show = k => {
+      t._ovTab = k; $$('.lo-tabs button', W).forEach(b => b.classList.toggle('on', b.dataset.k === k));
+      const f = qf.value.trim().toLowerCase(); let rows = views[k]();
+      if (f) rows = rows.filter(h => h.replace(/<[^>]+>/g, '').toLowerCase().includes(f));
+      list.innerHTML = rows.length ? rows.join('') : `<div class="dc-none">${f ? 'Nothing matches the filter.' : empty[k]}</div>`;
+    };
+    $$('.lo-tabs button', W).forEach(b => b.onclick = () => show(b.dataset.k));
+    qf.oninput = () => show(t._ovTab);
+    show(t._ovTab && views[t._ovTab] ? t._ovTab : r.top_err.length ? 'top_err' : 'top');
+    W.onclick = e => {
+      const l = e.target.closest('[data-l]'); if (l && !l.classList.contains('lo-b')) { e.preventDefault(); return go(l.dataset.l); }
+      const fa = e.target.closest('.lo-fa'); if (fa) { $('.foot button', m).click(); return t.findPattern(fa.dataset.re).catch(fail); }
+      const zk = e.target.closest('.lo-zk'); if (zk) { const k = +zk.dataset.a; return zoomTo(k, k); }
+      const lg = e.target.closest('.lo-leg[data-c]'); if (lg) { const c = lg.dataset.c; hidden.has(c) ? hidden.delete(c) : hidden.add(c); if (hidden.size >= 5) hidden.delete(c); return t.logOverview(zoom); }
+      if (e.target.closest('.lo-back')) return t.logOverview();
+      if (e.target.closest('.lo-copy')) {
+        const lines = [`# Log overview: ${t.info.name}`, '', `${r.timed ? r.span.join(' → ') : 'no timestamps'} · ${fmtNum(T.e)} errors · ${fmtNum(T.w)} warnings · ${fmtNum(T.i)} info · ${fmtNum(T.d)} debug`, ''];
+        if (r.first_err) lines.push(`First error: ${r.first_err.t || ''} (line ${r.first_err.line + 1})` + (r.last_err ? `, last: ${r.last_err.t || ''} (line ${r.last_err.line + 1})` : ''), '');
+        if (r.top_err.length) { lines.push('## Errors and warnings that repeat', ''); r.top_err.slice(0, 15).forEach(x => lines.push(`- ${x.count}× ${lvn[x.lvl]} ${msgOf(x.text).slice(0, 160)} (line ${x.first + 1})`)); lines.push(''); }
+        if (r.sources.length) { lines.push('## Sources', ''); r.sources.slice(0, 10).forEach(x => lines.push(`- ${x.name}: ${x.count} lines, ${x.e} errors, ${x.w} warnings`)); lines.push(''); }
+        if (r.gaps.length) { lines.push('## Quiet gaps', ''); r.gaps.slice(0, 5).forEach(g => lines.push(`- ${dur(g.secs)}: ${g.from} → ${g.to}`)); lines.push(''); }
+        navigator.clipboard.writeText(lines.join('\n')).then(() => toast('Report copied', 'ok', 1800)).catch(() => toast('Could not copy', 'err'));
+      }
+    };
+    // the chart: a click goes there, a drag picks a time range (zoom in, or extract the lines)
+    const chart = $('.lo-chart', W), box = $('.lo-selbox', W), act = $('.lo-selact', W), bs = $$('.lo-b', W);
+    const kAt = x => { const r0 = chart.getBoundingClientRect(); return Math.max(0, Math.min(B.length - 1, Math.floor((x - r0.left) / r0.width * B.length))); };
+    const zoomTo = (a, b) => { if (!r.timed) return; const to = B[b + 1] ? B[b + 1].k - 1 : r.end_k; t.logOverview({ from: B[a].k, to }).catch(fail); };
+    let sel = null;
+    const paint = () => {
+      if (!sel) { box.hidden = true; act.hidden = true; return; }
+      const [a, b] = [Math.min(sel[0], sel[1]), Math.max(sel[0], sel[1])], ra = bs[a].getBoundingClientRect(), rb = bs[b].getBoundingClientRect(), rc = chart.getBoundingClientRect();
+      box.hidden = false; box.style.left = (ra.left - rc.left) + 'px'; box.style.width = (rb.right - ra.left) + 'px';
+      const part = B.slice(a, b + 1), n = part.reduce((s0, x) => s0 + x.o + x.e + x.w + x.i + x.d, 0), ne = part.reduce((s0, x) => s0 + x.e, 0), nw = part.reduce((s0, x) => s0 + x.w, 0);
+      const end = B[b + 1] ? B[b + 1].t : (r.span ? r.span[1] : B[b].t);
+      act.hidden = false;
+      act.innerHTML = `<b>${esc(B[a].t)} → ${esc(end)}</b> · ${fmtNum(n)} lines${ne ? ` · <span class="e">${fmtNum(ne)} errors</span>` : ''}${nw ? ` · <span class="w">${fmtNum(nw)} warnings</span>` : ''}<span class="sp"></span>${r.timed ? `<button class="primary lo-zoom"${n ? '' : ' disabled'}>Zoom in</button><button class="lo-ext" title="Open just these lines in a new tab"${n ? '' : ' disabled'}>Extract lines</button>` : ''}<button class="lo-go">Go there</button><button class="flat lo-clear" aria-label="Clear the selection">✕</button>`;
+      $('.lo-clear', act).onclick = () => { sel = null; paint(); };
+      $('.lo-go', act).onclick = () => go(B[a].line);
+      if (r.timed) {
+        $('.lo-zoom', act).onclick = () => zoomTo(a, b);
+        $('.lo-ext', act).onclick = () => { $('.foot button', m).click(); t.logRange(B[a].t, end).catch(fail); };
+      }
+    };
+    chart.onmousedown = e => {
+      if (e.button !== 0 || !e.target.closest('.lo-b')) return; e.preventDefault();
+      const k0 = kAt(e.clientX); let moved = false;
+      const mv = ev => { const k = kAt(ev.clientX); if (k !== k0) moved = true; if (moved) { sel = [k0, k]; paint(); } };
+      const up = ev => { removeEventListener('mousemove', mv); removeEventListener('mouseup', up); if (!moved) go(B[k0].line); };
+      addEventListener('mousemove', mv); addEventListener('mouseup', up);
+    };
+    bs.forEach(b => b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(b.dataset.l); } });
   }
   async logRange(a, b) {
     if (!a.trim() || !b.trim()) throw new Error('Enter both From and To, e.g. 10:30 and 10:45.');
@@ -3445,8 +3750,9 @@ class DocTab {
     if (c && e.shiftKey && k === 'f') { if (!$('.b-fmt', this.panel).disabled) guard(() => this.doFormat())(); return true; }
     if (c && e.shiftKey && k === 'c' && this.mode !== 'table') { guard(() => this.copyText())(); return true; }
     if (c && e.altKey && !e.shiftKey && k === 'c' && this.mode !== 'table') { guard(() => this.copyJsonPath())(); return true; }
-    if (e.altKey && !c && k === 'v' && this.vkind) { guard(() => this.setMode(this.mode === 'view' ? 'text' : 'view'))(); return true; }
-    if (e.altKey && !c && k === 'l' && ['md', 'html'].includes(this.vkind)) { guard(() => this.toggleLive())(); return true; }
+    if (e.altKey && !c && e.shiftKey && k === 'v' && ['md', 'html'].includes(this.vkind)) { guard(() => this.toggleLive())(); return true; }
+    if (e.altKey && !c && !e.shiftKey && k === 'v' && this.vkind) { guard(() => this.setMode(this.mode === 'view' ? 'text' : 'view'))(); return true; }
+    if (e.altKey && !c && !e.shiftKey && k === 'g') { guard(() => this.grepAsk())(); return true; }
     if (e.altKey && !c && k === 'z') { this.toggleWrap(); return true; }
     if (e.altKey && !c && k === 't' && !$('.b-tbl', this.panel).hidden) { guard(() => this.setMode(this.mode === 'table' ? 'text' : 'table'))(); return true; }
     if (this.mode === 'text' && !inText0 && c && !e.shiftKey && k === 'a') { this.allSel = true; this.scroller.root.classList.add('allsel'); setStatus(null, `all ${fmtNum(this.info.lines)} lines selected · Ctrl+C copies them`); return true; }
@@ -5578,8 +5884,7 @@ class ShotTab {
       <label class="shpick" title="Any colour (right-click the picture for the full palette)"><input type="color" class="shany" aria-label="Pick any colour"><span>+</span></label>
       <span class="shsz" title="Size: thickness, text size, blur strength. Mouse wheel over the picture or [ and ] change it"><input type="range" class="sw" min="1" max="40" value="4" aria-label="Size"><b class="swv">4</b></span></span>
       <span class="shg hist"><button class="s-undo" title="Undo (Ctrl+Z)" aria-label="Undo">${ic('undo')}</button><button class="s-redo" title="Redo (Ctrl+Y)" aria-label="Redo">${ic('redo')}</button></span>
-      <span class="shg outp"><button class="s-copy" title="Copy the picture (Ctrl+C)">${ic('copy')}<span class="lbl">Copy</span></button><button class="s-save primary" title="Save as a PNG (Ctrl+S)">${ic('save')}<span class="lbl">Save</span></button>
-      <button class="s-new" title="Take another screenshot (Alt+Shift+S)" aria-label="Take another screenshot">${ic('camera')}</button></span><span class="sp"></span>
+      <span class="shg outp"><button class="s-copy" title="Copy the picture (Ctrl+C)">${ic('copy')}<span class="lbl">Copy</span></button><button class="s-save primary" title="Save as a PNG (Ctrl+S)">${ic('save')}<span class="lbl">Save</span></button></span><span class="sp"></span>
       <span class="shg view"><button class="mz s-fit" title="Fit to window">Fit</button><button class="mz s-one" title="Actual size">100%</button><span class="si"></span></span></div>
       <div class="sstage"><canvas class="scv"></canvas></div></div>`;
     const q = s => this.panel.querySelector(s); this.q = q; this.root = q('.shot'); this.cv = q('.scv'); this.stage = q('.sstage');
@@ -5598,7 +5903,7 @@ class ShotTab {
     this.cv.addEventListener('wheel', e => this.onWheel(e), { passive: false });
     this.cv.addEventListener('contextmenu', e => { e.preventDefault(); this.palette(e.clientX, e.clientY); });
     q('.s-undo').onclick = () => this.undo(); q('.s-redo').onclick = () => this.redo();
-    q('.s-copy').onclick = guard(() => this.copy()); q('.s-save').onclick = guard(() => this.save()); q('.s-new').onclick = () => captureScreen();
+    q('.s-copy').onclick = guard(() => this.copy()); q('.s-save').onclick = guard(() => this.save());
     q('.s-fit').onclick = () => { this.z = 0; this.fit(); }; q('.s-one').onclick = () => { this.z = 1; this.fit(); };
     this.cv.addEventListener('pointerdown', e => this.down(e)); this.cv.addEventListener('pointermove', e => this.move(e)); this.cv.addEventListener('pointerup', e => this.up(e)); this.cv.addEventListener('pointercancel', e => this.up(e));
     this.cv.addEventListener('dblclick', e => { const o = this.sel; if (o && o.t === 'text') this.editText(o); });
@@ -5676,7 +5981,7 @@ class ShotTab {
     const [p, close] = this.popup('shpal', `<div class="hd"><span class="cur" style="background:${this.color}"></span><input class="hex" value="${this.color}" maxlength="7" spellcheck="false" aria-label="Colour code">${this.seg()}</div>
       <div class="lb">Colours</div><div class="g">${SHOT_PALETTE.map(sw).join('')}</div>
       <div class="lb">Your colours</div><div class="yc">${mine.map(sw).join('')}<label class="shpick" title="Any colour"><input type="color" value="${/^#[0-9a-f]{6}$/i.test(this.color) ? this.color : '#ff3b30'}" aria-label="Pick any colour"><span>+</span></label>${mine.length ? '' : '<span class="none">Pick one with +, it stays here</span>'}</div>
-      <div class="lb">Size <span class="hint">mouse wheel · [ ]</span></div><div class="r"><input type="range" min="1" max="40" value="${this.lw}" aria-label="Size"><span class="pv"><i></i></span><b>${this.lw}</b></div>`, x, y, below);
+      <div class="lb">Size</div><div class="r"><input type="range" min="1" max="40" value="${this.lw}" aria-label="Size"><span class="pv"><i></i></span><b>${this.lw}</b></div>`, x, y, below);
     const cur = p.querySelector('.cur'), hex = p.querySelector('.hex'), pv = p.querySelector('.pv i');
     const show = () => { cur.style.background = this.color; if (document.activeElement !== hex) hex.value = this.color; const d = Math.max(2, Math.min(30, this.lw)); pv.style.cssText = `width:${d}px;height:${d}px;background:${this.color}`; p.querySelectorAll('.shc').forEach(b => b.classList.toggle('on', b.dataset.c === this.color)); };
     show();
@@ -6451,17 +6756,13 @@ const Welcome = {
   html() {
     const rec = prefs.get('recent', []), sess = prefs.get('session', []), at = prefs.get('recentAt', {}), ver = KEMPT_VERSION, last = rec[0];
     const acts = `<button class="w-open" id="w-open">${ic('folder', 16)}Open a file<kbd>Ctrl+O</kbd></button><button class="w-new">${ic('plus', 16)}New<kbd>Alt+N</kbd></button><button class="w-cmp" id="w-cmp">${ic('columns', 16)}Compare</button><button class="w-paste" title="Paste two texts and see what differs (Alt+P)">${ic('copy', 16)}Paste &amp; compare</button><button class="w-shot">${ic('camera', 16)}Screenshot</button>`;
-    const dark = `<div class="wl wl-dark"><div class="hd"><img class="lg-img logo-d" src="/logo-dark.png" width="46" height="46" alt=""><div><h1>${rec.length ? 'Welcome back' : 'Welcome to Kempt'}</h1><p>${sess.length ? `${sess.length} tab${sess.length === 1 ? ' was' : 's were'} open last time. <a href="#" class="w-restore-link">Restore ${sess.length === 1 ? 'it' : 'them'}</a>` : 'Open a file, drag one in, or pick up where you left off.'}</p></div><span class="sp"></span><div class="acts">${acts}</div></div>
+    const dark = `<div class="wl wl-dark"><div class="hd"><img class="lg-img logo-d" src="/logo-dark.png" width="46" height="46" alt=""><img class="lg-img logo-l" src="/logo-light.png" width="46" height="46" alt=""><div><h1>${rec.length ? 'Welcome back' : 'Welcome to Kempt'}</h1><p>${sess.length ? `${sess.length} tab${sess.length === 1 ? ' was' : 's were'} open last time. <a href="#" class="w-restore-link">Restore ${sess.length === 1 ? 'it' : 'them'}</a>` : 'Open a file, drag one in, or pick up where you left off.'} <a href="#" class="w-guide wl-guide">New here? Try the interactive guide →</a></p></div><span class="sp"></span><div class="acts">${acts}</div></div>
       ${sess.length ? `<div class="box sess"><div class="ico" style="font-size:20px">⟲</div><div><b>Continue where you left off</b><small>${sess.length} tab${sess.length === 1 ? '' : 's'}: ${esc(sess.slice(0, 3).map(p => this.base(p)).join(', '))}${sess.length > 3 ? '…' : ''}</small></div><span class="sp"></span><button class="primary w-restore">Restore</button></div>` : ''}
       <div class="stats"><div class="stat"><small>Opened this week</small><b>${Stats.week()}</b><span>${Stats.week() === 1 ? 'file' : 'files'}</span></div><div class="stat"><small>Largest file</small><b>${Stats.get().big ? fmtSize(Stats.get().big.size) : '—'}</b><span>${Stats.get().big ? esc(this.base(Stats.get().big.name)) : 'nothing opened yet'}</span></div><div class="stat"><small>Fixed JSON</small><b>${Stats.get().fixed || 0}</b><span>broken files repaired</span></div><div class="stat"><small>Compared</small><b>${Stats.get().cmp || 0}</b><span>file pairs</span></div></div>
       <div class="cols"><div class="box"><h3>📌 Pinned</h3><div id="w-pins">${this.pins()}</div><h3>🕘 Recent</h3><div id="w-rows">${this.rows()}</div></div>
       <div class="box"><h3>✨ New in this version</h3><ul>${this.NEWS.map(n => `<li>${esc(n)}</li>`).join('')}</ul><div class="drop">⤓ Drag files anywhere in this window</div></div>
       <div class="box"><h3>💡 Did you know?</h3><div class="tip">${esc(this.TIPS[new Date().getDate() % this.TIPS.length])} <a href="#" class="w-tour">Take the tour</a> · <a href="#" class="w-guide">Try the interactive guide</a></div><h3>⌨ Keys</h3><ul><li>Find &amp; replace<kbd>Ctrl+F</kbd></li><li>Next change<kbd>F7</kbd></li><li>Rename tab<kbd>F2</kbd></li><li>Save<kbd>Ctrl+S</kbd></li></ul><div class="priv" style="margin-top:12px">🔒 Offline. No account, no cloud, no telemetry.</div></div></div></div>`;
-    const light = `<div class="wl wl-light"><div><img class="lg-img logo-l" src="/logo-light.png" width="56" height="56" alt=""><h1>See inside any file, even gigabytes.</h1><p class="sub">Kempt opens huge JSON, XML, logs and tables in an instant, offline and private.</p><div class="acts">${acts.replace(' id="w-open"', '').replace(' id="w-cmp"', '')}</div>
-      <div class="steps"><div class="st"><i>1</i><span><b>Open or drop</b> any file. Several files open as tabs.</span></div><div class="st"><i>2</i><span><b>Find, fix, format.</b> Select a word to see it everywhere.</span></div><div class="st"><i>3</i><span><b>Compare</b> two files, or Ctrl+click two open tabs.</span></div></div>
-      <div class="chips">${rec.length ? '<span class="dim" style="font-size:12.5px">Recent</span>' : ''}${rec.slice(0, 4).map(p => `<span class="chip" data-p="${esc(p)}" title="${esc(p)}">${esc(this.base(p))}</span>`).join('')}${sess.length ? '<button class="w-restore">Restore last session</button>' : ''}</div></div>
-      <div><div class="win"><div class="tb"><div class="t on">orders.json</div><div class="t">config.json</div><div class="t">server.log</div></div><div class="cd"><div><i>1</i><span>{</span></div><div><i>2</i><span>&nbsp;&nbsp;<span class="k">"order"</span>: <span class="s">"A-1042"</span>,</span></div><div><i>3</i><span>&nbsp;&nbsp;<span class="k">"customer"</span>: {</span></div><div><i>4</i><span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">"name"</span>: <span class="s">"<mark>Ada</mark> Lovelace"</span>,</span></div><div><i>5</i><span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">"email"</span>: <span class="s">"<mark>ada</mark>@example.com"</span></span></div><div><i>6</i><span>&nbsp;&nbsp;},</span></div><div><i>7</i><span>&nbsp;&nbsp;<span class="k">"items"</span>: [ … ],</span></div><div><i>8</i><span>&nbsp;&nbsp;<span class="k">"total"</span>: <span class="n">129.50</span></span></div><div><i>9</i><span>}</span></div></div></div><div class="drop">⤓ or drag files into this window</div></div></div>`;
-    return dark + light;
+    return dark;
   },
   async fill(w) {
     const paths = [...new Set([...prefs.get('recent', []).slice(0, 8), ...this.pinned()])]; if (!paths.length) return;
@@ -6758,7 +7059,7 @@ const Guide = {
         before: () => Guide.findType('ERROR timeout'), run: () => { const m = Guide.Q('.find .mode'); if (m) { m.value = 'and'; m.dispatchEvent(new Event('change')); } }, runLabel: 'Switch to All words' },
       { sel: () => Guide.Q('.find .tgs'), t: 'The four switches', p: '<b>Aa</b> match capital letters exactly (<kbd>Alt+C</kbd>). <b>ab</b> whole words only, so <code>err</code> does not find <code>error</code> (<kbd>Alt+W</kbd>). <b>.*</b> treats the box as one regular expression (<kbd>Alt+R</kbd>). <b>“ ”</b> searches exactly what you typed as one phrase (<kbd>Alt+P</kbd>). A tip under the bar tells you when a switch hides results.' },
       { sel: () => Guide.Q('.find .svm'), t: 'Saved searches', p: 'The bookmark button saves the search you typed, with its switches, under a name. It works in every file. Choose a saved one from the same menu; <b>Delete</b> there removes it. The <b>✕</b> at the end of the bar only closes the bar.', run: () => Guide.click('.find .svm', Guide.doc().panel), runLabel: 'Open the menu' },
-      { sel: () => Guide.Q('.find .grip'), t: 'Move it out of the way', p: 'Drag the dotted handle on the left to move the bar, and the corner at the bottom right to make it wider or narrower. Kempt remembers the place. Double-click the handle to put it back. <kbd>Esc</kbd> closes it, <kbd>Enter</kbd> and <kbd>Shift+Enter</kbd> step through the matches.' },
+      { sel: () => Guide.Q('.find'), t: 'Move it out of the way', p: 'Drag any empty part of the bar to move it, and its sides or the corner at the bottom right to make it wider or narrower. Kempt remembers the place. Double-click an empty part to put it back. <kbd>Esc</kbd> closes it, <kbd>Enter</kbd> and <kbd>Shift+Enter</kbd> step through the matches.' },
     ] },
     { id: 'logs', ic: 'info', t: 'Log tools: levels, time, extract, overview', d: 'For log files: jump to a time, cut out a time range, see errors over time.', before: async () => { const t = await Guide.sample('log'); await t.openFind(false); }, steps: [
       { sel: () => Guide.Q('.find .lgb'), t: 'The Log button', p: 'In a log file the search bar has a <b>Log</b> button. It opens one extra row under the bar with the log tools; press it again to hide them. The row stays open the next time if you leave it open.', run: () => Guide.logRow(true), runLabel: 'Open the log tools' },
@@ -6903,10 +7204,15 @@ const Popup = {
     const bye = () => { try { window.close(); } catch (_) { } api('clip/popclose', {}).catch(() => { }); };
     ClipPop.close = bye;
     ClipPop.t.copy = async id => { try { await api('clip/copy', { id, paste: true }); } catch (e) { fail(e); return; } bye(); };
-    //: clicking anywhere else closes it (only after it has had the focus once)
-    let had = document.hasFocus();
-    addEventListener('focus', () => had = true);
-    addEventListener('blur', () => setTimeout(() => { if (had && !document.hasFocus()) bye(); }, 200));
+    //: clicking anywhere else closes it, once it has had the focus for a moment. Right after it opens the desktop may
+    // take the focus away and give it back (GNOME's focus-stealing guard, the app you came from): that is not a click elsewhere.
+    Popup.since = document.hasFocus() ? Date.now() : 0;
+    addEventListener('focus', () => { if (!Popup.since) Popup.since = Date.now(); });
+    addEventListener('blur', () => setTimeout(() => {
+      if (document.hasFocus()) return;
+      if (!Popup.since || Date.now() - Popup.since < 900) { try { window.focus(); } catch (_) { } return; }
+      bye();
+    }, 200));
   },
 };
 

@@ -91,7 +91,13 @@ try:
         check("the search box has the focus", pg.evaluate("document.activeElement.classList.contains('cq')"))
         check("it never registers as a Kempt window (no inbox calls)", not any(c[0].startswith("inbox") for c in calls), calls)
         # a test page has history, so the browser would refuse window.close(); the real --app window has none
-        pg.evaluate("window.__closed = 0; window.close = () => { window.__closed++; }")
+        pg.evaluate("window.__closed = 0; window.close = () => { window.__closed++; }; 0")   # "; 0": Playwright would call a function it gets back
+        # the desktop may take the focus away right after the popup opens: that must not close it; a real click elsewhere later does
+        pg.evaluate("document.__hf = document.hasFocus; document.hasFocus = () => false; Popup.since = Date.now(); dispatchEvent(new Event('blur'))"); pg.wait_for_timeout(450)
+        check("losing the focus right after opening does not close it", pg.evaluate("window.__closed") == 0, pg.evaluate("window.__closed"))
+        pg.evaluate("Popup.since = Date.now() - 2000; dispatchEvent(new Event('blur'))"); pg.wait_for_timeout(450)
+        check("a click elsewhere later closes it", pg.evaluate("window.__closed") >= 1)
+        pg.evaluate("document.hasFocus = document.__hf; window.__closed = 0")
         pg.keyboard.press("Enter"); pg.wait_for_timeout(600)
         cp = [c for c in calls if c[0] == "clip/copy"]
         check("Enter copies the first entry and asks to paste", cp and json.loads(cp[0][1]).get("paste") is True, cp)

@@ -53,7 +53,7 @@ with sync_playwright() as pw:
     # Close all asks once about unsaved changes
     pg.evaluate("Tabs.list.find(t => t.kind === 'doc').dirty = () => true"); pg.locator("#tabs .tab").first.click(button="right"); pg.wait_for_timeout(200)
     pg.locator(".ctxm button", has_text="Close all tabs").click(); pg.wait_for_selector(".modal")
-    chk("Close all asks once and offers Discard", "Discard" in pg.inner_text(".modal") and pg.locator(".modal").count() == 1)
+    chk("Close all asks once: save, don't save or cancel", "Don't save" in pg.inner_text(".modal") and "Save" in pg.inner_text(".modal") and pg.locator(".modal").count() == 1)
     pg.locator(".modal button", has_text="Cancel").click(); pg.wait_for_timeout(300)
     chk("Cancel keeps every tab", len(names()) >= 2, names())
     pg.evaluate("Tabs.list.forEach(t => { if (t.dirty) t.dirty = () => false; })")

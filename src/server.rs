@@ -17,7 +17,7 @@ use tiny_http::{Header, Method, Response, Server};
 
 const INDEX_HTML: &str = include_str!("../ui/index.html");
 const FAVICON_SVG: &str = include_str!("../packaging/kempt.svg");
-const FAVICON_PNG: &[u8] = include_bytes!("../packaging/kempt.png");
+pub const FAVICON_PNG: &[u8] = include_bytes!("../packaging/kempt.png");
 const LOGO_LIGHT: &[u8] = include_bytes!("../docs/logo-light.png");
 const MAX_LINE_BYTES: usize = 8000;
 
@@ -384,6 +384,8 @@ pub struct App {
     shots: Mutex<Vec<(u64, Vec<u8>)>>,
     /// HTML previews: doc id -> (random key, what to serve). See `serve_html`.
     sites: Mutex<HashMap<u64, (String, HtmlSite)>>,
+    /// tabs of matching lines (grep): their doc id -> (the doc they came from, the original number of each line; u32::MAX for "--")
+    views: Mutex<HashMap<u64, (u64, Vec<u32>)>>,
 }
 
 fn expand(p: &str) -> PathBuf {
@@ -1310,13 +1312,18 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
         "log/overview" => {
             let d = app.doc(p)?;
             let c = d.current();
-            let o = crate::logstat::overview(c.count(), |i| c.line(i), gu(p, "buckets").unwrap_or(60) as usize);
+            // a zoom: only the lines between two times (packed times, as the buckets' "k" give them)
+            let range = match (p["from"].as_u64(), p["to"].as_u64()) {
+                (Some(a), Some(b)) => Some((a, b)),
+                _ => None,
+            };
+            let o = crate::logstat::overview_in(c.count(), |i| c.line(i), gu(p, "buckets").unwrap_or(60) as usize, range);
             let top = |v: &[crate::logstat::Top]| -> Vec<Value> {
                 v.iter().map(|t| json!({"text": String::from_utf8_lossy(t.sample.as_bytes()), "count": t.count, "first": t.first, "last": t.last, "lvl": t.level})).collect()
             };
             let at = |s: i64| crate::logtime::show(crate::logstat::key_of_secs(s));
             let buckets: Vec<Value> = o.buckets.iter().map(|b| {
-                json!({"line": b.line, "t": if o.timed { at(b.at) } else { format!("line {}", b.at + 1) }, "o": b.c[0], "e": b.c[1], "w": b.c[2], "i": b.c[3], "d": b.c[4]})
+                json!({"line": b.line, "k": if o.timed { crate::logstat::key_of_secs(b.at) } else { 0 }, "t": if o.timed { at(b.at) } else { format!("line {}", b.at + 1) }, "o": b.c[0], "e": b.c[1], "w": b.c[2], "i": b.c[3], "d": b.c[4]})
             }).collect();
             Ok(json!({
                 "timed": o.timed,
@@ -1327,6 +1334,12 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
                 "top": top(&o.top),
                 "top_err": top(&o.top_err),
                 "capped": o.capped,
+                "zoom": range.is_some(),
+                "end_k": o.span.map(|(_, b)| b),
+                "sources": o.sources.iter().map(|x| json!({"name": x.name, "count": x.count, "e": x.e, "w": x.w, "first": x.first})).collect::<Vec<_>>(),
+                "gaps": o.gaps.iter().map(|g| json!({"secs": g.secs, "after": g.after, "before": g.before, "from": at(g.from), "to": at(g.to)})).collect::<Vec<_>>(),
+                "first_err": o.first_err.map(|(l, t)| json!({"line": l, "t": if o.timed { at(t) } else { String::new() }})),
+                "last_err": o.last_err.map(|(l, t)| json!({"line": l, "t": if o.timed { at(t) } else { String::new() }})),
             }))
         }
         // run a query (see jq.rs) on the document: a whole JSON file (up to 48 MB), or a JSON Lines file of any size, line by line
@@ -1507,9 +1520,18 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
             let count = (gu(p, "count")? as usize).min(500);
             let end = (from + count).min(c.count());
             let mut out = Vec::with_capacity(end.saturating_sub(from));
+            let views = app.views.lock().unwrap();
+            let map = views.get(&d.id).map(|v| &v.1);
             for i in from..end {
                 let (t, x) = clip(c.line(i));
                 let mut v = json!({"n": i, "t": t});
+                if let Some(m) = map {
+                    // a line of a matching-lines tab: its number in the original file (null for a "--" between groups)
+                    v["o"] = match m.get(i) {
+                        Some(&o) if o != u32::MAX => json!(o),
+                        _ => Value::Null,
+                    };
+                }
                 if let Some(n) = x {
                     v["x"] = json!(n);
                 }
@@ -1520,6 +1542,54 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
                 out.push(v);
             }
             Ok(json!({"lines": out, "total": c.count(), "version": d.version()}))
+        }
+
+        // ---- grep: the lines that match the find bar (or that do not), with some lines around each, as a tab of their own
+        "doc/grep" => {
+            let d = app.doc(p)?;
+            let m = Matcher::parse(p.get("spec").unwrap_or(&Value::Null))?;
+            if m.is_empty() {
+                return bad("Type what to look for in the find bar first.");
+            }
+            let invert = gb(p, "invert") == Some(true);
+            let ctx = gu(p, "context").unwrap_or(0).min(20) as usize;
+            let c = d.current();
+            let n = c.count();
+            let hit: Vec<usize> = (0..n).filter(|&i| m.line_matches(c.line(i)) != invert).collect();
+            if hit.is_empty() {
+                return bad(if invert { "Every line matches, so no line is left." } else { "No line matches." });
+            }
+            let mut out: Vec<u8> = Vec::new();
+            let mut map: Vec<u32> = Vec::new();
+            let mut next = 0usize;   // the first original line not written yet
+            for &h in &hit {
+                let a = h.saturating_sub(ctx).max(next);
+                let b = (h + ctx).min(n - 1);
+                if a > b {
+                    continue;
+                }
+                if ctx > 0 && !map.is_empty() && a > next {
+                    out.extend_from_slice(b"--\n");
+                    map.push(u32::MAX);
+                }
+                for i in a..=b {
+                    out.extend_from_slice(c.line(i));
+                    out.push(b'\n');
+                    map.push(i.min(u32::MAX as usize - 1) as u32);
+                }
+                next = b + 1;
+                if out.len() > (256 << 20) {
+                    return bad("More than 256 MB of lines match. Make the search narrower.");
+                }
+            }
+            let info = d.info();
+            let (base, ext) = info.name.rsplit_once('.').map_or((info.name.clone(), String::new()), |x| (x.0.to_string(), format!(".{}", x.1)));
+            let q: String = p["spec"]["q"].as_str().unwrap_or("").chars().filter(|c| !matches!(c, '/' | '\\' | ':' | '*' | '?' | '"' | '<' | '>' | '|')).take(30).collect();
+            let label = format!("{base} {} {}{ext}", if invert { "without" } else { "with" }, q.trim());
+            let doc = Arc::new(Doc::untitled(app.id(), &label, &out)?);
+            app.docs.lock().unwrap().insert(doc.id, doc.clone());
+            app.views.lock().unwrap().insert(doc.id, (d.id, map));
+            Ok(json!({"info": info_json(&doc.info()), "matched": hit.len(), "total": n, "src": d.id, "max_line": n}))
         }
 
         // ---- find
@@ -1654,6 +1724,7 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
             if let Ok(id) = gu(p, "id") {
                 app.tables.lock().unwrap().remove(&id);
                 app.sites.lock().unwrap().remove(&id);
+                app.views.lock().unwrap().remove(&id);
             }
             let id = gu(p, "id")?;
             app.docs.lock().unwrap().remove(&id);
@@ -2449,6 +2520,7 @@ pub fn run(o: GuiOpts) -> Result<()> {
         pages: Mutex::new(HashMap::new()),
         shots: Mutex::new(Vec::new()),
         sites: Mutex::new(HashMap::new()),
+        views: Mutex::new(HashMap::new()),
     });
     clean_drops();
 

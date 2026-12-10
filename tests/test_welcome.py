@@ -38,9 +38,9 @@ with sync_playwright() as pw:
     pg.reload(); pg.wait_for_timeout(1500)
     check("pin kept after reload", pg.locator(".wl-dark .pin").count() == 1)
     pg.evaluate("document.documentElement.dataset.theme='light'")
-    check("light variant visible", pg.locator(".wl-light").is_visible() and not pg.locator(".wl-dark").is_visible())
+    check("light theme: the same full page, with the interactive guide link", pg.locator(".wl-dark .stats").is_visible() and pg.locator(".wl-dark .hd .wl-guide").is_visible() and pg.locator(".wl-dark .logo-l").is_visible())
     pg.evaluate("document.documentElement.dataset.theme='dark'")
-    check("dark variant visible", pg.locator(".wl-dark").is_visible() and not pg.locator(".wl-light").is_visible())
+    check("dark theme: the same page, its own logo", pg.locator(".wl-dark .hd .wl-guide").is_visible() and pg.locator(".wl-dark .logo-d").is_visible() and not pg.locator(".wl-dark .logo-l").is_visible())
     check("planned stat cards shown", all(t in pg.inner_text(".wl-dark .stats") for t in ("Opened this week", "Largest file", "Fixed JSON", "Compared")))
     pg.locator(".wl-dark .w-restore").click()
     # a starved CI machine can take a long time to open both files; wait for the tabs themselves, not a fixed time

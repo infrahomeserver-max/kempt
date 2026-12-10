@@ -393,14 +393,56 @@ pub fn open_app_window(url: &str) -> bool {
     let want = chosen_browser();
     let want = if BROWSERS.iter().any(|b| b.0 == want && b.1) { want } else { String::new() };
     if let Some((_, mut c)) = find_browser(&want, true) {
-        c.arg(format!("--app={url}"));
         if cfg!(target_os = "linux") {
-            c.arg("--class=Kempt");   // groups the window under Kempt's own icon in the dock (matches StartupWMClass in kempt.desktop)
+            // A browser profile of Kempt's own: with your everyday browser already running, a new window would join that browser and
+            // carry its icon; a separate profile is a separate browser, so --class takes effect and the dock shows Kempt's icon
+            // (StartupWMClass=Kempt in kempt.desktop). It never mixes with your own tabs either.
+            let prog = c.get_program().to_string_lossy().to_string();
+            let dir = match prog.strip_prefix("/snap/bin/") {
+                Some(name) => crate::plat::home_dir().join("snap").join(name).join("common").join("kempt-app"),
+                None => crate::plat::config_dir().join("app-browser"),
+            };
+            let _ = std::fs::create_dir_all(&dir);
+            ensure_desktop_entry();
+            c.arg(format!("--user-data-dir={}", dir.display()))
+                .arg("--class=Kempt")
+                .args(["--no-first-run", "--no-default-browser-check", "--disable-sync", "--disable-background-networking", "--disable-component-update", "--disable-default-apps"]);
         }
+        c.arg(format!("--app={url}"));
         return spawn_quiet(c);
     }
     false
 }
+
+/// The dock and the task switcher find Kempt's icon through a kempt.desktop with StartupWMClass=Kempt. The installer puts one in place;
+/// for a Kempt run from anywhere else (a build, a copied binary) write one to ~/.local/share/applications, with the icon next to it.
+/// Nothing is changed when one exists already.
+#[cfg(target_os = "linux")]
+pub fn ensure_desktop_entry() {
+    let home_data = std::env::var_os("XDG_DATA_HOME").filter(|v| !v.is_empty()).map(PathBuf::from).unwrap_or_else(|| plat::home_dir().join(".local").join("share"));
+    let mut dirs = vec![home_data.clone()];
+    let sys = std::env::var("XDG_DATA_DIRS").ok().filter(|v| !v.is_empty()).unwrap_or_else(|| "/usr/local/share:/usr/share".into());
+    dirs.extend(sys.split(':').filter(|d| !d.is_empty()).map(PathBuf::from));
+    if dirs.iter().any(|d| d.join("applications").join("kempt.desktop").is_file()) {
+        return;
+    }
+    let Ok(exe) = exe() else { return };
+    let icon = plat::config_dir().join("kempt.png");
+    if !icon.is_file() {
+        let _ = std::fs::write(&icon, crate::server::FAVICON_PNG);
+    }
+    let apps = home_data.join("applications");
+    let _ = std::fs::create_dir_all(&apps);
+    let text = format!(
+        "[Desktop Entry]\nType=Application\nName=Kempt\nComment=View, search, fix and compare big JSON, XML and log files\nExec=\"{}\" gui %f\nIcon={}\nTerminal=false\nCategories=Utility;TextEditor;\nStartupWMClass=Kempt\nNoDisplay=false\n",
+        exe.display(),
+        icon.display()
+    );
+    let _ = std::fs::write(apps.join("kempt.desktop"), text);
+}
+
+#[cfg(not(target_os = "linux"))]
+pub fn ensure_desktop_entry() {}
 
 /// A small window of its own at (x, y), for the clipboard popup of `kempt clip`. It uses a separate browser profile so the size and
 /// place are honoured (the browser you use every day ignores them for extra windows) and so it never mixes with your own tabs.

@@ -84,8 +84,8 @@ with sync_playwright() as pw:
     f = pg.frame_locator(".panel.show .lp iframe.hp-frame")
     check("typing shows up in the page (not saved yet)", f.locator("#t").inner_text() == "Typed live", f.locator("#t").inner_text())
     pg.check(".panel.show .hp-js"); pg.wait_for_timeout(300)
-    pg.keyboard.press("Alt+l"); pg.wait_for_timeout(300)
-    check("Alt+L puts the live page away", pg.is_hidden(".panel.show .lp"))
+    pg.keyboard.press("Alt+Shift+V"); pg.wait_for_timeout(300)
+    check("Alt+Shift+V puts the live page away", pg.is_hidden(".panel.show .lp"))
     # markdown live
     pg.evaluate(f"actions.openPath({json.dumps(md)})"); pg.wait_for_function("Tabs.active && Tabs.active.info && Tabs.active.info.name === 'notes.md'")
     pg.wait_for_timeout(600); pg.click(".panel.show .b-live"); pg.wait_for_selector(".panel.show .lp article.md h1")

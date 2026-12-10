@@ -5,6 +5,29 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Edit JSON in the tree view**: double-click a value to change it, a key to rename it, or an object or array to edit it as JSON. Only those characters change in the file, so its indenting, key order and numbers like `1.50` or big integers stay exactly as they were. A number stays a number; a key that already exists is refused; Enter saves, Esc cancels; Ctrl+Z undoes; open parts stay open. Works for JSON Lines too.
+- **Grep without commands**: with something in the find bar, the funnel button (or **Alt+G**) opens only the matching lines in a tab of their own, like `grep`. Two choices: lines around each (0 to 10, like `grep -C`) and the lines *without* it (like `grep -v`). The numbers on the left are the lines in the original file; double-click a line to see it there.
+- **Log overview, made for analysis**:
+  - Messages are shown without the time in front, and repeats group better (`55ms` and `693ms`, or short ids, count as the same message).
+  - **Find all** puts a message's pattern into the find bar.
+  - New tabs: **Sources** (which worker, thread, logger or module the errors come from), **Busiest moments** and **Quiet gaps** (stretches with nothing logged).
+  - The first and the last error are shown at the top.
+  - Click a level in the legend to hide it.
+  - Drag across the chart to pick a time range: **Zoom in** (and back) or **Extract lines**.
+  - A filter box for the lists, and **Copy report** (Markdown).
+
+### Changed
+- **Kempt's own window shows Kempt's icon** in the dock, not the browser's: it runs with a small browser profile of its own (`~/.config/kempt/app-browser`), and a `kempt.desktop` is written when none is installed.
+- **Save changes?** when closing a tab with unsaved changes, like a desktop app: Save (the default), Cancel, or Don't save. Saving a file that was never saved opens Save as.
+- **One welcome page for both themes**: the light theme now has the same page (pinned files, news, tips), with a clear **Try the interactive guide** link under the greeting, and lighter cards.
+- **The find bar moves by any empty part of it**; the dotted handle is gone. Double-click an empty part puts it back.
+- The screenshot editor has no camera button and no wheel hint in the palette.
+- Live preview moved to **Alt+Shift+V** (Alt+L is the calendar).
+
+### Fixed
+- The clipboard popup no longer closes by itself right after it opens (the desktop may take the focus away for a moment).
+
 ## [0.2.35] - 2026-12-09
 
 ### Fixed

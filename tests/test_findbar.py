@@ -39,8 +39,16 @@ with sync_playwright() as pw:
     chk("log tools come after Replace, not between find and replace", order.index("r lg") > order.index("r r2"), order)
     chk("no saved-search select left in the log row", pg.locator(F + " .lg select").count() == 0)
     # drag
-    box = pg.locator(F).bounding_box(); gb = pg.locator(F + " .grip").bounding_box()
-    pg.mouse.move(gb["x"] + 4, gb["y"] + 6); pg.mouse.down(); pg.mouse.move(gb["x"] - 300, gb["y"] + 200, steps=8); pg.mouse.up(); pg.wait_for_timeout(200)
+    # an empty spot of the bar (no box, button, link or edge under it): the bar moves by any such spot
+    EMPTY = """(() => { const f = [...document.querySelectorAll('.find')].find(x => x.offsetParent), r = f.getBoundingClientRect();
+      for (let y = r.top + 3; y < r.bottom - 3; y += 3) for (let x = r.left + 12; x < r.right - 20; x += 4) { const e = document.elementFromPoint(x, y);
+        if (e && f.contains(e) && !e.closest('input, button, select, textarea, a, label, .lnk, .rsz, .rsz-e, .rsz-w, .chips')) return {x, y}; } return null; })()"""
+    box = pg.locator(F).bounding_box(); gb = pg.evaluate(EMPTY)
+    chk("there is no separate drag handle", pg.locator(F + " .grip").count() == 0)
+    qb = pg.locator(F + " input.q").bounding_box()
+    pg.mouse.move(qb["x"] + 20, qb["y"] + 8); pg.mouse.down(); pg.mouse.move(qb["x"] + 80, qb["y"] + 60, steps=5); pg.mouse.up(); pg.wait_for_timeout(150)
+    chk("dragging inside the search box selects text, it does not move the bar", abs(pg.locator(F).bounding_box()["y"] - box["y"]) < 2)
+    pg.mouse.move(gb["x"], gb["y"]); pg.mouse.down(); pg.mouse.move(gb["x"] - 300, gb["y"] + 200, steps=8); pg.mouse.up(); pg.wait_for_timeout(200)
     nb = pg.locator(F).bounding_box()
     chk("drag moves the bar", abs(nb["x"] - (box["x"] - 304)) < 12 and abs(nb["y"] - (box["y"] + 194)) < 12, (box, nb))
     chk("the place is remembered", pg.evaluate("() => !!prefs.get('findPos', null)"))
@@ -79,9 +87,9 @@ with sync_playwright() as pw:
         lg.click(); pg.wait_for_timeout(250)
         chk("narrowest with the log tools open: all inside too", pg.evaluate(outside) == [], pg.evaluate(outside))
         lg.click(); pg.wait_for_timeout(150)
-    pg.dblclick(F + " .grip"); pg.wait_for_timeout(200)
+    e2 = pg.evaluate(EMPTY); pg.mouse.dblclick(e2["x"], e2["y"]); pg.wait_for_timeout(200)
     nb4 = pg.locator(F).bounding_box()
-    chk("double-click on the grip puts it back", abs(nb4["x"] - box["x"]) < 3 and abs(nb4["y"] - box["y"]) < 3, (box, nb4))
+    chk("double-click on an empty spot puts it back", abs(nb4["x"] - box["x"]) < 3 and abs(nb4["y"] - box["y"]) < 3, (box, nb4))
     pg.screenshot(path="/tmp/kt/findbar.png", clip={"x": 300, "y": 0, "width": 1100, "height": 200})
     # saved searches also for a plain text file
     pg.keyboard.press("Escape"); pg.evaluate("() => Tabs.activate(Tabs.list.find(t => t.info && t.info.name === 'notes.txt'))"); pg.wait_for_timeout(300)

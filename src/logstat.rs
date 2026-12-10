@@ -84,10 +84,26 @@ pub fn normalise(line: &[u8]) -> String {
             if !out.ends_with('#') {
                 out.push('#');
             }
-        } else if tok.len() >= 8 && tok.chars().all(|c| c.is_ascii_hexdigit()) {
-            out.push_str("<id>");
+        } else if (tok.len() >= 8 && tok.chars().all(|c| c.is_ascii_hexdigit())) || (tok.len() >= 4 && tok.chars().all(|c| c.is_ascii_hexdigit()) && tok.chars().any(|c| c.is_ascii_digit())) {
+            // an id: 8+ hex characters, or a piece of one with a digit in it (a uuid's "def3" or "0023"); plain words like "face"
+            // stay. Marked like a number, since a piece of an id may also be all digits.
+            if !out.ends_with('#') {
+                out.push('#');
+            }
         } else {
-            out.push_str(tok);
+            // numbers glued to letters count as numbers too: "55ms" and "693ms" are the same message
+            let mut in_num = false;
+            for c in tok.chars() {
+                if c.is_ascii_digit() {
+                    if !in_num {
+                        out.push('#');
+                    }
+                    in_num = true;
+                } else {
+                    out.push(c);
+                    in_num = false;
+                }
+            }
         }
         tok.clear();
     };
@@ -119,8 +135,33 @@ pub struct Top {
     pub level: u8,
 }
 
+/// Where lines come from: a worker, thread, logger or module named next to the level word.
+#[derive(Clone, Debug, Default)]
+pub struct Source {
+    pub name: String,
+    pub count: u64,
+    pub e: u64,
+    pub w: u64,
+    pub first: usize,
+}
+
+/// A stretch with no lines at all between two timed lines.
+#[derive(Clone, Debug)]
+pub struct Gap {
+    pub secs: i64,
+    pub after: usize,
+    pub before: usize,
+    pub from: i64,
+    pub to: i64,
+}
+
 #[derive(Debug, Default)]
 pub struct Overview {
+    pub sources: Vec<Source>,
+    pub gaps: Vec<Gap>,
+    /// the first and the last error: (line, seconds when timed)
+    pub first_err: Option<(usize, i64)>,
+    pub last_err: Option<(usize, i64)>,
     pub timed: bool,
     pub span: Option<(u64, u64)>,
     pub buckets: Vec<Bucket>,
@@ -133,7 +174,64 @@ pub struct Overview {
 
 const MAX_KEYS: usize = 60_000;
 
+/// The name next to the level word, when the line is laid out that way: `ERROR/ForkPoolWorker-5]`, `ERROR:celery:`, `ERROR [main]`,
+/// or a `logger=` / `"logger":"…"` field. None for free text (`INFO request 5 failed`), so words of a message are not taken for names.
+pub fn source(line: &[u8]) -> Option<String> {
+    let head = &line[..line.len().min(200)];
+    let low = head.to_ascii_lowercase();
+    for k in [&b"\"logger\":\""[..], b"\"logger_name\":\"", b"\"module\":\"", b"\"component\":\"", b"\"service\":\"", b"logger=", b"module=", b"component=", b"service="] {
+        if let Some(p) = low.windows(k.len()).position(|w| w == k) {
+            let rest = &head[p + k.len()..];
+            let rest = rest.strip_prefix(b"\"").unwrap_or(rest);
+            let e = rest.iter().position(|c| matches!(c, b'"' | b' ' | b',' | b'}' | b'\t')).unwrap_or(rest.len());
+            if e > 0 && e <= 80 {
+                return Some(String::from_utf8_lossy(&rest[..e]).into_owned());
+            }
+        }
+    }
+    // the level word, then a separator that shows structure, then a name, then a closing mark
+    let mut i = 0;
+    while i < head.len() {
+        if head[i].is_ascii_alphabetic() && (i == 0 || !head[i - 1].is_ascii_alphanumeric()) {
+            let mut j = i;
+            while j < head.len() && head[j].is_ascii_alphanumeric() {
+                j += 1;
+            }
+            if word_level(&head[i..j], true).is_some() {
+                let mut a = j;
+                let mut seps = Vec::new();
+                while a < head.len() && matches!(head[a], b' ' | b'/' | b':' | b'[' | b'(' | b'|' | b'-' | b']') && seps.len() < 4 {
+                    seps.push(head[a]);
+                    a += 1;
+                }
+                let mut b = a;
+                while b < head.len() && (head[b].is_ascii_alphanumeric() || matches!(head[b], b'_' | b'.' | b'-' | b'$' | b'@' | b'#')) {
+                    b += 1;
+                }
+                let name = &head[a..b];
+                let after = head.get(b).copied().unwrap_or(b' ');
+                let structured = seps.iter().any(|c| matches!(c, b'/' | b'[' | b'(' | b':' | b'|')) && matches!(after, b']' | b')' | b':' | b'|' | b' ' | b'/');
+                let named = name.len() >= 2 && name[0].is_ascii_alphabetic() && !name.iter().all(|c| c.is_ascii_digit());
+                if structured && named && (after != b' ' || seps.contains(&b'|')) {
+                    return Some(String::from_utf8_lossy(name).trim_end_matches(['.', '-']).to_string());
+                }
+                return None;
+            }
+            i = j;
+        } else {
+            i += 1;
+        }
+    }
+    None
+}
+
+#[cfg(test)]
 pub fn overview<'a>(n: usize, line: impl Fn(usize) -> &'a [u8], buckets: usize) -> Overview {
+    overview_in(n, line, buckets, None)
+}
+
+/// The overview, of the lines between two times only when `range` (two packed times) is given: a zoom into the chart.
+pub fn overview_in<'a>(n: usize, line: impl Fn(usize) -> &'a [u8], buckets: usize, range: Option<(u64, u64)>) -> Overview {
     let buckets = buckets.clamp(10, 200);
     let mut span = logtime::span(n, &|i| line(i).to_vec());
     if span.is_some() {
@@ -152,6 +250,10 @@ pub fn overview<'a>(n: usize, line: impl Fn(usize) -> &'a [u8], buckets: usize) 
             span = None;
         }
     }
+    if let (Some(_), Some((a, b))) = (span, range) {
+        span = Some((a.min(b), a.max(b)));
+    }
+    let limit = if span.is_some() { range.map(|(a, b)| (secs(a.min(b)), secs(a.max(b)))) } else { None };
     let mut o = Overview { timed: span.is_some(), span, ..Default::default() };
     let (t0, width) = match span {
         Some((a, b)) => (secs(a), (secs(b) - secs(a) + 1).max(1)),
@@ -159,16 +261,39 @@ pub fn overview<'a>(n: usize, line: impl Fn(usize) -> &'a [u8], buckets: usize) 
     };
     o.buckets = (0..buckets).map(|k| Bucket { at: t0 + width * k as i64 / buckets as i64, ..Default::default() }).collect();
     let mut seen: HashMap<String, Top> = HashMap::new();
+    let mut srcs: HashMap<String, Source> = HashMap::new();
     let mut last_b = 0usize;
+    let mut inside = true;
+    let mut prev: Option<(i64, usize)> = None;
     for i in 0..n {
         let l = line(i);
         if l.iter().all(u8::is_ascii_whitespace) {
             continue;
         }
         let key = if o.timed { logtime::key(l) } else { None };
+        if let (Some(k), Some((a, b))) = (key, limit) {
+            let s = secs(k);
+            inside = s >= a && s <= b;
+        }
+        if !inside {
+            continue;
+        }
         if o.timed && key.is_none() {
             o.untimed += 1;   // a continuation (stack trace ...): belongs to the line before it
             continue;
+        }
+        if let Some(k) = key {
+            let s = secs(k);
+            if let Some((ps, pl)) = prev {
+                if s - ps >= 30 {
+                    o.gaps.push(Gap { secs: s - ps, after: pl, before: i, from: ps, to: s });
+                    if o.gaps.len() > 64 {
+                        o.gaps.sort_by(|a, b| b.secs.cmp(&a.secs));
+                        o.gaps.truncate(16);
+                    }
+                }
+            }
+            prev = Some((s, i));
         }
         let b = match key {
             Some(k) => (((secs(k) - t0).clamp(0, width - 1)) * buckets as i64 / width) as usize,
@@ -182,6 +307,21 @@ pub fn overview<'a>(n: usize, line: impl Fn(usize) -> &'a [u8], buckets: usize) 
         }
         bk.c[lv] += 1;
         o.totals[lv] += 1;
+        if lv == 1 {
+            let at = key.map(secs).unwrap_or(0);
+            if o.first_err.is_none() {
+                o.first_err = Some((i, at));
+            }
+            o.last_err = Some((i, at));
+        }
+        if let Some(name) = source(l) {
+            if srcs.len() < 5000 || srcs.contains_key(&name) {
+                let e = srcs.entry(name.clone()).or_insert_with(|| Source { name, first: i, ..Default::default() });
+                e.count += 1;
+                e.e += u64::from(lv == 1);
+                e.w += u64::from(lv == 2);
+            }
+        }
         let k = normalise(l);
         if let Some(t) = seen.get_mut(&k) {
             t.count += 1;
@@ -204,6 +344,14 @@ pub fn overview<'a>(n: usize, line: impl Fn(usize) -> &'a [u8], buckets: usize) 
             next = Some(b.line);
         }
     }
+    o.gaps.sort_by(|a, b| b.secs.cmp(&a.secs));
+    o.gaps.truncate(12);
+    let mut sv: Vec<Source> = srcs.into_values().collect();
+    // a name seen once is more likely a word than a source: keep the ones that repeat
+    sv.retain(|s| s.count >= 2);
+    sv.sort_by(|a, b| (b.e + b.w).cmp(&(a.e + a.w)).then(b.count.cmp(&a.count)).then(a.name.cmp(&b.name)));
+    sv.truncate(40);
+    o.sources = sv;
     let mut all: Vec<Top> = seen.into_values().collect();
     all.sort_by(|a, b| b.count.cmp(&a.count).then(a.first.cmp(&b.first)));
     o.top_err = all.iter().filter(|t| t.level == 1 || t.level == 2).take(30).cloned().collect();
@@ -260,12 +408,50 @@ mod tests {
     }
 
     #[test]
+    fn sources_next_to_the_level() {
+        assert_eq!(source(b"[2025-01-15 09:00:46,100: ERROR/ForkPoolWorker-5] SMTPAuthenticationError").as_deref(), Some("ForkPoolWorker-5"));
+        assert_eq!(source(b"ERROR:celery:done 4").as_deref(), Some("celery"));
+        assert_eq!(source(b"2026-11-27 10:00:00 ERROR [main] com.acme.Handler - boom").as_deref(), Some("main"));
+        assert_eq!(source(br#"{"ts":"2026-11-27T10:00:00Z","level":"error","logger":"db.pool","msg":"x"}"#).as_deref(), Some("db.pool"));
+        assert_eq!(source(b"ts=2026-11-27 level=warn logger=http msg=slow").as_deref(), Some("http"));
+        assert_eq!(source(b"2026-11-27 10:00:00 INFO request 5 failed"), None);   // free text: no name
+        assert_eq!(source(b"2026-11-27 10:00:00 INFO: 42 things"), None);
+    }
+
+    #[test]
+    fn gaps_sources_first_last_and_zoom() {
+        let mut l: Vec<String> = vec![];
+        for s in 0..20 {
+            l.push(format!("2026-11-27 10:00:{s:02} INFO [web] ok"));
+        }
+        l.push("2026-11-27 10:00:20 ERROR [db] down".into());
+        l.push("2026-11-27 10:05:20 ERROR [db] still down".into());   // five quiet minutes before it
+        l.push("2026-11-27 10:05:21 WARN [web] slow".into());
+        let o = overview(l.len(), |i| l[i].as_bytes(), 20);
+        assert_eq!(o.gaps[0].secs, 300);
+        assert_eq!((o.gaps[0].after, o.gaps[0].before), (20, 21));
+        assert_eq!(o.sources[0].name, "db");
+        assert_eq!((o.sources[0].e, o.sources[0].count), (2, 2));
+        assert_eq!(o.first_err.unwrap().0, 20);
+        assert_eq!(o.last_err.unwrap().0, 21);
+        // zoom to the first 10 seconds: only those lines
+        let z = overview_in(l.len(), |i| l[i].as_bytes(), 20, Some((20261127100000000, 20261127100009000)));
+        assert_eq!(z.totals.iter().sum::<u64>(), 10);
+        assert!(z.gaps.is_empty() && z.first_err.is_none());
+    }
+
+    #[test]
     fn normalise_blanks_numbers_and_ids() {
         let a = normalise(b"2026-11-27 10:00:01 ERROR timeout after 31 ms for 9f8e7d6c5b4a user 17");
         let b = normalise(b"2026-11-28 11:22:33 ERROR timeout after 502 ms for 0123456789ab user 4");
         assert_eq!(a, b);
         assert!(a.contains("timeout after # ms"));
         assert!(!a.contains("9f8e"));
+        assert_eq!(normalise(b"send_alert[0019abcd-00af] x"), normalise(b"send_alert[0005abcd-0023] x"));
+        assert_eq!(normalise(b"API response slow: 55ms for GET /api/orders"), normalise(b"API response slow: 693ms for GET /api/orders"));
+        assert_eq!(normalise(b"WARNING/ForkPoolWorker-2] x"), normalise(b"WARNING/ForkPoolWorker-7] x"));
+        assert_eq!(normalise(b"send_alert[a76ace09-def3] raised"), normalise(b"send_alert[0c1d2e3f-a1b2] raised"));
+        assert!(normalise(b"cafe face added").contains("cafe face added"));
     }
 
     fn log() -> Vec<String> {
