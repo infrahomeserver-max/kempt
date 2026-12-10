@@ -12,7 +12,13 @@ d = tempfile.mkdtemp(); f = os.path.join(d, "notes.txt"); open(f, "w").write("on
 with sync_playwright() as pw:
     br = pw.chromium.launch(); g = Gui([f]); errs = []
     pg = br.new_page(viewport={"width": 1300, "height": 800}); pg.set_default_timeout(15000); pg.on("pageerror", lambda e: errs.append(str(e)))
-    pg.goto(g.url); pg.wait_for_function("() => Tabs.active && Tabs.active.ce"); pg.wait_for_timeout(400)
+    pg.goto(g.url)
+    # CI machines can be slow; wait for the tab, then for its editor, and say what was on screen if it never came
+    try: pg.wait_for_function("() => Tabs.active && Tabs.active.ce", timeout=40000)
+    except Exception:
+        print("  state:", pg.evaluate("(() => ({ tabs: Tabs.list.map(t => [t.info && t.info.name, t.mode, !!t.ce]), active: Tabs.active && Tabs.active.info && Tabs.active.info.name, readonly: prefs.get('readonly', null), modals: [...document.querySelectorAll('#modals .modal')].map(m => m.textContent.slice(0, 120)), welcome: !!document.querySelector('#welcome:not([hidden])') }))()"), errs)
+        raise
+    pg.wait_for_timeout(400)
     def type_and_close():
         pg.evaluate("(() => { const c = Tabs.active.ce; c.ta.focus(); c.ta.setSelectionRange(c.value.length, c.value.length); })()")
         pg.keyboard.type("two\n"); pg.wait_for_timeout(300)

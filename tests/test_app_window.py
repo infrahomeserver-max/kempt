@@ -1,7 +1,7 @@
 """Kempt's own window on Linux: started with a browser profile of its own and --class=Kempt (so the dock shows Kempt's icon, not the
 browser's, even with your browser already open), and a kempt.desktop with StartupWMClass=Kempt is written when none exists; an
 existing one is left alone. Uses a fake google-chrome that only writes down how it was started."""
-import os, sys, subprocess, tempfile, time, json
+import signal, os, sys, subprocess, tempfile, time, json
 BIN = os.environ.get("KEMPT_BIN") or os.path.join(os.path.dirname(__file__), "..", "target", "release", "kempt")
 if not sys.platform.startswith("linux"):
     print("  SKIP  Linux only"); sys.exit(0)
@@ -15,12 +15,15 @@ def run_once(data_home, sysdirs, box=None):
     json.dump({"browser": "chrome", **({"winBox": box} if box else {})}, open(os.path.join(cfg, "state.json"), "w"))
     env = dict(os.environ, KEMPT_CONFIG_DIR=cfg, PATH=fake + ":/usr/bin:/bin", XDG_DATA_HOME=data_home, XDG_DATA_DIRS=sysdirs, DISPLAY=":97")
     env.pop("BROWSER", None)
-    p = subprocess.Popen([BIN, "gui"], env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    p = subprocess.Popen([BIN, "gui"], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     for _ in range(100):
         if os.path.exists(log): break
         time.sleep(0.1)
-    time.sleep(0.3); p.kill(); p.wait()
-    subprocess.run(["pkill", "-f", f"KEMPT_CONFIG_DIR={cfg}"], capture_output=True)
+    # stop it and anything it started (it has its own process group), so nothing is left running for the next test
+    time.sleep(0.3)
+    try: os.killpg(p.pid, signal.SIGKILL)
+    except ProcessLookupError: pass
+    p.wait()
     return cfg, (json.load(open(log)) if os.path.exists(log) else None)
 dh = tempfile.mkdtemp()
 cfg, args = run_once(dh, tempfile.mkdtemp())
