@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.38] - 2026-12-10
+
 ### Fixed
 - **Table view**: after scrolling sideways and stopping part-way into a column, the column headings sat to the right of their columns. They now stay over them.
 
