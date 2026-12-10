@@ -5437,7 +5437,7 @@ const Update = {
     const r = this.last, newer = !!(r && r.newer);
     const g = $('#btn-settings');
     // a tone, once for each new version found (Settings → About can switch it off)
-    if (newer && r.latest && prefs.get('updChimed', '') !== r.latest && prefs.get('updSound', true) !== false) { prefs.set('updChimed', r.latest); Sound.chime(); toast(`Kempt ${r.latest} is available: Settings → About`, 'info', 6000); }
+    if (newer && r.latest && prefs.get('updChimed', '') !== r.latest && prefs.get('updSound', true) !== false) { prefs.set('updChimed', r.latest); Sound.chime(); }   // the tone and the dot on Settings; no pop-up (by design)
     const snd = $('#au-sound'); if (snd && !snd._w) { snd._w = true; snd.checked = prefs.get('updSound', true) !== false; snd.onchange = () => { prefs.set('updSound', snd.checked); if (snd.checked) Sound.chime(); }; }
     const nav = document.querySelector('.s-nav [data-p=about]'); if (nav) nav.classList.toggle('has-upd', newer);
     if (g) g.classList.toggle('has-upd', newer || !!this.installed);

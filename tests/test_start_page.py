@@ -98,6 +98,7 @@ with sync_playwright() as pw:
     pg.evaluate("window.__ch = 0; Sound.chime = () => { window.__ch++; return true; }; 0")
     pg.evaluate("Update.run(true); 0"); poll(lambda: pg.evaluate("window.__ch") >= 1, 15)
     check("a tone plays when a new version is found", pg.evaluate("window.__ch") == 1, pg.evaluate("window.__ch"))
+    check("no pop-up with it: only the dot on Settings", pg.locator(".toast:has-text('99.0.0')").count() == 0 and pg.locator("#btn-settings.has-upd").count() == 1)
     check("and remembers the version it played for", pg.evaluate("prefs.get('updChimed', '')") == "99.0.0")
     pg.evaluate("Update.run(true); 0"); pg.wait_for_timeout(2500)
     check("not again for the same version", pg.evaluate("window.__ch") == 1)
