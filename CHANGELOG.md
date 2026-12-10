@@ -5,6 +5,23 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **A tone when a new version is found**: a short, soft chime, once per version, with a note to open Settings → About. Turn it off there ("Play a short tone when a new version is found").
+- **Kempt's own window opens where you left it**: the same size and place, or maximized, on the same screen. If that screen is no longer connected, it opens at the same size where the desktop puts it.
+- **What Kempt can do** on the start page: twelve features, each with **Show me** to open its guide topic. The ones you use most and the ones you have not tried yet are mixed together, and untried ones are marked **Not tried yet**.
+
+### Changed
+- **The start page fits the window, with no scrolling.**
+  - Your numbers are big cards, four at a time, in a sideways row with two more: **Searches** and **Formatted**. Scroll it with the mouse wheel or drag it; it always stops on whole cards, and dots under it show the pages.
+  - **What Kempt can do** scrolls the same way.
+  - **Restore last tab** is now at the top of Pinned and names the files it will reopen.
+  - Under "Welcome back", one short line: the 1-minute tour and the interactive guide.
+  - The header buttons drop their key hints, then their words, in narrow windows, so the header stays one line.
+  - **Did you know?** tips and the key list say where each one works ("In the find bar", "Anywhere", "In a file").
+  - **Recently added** lists the newest features; click one to see it in the guide.
+- **The 1-minute tour is the first topic** of the interactive guide.
+- **Faster releases.** A push to main is tested on Linux only, so CI finishes sooner. macOS and Windows are still tested on every pull request, once a week, and by the Release workflow, which now runs the unit tests on each platform before anything is published. `scripts/release.sh` tags right after the version commit when it changes only version files, instead of waiting for CI a second time.
+
 ## [0.2.36] - 2026-12-10
 
 ### Added

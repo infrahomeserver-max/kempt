@@ -15,7 +15,8 @@ with sync_playwright() as pw:
     pg = br.new_context(viewport={"width": 1500, "height": 800}).new_page(); pg.set_default_timeout(15000); pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto(g.url); pg.wait_for_timeout(1800)
     pg.evaluate("Guide.open()"); pg.wait_for_selector("#guide .g-list button")
-    check("topic list shown", pg.locator("#guide .g-list button").count() == 12)
+    check("topic list shown", pg.locator("#guide .g-list button:not([data-tour])").count() == 12)
+    check("the 1-minute tour is the first item", pg.locator("#guide .g-list button").first.get_attribute("data-tour") == "1")
     al = pg.evaluate("""() => { const l = document.querySelector('#guide .g-list'), bs = [...l.querySelectorAll('button')];
         return { over: l.scrollWidth - l.clientWidth, xs: [...new Set(bs.map(b => Math.round(b.querySelector('.gi').getBoundingClientRect().left)))], svg: bs.every(b => b.querySelector('.gi svg')),
                  tx: [...new Set(bs.map(b => Math.round(b.querySelector('b').getBoundingClientRect().left)))] }; }""")

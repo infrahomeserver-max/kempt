@@ -1,9 +1,15 @@
 name: CI
 
+# A push to main is tested on Linux only (build, unit tests, installer, browser tests), so a release is not kept waiting
+# for macOS and Windows machines. Those are still tested: on every pull request, on a manual run, once a week, and by the
+# Release workflow, which runs the unit tests on each platform before it publishes anything.
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * 1"
 
 jobs:
   test:
@@ -12,14 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { name: "Ubuntu 22.04 (x86_64)", os: ubuntu-22.04 }
-          - { name: "Ubuntu 24.04 (x86_64)", os: ubuntu-24.04 }
-          - { name: "Ubuntu 24.04 (arm64)",  os: ubuntu-24.04-arm }
-          - { name: "macOS 15 (Apple Silicon)", os: macos-15 }
-          - { name: "macOS (Intel)", os: macos-15-intel }
-          - { name: "Windows Server 2022", os: windows-2022 }
-          - { name: "Windows 11 / Server 2025", os: windows-2025 }
+        include: ${{ fromJSON(github.event_name == 'push' && '[{"name":"Ubuntu 24.04 (x86_64)","os":"ubuntu-24.04"}]' || '[{"name":"Ubuntu 22.04 (x86_64)","os":"ubuntu-22.04"},{"name":"Ubuntu 24.04 (x86_64)","os":"ubuntu-24.04"},{"name":"Ubuntu 24.04 (arm64)","os":"ubuntu-24.04-arm"},{"name":"macOS 15 (Apple Silicon)","os":"macos-15"},{"name":"macOS (Intel)","os":"macos-15-intel"},{"name":"Windows Server 2022","os":"windows-2022"},{"name":"Windows 11 / Server 2025","os":"windows-2025"}]') }}
     steps:
       - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
@@ -121,6 +120,7 @@ jobs:
           python3 tests/test_paste.py
           python3 tests/test_handover.py
           python3 tests/test_welcome.py
+          python3 tests/test_start_page.py
           python3 tests/test_reattach.py
           python3 tests/test_features.py
           python3 tests/test_stable.py

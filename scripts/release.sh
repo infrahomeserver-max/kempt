@@ -8,6 +8,8 @@
 #   scripts/release.sh --resume   # finish a release that stopped: CI failed on the release commit (rerun, wait, tag), or the
 #                                 # Release workflow failed after the tag (rerun its failed jobs, wait until the release is published)
 #
+# A release takes about 20 minutes: CI on your last commit (Linux), then the Release workflow (all platforms, with tests).
+#
 # Day to day: write what changed under "## [Unreleased]" in CHANGELOG.md, commit and push as usual, wait for CI to go green,
 # then run this script from the main branch. It stops with a clear message if anything is not right. If this clone is only behind
 # GitHub (a merged pull request), it updates itself first; if GitHub changes while it works, it undoes its own version bump.
@@ -236,8 +238,13 @@ git fetch --quiet origin || undo_bump "cannot reach GitHub."
 [[ $(git rev-parse origin/main) == "$LOCAL" ]] || undo_bump "origin/main moved while the release was being prepared."
 git add -A && git commit -q -m "Release $NEW"
 git push -q origin main || undo_bump "GitHub refused the push (origin/main changed)."
-REL=$(git rev-parse HEAD); say "pushed ${REL:0:7}; waiting for CI on it"
-wait_ci "$REL"
+REL=$(git rev-parse HEAD)
+# the release commit only changes the version (and the CHANGELOG heading); the commit before it was just tested green. Waiting
+# for CI a second time on it adds a quarter of an hour and tests nothing new, so tag right away. If it touched anything else,
+# wait as before. CI still runs on it, and the Release workflow runs the unit tests on every platform before publishing.
+OTHER=$(git diff --name-only "$LOCAL" "$REL" | grep -vxE 'CHANGELOG\.md|Cargo\.toml|Cargo\.lock|install\.sh|install\.ps1|README\.md' || true)
+if [[ -z $OTHER ]]; then say "pushed ${REL:0:7} (version change only; ${LOCAL:0:7} was green): tagging now"
+else say "pushed ${REL:0:7}; it changes more than the version ($(tr '\n' ' ' <<<"$OTHER")), so waiting for CI on it"; wait_ci "$REL"; fi
 git tag "$TAG" && git push -q origin "$TAG"
 say "tagged $TAG."
 wait_release "$REL"

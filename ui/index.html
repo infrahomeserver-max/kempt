@@ -453,6 +453,7 @@ button.primary kbd { background:rgba(255,255,255,.18); border-color:rgba(255,255
 button.danger:hover:not(:disabled) { background:var(--danger); border-color:var(--danger); color:#fff; }
 .s-inf { display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; margin-left:8px; padding:0; border-radius:50%; border:1px solid var(--border); background:transparent; color:var(--fg-dim); font:italic 700 11px/1 serif; cursor:pointer; vertical-align:middle; } .s-inf:hover, .s-inf[aria-expanded=true] { color:var(--fg); border-color:var(--fg-dim); }
 .has-upd { position:relative; }
+.about-upd .au-snd { display:flex; align-items:center; gap:7px; margin-top:8px; font-size:12.5px; color:var(--fg-dim); cursor:pointer; }
 .has-upd::after { content:''; position:absolute; top:4px; right:4px; width:7px; height:7px; border-radius:50%; background:var(--accent); }
 .about-upd { margin:10px 0; padding:10px 12px; border:1px solid var(--border); border-radius:8px; }
 .about-upd .au-line { display:flex; gap:10px; align-items:center; justify-content:space-between; font-size:13px; }
@@ -476,13 +477,37 @@ button.danger:hover:not(:disabled) { background:var(--danger); border-color:var(
 .about { display:flex; gap:14px; align-items:center; margin:18px 0 8px; } .about b { font-size:17px; }
 
 /* welcome (dark: dashboard; light: product hero) */
-.wl { width:100%; max-width:1240px; margin:0 auto; padding:26px 40px; text-align:left; align-self:flex-start; }
+.wl { width:100%; max-width:1240px; margin:0 auto; padding:20px 36px 12px; text-align:left; display:flex; flex-direction:column; height:100%; min-height:560px; }
+.wl .hd { margin-bottom:14px !important; } .wl .hd .hi h1 { font-size:24px !important; } .wl .hd .hi p { display:flex; align-items:center; gap:12px; margin:4px 0 0; white-space:nowrap; }
+.wl .files .w-restore { display:flex; align-items:center; gap:10px; width:100%; height:auto; padding:8px 10px; margin:0 0 8px; text-align:left; justify-content:flex-start; white-space:normal; border:1px solid color-mix(in srgb, var(--accent) 45%, transparent); background:color-mix(in srgb, var(--accent) 10%, transparent); border-radius:8px; color:var(--fg); }
+.wl .files .w-restore:hover { background:color-mix(in srgb, var(--accent) 18%, transparent); } .wl .files .w-restore svg { color:var(--accent); flex:none; }
+.wl .files .w-restore span { display:flex; flex-direction:column; min-width:0; } .wl .files .w-restore small { color:var(--fg-dim); font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.wl .hd .hi { min-width:0; } .wl .hd .hi h1 { line-height:1.25; white-space:nowrap; } .wl .hd .wl-guide { display:inline !important; margin:0 !important; color:var(--fg-dim); font-size:13px; }
+.wl .stats { margin-bottom:14px !important; } .wl .stat { padding:14px 18px !important; } .wl .stat b { font-size:28px !important; margin:4px 0 2px !important; line-height:1.15; } .wl .stat span { font-size:11.5px; }
+.wl .strip { display:flex; gap:12px; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; scrollbar-width:none; cursor:grab; user-select:none; flex:none; }
+.wl .strip::-webkit-scrollbar { display:none; } .wl .strip.dragging { cursor:grabbing; scroll-snap-type:none; }
+.wl .strip > * { scroll-snap-align:start; flex:0 0 var(--cw, 200px) !important; width:var(--cw, 200px) !important; box-sizing:border-box; }
+.wl .sdots { display:flex; justify-content:center; gap:6px; height:8px; margin:6px 0 0; } .wl .sdots:empty { height:0; margin:0; }
+.wl .sdots .sd { width:6px; height:6px; min-width:0; padding:0; border:0; border-radius:3px; background:var(--border); transition:width .2s, background .2s; } .wl .sdots .sd.on { width:18px; background:var(--accent); }
+.wl .stats.strip { display:flex !important; margin-bottom:0 !important; } .wl .stats.strip + .sdots { margin-bottom:10px; } .wl .stats.strip + .sdots:empty { margin-bottom:14px; }
+.wl .cols3 { flex:1 1 auto; min-height:0; display:grid; grid-template-columns:1.25fr 1fr 1fr; gap:14px; align-items:stretch; margin-bottom:14px; }
+.wl .cols3 > .box { min-height:0; overflow:auto; } .wl .files .rows { margin:0 -6px; padding:0 6px; }
+.wl .feats { margin-top:0 !important; flex:none; padding:12px 16px 12px; } .wl .feats h3 { margin-bottom:8px; }
+.wl .fstrip .ft { position:relative; padding:10px 12px 9px; } .wl .fstrip .ft small { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.wl .fstrip .ft.fresh b { padding-right:74px; } .wl .fstrip .ft b em { position:absolute; top:9px; right:10px; margin:0; }
+.wl .fstrip .ft .go { margin-top:2px; }
+@media (max-width: 960px) { .wl .cols3 { grid-template-columns:1fr 1fr; } .wl .cols3 > .box:nth-child(3) { display:none; } }
+/* narrower windows: the header stays one line; the start buttons drop their key hints, then their words (the tooltip keeps them) */
+.wl .hd .acts { flex-wrap:nowrap !important; flex:none; } .wl .hd .hi p { overflow:hidden; text-overflow:ellipsis; }
+@media (max-width: 1180px) { .wl .acts kbd { display:none; } }
+@media (max-width: 1040px) { .wl .acts .lb { display:none; } .wl .acts button { padding:0 10px; } }
 .wl-light { display:none; } /* one welcome page for both themes (the light one used to be a shorter page without the guide, pins and news) */
 .panel#welcome { overflow:auto; display:flex; }
 .wl .hd { display:flex; align-items:center; gap:14px; margin-bottom:18px; } .wl .hd h1 { font-size:26px; margin:0; letter-spacing:-.4px; } .wl .hd p { margin:2px 0 0; color:var(--fg-dim); }
 .wl .hd .sp { flex:1; } .wl .hd .lg-img { border-radius:12px; }
 .wl .acts { display:flex; gap:8px; flex-wrap:wrap; } .wl .acts button { display:inline-flex; align-items:center; gap:8px; }
-.wl .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:16px; }
+.wl .stats { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:12px; margin-bottom:16px; }
+[data-theme="light"] .wl .stat b { color:#0b4f6c; } .wl .stat b { color:var(--accent); }
 .wl .stat, .wl .box { background:var(--bg2); border:1px solid var(--border); border-radius:12px; padding:14px 16px; }
 .wl .stat small { color:var(--fg-dim); font-size:12px; } .wl .stat b { display:block; font-size:22px; font-weight:600; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .wl .stat span { color:var(--fg-dim); font-size:12px; }
 .wl .cols { display:grid; grid-template-columns:1.35fr 1fr 1fr; gap:14px; align-items:start; }
@@ -496,8 +521,29 @@ button.danger:hover:not(:disabled) { background:var(--danger); border-color:var(
 .wl .row .nm { flex:1; min-width:0; } .wl .row .mt { color:var(--fg-dim); font-size:12px; white-space:nowrap; text-align:right; }
 .wl .star { border:0; background:transparent; color:var(--fg-dim); padding:0 4px; font-size:15px; cursor:pointer; line-height:1; } .wl .star.on { color:#f5c542; } .wl .star:hover { color:#f5c542; }
 .wl ul { list-style:none; margin:0; padding:0; font-size:13px; } .wl li { display:flex; justify-content:space-between; gap:10px; padding:5px 0; border-top:1px solid var(--border); } .wl li:first-child { border-top:0; }
+.wl .news { display:grid; gap:2px; margin-bottom:12px; }
+.wl button.nw, .wl button.ft { white-space:normal; justify-content:flex-start; line-height:1.35; }
+.wl .nw span { flex:1; min-width:0; text-align:left; }
+.wl .nw { display:flex; gap:10px; align-items:flex-start; text-align:left; width:100%; height:auto; padding:8px 8px; border:0; border-radius:8px; background:transparent; color:var(--fg); font:inherit; }
+.wl button.nw:hover { background:var(--bg-hover); } .wl .nw svg { flex:none; margin-top:2px; color:var(--accent); }
+.wl .nw b { display:block; font-weight:600; font-size:13px; } .wl .nw small { display:block; color:var(--fg-dim); font-size:12px; line-height:1.4; margin-top:1px; }
+.wl .tiphd { display:flex; align-items:center; justify-content:space-between; } .wl .tiphd h3 { margin:0; } .wl .tiphd .w-tipnext { height:24px; padding:0 8px; font-size:12px; color:var(--fg-dim); }
+.wl .tip .where { display:inline-block; font-size:11px; font-weight:600; letter-spacing:.02em; padding:1px 7px; margin:0 6px 4px 0; border-radius:999px; background:color-mix(in srgb, var(--accent) 18%, transparent); color:var(--accent); }
+.wl .tip .tt { margin-right:6px; } .wl .tip .w-show { white-space:nowrap; }
+.wl ul.keys li { display:flex; align-items:center; justify-content:space-between; gap:10px; } .wl ul.keys li span { display:grid; } .wl ul.keys li b { font-weight:500; } .wl ul.keys li small { color:var(--fg-dim); font-size:11.5px; }
+.wl .feats { margin-top:16px; } .wl .fgrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:10px; }
+.wl .ft, .wl button.ft { display:grid; grid-template-columns:auto 1fr; grid-template-rows:auto auto auto; column-gap:10px; row-gap:2px; align-items:start; text-align:left; height:auto; padding:12px 12px 10px; border-radius:10px; border:1px solid var(--border); background:var(--bg); color:var(--fg); font:inherit; }
+.wl .ft svg { grid-row:1 / span 3; color:var(--accent); margin-top:1px; } .wl .ft b { font-size:13px; font-weight:600; } .wl .ft small { color:var(--fg-dim); font-size:12px; line-height:1.4; }
+.wl .ft b em { font-style:normal; font-size:10.5px; font-weight:600; margin-left:8px; padding:1px 6px; border-radius:999px; vertical-align:1px; color:#e9a23b; background:color-mix(in srgb, #e9a23b 16%, transparent); }
+.wl .ft.fresh { border-style:dashed; }
+.wl .ft .go { font-size:12px; color:var(--accent); margin-top:4px; } .wl .ft .go.dim { color:var(--fg-dim); }
+.wl button.ft:hover { border-color:var(--accent); background:color-mix(in srgb, var(--accent) 6%, var(--bg)); }
+[data-theme="light"] .wl .ft { background:#fff; border-color:#e2e7ef; } [data-theme="light"] .wl button.ft:hover { border-color:var(--accent); background:#f7fbff; }
+.wl .wl-foot { display:flex; flex-wrap:wrap; gap:6px 12px; margin:16px 2px 4px; font-size:12px; color:var(--fg-dim); } .wl .wl-foot .sp { flex:1; }
+.guide .g-list .g-tour { border-color:color-mix(in srgb, var(--accent) 45%, var(--border)); background:color-mix(in srgb, var(--accent) 8%, var(--bg2)); }
 .wl a { color:var(--accent); text-decoration:none; font-weight:500; } .wl a:hover { text-decoration:underline; }
-.wl .hd .wl-guide { display:block; margin-top:3px; width:max-content; }
+.wl .hd .wl-guide { display:block; margin-top:3px; }
+.wl .hd > div:not(.acts) { min-width:0; flex:0 1 auto; } @media (min-width: 1240px) { .wl .acts { flex-wrap:nowrap; } }
 [data-theme="light"] #welcome { background:#f4f6fa; }
 [data-theme="light"] .wl .stat, [data-theme="light"] .wl .box { background:#fff; border-color:#e2e7ef; box-shadow:0 1px 2px rgba(16,24,40,.05), 0 6px 18px rgba(16,24,40,.05); }
 [data-theme="light"] .wl .pin { background:#f4f6fa; } [data-theme="light"] .wl .pin:hover, [data-theme="light"] .wl .row:hover { background:#eef2f8; }
@@ -1372,6 +1418,8 @@ const IC = {
   ellt: '<ellipse cx="12" cy="12" rx="8.5" ry="6.5"/>',
   rrectt: '<rect x="4" y="5" width="16" height="14" rx="4.5"/>',
   livet: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14M6 9h3M6 12h3M6 15h2"/><path d="M14.5 12s1.2-2.2 2.5-2.2 2.5 2.2 2.5 2.2-1.2 2.2-2.5 2.2-2.5-2.2-2.5-2.2z"/>',
+  keyt: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>',
+  pagev: '<rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M3.5 8.5h17"/><path d="M8 13l-2 2 2 2M16 13l2 2-2 2"/>',
   refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
   external: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
   trit: '<path d="M12 4.5 20.5 19h-17z"/>',
@@ -1439,8 +1487,17 @@ const Stats = {
   put(f) { const s = { ...this.get() }; f(s); prefs.set('stats', s); },
   bump(k) { this.put(s => { s[k] = (s[k] || 0) + 1; }); },
   opened() { this.put(s => { s.opens = [...(s.opens || []).filter(t => Date.now() - t < 30 * 864e5), Date.now()].slice(-300); }); },
-  big(info) { if (info && info.size && !info.dropped) { const b = this.get().big; if (!b || info.size > b.size) this.put(s => { s.big = { name: info.name, size: info.size }; }); } },
+  big(info) {
+    if (!info || !info.size || info.dropped) return;
+    if (info.size >= 50 << 20) this.use('search');
+    const b = this.get().big; if (!b || info.size > b.size) this.put(s => { s.big = { name: info.name, size: info.size }; });
+    // lines read: each file counted once (by name and size), so reopening the same file does not add it again
+    const key = `${info.name}:${info.size}`;
+    if (info.lines && !(this.get().seen || []).includes(key)) this.put(s => { s.lines = (s.lines || 0) + info.lines; s.seen = [...(s.seen || []), key].slice(-400); });
+  },
   week() { return (this.get().opens || []).filter(t => Date.now() - t < 7 * 864e5).length; },
+  /** how often each feature was used (only counts, kept on this computer): the start page puts used and unused ones side by side */
+  use(id) { this.put(s => { s.use = { ...(s.use || {}) }; s.use[id] = (s.use[id] || 0) + 1; }); },
 };
 const mq = matchMedia('(prefers-color-scheme: light)');
 function applyTheme() {
@@ -1569,7 +1626,7 @@ function openSettings() {
         <section data-p="about" hidden>
           <div class="about"><img class="logo logo-d" src="/logo-dark.png" width="48" height="48" alt=""><img class="logo logo-l" src="/logo-light.png" width="48" height="48" alt="">
             <div><b>Kempt</b> <span class="s-note" id="s-ver">version @VERSION@</span><br><span class="s-note">Open, search, fix, format and compare big JSON, XML and log files.</span></div></div>
-          <div id="about-upd" class="about-upd"><div class="au-line"><span id="au-msg"></span><button id="au-check" type="button">Check for updates</button></div><div id="au-how" hidden></div></div>
+          <div id="about-upd" class="about-upd"><div class="au-line"><span id="au-msg"></span><button id="au-check" type="button">Check for updates</button></div><div id="au-how" hidden></div><label class="au-snd"><input type="checkbox" id="au-sound"> Play a short tone when a new version is found</label></div>
           <p class="s-note">Runs on this computer only; nothing is uploaded. Notes and checklist are stored encrypted.</p>
           <p class="s-actions"><button id="set-guide">Interactive guide</button><button id="set-tour">Show the introduction</button><button id="set-help">Help &amp; shortcuts</button><button id="set-quit" class="danger" title="Stop the Kempt server on this computer">Quit Kempt</button></p>
         </section>
@@ -3042,6 +3099,7 @@ class DocTab {
   async setMode(m) {
     if (m === 'text') m = this.srcMode(); else if (m === 'viewer') m = 'text';
     if (m === this.mode) return;
+    if (m === 'table') Stats.use('tables'); else if (m === 'view') Stats.use(this.vkind === 'json' ? 'json' : ['md', 'html'].includes(this.vkind) ? 'html' : 'json');
     if (this.mode === 'edit') await this.commitEdit(true);
     let et = null;
     if (m === 'edit') {
@@ -3063,6 +3121,7 @@ class DocTab {
   }
   /** edit with the rendered page beside it (HTML and Markdown), updated as you type */
   async toggleLive() {
+    Stats.use('html');
     this.live = !this.live;
     if (this.mode !== 'edit') { const want = this.live; await this.setMode('edit'); if (this.mode !== 'edit') { this.live = false; return; } this.live = want; }
     this.lp.hidden = !this.live; $('.b-live', this.panel).classList.toggle('on', this.live);
@@ -3455,6 +3514,7 @@ class DocTab {
     $('.gp-go', p).focus();
   }
   async grep(context, invert) {
+    Stats.use('findbar');
     const spec = this.spec; sbMsg('Collecting the lines…', 'busy', 0);
     let r; try { r = await api('doc/grep', { id: this.info.id, spec, context, invert }); } finally { sbMsg(''); }
     const t = new DocTab(r.info, false, { grep: { src: this.info.id, srcName: this.info.name, q: spec.q, matched: r.matched, total: r.total, invert, context, max: r.max_line } });
@@ -3473,6 +3533,7 @@ class DocTab {
     f.changed();
   }
   async logOverview(zoom) {
+    if (!zoom) Stats.use('logs');
     const t = this; if (t._ovBusy) return;
     let r; t._ovBusy = true;
     try {
@@ -3585,6 +3646,7 @@ class DocTab {
 
   // ---- find
   async openFind(replace, add) {
+    Stats.use('findbar');
     let sel0 = ''; if (this.mode === 'edit' && this.ce) { const t = this.ce.ta; sel0 = t.value.slice(t.selectionStart, t.selectionEnd); this._back = true; }
     if (this.mode !== 'text') await this.setMode('viewer');   // find / replace work in the read-only view; Esc returns to the editor
     const sel = sel0 || getSelection().toString(); const seed = sel && !sel.includes('\n') && sel.length < 100 ? sel : '';
@@ -3684,12 +3746,14 @@ class DocTab {
   indent() { const v = prefs.indent; return v === 'tab' ? 'tab' : +v; }
   async reindent() { if (this.info.kind === 'json' || this.info.kind === 'xml') await this.doFormat(); }
   async doFormat() {
+    Stats.use('format');
     await this.ready();
     const r = await api('doc/format', { id: this.info.id, indent: this.indent() });
     this.banner.hidden = true;
     this.afterEdit(r.info, r.changed ? `Formatted (${prefs.indent === 'tab' ? 'Tab' : prefs.indent + ' spaces'}).  Ctrl+Z to undo.` : 'Already formatted with this indentation.', r.changed ? 'ok' : 'info');
   }
   async doFix() {
+    Stats.use('json');
     await this.ready();
     const r = await api('doc/fix', { id: this.info.id, indent: this.indent() });
     if (Object.keys(r.report || {}).length) Stats.bump('fixed');
@@ -4849,6 +4913,7 @@ const actions = {
   },
   decode(seed) {
     if (!Features.on('decode')) return;
+    Stats.use('decode');
     // one example for every decoder: clicking fills the box and shows what Kempt makes of it
     const EX = [
       ['Base64', 'SGVsbG8gZnJvbSBLZW1wdCEgVGhpcyBsaW5lIHdhcyBCYXNlNjQu', 'Plain Base64 turns back into text.'],
@@ -5038,11 +5103,11 @@ const actions = {
     const r = await api('file/new', { dir: '', name, memory: true }).catch(e => { fail(e); return null; }); if (!r) return;
     Tabs.add(new DocTab(r.info, false, { edit: true }));
   },
-  notes() { if (!Features.on('notes')) return; const t = Tabs.list.find(x => x.kind === 'notes'); if (t) Tabs.activate(t); else Tabs.add(new NotesTab()); },
-  calendar() { if (!Features.on('cal')) return; const t = Tabs.list.find(x => x.kind === 'cal'); if (t) Tabs.activate(t); else Tabs.add(new CalendarTab()); },
-  clock() { if (!Features.on('clock')) return; const t = Tabs.list.find(x => x.kind === 'clock'); if (t) Tabs.activate(t); else Tabs.add(new ClockTab()); },
+  notes() { if (!Features.on('notes')) return; Stats.use('extras'); const t = Tabs.list.find(x => x.kind === 'notes'); if (t) Tabs.activate(t); else Tabs.add(new NotesTab()); },
+  calendar() { if (!Features.on('cal')) return; Stats.use('extras'); const t = Tabs.list.find(x => x.kind === 'cal'); if (t) Tabs.activate(t); else Tabs.add(new CalendarTab()); },
+  clock() { if (!Features.on('clock')) return; Stats.use('extras'); const t = Tabs.list.find(x => x.kind === 'clock'); if (t) Tabs.activate(t); else Tabs.add(new ClockTab()); },
   shot() { captureScreen(); },
-  clip() { if (!Features.on('clip')) return; ClipPop.toggle(); },
+  clip() { if (!Features.on('clip')) return; Stats.use('clip'); ClipPop.toggle(); },
   paste() { if (!Features.on('paste')) return; const t = Tabs.list.find(x => x.kind === 'paste'); if (t) Tabs.activate(t); else Tabs.add(new PasteTab()); },
   async compare(prefL, prefR) {
     if (!Features.on('compare')) return;
@@ -5059,7 +5124,7 @@ const actions = {
   },
   async newDiff(left, right) {
     const r = await api('diff/new', { left, right }).catch(e => { fail(e); return null; }); if (!r) return;
-    Stats.bump('cmp'); const t = new DiffTab(r.sid, r.state); Tabs.add(t);
+    Stats.bump('cmp'); Stats.use('compare'); const t = new DiffTab(r.sid, r.state); Tabs.add(t);
   },
   async compareTabs(tabs) {
     const docs = tabs.filter(t => t.kind === 'doc'); if (docs.length < 2) return toast('Select two or more file tabs to compare', 'info');
@@ -5371,6 +5436,9 @@ const Update = {
   render() {
     const r = this.last, newer = !!(r && r.newer);
     const g = $('#btn-settings');
+    // a tone, once for each new version found (Settings → About can switch it off)
+    if (newer && r.latest && prefs.get('updChimed', '') !== r.latest && prefs.get('updSound', true) !== false) { prefs.set('updChimed', r.latest); Sound.chime(); toast(`Kempt ${r.latest} is available: Settings → About`, 'info', 6000); }
+    const snd = $('#au-sound'); if (snd && !snd._w) { snd._w = true; snd.checked = prefs.get('updSound', true) !== false; snd.onchange = () => { prefs.set('updSound', snd.checked); if (snd.checked) Sound.chime(); }; }
     const nav = document.querySelector('.s-nav [data-p=about]'); if (nav) nav.classList.toggle('has-upd', newer);
     if (g) g.classList.toggle('has-upd', newer || !!this.installed);
     const msg = $('#au-msg'), how = $('#au-how'), btn = $('#au-check'); if (!msg) return;
@@ -5825,7 +5893,7 @@ const SHOT_PALETTE = ['#ff3b30', '#ff9500', '#ffcc00', '#a3e635', '#34c759', '#1
 async function openShotPng(b64, name) {
   const img = new Image(); img.src = 'data:image/png;base64,' + b64;
   await img.decode();
-  const t = new ShotTab(img, name); Tabs.add(t); return t;
+  const t = new ShotTab(img, name); Tabs.add(t); Stats.bump('shots'); return t;
 }
 let shotBusy = false;
 /** once: Alt+Shift+S works only inside Kempt; a desktop shortcut works everywhere, also with Kempt's window closed */
@@ -5847,7 +5915,21 @@ function deskKeyTip() {
     });
   }).catch(() => { });
 }
+/** where this window is (size, place, maximized), so Kempt can open its own window there next time; the browser cannot, as
+ * Kempt's address changes every run */
+if (!POPUP) {
+  let last = '';
+  const rec = () => {
+    if (outerWidth < 400 || outerHeight < 300 || document.fullscreenElement) return;
+    const max = outerWidth >= screen.availWidth - 4 && outerHeight >= screen.availHeight - 4;
+    const b = max ? { max: true } : { x: screenX, y: screenY, w: outerWidth, h: outerHeight }, k = JSON.stringify(b);
+    if (k !== last) { last = k; prefs.set('winBox', b); }
+  };
+  let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(rec, 600); });
+  setInterval(rec, 5000); addEventListener('pagehide', rec); setTimeout(rec, 2000);
+}
 async function captureScreen() {
+  Stats.use('shot');
   if (!Features.on('shot') || shotBusy) return;
   // Kempt grabs the screen itself where it can (Linux with X11, macOS): drag an area or click a window.
   // Elsewhere (Wayland, Windows) the browser's own screen picker is used.
@@ -5866,7 +5948,7 @@ async function captureScreen() {
     await sleep(150);
     const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0);
     if (!c.width) throw new Error('no picture came through');
-    Tabs.add(new ShotTab(c));
+    Tabs.add(new ShotTab(c)); Stats.bump('shots');
   } catch (e) { toast('Could not take the picture: ' + (e && e.message || e), 'error', 5000); }
   finally { stream.getTracks().forEach(t => t.stop()); }
 }
@@ -6522,6 +6604,19 @@ const Notes = {
 const Sound = {
   ctx: null,
   unlock() { try { if (!this.ctx) { const C = window.AudioContext || window.webkitAudioContext; if (C) this.ctx = new C(); } if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); } catch (_) { } },
+  /** a new version: three soft rising notes (C, E, G), unlike the reminder's ring. Waits for the first click if the browser does
+   * not allow sound yet. */
+  chime() {
+    this.unlock(); const c = this.ctx;
+    if (!c || c.state !== 'running') { window.addEventListener('pointerdown', () => setTimeout(() => this.chime(), 80), { capture: true, once: true }); return false; }
+    const t0 = c.currentTime + 0.03;
+    [[523.25, 0], [659.25, 0.16], [783.99, 0.32]].forEach(([f, d]) => {
+      const o = c.createOscillator(), g = c.createGain(); o.type = 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t0 + d); g.gain.exponentialRampToValueAtTime(0.16, t0 + d + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + 0.9);
+      o.connect(g).connect(c.destination); o.start(t0 + d); o.stop(t0 + d + 0.95);
+    });
+    this.chimed = (this.chimed || 0) + 1; return true;
+  },
   ring() {
     this.unlock(); const c = this.ctx; if (!c) return false;
     const t0 = c.currentTime + 0.02;
@@ -6732,8 +6827,54 @@ const FIND = {
 const KEMPT_VERSION = '@VERSION@';
 /* ───────────── welcome screen ───────────── */
 const Welcome = {
-  NEWS: ['Lite mode: Settings → Features', 'Tabs come back after a reload or sleep', 'Big files open faster on Windows', 'New, roomier Settings with search', 'Compare open tabs: Ctrl+click two tabs'],
-  TIPS: ['Double-click a word and every other place it appears is highlighted, in the viewer, tables and compare.', 'Ctrl+click two tabs, then press Compare to see their differences.', 'Right-click a tab for “Compare with…”, rename and close.', 'Fix repairs broken JSON and XML in one click.', 'Find accepts several words at once: add more with Ctrl+E.', 'Only need the clock? Settings → Features → Just the clock.'],
+  // what changed lately: on the start page and in the notice after an update; each can show itself (a guide topic or a tool)
+  NEWS: [
+    { ic: 'braces', t: 'Edit JSON in the tree view', d: 'Double-click a value, a key or a whole object. Only those characters change.', topic: 'json' },
+    { ic: 'filter', t: 'Only the matching lines, like grep', d: 'Find something, then the funnel in the find bar or Alt+G.', topic: 'findbar' },
+    { ic: 'info', t: 'Log overview for analysis', d: 'Sources, busiest moments, quiet gaps; drag the chart to zoom.', topic: 'logs' },
+    { ic: 'pagev', t: 'HTML pages render, Markdown too', d: 'View (Alt+V), or Live beside the editor (Alt+Shift+V).' },
+    { ic: 'camera', t: 'Screenshots you can adjust', d: 'Resize the area before taking it; pick a screen; more shapes.', topic: 'shot' },
+  ],
+  // each tip says where it works
+  TIPS: [
+    ['In a file', 'Double-click a word: every other place it appears lights up.', 'search'],
+    ['In the find bar', 'Look for several words at once: select one in the file and press Ctrl+E to add it.', 'findbar'],
+    ['In the find bar', 'Press Alt+G to keep only the lines that match, like grep.', 'findbar'],
+    ['On the tab bar', 'Ctrl+click two tabs, then Compare, to see what differs.', 'compare'],
+    ['On a tab', 'Right-click a tab to compare it with another, rename it or close others.', 'screen'],
+    ['In a JSON file', 'Fix repairs broken JSON in one click; in the tree, double-click a value to change it.', 'json'],
+    ['In a log file', 'Log, then Overview: which errors repeat and where they come from.', 'logs'],
+    ['Anywhere in Kempt', 'Alt+Shift+H shows everything you copied, in other apps too.', 'clip'],
+  ],
+  FEATURES: [
+    { ic: 'search', t: 'Open huge files', d: 'Logs, JSON, XML and CSV of many gigabytes, in seconds.', topic: 'search' },
+    { ic: 'filter', t: 'Search and grep', d: 'Words, phrases, patterns; keep only the matching lines.', topic: 'findbar' },
+    { ic: 'info', t: 'Analyse logs', d: 'Levels, jump to a time, errors over time, sources, gaps.', topic: 'logs' },
+    { ic: 'braces', t: 'JSON and XML', d: 'A tree you can search and edit; repair broken JSON.', topic: 'json' },
+    { ic: 'table', t: 'Tables', d: 'CSV and spreadsheet: edit cells, filter and sort.', topic: 'tables' },
+    { ic: 'swap', t: 'Compare', d: 'Two files or two tabs side by side, every change marked.', topic: 'compare' },
+    { ic: 'format', t: 'Format', d: 'JSON, XML, SQL, CSS, HTML, YAML, TOML, Markdown.', topic: 'format' },
+    { ic: 'pagev', t: 'HTML and Markdown', d: 'See the page, or edit with it live beside you.', id: 'html' },
+    { ic: 'keyt', t: 'Decode', d: 'Base64, JWT, URL, hex, Unix time, with examples.', act: 'decode' },
+    { ic: 'camera', t: 'Screenshots', d: 'An area, a window or a screen; mark it up, hide secrets.', topic: 'shot' },
+    { ic: 'clipb', t: 'Clipboard history', d: 'Text and pictures you copied, in any app.', topic: 'clip' },
+    { ic: 'clock', t: 'Clock, calendar, checklist', d: 'Small helpers that stay out of the way.', topic: 'extras' },
+  ],
+  /** the features in the order to show: when some have been used, each row puts one used a lot (left) next to one hardly used
+   * (right), so something new is always next to something familiar. Before any use: the order above. */
+  featOrder() {
+    const use = Stats.get().use || {}, fid = f => f.id || f.topic || f.act, list = this.FEATURES.map((f, k) => ({ f, k, n: use[fid(f)] || 0 }));
+    if (!list.some(x => x.n)) return list.map(x => ({ ...x, fresh: false }));
+    const most = [...list].sort((a, b) => b.n - a.n || a.k - b.k), out = [], seen = new Set();
+    let i = 0, j = most.length - 1;
+    while (out.length < list.length) {
+      if (!seen.has(most[i].k)) { seen.add(most[i].k); out.push(most[i]); } i++;
+      if (out.length < list.length && j >= 0 && !seen.has(most[j].k)) { seen.add(most[j].k); out.push(most[j]); } j--;
+    }
+    return out.map(x => ({ ...x, fresh: x.n === 0 }));
+  },
+  tipAt: new Date().getDate(),
+  tipHTML() { const [w, t, topic] = this.TIPS[this.tipAt % this.TIPS.length]; return `<span class="where">${esc(w)}</span><span class="tt">${esc(t)}</span>${topic ? `<a href="#" class="w-show" data-topic="${topic}">Show me</a>` : ''}`; },
   info: {},
   ago(ms) {
     if (!ms) return ''; const d = Date.now() - ms, m = 60000, h = 60 * m, day = 24 * h;
@@ -6755,13 +6896,22 @@ const Welcome = {
   },
   html() {
     const rec = prefs.get('recent', []), sess = prefs.get('session', []), at = prefs.get('recentAt', {}), ver = KEMPT_VERSION, last = rec[0];
-    const acts = `<button class="w-open" id="w-open">${ic('folder', 16)}Open a file<kbd>Ctrl+O</kbd></button><button class="w-new">${ic('plus', 16)}New<kbd>Alt+N</kbd></button><button class="w-cmp" id="w-cmp">${ic('columns', 16)}Compare</button><button class="w-paste" title="Paste two texts and see what differs (Alt+P)">${ic('copy', 16)}Paste &amp; compare</button><button class="w-shot">${ic('camera', 16)}Screenshot</button>`;
-    const dark = `<div class="wl wl-dark"><div class="hd"><img class="lg-img logo-d" src="/logo-dark.png" width="46" height="46" alt=""><img class="lg-img logo-l" src="/logo-light.png" width="46" height="46" alt=""><div><h1>${rec.length ? 'Welcome back' : 'Welcome to Kempt'}</h1><p>${sess.length ? `${sess.length} tab${sess.length === 1 ? ' was' : 's were'} open last time. <a href="#" class="w-restore-link">Restore ${sess.length === 1 ? 'it' : 'them'}</a>` : 'Open a file, drag one in, or pick up where you left off.'} <a href="#" class="w-guide wl-guide">New here? Try the interactive guide →</a></p></div><span class="sp"></span><div class="acts">${acts}</div></div>
-      ${sess.length ? `<div class="box sess"><div class="ico" style="font-size:20px">⟲</div><div><b>Continue where you left off</b><small>${sess.length} tab${sess.length === 1 ? '' : 's'}: ${esc(sess.slice(0, 3).map(p => this.base(p)).join(', '))}${sess.length > 3 ? '…' : ''}</small></div><span class="sp"></span><button class="primary w-restore">Restore</button></div>` : ''}
-      <div class="stats"><div class="stat"><small>Opened this week</small><b>${Stats.week()}</b><span>${Stats.week() === 1 ? 'file' : 'files'}</span></div><div class="stat"><small>Largest file</small><b>${Stats.get().big ? fmtSize(Stats.get().big.size) : '—'}</b><span>${Stats.get().big ? esc(this.base(Stats.get().big.name)) : 'nothing opened yet'}</span></div><div class="stat"><small>Fixed JSON</small><b>${Stats.get().fixed || 0}</b><span>broken files repaired</span></div><div class="stat"><small>Compared</small><b>${Stats.get().cmp || 0}</b><span>file pairs</span></div></div>
-      <div class="cols"><div class="box"><h3>📌 Pinned</h3><div id="w-pins">${this.pins()}</div><h3>🕘 Recent</h3><div id="w-rows">${this.rows()}</div></div>
-      <div class="box"><h3>✨ New in this version</h3><ul>${this.NEWS.map(n => `<li>${esc(n)}</li>`).join('')}</ul><div class="drop">⤓ Drag files anywhere in this window</div></div>
-      <div class="box"><h3>💡 Did you know?</h3><div class="tip">${esc(this.TIPS[new Date().getDate() % this.TIPS.length])} <a href="#" class="w-tour">Take the tour</a> · <a href="#" class="w-guide">Try the interactive guide</a></div><h3>⌨ Keys</h3><ul><li>Find &amp; replace<kbd>Ctrl+F</kbd></li><li>Next change<kbd>F7</kbd></li><li>Rename tab<kbd>F2</kbd></li><li>Save<kbd>Ctrl+S</kbd></li></ul><div class="priv" style="margin-top:12px">🔒 Offline. No account, no cloud, no telemetry.</div></div></div></div>`;
+    const acts = `<button class="w-open" id="w-open" title="Open a file (Ctrl+O)">${ic('folder', 16)}<span class="lb">Open a file</span><kbd>Ctrl+O</kbd></button><button class="w-new" title="New file (Alt+N)">${ic('plus', 16)}<span class="lb">New</span><kbd>Alt+N</kbd></button><button class="w-cmp" id="w-cmp" title="Compare two files">${ic('columns', 16)}<span class="lb">Compare</span></button><button class="w-paste" title="Paste two texts and see what differs (Alt+P)">${ic('copy', 16)}<span class="lb">Paste &amp; compare</span></button><button class="w-shot" title="Screenshot">${ic('camera', 16)}<span class="lb">Screenshot</span></button>`;
+    const S = Stats.get(), U = S.use || {}, big = S.big, n = v => v >= 1e9 ? (v / 1e9).toFixed(1) + ' B' : v >= 1e6 ? (v / 1e6).toFixed(1) + ' M' : v >= 1e4 ? Math.round(v / 1e3) + ' K' : fmtNum(v);
+    const stats = [['Opened this week', fmtNum(Stats.week()), Stats.week() === 1 ? 'file' : 'files'], ['Largest file', big ? fmtSize(big.size) : '—', big ? esc(this.base(big.name)) : 'nothing opened yet'], ['Lines read', n(S.lines || 0), 'in the files you opened'],
+      ['Searches', n(U.findbar || 0), 'find bar and grep'], ['Fixed JSON', fmtNum(S.fixed || 0), 'broken files repaired'], ['Compared', fmtNum(S.cmp || 0), 'file pairs'], ['Formatted', n(U.format || 0), 'files tidied up'], ['Screenshots', fmtNum(S.shots || 0), 'taken and marked up']];
+    const feats = this.featOrder();
+    const card = (f, k, kind, fresh) => `<${f.topic || f.act ? 'button' : 'div'} class="ft${fresh ? ' fresh' : ''}" data-${kind}="${k}">${ic(f.ic, 18)}<b>${esc(f.t)}${fresh ? '<em>Not tried yet</em>' : ''}</b><small>${esc(f.d)}</small>${f.topic ? '<span class="go">Show me →</span>' : f.act ? '<span class="go">Open →</span>' : '<span class="go dim">Open an .html or .md file</span>'}</${f.topic || f.act ? 'button' : 'div'}>`;
+    const dark = `<div class="wl wl-dark"><div class="hd"><img class="lg-img logo-d" src="/logo-dark.png" width="40" height="40" alt=""><img class="lg-img logo-l" src="/logo-light.png" width="40" height="40" alt="">
+      <div class="hi"><h1>${rec.length ? 'Welcome back' : 'Welcome to Kempt'}</h1><p><span class="wl-guide">New here? <a href="#" class="w-tour">1-minute tour</a> · <a href="#" class="w-guide">Interactive guide</a></span></p></div>
+      <span class="sp"></span><div class="acts">${acts}</div></div>
+      <div class="strip stats" role="list" aria-label="Your numbers (scroll sideways for more)">${stats.map(([a, b, c]) => `<div class="stat" role="listitem"><small>${a}</small><b>${b}</b><span>${c}</span></div>`).join('')}</div><div class="sdots" aria-hidden="false"></div>
+      <div class="cols3"><div class="box files"><h3>📌 Pinned</h3>${sess.length ? `<button class="w-restore" title="${esc(sess.join('\n'))}">${ic('refresh', 15)}<span><b>Restore ${sess.length === 1 ? 'last tab' : 'last ' + sess.length + ' tabs'}</b><small>${esc(sess.slice(0, 3).map(x => this.base(x)).join(', ') + (sess.length > 3 ? ' …' : ''))}</small></span></button>` : ''}<div id="w-pins">${this.pins()}</div><h3>🕘 Recent</h3><div id="w-rows" class="rows">${this.rows()}</div></div>
+      <div class="box"><h3>✨ Recently added</h3><div class="news">${this.NEWS.map((x, k) => `<${x.topic ? 'button' : 'div'} class="nw" data-n="${k}">${ic(x.ic, 16)}<span><b>${esc(x.t)}</b><small>${esc(x.d)}</small></span></${x.topic ? 'button' : 'div'}>`).join('')}</div></div>
+      <div class="box"><div class="tiphd"><h3>💡 Tip</h3><button class="flat w-tipnext" title="Another tip" aria-label="Another tip">Next ›</button></div><div class="tip" id="w-tip">${this.tipHTML()}</div>
+        <h3>⌨ Keys</h3><ul class="keys">${[['open', 'Open a file', 'anywhere'], ['find', 'Find', 'in a file'], ['grep', 'Only the matching lines', 'in a file, after Find'], ['shot', 'Screenshot', 'anywhere in Kempt'], ['clip', 'Clipboard history', 'anywhere in Kempt'], ['help', 'Help and every key', 'anywhere']].map(([id, nm, w]) => `<li><span><b>${nm}</b><small>${w}</small></span><kbd>${esc(KEYS.eff(id))}</kbd></li>`).join('')}</ul></div></div>
+      <div class="box feats"><h3>🧰 What Kempt can do</h3><div class="strip fstrip" role="list" aria-label="What Kempt can do (scroll sideways for more)">${feats.map(x => card(x.f, x.k, 'f', x.fresh)).join('')}</div><div class="sdots"></div></div>
+      <div class="wl-foot"><span>⤓ Drag files anywhere in this window</span><span class="sp"></span><span>🔒 Offline. No account, no cloud, no telemetry.</span></div></div>`;
     return dark;
   },
   async fill(w) {
@@ -6775,6 +6925,43 @@ const Welcome = {
   },
   wire(w) {
     w.querySelectorAll('.w-tour').forEach(a => a.onclick = e => { e.preventDefault(); Tour.open(); });
+    const showIt = x => { if (!x) return; if (x.topic) { Guide.open(); Guide.start(x.topic).catch(fail); } else if (x.act && actions[x.act]) actions[x.act](); };
+    w.querySelectorAll('.nw[data-n]').forEach(b => b.onclick = () => showIt(this.NEWS[+b.dataset.n]));
+    // the two sideways strips: always whole cards (as many as fit), the mouse wheel moves one card, a drag lands on a card, and
+    // small dots under them show how many pages there are
+    w.querySelectorAll('.strip').forEach(st => {
+      const gap = 12, isStats = st.classList.contains('stats'), minW = isStats ? 170 : 232, dots = st.nextElementSibling && st.nextElementSibling.classList.contains('sdots') ? st.nextElementSibling : null;
+      let cw = minW, per = 1;
+      const fit = () => {
+        const W = st.clientWidth; if (!W) return;
+        per = Math.max(1, Math.min(isStats ? 4 : 99, st.children.length, Math.floor((W + gap) / (minW + gap)))); cw = (W - gap * (per - 1)) / per;
+        st.style.setProperty('--cw', cw + 'px');
+        if (dots) { const pages = Math.ceil(st.children.length / per); dots.innerHTML = pages > 1 ? Array.from({ length: pages }, (_, i) => `<button class="sd" data-p="${i}" aria-label="Page ${i + 1} of ${pages}"></button>`).join('') : ''; dots.querySelectorAll('.sd').forEach(d => d.onclick = () => st.scrollTo({ left: +d.dataset.p * per * (cw + gap), behavior: 'smooth' })); mark(); }
+      };
+      const mark = () => { if (!dots) return; const p = Math.ceil(Math.round(st.scrollLeft / (cw + gap)) / per - 0.01), last = st.scrollLeft + st.clientWidth >= st.scrollWidth - 4; const ds = dots.querySelectorAll('.sd'); ds.forEach((d, i) => d.classList.toggle('on', last ? i === ds.length - 1 : i === p)); };
+      let lock = 0;
+      st.addEventListener('wheel', e => {
+        const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; if (!d) return;
+        const max = st.scrollWidth - st.clientWidth; if (max <= 0 || (d < 0 && st.scrollLeft <= 0) || (d > 0 && st.scrollLeft >= max - 1)) return;
+        e.preventDefault(); if (Date.now() < lock) return; lock = Date.now() + 260;
+        st.scrollBy({ left: Math.sign(d) * (cw + gap), behavior: 'smooth' });
+      }, { passive: false });
+      let drag = null;
+      st.addEventListener('pointerdown', e => { if (e.button === 0 && e.pointerType === 'mouse') drag = { x: e.clientX, l: st.scrollLeft, moved: false }; });
+      addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 4 && !drag.moved) { drag.moved = true; st.classList.add('dragging'); } if (drag.moved) st.scrollLeft = drag.l - dx; });
+      addEventListener('pointerup', () => {
+        if (drag && drag.moved) {
+          st.classList.remove('dragging'); const k = Math.round(st.scrollLeft / (cw + gap)); st.scrollTo({ left: k * (cw + gap), behavior: 'smooth' });
+          const stop = ev => { ev.stopPropagation(); ev.preventDefault(); }; st.addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => st.removeEventListener('click', stop, true), 50);
+        }
+        drag = null;
+      });
+      st.addEventListener('scroll', mark, { passive: true }); new ResizeObserver(fit).observe(st); fit();
+    });
+    w.querySelectorAll('.ft[data-f]').forEach(b => b.onclick = () => showIt(this.FEATURES[+b.dataset.f]));
+    const tipWire = () => w.querySelectorAll('.w-show').forEach(a => a.onclick = e => { e.preventDefault(); showIt({ topic: a.dataset.topic }); });
+    tipWire();
+    w.querySelectorAll('.w-tipnext').forEach(b => b.onclick = () => { this.tipAt++; $('#w-tip', w).innerHTML = this.tipHTML(); tipWire(); });
     w.querySelectorAll('.w-guide').forEach(a => a.onclick = e => { e.preventDefault(); Guide.open(); });
     w.querySelectorAll('.w-restore-link').forEach(a => a.onclick = e => { e.preventDefault(); const b = $('.w-restore', w); if (b) b.click(); });
     w.querySelectorAll('.w-open').forEach(b => b.onclick = () => actions.open());
@@ -7128,6 +7315,7 @@ const Guide = {
     c.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); this.close(); } else if (this.topic && e.key === 'ArrowRight') this.go(this.i + 1); else if (this.topic && e.key === 'ArrowLeft') this.go(this.i - 1); });
     c.addEventListener('click', guard(async e => {
       const b = e.target.closest('button, [data-topic]'); if (!b) return;
+      if (b.dataset.tour) { this.close(); return Tour.open(); }
       if (b.dataset.topic) return this.start(b.dataset.topic);
       if (b.classList.contains('g-x')) return this.close();
       if (b.classList.contains('g-menu')) return this.open();
@@ -7143,7 +7331,7 @@ const Guide = {
     this.card.className = 'guide';
     this.card.innerHTML = `<div class="g-head"><b>Interactive guide</b><span class="sp"></span><button class="g-x flat" title="Close the guide" aria-label="Close the guide">${ic('x')}</button></div>
       <p class="g-p">Pick a topic. Each one opens small sample files, outlines the real buttons and lets you try things safely. Your own files are not touched.</p>
-      <div class="g-list">${this.TOPICS.map(t => `<button data-topic="${t.id}"><span class="gi">${ic(t.ic, 16)}</span><span><b>${esc(t.t)}</b><small>${esc(t.d)}</small></span></button>`).join('')}</div>`;
+      <div class="g-list"><button data-tour="1" class="g-tour"><span class="gi">${ic('star', 16)}</span><span><b>Quick tour</b><small>What Kempt is and does, in seven short slides. Start here.</small></span></button>${this.TOPICS.map(t => `<button data-topic="${t.id}"><span class="gi">${ic(t.ic, 16)}</span><span><b>${esc(t.t)}</b><small>${esc(t.d)}</small></span></button>`).join('')}</div>`;
     this.place();
   },
   async start(id, at = 0) { this.topic = this.TOPICS.find(t => t.id === id); this.i = -1; this.card.hidden = false; await this.go(at); },

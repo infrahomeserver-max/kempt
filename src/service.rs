@@ -408,10 +408,40 @@ pub fn open_app_window(url: &str) -> bool {
                 .arg("--class=Kempt")
                 .args(["--no-first-run", "--no-default-browser-check", "--disable-sync", "--disable-background-networking", "--disable-component-update", "--disable-default-apps"]);
         }
+        c.args(window_place());
         c.arg(format!("--app={url}"));
         return spawn_quiet(c);
     }
     false
+}
+
+/// Where Kempt's own window was last time (the page writes it down as `winBox`): the browser forgets, since Kempt's address
+/// changes every run. The place is used only when it is still on a connected screen (a monitor may be gone); the size always.
+fn window_place() -> Vec<String> {
+    let st = crate::state::Store::new().get();
+    let b = &st["winBox"];
+    let num = |k: &str| b[k].as_i64();
+    if b["max"].as_bool() == Some(true) {
+        return vec!["--start-maximized".into()];
+    }
+    let (Some(w), Some(h)) = (num("w"), num("h")) else { return vec![] };
+    if !(400..=16000).contains(&w) || !(300..=16000).contains(&h) {
+        return vec![];
+    }
+    let mut out = vec![format!("--window-size={w},{h}")];
+    if let (Some(x), Some(y)) = (num("x"), num("y")) {
+        #[cfg(target_os = "linux")]
+        let on_screen = match crate::shot::screens() {
+            Ok(v) => v.iter().any(|(r, _)| r.contains((x + 60) as i32, (y + 30) as i32)),
+            Err(_) => true,   // cannot tell (Wayland): trust it
+        };
+        #[cfg(not(target_os = "linux"))]
+        let on_screen = (-20000..=40000).contains(&x) && (-20000..=40000).contains(&y);
+        if on_screen {
+            out.push(format!("--window-position={x},{y}"));
+        }
+    }
+    out
 }
 
 /// The dock and the task switcher find Kempt's icon through a kempt.desktop with StartupWMClass=Kempt. The installer puts one in place;

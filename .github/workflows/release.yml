@@ -33,6 +33,17 @@ jobs:
           MACOSX_DEPLOYMENT_TARGET: "11.0"
           KEMPT_REPO: ${{ github.repository }}
         run: cargo build --release
+      - name: Unit tests (this platform, before anything is published)
+        shell: bash
+        env:
+          MACOSX_DEPLOYMENT_TARGET: "11.0"
+          KEMPT_REPO: ${{ github.repository }}
+        run: |
+          cargo test --release
+          BIN=target/release/kempt; [ -f "$BIN.exe" ] && BIN="$BIN.exe"
+          "$BIN" --version
+          printf '{"b":1,"a":[1,2]}' > t.json && "$BIN" format t.json
+          rm -f t.json
       - name: Package
         shell: bash
         run: |

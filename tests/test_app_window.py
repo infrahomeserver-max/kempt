@@ -8,12 +8,12 @@ if not sys.platform.startswith("linux"):
 ok = True
 def check(n, c, extra=""):
     global ok; print(("  PASS  " if c else "  FAIL  ") + n + (f"  {str(extra)[:400]}" if extra and not c else "")); ok &= bool(c)
-def run_once(data_home, sysdirs):
+def run_once(data_home, sysdirs, box=None):
     cfg = tempfile.mkdtemp(); fake = tempfile.mkdtemp(); log = os.path.join(fake, "args.json")
     open(os.path.join(fake, "google-chrome"), "w").write(f"#!/usr/bin/env python3\nimport sys, json\njson.dump(sys.argv[1:], open({log!r}, 'w'))\n")
     os.chmod(os.path.join(fake, "google-chrome"), 0o755)
-    json.dump({"browser": "chrome"}, open(os.path.join(cfg, "state.json"), "w"))
-    env = dict(os.environ, KEMPT_CONFIG_DIR=cfg, PATH=fake + ":/usr/bin:/bin", XDG_DATA_HOME=data_home, XDG_DATA_DIRS=sysdirs, DISPLAY=os.environ.get("DISPLAY", ":0"))
+    json.dump({"browser": "chrome", **({"winBox": box} if box else {})}, open(os.path.join(cfg, "state.json"), "w"))
+    env = dict(os.environ, KEMPT_CONFIG_DIR=cfg, PATH=fake + ":/usr/bin:/bin", XDG_DATA_HOME=data_home, XDG_DATA_DIRS=sysdirs, DISPLAY=":97")
     env.pop("BROWSER", None)
     p = subprocess.Popen([BIN, "gui"], env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     for _ in range(100):
@@ -36,4 +36,11 @@ check("with Kempt's icon next to it", icon and os.path.exists(icon) and open(ico
 sysd = tempfile.mkdtemp(); os.makedirs(os.path.join(sysd, "applications")); open(os.path.join(sysd, "applications", "kempt.desktop"), "w").write("[Desktop Entry]\nName=Kempt\n")
 dh2 = tempfile.mkdtemp(); run_once(dh2, sysd)
 check("an installed kempt.desktop is left alone (none added)", not os.path.exists(os.path.join(dh2, "applications", "kempt.desktop")))
+# the window comes back where it was (the browser cannot remember: Kempt's address changes every run)
+_, args = run_once(tempfile.mkdtemp(), tempfile.mkdtemp(), {"x": 1940, "y": 60, "w": 1200, "h": 800})
+check("last size and place are given to the window", args and "--window-size=1200,800" in args and "--window-position=1940,60" in args, args)
+_, args = run_once(tempfile.mkdtemp(), tempfile.mkdtemp(), {"max": True})
+check("a maximized window comes back maximized", args and "--start-maximized" in args, args)
+_, args = run_once(tempfile.mkdtemp(), tempfile.mkdtemp(), {"x": 0, "y": 0, "w": 50, "h": 20})
+check("a nonsense size is not used", args and not any(a.startswith("--window-") for a in args), args)
 print("\n%s" % ("all passed" if ok else "FAILED")); sys.exit(0 if ok else 1)
