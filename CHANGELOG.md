@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.36] - 2026-12-10
+
 ### Added
 - **Edit JSON in the tree view**: double-click a value to change it, a key to rename it, or an object or array to edit it as JSON. Only those characters change in the file, so its indenting, key order and numbers like `1.50` or big integers stay exactly as they were. A number stays a number; a key that already exists is refused; Enter saves, Esc cancels; Ctrl+Z undoes; open parts stay open. Works for JSON Lines too.
 - **Grep without commands**: with something in the find bar, the funnel button (or **Alt+G**) opens only the matching lines in a tab of their own, like `grep`. Two choices: lines around each (0 to 10, like `grep -C`) and the lines *without* it (like `grep -v`). The numbers on the left are the lines in the original file; double-click a line to see it there.
