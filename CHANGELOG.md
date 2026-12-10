@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.37] - 2026-12-10
+
 ### Added
 - **A tone when a new version is found**: a short, soft chime, once per version, next to the dot on Settings (no pop-up). Turn it off in Settings → About ("Play a short tone when a new version is found").
 - **Kempt's own window opens where you left it**: the same size and place, or maximized, on the same screen. If that screen is no longer connected, it opens at the same size where the desktop puts it.
