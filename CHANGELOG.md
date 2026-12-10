@@ -5,6 +5,12 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- **Table view**: after scrolling sideways and stopping part-way into a column, the column headings sat to the right of their columns. They now stay over them.
+
+### Changed
+- **Start page**: the middle row is only as tall as what is in it (the six most recent files), and in a tall window the page sits in the middle instead of stretching empty boxes. The two sideways rows glide smoothly with the mouse wheel, a drag or the dots. The "What Kempt can do" cards are larger. A missing file in Recent reads "missing · Tue", and a long file name under Largest file ends with "…".
+
 ## [0.2.37] - 2026-12-10
 
 ### Added
