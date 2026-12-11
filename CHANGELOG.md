@@ -5,6 +5,9 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- **Find and Replace work inside the editor.** Press Ctrl+F while editing and the text stays editable: type, delete and select as usual while the hits are painted in the editor, Enter and Shift+Enter step through them, Replace and Replace all work (one Ctrl+Z undoes Replace all). Esc closes Find and leaves you where you were; before, closing it reloaded the editor at the top. The time-range, overview and grep tools in the Find box still use the read-only view and now bring you back to the same place.
+
 ## [0.2.40] - 2026-12-11
 
 ### Changed

@@ -1922,6 +1922,72 @@ function wordMarks(text, word) {
   return out;
 }
 
+/* ───────────── Find inside the editor: the server's query language (words, "phrases", -exclusions, case, whole word, regex, AND / OR), run on the text being edited ───────────── */
+const EdFind = {
+  tokens(q) {
+    const out = []; let cur = '', inQ = false, lit = false;
+    const flush = () => { if (!cur && !lit) return; const t = cur, l = lit; cur = ''; lit = false; if (!l && t.length > 1 && t[0] === '-') out.push([t.slice(1), true]); else if (t) out.push([t, false]); };
+    const c = [...q];
+    for (let i = 0; i < c.length; i++) {
+      const ch = c[i];
+      if (ch === '\\' && c[i + 1] === '"') { cur += '"'; lit = true; i++; }
+      else if (ch === '\\' && c[i + 1] === '-' && !cur && !inQ) { cur += '-'; lit = true; i++; }
+      else if (ch === '"') { inQ = !inQ; lit = true; }
+      else if (/\s/.test(ch) && !inQ) flush();
+      else cur += ch;
+    }
+    flush(); return out;
+  },
+  WB: ['(?<![\\p{L}\\p{N}_])', '(?![\\p{L}\\p{N}_])'],
+  lit(term, word) {
+    let p = '', ws = false;
+    for (const ch of term) { if (/\s/.test(ch)) { if (!ws) p += '\\s+'; ws = true; } else { ws = false; p += ch.replace(/[.*+?^${}()|[\]\\\/-]/g, '\\$&'); } }
+    if (word) { if (/[\p{L}\p{N}_]/u.test(term[0])) p = this.WB[0] + p; if (/[\p{L}\p{N}_]/u.test([...term].pop())) p += this.WB[1]; }
+    return p;
+  },
+  re(p, cs) { try { return new RegExp(p, 'gu' + (cs ? '' : 'i')); } catch (e) { return new RegExp(p, 'g' + (cs ? '' : 'i')); } },   // a pattern written for the server may not be valid in strict mode
+  /** returns a matcher, or throws an Error with a message fit to show under the Find box */
+  make(spec) {
+    const q = spec.q || '', cs = !!spec.case, word = !!spec.word, all = spec.mode === 'and' || spec.mode === 'all';
+    let inc = [], exc = [], any = null, terms = [];
+    if (spec.regex) {
+      const pat = word ? this.WB[0] + '(?:' + q + ')' + this.WB[1] : q;
+      const r = this.re(pat, cs); inc = [r]; any = r;
+    } else {
+      const toks = spec.phrase ? [[q, false]] : this.tokens(q);
+      if (toks.length > 64) throw new Error('Too many search terms');
+      for (const [t, neg] of toks) { const r = this.re(this.lit(t, word), cs); if (neg) exc.push(r); else { inc.push(r); terms.push(t); } }
+      if (inc.length) any = this.re(terms.map(t => this.lit(t, word)).join('|'), cs);
+    }
+    const test = (r, l) => { r.lastIndex = 0; return r.test(l); };
+    const m = {
+      any, terms, empty: !inc.length && !exc.length, onlyExclude: !inc.length && exc.length > 0, regex: !!spec.regex,
+      lineMatches(l) {
+        if (this.empty) return false;
+        if (exc.some(r => test(r, l))) return false;
+        if (!inc.length) return true;
+        return all ? inc.every(r => test(r, l)) : inc.some(r => test(r, l));
+      },
+      /** [start, end, term] of every hit on a line that satisfies the query (non-overlapping, sorted) */
+      ranges(l) {
+        if (!inc.length || !this.lineMatches(l)) return [];
+        const a = [];
+        inc.forEach((r, ti) => { r.lastIndex = 0; let x, n = 0; while ((x = r.exec(l)) && n++ < 500) { if (x[0].length) a.push([x.index, x.index + x[0].length, ti]); else r.lastIndex++; } });
+        a.sort((x, y) => x[0] - y[0] || y[1] - x[1]);
+        const out = []; let end = 0; for (const r of a) if (r[0] >= end) { end = r[1]; out.push(r); }
+        return out;
+      },
+      /** the line with every hit replaced (null when nothing changed); `rep` is plain text unless the query is a regular expression */
+      replaceLine(l, rep) {
+        if (!any || !this.lineMatches(l)) return null;
+        any.lastIndex = 0; const o = spec.regex ? l.replace(any, rep) : l.replace(any, () => rep);
+        return o === l ? null : o;
+      },
+    };
+    return m;
+  },
+};
+
 /* ───────────── virtual scroller (own scrollbar: works for millions of rows) ───────────── */
 class VScroll {
   constructor(root, { rowH = 20, fill, onRender, onHScroll } = {}) {
@@ -2914,12 +2980,19 @@ class CodeEditor {
     this.ta.addEventListener('mousedown', () => setTimeout(() => this.caret(false), 0));
     new ResizeObserver(() => { this.measure(); this.size(); this.paint(); }).observe(this.s);
   }
+  /** Find in the editor: f = { m: matcher, cur: the hit that is selected } or null */
+  setFind(f) { this.fnd = f; this.paint(); }
+  fmarks(i, t) {
+    const f = this.fnd, rs = f.m.ranges(t); if (!rs.length) return [];
+    const c = f.cur && f.cur.line === i ? f.cur : null;
+    return rs.map(r => ({ s: r[0], e: r[1], c: 'hl' + (r[2] % 6) + (c && c.s === r[0] ? ' cm' : ''), tag: 'mark' }));
+  }
   measure() { const s = el('span', null, 'MMMMMMMMMM'); s.style.cssText = 'position:absolute;visibility:hidden;white-space:pre'; this.root.appendChild(s); this.cw = s.getBoundingClientRect().width / 10 || 7.5; s.remove(); }
   setLang(l) { this.lang = l; this.sv = 1; this.states = ['main']; this.paint(); }
   get value() { return this.ta.value; }
   setValue(t, keepScroll) {
     const top = this.s.scrollTop, left = this.s.scrollLeft;
-    this.ta.value = t; this.dirty = false; this.rescan(0); this.measure(); this.size(); this.paint();
+    this.ta.value = t; this.dirty = false; this.rescan(0); this.measure(); this.size(); if (!keepScroll) { this.s.scrollTop = 0; this.s.scrollLeft = 0; } this.paint();
     if (keepScroll) { this.s.scrollTop = top; this.s.scrollLeft = left; } else { this.s.scrollTop = 0; this.s.scrollLeft = 0; this.ta.setSelectionRange(0, 0); }
     this.caret(false);
   }
@@ -2938,7 +3011,7 @@ class CodeEditor {
     const n = this.lines.length, out = []; let st = this.stateAt(0);
     for (let i = 0; i < n; i++) {
       const t = this.lines[i];
-      if (t.length > 4000) out.push(esc(t)); else { const r = Syn.line(this.lang, t, st); st = r.state; out.push(decorate(t, r.marks)); }
+      if (t.length > 4000) out.push(esc(t)); else { const r = Syn.line(this.lang, t, st); st = r.state; out.push(decorate(t, this.fnd ? r.marks.concat(this.fmarks(i, t)) : r.marks)); }
     }
     this.hl.innerHTML = out.map(h => `<div class="ce-l">${h}</div>`).join('');
     const kids = this.hl.children, hs = [], tops = []; let y = 0;
@@ -2964,7 +3037,7 @@ class CodeEditor {
     if (!Syn.multi(this.lang)) return 'main';
     let k = this.states.length - 1; if (k >= i) return this.states[i];
     let st = this.states[k];
-    for (; k < i; k++) { const t = this.lines[k]; st = t.length > 4000 ? st : Syn.line(this.lang, t, st).state; this.states[k + 1] = st; }
+    for (; k < i && k < this.lines.length; k++) { const t = this.lines[k]; st = t.length > 4000 ? st : Syn.line(this.lang, t, st).state; this.states[k + 1] = st; }
     return st;
   }
   paint() {
@@ -2974,7 +3047,7 @@ class CodeEditor {
     let st = this.stateAt(first), out = [], nums = [];
     for (let i = first; i < last; i++) {
       const t = this.lines[i];
-      if (t.length > 4000) { out.push(esc(t)); } else { const r = Syn.line(this.lang, t, st); st = r.state; out.push(decorate(t, r.marks)); }
+      if (t.length > 4000) { out.push(esc(t)); } else { const r = Syn.line(this.lang, t, st); st = r.state; out.push(decorate(t, this.fnd ? r.marks.concat(this.fmarks(i, t)) : r.marks)); }
       nums.push(i + 1);
     }
     this.hl.style.transform = `translateY(${first * this.RH + this.PAD}px)`; this.hl.innerHTML = out.join('\n') + '\n';
@@ -3010,6 +3083,7 @@ class CodeEditor {
     return { a, b, text: v.slice(a, b) };
   }
   key(e) {
+    if (e.key === 'Escape' && !e.ctrlKey && !e.metaKey && !e.altKey && this.o.onEsc && this.o.onEsc()) { e.preventDefault(); return; }
     const c = e.ctrlKey || e.metaKey, ta = this.ta, v = ta.value, s = ta.selectionStart, en = ta.selectionEnd, unit = this.o.unit ? this.o.unit() : '  ';
     if (e.key === 'Tab' && !c && !e.altKey) {
       e.preventDefault();
@@ -3073,7 +3147,7 @@ class DocTab {
     this.cache = new ChunkCache(c => this.fetchChunk(c), () => this.scroller.render());
     this.scroller = new VScroll(q('.vsroot'), { rowH: 20, fill: (r, i) => this.fillRow(r, i), onRender: (f, n) => this.onRender(f, n), onHScroll: d => this.hscroll(d) });
     this.scroller.root.classList.add('mono');
-    this.find = new FindWidget(this.ed, { replace: true, onChange: s => this.setSpec(s), onStep: d => this.step(d), onReplace: guard(v => this.replaceHere(v)), onReplaceAll: guard(v => this.replaceAll(v)), onTime: v => this.logTime(v), onOverview: () => this.logOverview(), onGrep: () => this.grepAsk().catch(fail), onRange: (a, b) => this.logRange(a, b), onClose: () => { this.scroller.root.focus(); if (this._back) { this._back = false; this.setMode('edit').catch(fail); } } });
+    this.find = new FindWidget(this.ed, { replace: true, onChange: s => this.setSpec(s), onStep: d => this.step(d), onReplace: guard(v => this.replaceHere(v)), onReplaceAll: guard(v => this.replaceAll(v)), onTime: v => this.toViewer().then(() => this.logTime(v)), onOverview: () => this.toViewer().then(() => this.logOverview()), onGrep: () => this.toViewer().then(() => this.grepAsk()).catch(fail), onRange: (a, b) => this.toViewer().then(() => this.logRange(a, b)), onClose: () => { if (this.mode === 'edit' && this.ce) { this.ce.ta.focus({ preventScroll: true }); return; } this.scroller.root.focus({ preventScroll: true }); if (this._back) { this._back = false; this.setMode('edit').then(() => { const p = this._edPos; if (p && this.ce) { this.ce.ta.setSelectionRange(p.a, p.b); this.ce.s.scrollTop = p.top; this.ce.caret(false); this.ce.paint(); } }).catch(fail); } } });
     q('.b-find').onclick = guard(() => this.openFind(true));
     q('.b-fmt').onclick = guard(() => this.doFormat()); q('.b-fix').onclick = guard(() => this.doFix()); q('.b-data').onclick = () => dataMenu(q('.b-data'));
     q('.b-undo').onclick = guard(() => this.undo()); q('.b-redo').onclick = guard(() => this.redo());
@@ -3135,6 +3209,8 @@ class DocTab {
     $('.b-tbl', this.panel).classList.toggle('on', t); $('.b-view', this.panel).classList.toggle('on', v); 
     if (e) this.mountEdit(et);
     if (e && this.live) this.updateLive();
+    this.moveFind();
+    if (!this.find.root.hidden) { const sp = this.find.spec(); if (e) this.edSpec(sp).catch(fail); else { if (this.ce) this.ce.setFind(null); if (m === 'text') this._specP = this.setSpec(sp).catch(fail); } }
     this.wrapPane();
     this.refreshInfo(); this.updateStatus();
     if (t) { this.tv.relayout(); this.tv.focus(); } else if (v) this.focusMain(); else if (e) this.ce.ta.focus({ preventScroll: true }); else { this.scroller.render(); this.scroller.root.focus({ preventScroll: true }); }
@@ -3187,8 +3263,11 @@ class DocTab {
       onChange: first => { if (this.live) { clearTimeout(this._lt); this._lt = setTimeout(() => this.updateLive().catch(() => {}), 450); } if (first) { this.refreshInfo(); Tabs.renderBar(); } clearTimeout(this._ak); this._ak = setTimeout(() => this.autoKind().catch(() => {}), 800); clearTimeout(this._ct); this._ct = setTimeout(() => this.commitEdit(false).catch(fail), 900); },
       onCursor: (ln, col) => { this.curLine = ln; this.updateStatus(); },
       onWrapOff: () => this.wrapPane(),
+      onEsc: () => { if (this.find.root.hidden) return false; this.find.close(); return true; },
     });
+    if (!this.ce._hooked) { this.ce._hooked = true; const oc = this.ce.o.onChange; this.ce.o.onChange = f => { oc && oc(f); this.edChanged(); }; }
     this.ce.setLang(Syn.lang(this.info.name, this.info.kind)); this.ce.setValue(text);
+    this.edChanged();
   }
   /** push typed text into the document (so Save, Format, Compare… see it) */
   async commitEdit(full) {
@@ -3669,17 +3748,88 @@ class DocTab {
   }
   jump(line) { this.curLine = line; this.scroller.scrollToRow(line, true); this.scroller.render(); this.updateStatus(); }
 
+  // ---- find and replace inside the editor (the text stays editable; hits are painted in the editor itself)
+  async toViewer() { if (this.mode === 'edit') { const ta = this.ce.ta; this._edPos = { top: this.ce.s.scrollTop, a: ta.selectionStart, b: ta.selectionEnd }; this._back = true; await this.setMode('viewer'); await this._specP; } }
+  moveFind() { const host = this.mode === 'edit' && this.cp ? this.cp : this.ed; if (this.find.root.parentNode !== host) host.appendChild(this.find.root); }
+  async edSpec(spec) {
+    const ce = this.ce; this._typed = Date.now();
+    if (!spec) { this.edM = null; this.edHits = []; this.edIdx = -1; ce.setFind(null); this.find.setCount(''); return; }
+    let m; try { m = EdFind.make(spec); } catch (e) { this.edM = null; this.edHits = []; ce.setFind(null); this.find.setCount(('' + (e && e.message || e)).replace(/^Invalid regular expression:?\s*/i, 'Invalid pattern: '), true); return; }
+    this.edM = m; this.edScan(); this.edIdx = -1;
+    ce.setFind({ m, cur: null });
+    if (!this.edHits.length) { this.find.setCount(m.empty ? '' : this.edLines ? `${fmtNum(this.edLines)} line${this.edLines === 1 ? '' : 's'}` : 'No results'); return; }
+    const ta = ce.ta, k = this.edHits.findIndex(h => h.b > ta.selectionStart && h.a >= ta.selectionStart);
+    this.edSelect(k < 0 ? 0 : k);
+  }
+  edScan() {
+    const ce = this.ce, m = this.edM, hits = []; let off = 0, lines = 0;
+    if (m) for (let i = 0; i < ce.lines.length; i++) {
+      const t = ce.lines[i];
+      if (hits.length < 20000 && m.lineMatches(t)) { lines++; for (const r of m.ranges(t)) hits.push({ line: i, s: r[0], e: r[1], a: off + r[0], b: off + r[1] }); }
+      off += t.length + 1;
+    }
+    this.edHits = hits; this.edLines = lines;
+  }
+  edLabel() {
+    const n = this.edHits.length, k = this.edIdx;
+    this.find.setCount(!n ? (this.edLines ? `${fmtNum(this.edLines)} line${this.edLines === 1 ? '' : 's'}` : 'No results') : k >= 0 ? `${fmtNum(k + 1)} of ${fmtNum(n)}${n >= 20000 ? '+' : ''}` : `${fmtNum(n)} hit${n === 1 ? '' : 's'}${this.edLines > 1 ? ` · ${fmtNum(this.edLines)} lines` : ''}`);
+  }
+  edSelect(k) {
+    const ce = this.ce, h = this.edHits[k]; if (!h) return;
+    this.edIdx = k; ce.ta.setSelectionRange(h.a, h.b); ce.fnd && (ce.fnd.cur = h); ce.caret(true); ce.paint(); this.edLabel();
+  }
+  edStep(dir) {
+    const h = this.edHits || []; if (!this.edM || !h.length) return;
+    const ta = this.ce.ta, s = ta.selectionStart, e = ta.selectionEnd, c = this.edIdx >= 0 && h[this.edIdx] && h[this.edIdx].a === s && h[this.edIdx].b === e ? this.edIdx : -1;
+    let k;
+    if (c >= 0) k = (c + (dir < 0 ? -1 : 1) + h.length) % h.length;
+    else if (dir >= 0) { k = h.findIndex(x => x.a >= e); if (k < 0) k = 0; }
+    else { k = -1; for (let i = h.length - 1; i >= 0; i--) if (h[i].b <= s) { k = i; break; } if (k < 0) k = h.length - 1; }
+    this.edSelect(k);
+  }
+  /** the text changed (typing, undo, replace): find the hits again, keeping the selected one when it is still there */
+  edChanged() {
+    if (!this.edM || this.find.root.hidden) return;
+    clearTimeout(this._er); this._er = setTimeout(() => {
+      const ce = this.ce; if (!ce || !this.edM) return;
+      this.edScan(); const ta = ce.ta, k = this.edHits.findIndex(h => h.a === ta.selectionStart && h.b === ta.selectionEnd);
+      this.edIdx = k; if (ce.fnd) ce.fnd.cur = k >= 0 ? this.edHits[k] : null; ce.paint(); this.edLabel();
+    }, 120);
+  }
+  edReplace(v, all) {
+    const ce = this.ce, m = this.edM, ta = ce.ta; if (!m || !m.any) return toast('Type something to find first', 'info');
+    if (all) {
+      let n = 0, lines = 0; const rx = m.any;
+      const out = ce.lines.map(l => { const o = m.lineMatches(l) ? m.replaceLine(l, v) : null; if (o === null) return l; lines++; rx.lastIndex = 0; n += (l.match(rx) || []).filter(x => x).length; return o; });
+      if (!lines) return toast('Nothing to replace', 'info');
+      const keep = ta.selectionStart; ta.focus({ preventScroll: true }); ta.select(); ce.ins(out.join('\n')); ta.setSelectionRange(Math.min(keep, ta.value.length), Math.min(keep, ta.value.length)); ce.caret(true);
+      this.edChanged(); toast(`Replaced ${fmtNum(n)} occurrence${n === 1 ? '' : 's'} on ${fmtNum(lines)} line${lines === 1 ? '' : 's'}.  Ctrl+Z to undo.`, 'ok'); this.find.q.focus(); return;
+    }
+    const h = this.edHits || [];
+    if (!(this.edIdx >= 0 && h[this.edIdx] && h[this.edIdx].a === ta.selectionStart && h[this.edIdx].b === ta.selectionEnd)) { this.edStep(1); if (!(this.edIdx >= 0)) return; }
+    const cur = h[this.edIdx], ls = ce.lines[cur.line], o = m.replaceLine(ls, v); if (o === null) return toast('No match on this line', 'info');
+    let start = 0; for (let i = 0; i < cur.line; i++) start += ce.lines[i].length + 1;
+    ta.focus({ preventScroll: true }); ta.setSelectionRange(start, start + ls.length); ce.ins(o);
+    const end = start + o.length; ta.setSelectionRange(end, end); this.edScan(); this.edIdx = -1;
+    const k = this.edHits.findIndex(x => x.a >= end); ce.fnd && (ce.fnd.cur = null);
+    if (this.edHits.length) this.edSelect(k < 0 ? 0 : k); else { ce.paint(); this.edLabel(); }
+    this.find.q.focus();
+  }
+
   // ---- find
   async openFind(replace, add) {
     Stats.use('findbar');
-    let sel0 = ''; if (this.mode === 'edit' && this.ce) { const t = this.ce.ta; sel0 = t.value.slice(t.selectionStart, t.selectionEnd); this._back = true; }
-    if (this.mode !== 'text') await this.setMode('viewer');   // find / replace work in the read-only view; Esc returns to the editor
-    const sel = sel0 || getSelection().toString(); const seed = sel && !sel.includes('\n') && sel.length < 100 ? sel : '';
+    const ed = this.mode === 'edit' && !!this.ce;   // in the editor, Find works right there: the text stays editable
+    let sel0 = ''; if (ed) { const t = this.ce.ta; sel0 = t.value.slice(t.selectionStart, t.selectionEnd); }
+    if (!ed && this.mode !== 'text') await this.setMode('viewer');   // other views: find / replace work in the read-only text view
+    const sel = sel0 || (ed ? '' : getSelection().toString()); const seed = sel && !sel.includes('\n') && sel.length < 100 ? sel : '';
     if (add) { if (!this.find.addWord(seed)) toast('Select a word first, then press ' + KEYS.eff('addsel') + ' to add it to Find.', 'info'); return; }
     this.find.open(replace, seed);
+    if (ed && !seed && this.find.q.value.trim()) this.edSpec(this.find.spec()).catch(fail);   // reopened with the old words: show them again
   }
   fade() { const r = this.scroller.rows; r.classList.remove('vs-fade'); void r.offsetWidth; r.classList.add('vs-fade'); }
   async setSpec(spec) {
+    if (this.mode === 'edit' && this.ce) return this.edSpec(spec);
     this._typed = Date.now();
     this.spec = spec; this.cache.refresh(); this.scroller.render();
     if (!spec) { this.job = null; this.curMatch = -1; this.find.setCount(''); this.paintRuler(); this.scroller.render(); return; }
@@ -3714,6 +3864,7 @@ class DocTab {
     } catch (e) { if (my === this._sg) { this.find.setCount(e.message.replace(/^invalid pattern: /, ''), true); } }
   }
   async step(dir, silent, from, stay) {
+    if (this.mode === 'edit' && this.ce) return this.edStep(dir);
     if (!this.job) { if (this.find.root.hidden) this.openFind(false); return; }
     const r = await api('search/step', { job: this.job, from: from != null ? from : (this.curLine >= 0 ? this.curLine : Math.floor(this.scroller.top) - 1), dir });
     if (r.none) { this.find.setCount('No results', true); return; }
@@ -3748,6 +3899,7 @@ class DocTab {
     this.info = info; if (msg) toast(msg, kind); this.reload(false);
   }
   async replaceAll(v) {
+    if (this.mode === 'edit' && this.ce) return this.edReplace(v, true);
     await this.ready();
     if (!this.spec) return toast('Type something to find first', 'info');
     const r = await api('doc/replace', { id: this.info.id, spec: this.spec, replacement: v, scope: 'all' });
@@ -3755,6 +3907,7 @@ class DocTab {
     this.afterEdit(r.info, `Replaced ${fmtNum(r.occurrences)} occurrence${r.occurrences === 1 ? '' : 's'} on ${fmtNum(r.lines_changed)} line${r.lines_changed === 1 ? '' : 's'}.  Ctrl+Z to undo.`);
   }
   async replaceHere(v) {
+    if (this.mode === 'edit' && this.ce) return this.edReplace(v, false);
     if (!this.spec) return toast('Type something to find first', 'info');
     let line = this.curLine;
     if (line < 0 || !this.job) { await this.step(1); line = this.curLine; }
