@@ -5,6 +5,10 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- A CSV could stay as plain text on a busy machine; the page now asks the server again.
+- Typing or deleting while Find is open now explains that the file is read-only until Esc.
+
 ## [0.2.39] - 2026-12-11
 
 ### Changed

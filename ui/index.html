@@ -1336,10 +1336,17 @@ const fmtSize = n => n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) +
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 
+// Calls that only read (or rebuild a view of) a file may be asked twice: a request that never reaches the server (a connection the
+// browser reserved but never used, seen on busy machines) would otherwise leave the tab stuck, e.g. a CSV that never becomes a table.
+const API_AGAIN = new Set(['table/open', 'table/rows']);
 async function api(name, body) {
   let r;
-  try { r = await fetch('/api/' + name, { method: 'POST', headers: { 'X-Token': TOKEN, 'Content-Type': 'application/json' }, body: JSON.stringify(typeof prefs !== 'undefined' && prefs.get('expand', false) ? Object.assign({ expand: true }, body || {}) : (body || {})) }); }
-  catch (e) { throw new Error('Cannot reach the kempt server — is it still running?'); }
+  const payload = JSON.stringify(typeof prefs !== 'undefined' && prefs.get('expand', false) ? Object.assign({ expand: true }, body || {}) : (body || {}));
+  for (let tries = API_AGAIN.has(name) ? 3 : 1; ; tries--) {
+    const ac = tries > 1 ? new AbortController() : null, timer = ac && setTimeout(() => ac.abort(), 5000);
+    try { r = await fetch('/api/' + name, { method: 'POST', headers: { 'X-Token': TOKEN, 'Content-Type': 'application/json' }, body: payload, signal: ac ? ac.signal : undefined }); clearTimeout(timer); break; }
+    catch (e) { clearTimeout(timer); if (tries <= 1) throw new Error('Cannot reach the kempt server — is it still running?'); }
+  }
   let j; try { j = await r.json(); } catch (e) { throw new Error('Unexpected response from the server'); }
   if (!r.ok) { const err = new Error(j.error || r.statusText); err.status = r.status; throw err; }
   return j;
@@ -3346,6 +3353,11 @@ class DocTab {
 
   // ---- interaction
   keydown(e) {
+    // Find shows the file in the read-only view; typing or deleting there used to do nothing at all. Say why, and how to edit.
+    if (this._back && this.mode === 'text' && !this.find.root.hidden && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'Delete' || e.key === 'Backspace' || e.key === 'Enter' || e.key.length === 1) && !(e.target && e.target.closest && e.target.closest('.find'))) {
+      e.preventDefault(); if (!(Date.now() - (this._eh || 0) < 3500)) { this._eh = Date.now(); toast('Find is open, so the file is read-only. Press Esc to close Find and edit again.', 'info', 4500); }
+      return;
+    }
     if (this.allSel && !((e.ctrlKey || e.metaKey) && /^[ac]$/i.test(e.key)) && !['Control', 'Shift', 'Meta', 'Alt'].includes(e.key)) this.clearAll();
     const s = this.scroller, v = s.vis();
     const mv = d => { e.preventDefault(); this.curLine = Math.max(0, Math.min(this.info.lines - 1, (this.curLine < 0 ? Math.floor(s.top) : this.curLine) + d)); s.scrollToRow(this.curLine); s.render(); this.updateStatus(); };
