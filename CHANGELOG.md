@@ -5,6 +5,9 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- Steadier browser test after a page reload (tests only).
+
 ### Added
 - **Redact: mask the values of named keys.** List key names (`name`, `email`, `phone` …) and only their values are replaced, in JSON (`"name": "[REDACTED]"`), YAML and `key=value` text; the keys and everything else stay. Before, typing a name only masked that word wherever it appeared. A number under a named key becomes a string, so the file is still valid JSON.
 - **CSV → JSON can rebuild nested data.** A column named `address.city` goes back inside `address`, and a cell holding a list or object as JSON text becomes a real list or object, so JSON → CSV → JSON gives back what you started with. On by default; switch it off in the Convert dialog.
