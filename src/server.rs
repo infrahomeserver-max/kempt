@@ -223,7 +223,7 @@ impl DiffSession {
         })
     }
 
-    fn row_json(&self, r: usize, lc: &Copy, rc: &Copy, m: Option<&Matcher>, side: u8) -> Value {
+    fn row_json(&self, r: usize, lc: &Copy, rc: &Copy, m: Option<&Matcher>, side: u8, m2: Option<&Matcher>) -> Value {
         let row = self.view.row(r);
         if row.kind == RowKind::Fold {
             return json!({"i": r, "k": "fold", "f": row.fold});
@@ -251,13 +251,19 @@ impl DiffSession {
             v["ls"] = json!(a);
             v["rs"] = json!(b);
         }
+        // `m` (with its side) is the first search; `m2` is a second one for the right file only (each side has its own find bar)
         if let Some(m) = m {
             if let (Some(t), true) = (&lt, side != 2) {
                 v["lm"] = ranges_json(Some(m), t);
             }
-            if let (Some(t), true) = (&rt, side != 1) {
-                v["rm"] = ranges_json(Some(m), t);
+            if m2.is_none() {
+                if let (Some(t), true) = (&rt, side != 1) {
+                    v["rm"] = ranges_json(Some(m), t);
+                }
             }
+        }
+        if let (Some(m2), Some(t)) = (m2, &rt) {
+            v["rm"] = ranges_json(Some(m2), t);
         }
         v
     }
@@ -1800,7 +1806,11 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
             let count = (gu(p, "count")? as usize).min(500);
             let end = (from + count).min(s.view.total());
             let side = side_of(p);
-            let rows: Vec<Value> = (from..end).map(|r| s.row_json(r, &lc, &rc, m.as_ref(), side)).collect();
+            let m2 = match p.get("spec2") {
+                None | Some(Value::Null) => None,
+                Some(v) => Some(Matcher::parse(v)?).filter(|m| !m.is_empty()),
+            };
+            let rows: Vec<Value> = (from..end).map(|r| s.row_json(r, &lc, &rc, m.as_ref(), side, m2.as_ref())).collect();
             Ok(json!({"rows": rows, "total": s.view.total(), "lver": s.lver, "rver": s.rver}))
         }
         "diff/nav" => {

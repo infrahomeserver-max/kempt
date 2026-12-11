@@ -5,6 +5,9 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- **Compare: a find bar for each file.** Like two editors side by side, each file has its own find bar over it, searching and highlighting only that file; both can be open at once. Ctrl+F opens the bar of the side you last clicked, the search button in each file's header opens that file's bar, and Esc closes one bar at a time. This replaces the Both / Left / Right choice.
+
 ## [0.2.42] - 2026-12-11
 
 ### Changed

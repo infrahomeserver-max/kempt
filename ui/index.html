@@ -196,6 +196,7 @@ mark.cm { background:#ff9f1c; color:#111; outline:2px solid #ff9f1c; border-radi
 .find .col { display:flex; flex-direction:column; gap:4px; min-width:0; }
 .find select.mode { width:84px; font-size:12px; }
 .find select.side { width:96px; font-size:12px; }
+.find.pane .rsz-w, .find.pane .rsz-e { display:none; } .find.pane { cursor:default; }
 .find .r { display:flex; align-items:center; gap:3px; }
 .find .col > .r:first-child { flex-wrap:wrap; row-gap:4px; }   /* a narrow bar: the buttons go to a second line, together, inside the bar */
 .find .fctl { display:inline-flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:4px 3px; flex:0 1 auto; max-width:100%; margin-left:auto; }
@@ -2091,7 +2092,7 @@ class ChunkCache {
 
 /* ───────────── find widget (shared by viewer and compare) ───────────── */
 class FindWidget {
-  constructor(host, { replace = false, sides = false, onChange, onStep, onReplace, onReplaceAll, onClose, onTime, onRange, onOverview, onGrep }) {
+  constructor(host, { replace = false, sides = false, pane = null, place = null, onChange, onStep, onReplace, onReplaceAll, onClose, onTime, onRange, onOverview, onGrep }) {
     this.cb = { onChange, onStep, onReplace, onReplaceAll, onClose, onTime, onRange, onOverview, onGrep }; this.hasReplace = replace;
     this.root = el('div', 'find'); this.root.hidden = true;
     this.root.innerHTML = `
@@ -2159,6 +2160,11 @@ class FindWidget {
     q('.svm').onclick = e => this.savedMenu(e.currentTarget);
     q('.grp').onclick = () => this.cb.onGrep && this.cb.onGrep(); q('.grp').hidden = !onGrep;
     this.initMove(this.root, q('.rsz'), q('.rsz-e'), q('.rsz-w'));
+    if (pane && place) {   // compare: one bar per file, sitting over its own side; the place is not remembered
+      this.pane = pane; this.noMem = true; this.root.classList.add('pane', 'pane-' + pane);
+      this.placeBar = () => place(this.root);
+      this.root.querySelector('.q').placeholder = pane === 'left' ? 'Find in the left file' : 'Find in the right file';
+    }
     q('.rep1').onclick = () => this.cb.onReplace && this.cb.onReplace(this.rep.value);
     q('.repall').onclick = () => this.cb.onReplaceAll && this.cb.onReplaceAll(this.rep.value);
     q('.chev').onclick = () => this.showReplace(this.r2.hidden);
@@ -2252,7 +2258,7 @@ class FindWidget {
         else if (mode === 'sizel') { const w = Math.max(minW, Math.min(w0 - dx, x0 + w0)); R.style.width = w + 'px'; R.style.left = (x0 + w0 - w) + 'px'; }
         else R.style.width = Math.max(minW, Math.min(w0 + dx, h.width - x0 - 4)) + 'px';
       };
-      const up = () => { removeEventListener('mousemove', mv); removeEventListener('mouseup', up); R.classList.remove('dragging'); prefs.set('findPos', { x: parseFloat(R.style.left), y: parseFloat(R.style.top), w: parseFloat(R.style.width) }); };
+      const up = () => { removeEventListener('mousemove', mv); removeEventListener('mouseup', up); R.classList.remove('dragging'); if (!this.noMem) prefs.set('findPos', { x: parseFloat(R.style.left), y: parseFloat(R.style.top), w: parseFloat(R.style.width) }); };
       addEventListener('mousemove', mv); addEventListener('mouseup', up);
     };
     // the bar moves by any empty part of it (not its boxes, buttons, links or edges)
@@ -4657,12 +4663,16 @@ class DiffTab {
     this.cache = new ChunkCache(c => this.fetchChunk(c), () => this.scroller.render());
     this.scroller = new VScroll(q('.vsroot'), { rowH: 20, fill: (r, i) => this.fillRow(r, i), onRender: (f, n) => this.onRender(f, n), onHScroll: d => this.hscroll(d) });
     this.scroller.root.classList.add('mono');
-    this.find = new FindWidget(q('.editor'), { replace: false, sides: true, onChange: s => this.setSpec(s), onStep: d => this.step(d), onClose: () => this.scroller.root.focus() });
+    // each file has its own find bar, like two editors side by side: Ctrl+F opens the one for the side you last clicked
+    this.curPane = 'left'; this.specs = { left: null, right: null };
+    const mkFind = pane => new FindWidget(q('.editor'), { replace: false, pane, place: R => this.placeFind(pane, R), onChange: s => this.setSpec(pane, s), onStep: d => this.step(d, false, pane), onClose: () => this.scroller.root.focus() });
+    this.findL = mkFind('left'); this.findR = mkFind('right');
+    this.scroller.rows.addEventListener('mousedown', e => { const lh = q('.lh').getBoundingClientRect(); this.curPane = e.clientX < lh.right + 30 ? 'left' : 'right'; }, true);
     q('.b-prev').onclick = guard(() => this.nav(-1)); q('.b-next').onclick = guard(() => this.nav(1));
     for (const [cls, key] of [['.b-hide', 'hide_unchanged'], ['.b-ws', 'ws'], ['.b-case', 'case'], ['.b-mask', 'mask']]) q(cls).onclick = guard(() => this.setOpt(key, !this.st[key]));
-    q('.b-find').onclick = () => this.find.open(false);
+    q('.b-find').onclick = () => this.fw().open(false);
     q('.dhead').addEventListener('mousedown', e => { if (e.target.closest('.hs')) e.preventDefault(); });
-    q('.dhead').addEventListener('click', e => { const b = e.target.closest('.hs'); if (!b) return; this.find.side.value = b.dataset.s; this.find.open(false); this.find.changed(); });
+    q('.dhead').addEventListener('click', e => { const b = e.target.closest('.hs'); if (!b) return; this.curPane = b.dataset.s; this.fw().open(false); });
     q('.b-mk').onclick = e => guard(() => e.shiftKey ? this.clearMk() : this.nextMk(1))();
     this.scroller.rows.addEventListener('click', e => { const n = e.target.closest('.ln'); if (n && n.dataset.n && n.closest('.drow')) { e.stopPropagation(); this.toggleMk(n.dataset.s, +n.dataset.n); } }, true);
     q('.b-swap').onclick = guard(() => this.swap()); q('.b-undo').onclick = guard(() => this.undo()); q('.b-redo').onclick = guard(() => this.redo());
@@ -4719,7 +4729,7 @@ class DiffTab {
     this.cache.reset(!first && prev && prev.total === s.total); this.scroller.render(); this.paintRuler();
   }
   async fetchChunk(c) {
-    const r = await api('diff/rows', { sid: this.sid, from: c * 100, count: 100, spec: this.spec });
+    const r = await api('diff/rows', { sid: this.sid, from: c * 100, count: 100, spec: this.specs.left, spec2: this.specs.right });
     const key = r.lver + ':' + r.rver;
     if (this.vers && this.vers !== key) { this.vers = key; setTimeout(() => this.syncState(), 0); } else this.vers = key;
     return r.rows;
@@ -4934,20 +4944,30 @@ class DiffTab {
     const r = await api('doc/save', { id: i.id, path }); toast('Saved ' + r.path, 'ok'); rememberRecent(r.path); await this.syncState();
   }
   // find in compare
-  async setSpec(spec) { this.spec = spec; this.cache.refresh(); this.scroller.render(); this.find.setCount(spec ? 'Enter = next match' : ''); if (spec) this.step(1, true); }
-  async step(dir, quiet) {
-    if (!this.spec) return;
+  fw(pane) { return (pane || this.curPane) === 'right' ? this.findR : this.findL; }
+  placeFind(pane, R) {
+    const host = R.offsetParent || R.parentNode, h = host.getBoundingClientRect(), hd = this.q(pane === 'left' ? '.lh' : '.rh').getBoundingClientRect();
+    R.style.left = ''; R.style.top = ''; R.style.width = ''; R.style.right = Math.max(8, h.right - hd.right + (pane === 'left' ? 14 : 26)) + 'px';
+    R.style.maxWidth = Math.max(300, hd.width - 40) + 'px';
+  }
+  async setSpec(pane, spec) {
+    this.specs[pane] = spec ? { ...spec, side: pane } : null; this.cache.refresh(); this.scroller.render();
+    this.fw(pane).setCount(spec ? 'Enter = next match' : ''); if (spec) this.step(1, true, pane);
+  }
+  async step(dir, quiet, pane) {
+    pane = pane || this.curPane; let f = this.fw(pane);
+    if (!this.specs[pane]) { const o = pane === 'left' ? 'right' : 'left'; if (!this.specs[o]) return; pane = o; f = this.fw(o); }
     try {
-      const r = await api('diff/find', { sid: this.sid, spec: this.spec, row: this.curRow >= 0 ? this.curRow : Math.floor(this.scroller.top) - 1, dir });
-      if (r.none) { this.find.setCount('No results', true); return; }
+      const r = await api('diff/find', { sid: this.sid, spec: this.specs[pane], row: this.curRow >= 0 ? this.curRow : Math.floor(this.scroller.top) - 1, dir });
+      if (r.none) { f.setCount('No results', true); return; }
       this.curRow = r.row; this.scroller.scrollToRow(r.row, true); this.scroller.render();
-      this.find.setCount(r.wrapped ? 'wrapped ↻' : 'Enter = next match', false);
-    } catch (e) { this.find.setCount(e.message.replace(/^invalid pattern: /, ''), true); }
+      f.setCount(r.wrapped ? 'wrapped ↻' : 'Enter = next match', false);
+    } catch (e) { f.setCount(e.message.replace(/^invalid pattern: /, ''), true); }
   }
   shortcut(e) {
     const k = e.key.toLowerCase(), c = e.ctrlKey || e.metaKey;
-    if (c && !e.shiftKey && k === 'e') { if (!this.find.addWord(getSelection().toString())) toast('Select a word first.', 'info'); return true; }
-    if (c && k === 'f') { const sel = getSelection().toString().trim(); this.find.open(false, sel && !sel.includes('\n') && sel.length < 100 ? sel : ''); return true; }
+    if (c && !e.shiftKey && k === 'e') { if (!this.fw().addWord(getSelection().toString())) toast('Select a word first.', 'info'); return true; }
+    if (c && k === 'f') { const sel = getSelection().toString().trim(); this.fw().open(false, sel && !sel.includes('\n') && sel.length < 100 ? sel : ''); return true; }
     if (e.key === 'F7') { guard(() => this.nav(e.shiftKey ? -1 : 1))(); return true; }
     if (e.altKey && e.key === 'ArrowDown') { guard(() => this.nav(1))(); return true; }
     if (e.altKey && e.key === 'ArrowUp') { guard(() => this.nav(-1))(); return true; }
@@ -4958,7 +4978,7 @@ class DiffTab {
     }
     if (e.key === 'F3') { this.step(e.shiftKey ? -1 : 1); return true; }
     if (e.key === 'F2') { if (c) { const r = this.cache.get(this.curRow >= 0 ? this.curRow : Math.floor(this.scroller.top)); if (r && r.k !== 'fold') { if (r.l) this.toggleMk('l', r.l); else if (r.r) this.toggleMk('r', r.r); } } else guard(() => this.nextMk(e.shiftKey ? -1 : 1))(); return true; }
-    if (e.key === 'Escape' && !this.find.root.hidden) { this.find.close(); return true; }
+    if (e.key === 'Escape') { const o = this.fw(), t = o.root.hidden ? this.fw(this.curPane === 'left' ? 'right' : 'left') : o; if (!t.root.hidden) { t.close(); return true; } }
     return false;
   }
 }
