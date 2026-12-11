@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.40] - 2026-12-11
+
 ### Changed
 - **README, Install:** one command first (Linux/macOS and Windows), a row of links to each system, and one section per system in the same order (install, check and start, good to know, remove). The command boxes hold only commands, so the copy button gives something you can paste as it is.
 
