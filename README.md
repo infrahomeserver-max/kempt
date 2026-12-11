@@ -22,7 +22,7 @@ make ordinary editors struggle: 250 MB logs, gigabyte-sized JSON, one-line minif
 - **Dark, light and colour-blind-safe themes**, all inside a Settings dialog.
 - **Private.** Everything runs on your computer. Nothing is uploaded. Kempt goes online only if you say yes to the one-time question "Tell you when a new version is out?" (or switch it on in *Settings → General → Updates*): then it makes one read-only request to GitHub's release page at start, at most twice a day. No document, setting, file name or version number is sent. Answer *No* and it never goes online.
 
-> **Version 0.2.42** · MIT licence · Linux, macOS, Windows · no account, no cloud, no telemetry
+> **Version 0.2.43** · MIT licence · Linux, macOS, Windows · no account, no cloud, no telemetry
 
 ## Contents
 
@@ -49,14 +49,14 @@ Get the files from the project's **Releases** page on GitHub (the right-hand sid
 
 | You use | Download this file |
 |---|---|
-| Ubuntu, Debian, Mint, Pop!_OS on a normal PC | `kempt_0.2.42-1_amd64.deb` |
-| Ubuntu / Debian on ARM (Raspberry Pi 4/5 64-bit, ARM servers) | `kempt_0.2.42-1_arm64.deb` |
-| Fedora, RHEL, openSUSE, Arch, other Linux (PC) | `kempt-0.2.42-linux-x86_64.tar.gz` |
-| Other Linux on ARM | `kempt-0.2.42-linux-aarch64.tar.gz` |
-| Mac with Apple chip (M1, M2, M3, M4) | `kempt-0.2.42-macos-arm64.tar.gz` |
-| Mac with Intel chip | `kempt-0.2.42-macos-x86_64.tar.gz` |
-| Windows 10 / 11 | `kempt-0.2.42-windows-x86_64.zip` |
-| Build it yourself | `kempt-0.2.42-src.tar.gz` |
+| Ubuntu, Debian, Mint, Pop!_OS on a normal PC | `kempt_0.2.43-1_amd64.deb` |
+| Ubuntu / Debian on ARM (Raspberry Pi 4/5 64-bit, ARM servers) | `kempt_0.2.43-1_arm64.deb` |
+| Fedora, RHEL, openSUSE, Arch, other Linux (PC) | `kempt-0.2.43-linux-x86_64.tar.gz` |
+| Other Linux on ARM | `kempt-0.2.43-linux-aarch64.tar.gz` |
+| Mac with Apple chip (M1, M2, M3, M4) | `kempt-0.2.43-macos-arm64.tar.gz` |
+| Mac with Intel chip | `kempt-0.2.43-macos-x86_64.tar.gz` |
+| Windows 10 / 11 | `kempt-0.2.43-windows-x86_64.zip` |
+| Build it yourself | `kempt-0.2.43-src.tar.gz` |
 
 Not sure about your CPU? Linux/macOS: run `uname -m` (`x86_64` = PC/Intel, `aarch64` or `arm64` = ARM). Windows: Settings → System → About.
 
@@ -66,11 +66,11 @@ Not sure about your CPU? Linux/macOS: run `uname -m` (`x86_64` = PC/Intel, `aarc
 # Linux
 sha256sum --ignore-missing -c SHA256SUMS
 # macOS
-shasum -a 256 -c SHA256SUMS 2>/dev/null | grep kempt-0.2.42
+shasum -a 256 -c SHA256SUMS 2>/dev/null | grep kempt-0.2.43
 ```
 ```powershell
 # Windows PowerShell: compare this value with the line for your file in SHA256SUMS
-Get-FileHash .\kempt-0.2.42-windows-x86_64.zip -Algorithm SHA256
+Get-FileHash .\kempt-0.2.43-windows-x86_64.zip -Algorithm SHA256
 ```
 You want `OK` (Linux/macOS) or identical text (Windows). If it differs, download again and do not install it.
 
@@ -108,7 +108,7 @@ curl -fsSL https://github.com/infrahomeserver-max/kempt/releases/latest/download
 
 A particular release, not the newest:
 ```bash
-curl -fsSL https://github.com/infrahomeserver-max/kempt/releases/latest/download/install.sh | bash -s -- --version v0.2.42
+curl -fsSL https://github.com/infrahomeserver-max/kempt/releases/latest/download/install.sh | bash -s -- --version v0.2.43
 ```
 
 Read the script before running it:
@@ -131,19 +131,19 @@ Needs Ubuntu 22.04 or newer, Debian 12 or newer (any release with glibc 2.34+).
 **Install** the downloaded file (PC, 64-bit):
 ```bash
 cd ~/Downloads
-sudo apt install ./kempt_0.2.42-1_amd64.deb
+sudo apt install ./kempt_0.2.43-1_amd64.deb
 ```
 On an ARM machine (Raspberry Pi 4/5 64-bit, ARM servers) use the other file:
 ```bash
 cd ~/Downloads
-sudo apt install ./kempt_0.2.42-1_arm64.deb
+sudo apt install ./kempt_0.2.43-1_arm64.deb
 ```
 **Check and start:**
 ```bash
 kempt --version
 kempt gui
 ```
-`kempt --version` should print `kempt 0.2.42`; `kempt gui` opens Kempt in your browser. You can also start it from the application menu ("Kempt").
+`kempt --version` should print `kempt 0.2.43`; `kempt gui` opens Kempt in your browser. You can also start it from the application menu ("Kempt").
 
 **Good to know**
 - Keep the `./` in front of the file name; without it `apt` looks for a package in the online lists instead of your file.
@@ -159,11 +159,11 @@ sudo apt remove kempt
 **Install** the downloaded file (PC, 64-bit). It installs for you only, into `~/.local`, without `sudo`:
 ```bash
 cd ~/Downloads
-tar xzf kempt-0.2.42-linux-x86_64.tar.gz
-cd kempt-0.2.42-linux-x86_64
+tar xzf kempt-0.2.43-linux-x86_64.tar.gz
+cd kempt-0.2.43-linux-x86_64
 ./install.sh
 ```
-On an ARM machine, use `kempt-0.2.42-linux-aarch64.tar.gz` and the folder `kempt-0.2.42-linux-aarch64` instead.
+On an ARM machine, use `kempt-0.2.43-linux-aarch64.tar.gz` and the folder `kempt-0.2.43-linux-aarch64` instead.
 
 To see first what the installer found and what it would do, without changing anything, run `./install.sh --dry-run` before `./install.sh`.
 
@@ -191,11 +191,11 @@ Needs macOS 11 (Big Sur) or newer.
 **Install** the downloaded file. This is for a Mac with an Apple chip (M1 to M4):
 ```bash
 cd ~/Downloads
-tar xzf kempt-0.2.42-macos-arm64.tar.gz
-cd kempt-0.2.42-macos-arm64
+tar xzf kempt-0.2.43-macos-arm64.tar.gz
+cd kempt-0.2.43-macos-arm64
 ./install.sh
 ```
-On a Mac with an Intel chip, use `kempt-0.2.42-macos-x86_64.tar.gz` and the folder `kempt-0.2.42-macos-x86_64` instead.
+On a Mac with an Intel chip, use `kempt-0.2.43-macos-x86_64.tar.gz` and the folder `kempt-0.2.43-macos-x86_64` instead.
 
 **Check and start.** Add the program folder to your PATH once, then:
 ```bash
@@ -243,7 +243,7 @@ cd kempt
 cargo build --release
 ./target/release/kempt --version
 ```
-Or unpack `kempt-0.2.42-src.tar.gz` instead of cloning. The program is `target/release/kempt`. On Linux and macOS you can also install it:
+Or unpack `kempt-0.2.43-src.tar.gz` instead of cloning. The program is `target/release/kempt`. On Linux and macOS you can also install it:
 ```bash
 ./install.sh
 ```
@@ -314,7 +314,7 @@ Your personal data (settings, notes, reminders) is a few small files in the conf
 
 | OS | Versions | CPU | Package | Install |
 |---|---|---|---|---|
-| **Ubuntu** | 22.04 LTS, 24.04 LTS and newer | x86_64, arm64 | `.deb`, tarball | `sudo apt install ./kempt_0.2.42-1_amd64.deb` |
+| **Ubuntu** | 22.04 LTS, 24.04 LTS and newer | x86_64, arm64 | `.deb`, tarball | `sudo apt install ./kempt_0.2.43-1_amd64.deb` |
 | **Debian / Linux Mint / Pop!_OS** | Debian 12+, Mint 21+ | x86_64, arm64 | `.deb`, tarball | same as Ubuntu |
 | **Fedora / RHEL / Rocky / Alma / openSUSE / Arch** | Fedora 36+, RHEL-family 9+, current openSUSE and Arch | x86_64, arm64 | tarball | `./install.sh` |
 | **macOS** | 11 Big Sur and newer | Apple Silicon, Intel | tarball | `./install.sh` (creates `Kempt.app`) |
