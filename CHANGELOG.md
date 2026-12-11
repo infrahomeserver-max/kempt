@@ -6,6 +6,9 @@ versioning: [SemVer](https://semver.org/).
 ## [Unreleased]
 
 ### Changed
+- Steadier folder-compare browser test (tests only).
+
+### Changed
 - Steadier browser test after a page reload (tests only).
 
 ### Added
