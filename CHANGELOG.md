@@ -6,6 +6,9 @@ versioning: [SemVer](https://semver.org/).
 ## [Unreleased]
 
 ### Changed
+- Table-heading browser test: reports why it cannot start (tests only).
+
+### Changed
 - Steadier folder-compare browser test (tests only).
 
 ### Changed

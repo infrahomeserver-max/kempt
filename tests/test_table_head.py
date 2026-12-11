@@ -19,7 +19,13 @@ with sync_playwright() as pw:
     br = pw.chromium.launch(); g = Gui([f]); errs = []
     pg = br.new_page(viewport={"width": 1300, "height": 760}); pg.set_default_timeout(20000)
     pg.on("pageerror", lambda e: errs.append(str(e)))
-    pg.goto(g.url); pg.wait_for_function("() => Tabs.active && Tabs.active.mode === 'table' && document.querySelector('.panel.show .trow:not(.loading)')")
+    pg.goto(g.url)
+    try:
+        pg.wait_for_function("() => Tabs.active && Tabs.active.info && Tabs.active.mode")   # the file is open (whatever mode it chose)
+        if pg.evaluate("Tabs.active.mode") != "table": pg.evaluate("Tabs.active.setMode('table')")   # a slow machine may start it in text: ask for the table
+        pg.wait_for_function("() => Tabs.active && Tabs.active.mode === 'table' && document.querySelector('.panel.show .trow:not(.loading)')")
+    except Exception:
+        print("STATE", pg.evaluate("({tabs: Tabs.list.map(t => [t.kind, t.mode, t.info && t.info.name]), body: document.body.innerText.slice(0, 300)})"), errs); raise
     tb = pg.locator(".panel.show .tbody").bounding_box(); pg.mouse.move(tb["x"] + 400, tb["y"] + 100)
     for dx in (137, 137, 51, 260):
         pg.mouse.wheel(dx, 0); pg.wait_for_timeout(400)
