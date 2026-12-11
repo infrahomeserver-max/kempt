@@ -5,6 +5,17 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Redact: mask the values of named keys.** List key names (`name`, `email`, `phone` …) and only their values are replaced, in JSON (`"name": "[REDACTED]"`), YAML and `key=value` text; the keys and everything else stay. Before, typing a name only masked that word wherever it appeared. A number under a named key becomes a string, so the file is still valid JSON.
+- **CSV → JSON can rebuild nested data.** A column named `address.city` goes back inside `address`, and a cell holding a list or object as JSON text becomes a real list or object, so JSON → CSV → JSON gives back what you started with. On by default; switch it off in the Convert dialog.
+- **Right-click a tab → Compare the selected tabs.** With two or more tabs ticked (Ctrl+click), the menu compares them; with one ticked, it offers to compare it with the tab you clicked.
+
+### Changed
+- **Tabs share the bar.** The more tabs you open, the narrower they get, down to just the x (the open tab keeps its name), instead of running off the edge.
+- **The JSON view button has a tree icon**; Markdown and HTML keep the eye.
+- **Convert** explains each choice, including what JSON Lines is for (one record per line, for logs and big-data tools).
+- **Check against a JSON schema** says what a schema is, with an example, and says plainly when the tab you chose holds data (a list) instead of a schema.
+
 ## [0.2.38] - 2026-12-10
 
 ### Fixed

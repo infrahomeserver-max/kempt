@@ -79,7 +79,7 @@ with sync_playwright() as pw:
     pg.evaluate("() => actions.convert()"); pg.wait_for_selector("input[name=cv]")
     chk("CSV → JSON preselected for a .csv tab", pg.locator("input[value=csv-json]").is_checked() and pg.locator("#cv-i").is_visible())
     pg.locator("#modals .modal .foot button.primary").click(); pg.wait_for_timeout(1200)
-    back = json.loads(text_of(pg)); chk("CSV → JSON round trip gives numbers back", back[0]["id"] == 1 and back[1]["geo.lat"] == 2 and back[0]["name"] == 'Ann, "A"', back)
+    back = json.loads(text_of(pg)); chk("CSV → JSON round trip gives numbers back, and geo.lat goes back inside geo", back[0]["id"] == 1 and back[1]["geo"]["lat"] == 2 and back[0]["name"] == 'Ann, "A"', back)
     pg.evaluate("() => Tabs.activate(Tabs.list[0])"); pg.wait_for_timeout(300)
     pg.evaluate("() => actions.convert()"); pg.wait_for_selector("input[name=cv]"); pg.check("input[value=json-jsonl]"); pg.locator("#modals .modal .foot button.primary").click(); pg.wait_for_timeout(1200)
     jl = text_of(pg).strip().splitlines(); chk("JSON → JSON Lines: one value per line", len(jl) == 2 and json.loads(jl[0])["id"] == 1, jl)

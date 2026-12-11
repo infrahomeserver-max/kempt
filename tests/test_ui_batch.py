@@ -135,7 +135,7 @@ with sync_playwright() as pw:
     pg.click(".fo-chips [data-k=same]"); check("same filter", pg.locator(".fo-row[data-i]").count() == 2)
     pg.click(".fo-chips [data-k=all]"); pg.fill(".f-q", "only"); check("name filter", pg.locator(".fo-row[data-i]").count() == 2)
     pg.fill(".f-q", ""); pg.click(".fo-chips [data-k=changes]")
-    pg.click(".fo-row:has-text('changed.txt')"); pg.wait_for_selector(".diff, .dv, [class*=diff]", timeout=20000); pg.wait_for_timeout(600)
+    pg.click(".fo-row:has-text('changed.txt')"); pg.wait_for_function("Tabs.list.some(t => t.kind === 'diff')", timeout=20000); pg.wait_for_timeout(600)
     check("a different file opens the comparison", pg.evaluate("Tabs.list.some(t => t.kind === 'diff')"), names())
     tab("Compare folders"); pg.click(".fo-row:has-text('only-a.txt')"); pg.wait_for_timeout(800)
     check("a one-sided file opens as a document", "only-a.txt" in names(), names())

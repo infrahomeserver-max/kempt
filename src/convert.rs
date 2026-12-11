@@ -181,8 +181,50 @@ fn infer(s: &str) -> Value {
     Value::String(s.to_string())
 }
 
+/// Puts `v` at the path `a.b.c` inside `m`, making the objects on the way. Returns false (and changes nothing) when the path
+/// is not possible: an empty part, or a name that already holds something that is not an object.
+fn set_path(m: &mut Map<String, Value>, key: &str, v: Value) -> bool {
+    let parts: Vec<&str> = key.split('.').collect();
+    if parts.len() < 2 || parts.iter().any(|p| p.is_empty()) {
+        return false;
+    }
+    fn walk_ok(m: &Map<String, Value>, parts: &[&str]) -> bool {
+        match m.get(parts[0]) {
+            None => true,
+            Some(Value::Object(o)) if parts.len() > 1 => walk_ok(o, &parts[1..]),
+            Some(_) => false,
+        }
+    }
+    if !walk_ok(m, &parts) {
+        return false;
+    }
+    let mut cur = m;
+    for p in &parts[..parts.len() - 1] {
+        let e = cur.entry(p.to_string()).or_insert_with(|| Value::Object(Map::new()));
+        let Value::Object(o) = e else { return false };
+        cur = o;
+    }
+    cur.insert(parts[parts.len() - 1].to_string(), v);
+    true
+}
+
+/// A cell that holds JSON text for a list or an object (what `json_to_csv` writes for nested data) becomes that list or object.
+fn revive(v: Value) -> Value {
+    if let Value::String(s) = &v {
+        let t = s.trim();
+        if (t.starts_with('[') && t.ends_with(']')) || (t.starts_with('{') && t.ends_with('}')) {
+            if let Ok(x @ (Value::Array(_) | Value::Object(_))) = serde_json::from_str::<Value>(t) {
+                return x;
+            }
+        }
+    }
+    v
+}
+
 /// CSV text -> array of objects. The first row is the header.
-pub fn csv_to_json(text: &str, delim: Option<char>, infer_types: bool) -> Result<Value, String> {
+/// With `nest`, the file is turned back into what `json_to_csv` made it from: columns named `a.b` become `{"a": {"b": ...}}`
+/// and cells holding JSON text for a list or an object become real lists and objects.
+pub fn csv_to_json(text: &str, delim: Option<char>, infer_types: bool, nest: bool) -> Result<Value, String> {
     let text = text.strip_prefix('\u{feff}').unwrap_or(text);
     let delim = delim.unwrap_or_else(|| guess_delim(text));
     let rows = parse_csv(text, delim)?;
@@ -204,13 +246,20 @@ pub fn csv_to_json(text: &str, delim: Option<char>, infer_types: bool) -> Result
     }
     let mut out = vec![];
     for r in it {
-        let mut m = Map::new();
+        let mut cells: Vec<(String, Value)> = vec![];
         for (i, v) in r.iter().enumerate() {
             let key = names.get(i).cloned().unwrap_or_else(|| format!("column {}", i + 1));
-            m.insert(key, if infer_types { infer(v) } else { Value::String(v.clone()) });
+            cells.push((key, if infer_types { infer(v) } else { Value::String(v.clone()) }));
         }
         for n in names.iter().skip(r.len()) {
-            m.insert(n.clone(), if infer_types { Value::Null } else { Value::String(String::new()) });
+            cells.push((n.clone(), if infer_types { Value::Null } else { Value::String(String::new()) }));
+        }
+        let mut m = Map::new();
+        for (k, v) in cells {
+            let v = if nest { revive(v) } else { v };
+            if !(nest && set_path(&mut m, &k, v.clone())) {
+                m.insert(k, v);
+            }
         }
         out.push(Value::Object(m));
     }
@@ -276,14 +325,14 @@ mod tests {
 
     #[test]
     fn csv_to_records() {
-        let v = csv_to_json("\u{feff}id;name;;name\n1;Ann;x;Bo\n007;Cy;y\n", None, true).unwrap();
+        let v = csv_to_json("\u{feff}id;name;;name\n1;Ann;x;Bo\n007;Cy;y\n", None, true, false).unwrap();
         assert_eq!(v, json!([{"id": 1, "name": "Ann", "column 3": "x", "name_2": "Bo"}, {"id": "007", "name": "Cy", "column 3": "y", "name_2": null}]));
-        let w = csv_to_json("a,b\n1,\n", None, false).unwrap();
+        let w = csv_to_json("a,b\n1,\n", None, false, false).unwrap();
         assert_eq!(w, json!([{"a": "1", "b": ""}]));
-        let x = csv_to_json("a\n1\n2.50\n-3\ntrue\n1e5\n.5\n", None, true).unwrap();
+        let x = csv_to_json("a\n1\n2.50\n-3\ntrue\n1e5\n.5\n", None, true, false).unwrap();
         assert_eq!(x, json!([{"a": 1}, {"a": 2.5}, {"a": -3}, {"a": true}, {"a": "1e5"}, {"a": ".5"}]));
-        assert!(csv_to_json("", None, true).is_err());
-        let extra = csv_to_json("a\n1,2\n", None, true).unwrap();
+        assert!(csv_to_json("", None, true, false).is_err());
+        let extra = csv_to_json("a\n1,2\n", None, true, false).unwrap();
         assert_eq!(extra, json!([{"a": 1, "column 2": 2}]));
     }
 
@@ -291,8 +340,29 @@ mod tests {
     fn round_trip() {
         let v = json!([{"a": 1, "b": "x y", "c": "line\nbreak"}, {"a": 2, "b": "", "c": "q\"uote"}]);
         let c = json_to_csv(&v, ',').unwrap();
-        let back = csv_to_json(&c, Some(','), true).unwrap();
+        let back = csv_to_json(&c, Some(','), true, false).unwrap();
         assert_eq!(back, json!([{"a": 1, "b": "x y", "c": "line\nbreak"}, {"a": 2, "b": null, "c": "q\"uote"}]));
+    }
+
+    #[test]
+    fn nested_round_trip() {
+        let v = json!([{"id": 1, "roles": ["a", "b"], "address": {"city": "X", "geo": {"lat": 1.5}}, "tags": [], "meta": {}},
+                       {"id": 2, "roles": [], "address": {"city": "Y", "geo": {"lat": 2}}, "tags": ["t"], "meta": {}}]);
+        let c = json_to_csv(&v, ',').unwrap();
+        // without the option the file stays as flat as it is
+        let flat = csv_to_json(&c, Some(','), true, false).unwrap();
+        assert_eq!(flat[0]["address.city"], json!("X"));
+        assert_eq!(flat[0]["roles"], json!("[\"a\",\"b\"]"));
+        // with it, what json_to_csv took apart is put back
+        let back = csv_to_json(&c, Some(','), true, true).unwrap();
+        assert_eq!(back, json!([{"id": 1, "roles": ["a", "b"], "address": {"city": "X", "geo": {"lat": 1.5}}, "tags": [], "meta": {}},
+                                {"id": 2, "roles": [], "address": {"city": "Y", "geo": {"lat": 2}}, "tags": ["t"], "meta": {}}]));
+        // a name that cannot nest stays as it is: "a" already holds a value, so "a.b" is kept flat; so are ".x" and "x."
+        let odd = csv_to_json("a,a.b,.x,x.,note\n1,2,3,4,\"{oops\"\n", None, true, true).unwrap();
+        assert_eq!(odd, json!([{"a": 1, "a.b": 2, ".x": 3, "x.": 4, "note": "{oops"}]));
+        // text that only looks like JSON is not turned into anything
+        let t = csv_to_json("n\n\"[1, 2\"\n\"[1] x\"\n", None, false, true).unwrap();
+        assert_eq!(t, json!([{"n": "[1, 2"}, {"n": "[1] x"}]));
     }
 
     #[test]

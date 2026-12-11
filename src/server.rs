@@ -1185,7 +1185,8 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
             let st = schema_text.strip_prefix(&[0xEF, 0xBB, 0xBF][..]).unwrap_or(&schema_text);
             let schema: Value = serde_json::from_slice(st).map_err(|e| ApiError { status: 400, msg: format!("The schema is not valid JSON: {e}") })?;
             if !schema.is_object() && !schema.is_boolean() {
-                return bad("A schema must be a JSON object.");
+                let what = match &schema { Value::Array(_) => "a list", Value::String(_) => "text", Value::Number(_) => "a number", _ => "empty" };
+                return bad(format!("That is not a schema: it holds {what}. A schema is a JSON object describing what the file must look like, for example {{\"type\": \"object\", \"required\": [\"id\", \"name\"]}}. Choose the tab or file that holds the schema, not the data."));
             }
             let c = d.current();
             let bytes = c.bytes();
@@ -1293,7 +1294,7 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
             let (out, ext) = match kind {
                 "json-csv" => (crate::convert::json_to_csv(&parse_json()?, delim.unwrap_or(',')).map_err(|m| ApiError { status: 400, msg: m })?, "csv"),
                 "csv-json" => {
-                    let v = crate::convert::csv_to_json(&text, delim, gb(p, "infer").unwrap_or(true)).map_err(|m| ApiError { status: 400, msg: m })?;
+                    let v = crate::convert::csv_to_json(&text, delim, gb(p, "infer").unwrap_or(true), gb(p, "nest").unwrap_or(false)).map_err(|m| ApiError { status: 400, msg: m })?;
                     (serde_json::to_string_pretty(&v).unwrap_or_default() + "\n", "json")
                 }
                 "json-jsonl" => (crate::convert::json_to_jsonl(&parse_json()?).map_err(|m| ApiError { status: 400, msg: m })?, "jsonl"),
@@ -1470,6 +1471,7 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
                 urlcreds: on("urlcreds"), jwt: on("jwt"), bearer: on("bearer"), secrets: on("secrets"), keys: on("keys"), email: on("email"),
                 card: on("card"), ipv4: on("ipv4"), ipv6: on("ipv6"),
                 custom: gs(p, "custom").unwrap_or("").lines().map(|l| l.to_string()).collect(),
+                key_values: gs(p, "keys").unwrap_or("").lines().map(|l| l.to_string()).collect(),
             };
             let red = match crate::redact::Redactor::new(&opts) {
                 Ok(x) => x,

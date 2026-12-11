@@ -386,6 +386,9 @@ button.primary kbd { background:rgba(255,255,255,.18); border-color:rgba(255,255
 .tab .ico { display:flex; opacity:.75; } .tab.active .ico { color:var(--accent); opacity:1; }
 .tab .x { display:flex; width:24px; height:24px; margin-right:-4px; padding:0; border-radius:6px; align-items:center; justify-content:center; opacity:.75; flex:0 0 auto; } .tab .x svg { width:15px; height:15px; }
 .tab .x:hover { opacity:1; } .tab .dot { font-size:10px; }
+/* many tabs: they share the bar and get narrower, down to an icon and the x; the open tab keeps its whole name */
+.tab { flex:0 1 230px; min-width:54px; } .tab .tt { min-width:0; flex:1 1 auto; } .tab.active { flex:0 1 auto; min-width:120px; }
+.tab.nar { padding-left:8px; gap:4px; } .tab.nar .ico { display:none; }   /* a very narrow tab keeps just its x (and the dot when unsaved) */
 .topright { gap:4px; padding:0 10px 0 6px; }
 .vsep { width:1px; height:18px; background:var(--border); margin:0 4px; }
 #topbar .topright button:not(.icon) { background:transparent; border-color:var(--border); }
@@ -498,6 +501,8 @@ button.danger:hover:not(:disabled) { background:var(--danger); border-color:var(
 .wl .fstrip .ft .go { margin-top:2px; }
 @media (max-width: 960px) { .wl .cols3 { grid-template-columns:1fr 1fr; } .wl .cols3 > .box:nth-child(3) { display:none; } }
 /* narrower windows: the header stays one line; the start buttons drop their key hints, then their words (the tooltip keeps them) */
+.sc-what { margin:4px 0 8px; font-size:12.5px; } .sc-what summary { cursor:pointer; color:var(--link); } .sc-what p { margin:6px 0; color:var(--fg-dim); } .sc-what code { font-size:12px; word-break:break-all; }
+.cv-o { display:block; margin:6px 0; } .cv-o .cv-h { display:block; margin:1px 0 0 22px; color:var(--fg-dim); font-size:12px; line-height:1.35; } #cv-n { display:block; margin-top:6px; } #cv-n code { font-size:12px; }
 .wl .hd .acts { flex-wrap:nowrap !important; flex:none; } .wl .hd .hi p { overflow:hidden; text-overflow:ellipsis; }
 @media (max-width: 1180px) { .wl .acts kbd { display:none; } }
 @media (max-width: 1040px) { .wl .acts .lb { display:none; } .wl .acts button { padding:0 10px; } }
@@ -1392,6 +1397,7 @@ const IC = {
   table: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16"/>',
   filenew: '<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/><path d="M12 12v6M9 15h6"/>',
   pencil: '<path d="M4 20l1-4L16.500 4.500a2.100 2.100 0 013 3L8 19l-4 1z"/><path d="M14 7l3 3"/>',
+  tree: '<rect x="3" y="3" width="7" height="5" rx="1"/><rect x="14" y="10" width="7" height="4.500" rx="1"/><rect x="14" y="17" width="7" height="4.500" rx="1"/><path d="M6.500 8v11.250H14M6.500 12.250H14"/>',
   eye: '<path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   filter: '<path d="M3 5h18l-7 8v6l-4 2v-8z"/>',
   sort: '<path d="M7 4v16m0 0-3-3m3 3 3-3M17 20V4m0 0-3 3m3-3 3 3"/>',
@@ -2438,6 +2444,7 @@ const Tabs = {
   },
   /** draw the tab bar. Each tab keeps its own element and only what changed is rewritten, so saving, typing or renaming never
    * rebuilds the whole bar (that made it flicker and lose its scroll position and hover). */
+  fitTabs() { const bar = $('#tabs'); if (!bar) return; for (const d of bar.children) d.classList.toggle('nar', !d.classList.contains('active') && d.offsetWidth < 96); },
   renderBar() {
     const bar = $('#tabs'), keep = bar.scrollLeft, want = [];
     for (const t of this.list) {
@@ -2462,6 +2469,7 @@ const Tabs = {
     }
     if (bar.children.length !== want.length || want.some((d, i) => bar.children[i] !== d)) bar.replaceChildren(...want);
     if (bar.scrollLeft !== keep) bar.scrollLeft = keep;
+    this.fitTabs();
     for (const [id, kind] of [['#btn-clock', 'clock'], ['#btn-cal', 'cal'], ['#btn-paste', 'paste'], ['#btn-notes', 'notes'], ['#btn-folders', 'folders']]) { const b = $(id), t = this.list.find(x => x.kind === kind); if (b) { b.classList.toggle('on', !!t && t === this.active); b.classList.toggle('open', !!t && t !== this.active); b.setAttribute('aria-pressed', String(!!t && t === this.active)); } }
     const tb = $('#btn-tools'); if (tb) { tb.classList.toggle('on', !!this.active && ['clock', 'cal', 'notes', 'paste', 'folders'].includes(this.active.kind)); tb.classList.toggle('open', this.list.some(x => ['clock', 'cal', 'notes', 'folders'].includes(x.kind)) && !tb.classList.contains('on')); }
   },
@@ -2479,6 +2487,10 @@ const Tabs = {
     const doc = t && t.kind === 'doc', m = el('div', 'ctxm'), others = doc ? this.list.filter(o => o.kind === 'doc' && o !== t) : [];
     const add = (label, fn, cls, key) => { const b = el('button', cls || ''); b.innerHTML = `<span class="ml">${esc(label)}</span>${key ? `<kbd>${esc(key)}</kbd>` : ''}`; b.title = label; b.onclick = () => { m.remove(); fn(); }; m.appendChild(b); return b; };
     const head = txt => { if (m.children.length && !m.lastChild.classList.contains('sep')) m.appendChild(el('div', 'sep')); const h = el('div', 'hd'); h.textContent = txt; m.appendChild(h); };
+    // 0. tabs already ticked for compare: compare them right here
+    const mk = this.marks.filter(o => o.kind === 'doc' && this.list.includes(o));
+    if (mk.length >= 2) { head('Selected for compare'); add(`Compare the ${mk.length} selected tabs`, () => { const l = this.marks.slice(); this.clearMarks(); actions.compareTabs(l); }); }
+    else if (mk.length === 1 && doc && mk[0] !== t) { head('Selected for compare'); add(`Compare with the selected tab: ${mk[0].info.name}`, () => { this.clearMarks(); actions.compareTabs([mk[0], t]); }); }
     // 1. this tab
     if (others.length) { head('Compare with'); for (const o of others.slice(0, 12)) add(o.info.name, () => actions.compareTabs([t, o])); }
     if (t) { head('This tab'); if (doc) { add(this.marks.includes(t) ? 'Unselect for compare' : 'Select for compare', () => this.toggleMark(t)); add('Rename', () => this.startRename(t), '', 'F2'); } add('Close', () => this.close(t), '', 'Alt+W'); }
@@ -3086,6 +3098,7 @@ class DocTab {
     this.es = q('.ed-split'); this.lp = q('.lp'); this.live = false;
     q('.b-live').hidden = !['md', 'html'].includes(this.vkind); q('.b-live').onclick = guard(() => this.toggleLive());
     q('.b-view').onclick = guard(() => this.setMode(this.mode === 'view' ? 'text' : 'view'));
+    { const bv = q('.b-view'), sv = bv.querySelector('svg'); if (sv) sv.outerHTML = ic(this.vkind === 'json' ? 'tree' : 'eye'); }
     q('.b-view').title = { md: 'Markdown preview (Alt+V toggles the source)', html: 'HTML preview in a safe sandbox (Alt+V toggles the source)', json: 'JSON tree: collapse, expand, search (Alt+V toggles the text)' }[this.vkind] || '';
     if (minified) this.showBanner(`This ${info.kind.toUpperCase()} file is minified (${fmtNum(info.lines)} lines, ${fmtSize(info.size)}).`, [['Format it', () => this.doFormat()]]);
     this.refreshInfo(); this.reload(true);
@@ -4969,6 +4982,8 @@ const actions = {
       <div class="rd-list">${RULES.map(([k, n]) => `<label><input type="checkbox" data-r="${k}" ${saved[k] === false ? '' : 'checked'}> <span>${esc(n)}</span></label>`).join('')}</div>
       <label>Also mask these words or patterns (one per line; wrap a regular expression in /slashes/)</label>
       <textarea id="rd-custom" rows="3" spellcheck="false" style="width:100%;font-family:var(--mono)" placeholder="Project Falcon&#10;/acct-\\d{4}/">${esc(prefs.get('redactCustom', ''))}</textarea>
+      <label style="display:block;margin-top:8px">Mask the <b>values</b> of these keys (one name per line). Their keys stay; only what follows is replaced. Works for JSON <code>"name": "Ann"</code>, YAML <code>name: Ann</code> and <code>name=Ann</code></label>
+      <textarea id="rd-keys" rows="2" spellcheck="false" style="width:100%;font-family:var(--mono)" placeholder="name&#10;email&#10;phone">${esc(prefs.get('redactKeys', ''))}</textarea>
       <div style="margin:10px 0 4px"><label style="display:flex;gap:6px;align-items:center"><input type="radio" name="rd-to" value="tab" ${big ? '' : 'checked'}> Open the masked copy in a new tab</label>
       <label style="display:flex;gap:6px;align-items:center;margin-top:4px"><input type="radio" name="rd-to" value="file" ${big ? 'checked' : ''}> Save it straight to a file${big ? ' (recommended: this file is big)' : ''}:</label>
       <input type="text" id="rd-out" value="${esc(outDef)}" spellcheck="false" style="width:100%;margin-top:4px"></div>
@@ -4978,11 +4993,11 @@ const actions = {
     const m = lastModal(); m.classList.add('wide'); const res = $('#rd-res', m), go = $('#rd-go', m);
     go.onclick = guard(async () => {
       const rules = {}; m.querySelectorAll('[data-r]').forEach(c => { rules[c.dataset.r] = c.checked; });
-      const custom = $('#rd-custom', m).value, to = m.querySelector('[name=rd-to]:checked').value;
-      prefs.set('redactRules', rules); prefs.set('redactCustom', custom);
+      const custom = $('#rd-custom', m).value, keys = $('#rd-keys', m).value, to = m.querySelector('[name=rd-to]:checked').value;
+      prefs.set('redactRules', rules); prefs.set('redactCustom', custom); prefs.set('redactKeys', keys);
       go.disabled = true; $('#rd-wait', m).textContent = 'Masking…'; res.hidden = true;
       try {
-        const r = await api('redact', { id: t.info.id, rules, custom, out: to === 'file' ? $('#rd-out', m).value.trim() : '' });
+        const r = await api('redact', { id: t.info.id, rules, custom, keys, out: to === 'file' ? $('#rd-out', m).value.trim() : '' });
         const by = (r.by || []).map(x => `  ${fmtNum(x.count)}  ${x.rule}`).join('\n');
         if (r.info) { Tabs.add(new DocTab(r.info, false)); toast(`Masked ${fmtNum(r.total)} item${r.total === 1 ? '' : 's'} in a new tab. Use Save As to keep it.`, 'ok'); $('.foot button', m).click(); return; }
         res.hidden = false; res.textContent = `Masked ${fmtNum(r.total)} item${r.total === 1 ? '' : 's'} in ${fmtNum(r.lines)} lines.\n${by}\nSaved to ${r.saved}`;
@@ -5029,6 +5044,8 @@ const actions = {
     await t.ready();
     const others = Tabs.list.filter(x => x.kind === 'doc' && x !== t);
     modal('Check against a JSON schema', `<p class="sc-p">Checks <b>${esc(t.info.name || 'this file')}</b> against a JSON Schema (drafts 4, 7 and 2020-12). A JSON Lines file is checked line by line.</p>
+      <details class="sc-what"><summary>What is a schema?</summary><p>A schema is a second JSON file that describes what your data must look like: which keys are required, what type each value is, allowed ranges. Kempt then lists every place where this file breaks those rules, with its line. It is how you check that an export or an API answer has the shape a program expects.</p>
+        <p>Example schema: <code>{"type": "array", "items": {"type": "object", "required": ["id", "name"], "properties": {"id": {"type": "number"}}}}</code> (a list of records, each with an id number and a name).</p><p>Pick the tab or file that holds the <b>schema</b>, not the data you are checking. No schema yet? Paste one below.</p></details>
       <div class="sc-src"><label>Schema from</label><select id="sc-sel"><option value="">(choose)</option>${others.map(x => `<option value="t${x.info.id}">Open tab: ${esc(x.info.name || 'untitled')}</option>`).join('')}<option value="file">A file on disk…</option><option value="paste">Paste it here</option></select>
         <button id="sc-pick" hidden>Choose file…</button><span id="sc-file" class="dim"></span></div>
       <textarea id="sc-text" hidden spellcheck="false" placeholder='{"type": "object", "required": ["id"]}' style="width:100%;height:120px;font-family:var(--mono);margin-top:6px"></textarea>
@@ -5057,21 +5074,25 @@ const actions = {
     const t = Tabs.active; if (!t || t.kind !== 'doc') return toast('Open a file first.', 'info');
     await t.ready();
     const nm = (t.info.name || '').toLowerCase(), isCsv = /\.(csv|tsv|tab)$/.test(nm), isJl = /\.(jsonl|ndjson)$/.test(nm);
-    const opts = [['json-csv', 'JSON list → CSV table', !isCsv && !isJl], ['json-jsonl', 'JSON list → JSON Lines (one value per line)', false], ['csv-json', 'CSV table → JSON list of records', isCsv], ['jsonl-json', 'JSON Lines → one JSON list', isJl]];
+    const opts = [['json-csv', 'JSON list → CSV table', !isCsv && !isJl, 'For a spreadsheet. Nested data becomes columns like address.city; lists stay as JSON text in their cell.'],
+      ['json-jsonl', 'JSON list → JSON Lines (one value per line)', false, 'One record per line, no brackets or commas between them. Logs, streaming and big-data tools read it line by line, and it can be cut or appended to without breaking.'],
+      ['csv-json', 'CSV table → JSON list of records', isCsv, 'Each row becomes an object named by the header row.'],
+      ['jsonl-json', 'JSON Lines → one JSON list', isJl, 'Puts the lines into one list so any JSON tool can open it.']];
     modal('Convert', `<p class="sc-p">Makes a converted copy of <b>${esc(t.info.name || 'this file')}</b> in a new tab. The original is not changed.</p>
-      ${opts.map(([k, l, on]) => `<label class="cv-o"><input type="radio" name="cv" value="${k}" ${on ? 'checked' : ''}> ${l}</label>`).join('')}
+      ${opts.map(([k, l, on, h]) => `<label class="cv-o"><input type="radio" name="cv" value="${k}" ${on ? 'checked' : ''}> ${l}<small class="cv-h">${h}</small></label>`).join('')}
       <div class="cv-x"><label>Separator <select id="cv-d"><option value="">Automatic</option><option value=",">Comma ,</option><option value=";">Semicolon ;</option><option value="tab">Tab</option><option value="|">Bar |</option></select></label>
-      <label id="cv-i"><input type="checkbox" checked> Turn numbers, true / false and empty cells into JSON values</label></div>
+      <label id="cv-i"><input type="checkbox" checked> Turn numbers, true / false and empty cells into JSON values</label>
+      <label id="cv-n"><input type="checkbox" checked> Rebuild nested data: a column named <code>address.city</code> goes back inside <code>address</code>, and a cell holding a list or object as JSON text becomes a real list or object</label></div>
       <div id="cv-out"></div>`, [{ label: 'Cancel', value: null }, { label: 'Convert', primary: true, value: () => 'go' }]);
     const m = lastModal(); const radios = $$('input[name=cv]', m);
-    const sync = () => { const k = (radios.find(r => r.checked) || {}).value || ''; $('#cv-d', m).parentNode.style.display = /csv/.test(k) ? '' : 'none'; $('#cv-i', m).style.display = k === 'csv-json' ? '' : 'none'; };
+    const sync = () => { const k = (radios.find(r => r.checked) || {}).value || ''; $('#cv-d', m).parentNode.style.display = /csv/.test(k) ? '' : 'none'; $('#cv-i', m).style.display = k === 'csv-json' ? '' : 'none'; $('#cv-n', m).style.display = k === 'csv-json' ? '' : 'none'; };
     radios.forEach(r => r.onchange = sync); sync();
     const go = $$('.foot button', m).find(b => b.classList.contains('primary')); const cancel = $$('.foot button', m)[0];
     go.onclick = guard(async () => {
       const k = (radios.find(r => r.checked) || {}).value; if (!k) return;
       if (t.mode === 'edit' && t.ce) await t.commitEdit(false);
       go.disabled = true; let r;
-      try { r = await api('json/convert', { id: t.info.id, kind: k, delim: $('#cv-d', m).value || undefined, infer: $('#cv-i input', m).checked }); }
+      try { r = await api('json/convert', { id: t.info.id, kind: k, delim: $('#cv-d', m).value || undefined, infer: $('#cv-i input', m).checked, nest: $('#cv-n input', m).checked }); }
       catch (e) { $('#cv-out', m).innerHTML = `<div class="rd-res">${esc(e.message)}</div>`; go.disabled = false; return; }
       Tabs.add(new DocTab(r.info, false)); toast(`Converted: opened ${r.info.name} in a new tab`, 'ok'); cancel.click();
     });
@@ -7034,6 +7055,7 @@ function openView(v) { if (v && v.startsWith('shot:')) { api('shot/get', { id: +
 const CID = Math.random().toString(36).slice(2) + Date.now().toString(36);
 addEventListener('pagehide', () => { if (POPUP) return; try { fetch('/api/inbox', { method: 'POST', keepalive: true, headers: { 'X-Token': TOKEN, 'Content-Type': 'application/json' }, body: JSON.stringify({ bye: true, cid: CID }) }); } catch (_) { } });
 let lastOpened = '';
+{ const bar = document.getElementById('tabs'); if (bar && window.ResizeObserver) new ResizeObserver(() => Tabs.fitTabs()).observe(bar); }
 function flashTab() { const t = $('#tabs .tab.active, #tabs .tab.on'); if (t) { t.classList.remove('newtab'); void t.offsetWidth; t.classList.add('newtab'); } }
 /** a page cannot raise itself above other tabs, so when something opens while Kempt is in the background: mark the tab title and, if allowed, send a notification whose click brings Kempt to the front */
 function attention(what) {
@@ -7292,7 +7314,7 @@ const Guide = {
       { sel: () => Guide.Q('.b-save'), t: 'Nothing is written until you save', p: 'Edits stay in Kempt until <b>Save</b> (<kbd>Ctrl+S</kbd>) or <b>Save as…</b>. <kbd>Ctrl+Z</kbd> undoes step by step, and the original file is untouched until then.' },
     ] },
     { id: 'json', ic: 'braces', t: 'JSON: tree, search, fix', d: 'Browse as a tree, find a path, repair broken JSON.', before: () => Guide.sample('json'), steps: [
-      { sel: () => Guide.Q('.b-view'), t: 'See JSON as a tree', p: 'The eye button shows a collapsible tree. Click a row to fold or open it.', run: async () => { await Guide.doc().setMode('view'); }, runLabel: 'Show the tree' },
+      { sel: () => Guide.Q('.b-view'), t: 'See JSON as a tree', p: 'The View button shows a collapsible tree. Click a row to fold or open it.', run: async () => { await Guide.doc().setMode('view'); }, runLabel: 'Show the tree' },
       { sel: () => Guide.Q('.jt-q'), t: 'Search keys, values and paths', p: 'Type a word to search keys and values, or a path. <code>items.sku</code> finds that key at any depth, also inside lists. <code>customer.address.city=paris</code> checks the value too. <code>$.items[1].qty</code> is an exact path.',
         before: async () => { const t = Guide.doc(); if (t && !Guide.Q('.jt-q')) await t.setMode('view'); }, run: async () => { const i = Guide.Q('.jt-q'); if (i) { i.focus(); i.value = 'items.sku'; i.dispatchEvent(new Event('input', { bubbles: true })); } }, runLabel: 'Search items.sku' },
       { sel: () => Guide.Q('.b-fix'), t: 'Fix broken JSON', p: 'This sample has single quotes, a trailing comma and a comment. <b>Fix</b> repairs it and says what it changed; <kbd>Ctrl+Z</kbd> undoes it.', before: () => Guide.sample('broken'), run: () => Guide.click('.b-fix', Guide.doc().panel), runLabel: 'Fix it' },

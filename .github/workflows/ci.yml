@@ -122,6 +122,8 @@ jobs:
           python3 tests/test_welcome.py
           python3 tests/test_start_page.py
           python3 tests/test_table_head.py
+          python3 tests/test_tabs_shrink.py
+          python3 tests/test_convert_keys.py
           python3 tests/test_reattach.py
           python3 tests/test_features.py
           python3 tests/test_stable.py

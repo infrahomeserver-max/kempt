@@ -18,11 +18,13 @@ pub struct Options {
     pub ipv6: bool,
     /// one per line; `/pattern/` is a regular expression, anything else is plain text (case-insensitive)
     pub custom: Vec<String>,
+    /// names of keys whose values are masked, one per entry (plain names, case-insensitive): `"name": "Ann"`, `name: Ann`, `name=Ann`
+    pub key_values: Vec<String>,
 }
 
 impl Default for Options {
     fn default() -> Self {
-        Options { urlcreds: true, jwt: true, bearer: true, secrets: true, keys: true, email: true, card: true, ipv4: true, ipv6: true, custom: vec![] }
+        Options { urlcreds: true, jwt: true, bearer: true, secrets: true, keys: true, email: true, card: true, ipv4: true, ipv6: true, custom: vec![], key_values: vec![] }
     }
 }
 
@@ -34,6 +36,7 @@ enum Kind {
     Card,         // only if it passes the Luhn check
     Ipv4,         // not part of a longer dotted number (1.2.3.4.5 is a version)
     Ipv6,         // only if it parses as an address and stands alone
+    KeyVal,       // keep group 1 (the key and its separator), replace group 2 (the value), keeping the quotes it had
 }
 
 struct Rule {
@@ -74,6 +77,28 @@ fn luhn(d: &[u8]) -> bool {
 impl Redactor {
     pub fn new(o: &Options) -> Result<Redactor, String> {
         let mut rules: Vec<Rule> = Vec::new();
+        // the values of the keys you named come first: they win over the general shapes (an email under "email" is a [REDACTED] value)
+        {
+            let mut names: Vec<String> = vec![];
+            for k in &o.key_values {
+                let k = k.trim().trim_matches(|c| c == '"' || c == '\'' || c == ':' || c == '=').trim();
+                if k.is_empty() {
+                    continue;
+                }
+                if names.len() >= 100 {
+                    return Err("At most 100 key names.".into());
+                }
+                names.push(regex::escape(k));
+            }
+            if !names.is_empty() {
+                let pat = format!(
+                    r#"(?i)((?:^|[^A-Za-z0-9_.\-])["']?(?:{})["']?[ \t]*[:=][ \t]*)("(?:[^"\\]|\\.)*"|'[^']*'|[^\s,;{{}}\[\]()"']+)"#,
+                    names.join("|")
+                );
+                let re = RegexBuilder::new(&pat).size_limit(8 << 20).build().map_err(|e| format!("Cannot use these key names: {}", e.to_string().lines().last().unwrap_or("not valid")))?;
+                rules.push(Rule { name: "values of the keys you named".into(), re, label: "[REDACTED]", kind: Kind::KeyVal });
+            }
+        }
         let mut add = |on: bool, name: &str, p: &str, label: &'static str, kind: Kind| {
             if on {
                 rules.push(Rule { name: name.to_string(), re: b(p), label, kind });
@@ -176,6 +201,22 @@ impl Redactor {
                         n += 1;
                         let mut v = c.get(1).map_or(vec![], |m| m.as_bytes().to_vec());
                         v.extend_from_slice(r.label.as_bytes());
+                        v
+                    }
+                    Kind::KeyVal => {
+                        let pre = c.get(1).map_or(&b""[..], |m| m.as_bytes());
+                        let val = c.get(2).map_or(&b""[..], |m| m.as_bytes());
+                        let inner = if val.len() >= 2 && (val[0] == b'"' || val[0] == b'\'') { &val[1..val.len() - 1] } else { val };
+                        if inner.starts_with(b"[REDACTED]") {
+                            return whole.to_vec();   // already masked: running twice changes nothing
+                        }
+                        n += 1;
+                        // keep the quotes the value had; a bare value after a quoted key (JSON numbers, true, null) gets quotes so the file stays valid
+                        let q: &[u8] = if val[0] == b'"' { b"\"" } else if val[0] == b'\'' { b"'" } else if pre.contains(&b'"') { b"\"" } else { b"" };
+                        let mut v = pre.to_vec();
+                        v.extend_from_slice(q);
+                        v.extend_from_slice(r.label.as_bytes());
+                        v.extend_from_slice(q);
                         v
                     }
                     Kind::KeepTwo => {
@@ -286,6 +327,28 @@ mod tests {
     }
 
     #[test]
+    fn values_of_named_keys() {
+        let o = Options { key_values: vec!["name".into(), "Phone".into()], ..Options::default() };
+        let r = |s: &str| run(&o, s).0;
+        assert_eq!(r(r#"  "name": "John Doe","#), r#"  "name": "[REDACTED]","#);
+        assert_eq!(r(r#"{"id": 1, "name": "A", "phone": 5551234, "ok": true}"#), r#"{"id": 1, "name": "[REDACTED]", "phone": "[REDACTED]", "ok": true}"#);
+        assert_eq!(r("name: Ann Lee"), "name: [REDACTED] Lee");   // YAML text is one word here: quote it to keep a longer value together
+        assert_eq!(r("name: \"Ann Lee\""), "name: \"[REDACTED]\"");
+        assert_eq!(r("PHONE=555-1234;x=1"), "PHONE=[REDACTED];x=1");
+        // only the whole key: username and names are not "name"; a list or object is not a single value
+        assert_eq!(r(r#""username": "bob", "names": "x", "user.name": "y""#), r#""username": "bob", "names": "x", "user.name": "y""#);
+        assert_eq!(r(r#""name": {"a": 1}, "phone": [1]"#), r#""name": {"a": 1}, "phone": [1]"#);
+        // twice changes nothing, and it wins over the general rules (an email under "name")
+        let once = r(r#""name": "a@b.com""#);
+        assert_eq!(once, r#""name": "[REDACTED]""#);
+        assert_eq!(r(&once), once);
+        // names are typed plainly: quotes and colons around them are tolerated; a bad list is not a crash
+        let q = Options { key_values: vec![" \"name\": ".into(), "".into()], ..Options::default() };
+        assert_eq!(run(&q, r#""name": "x""#).0, r#""name": "[REDACTED]""#);
+        assert!(Redactor::new(&Options { key_values: (0..101).map(|i| format!("k{i}")).collect(), ..Options::default() }).is_err());
+    }
+
+    #[test]
     fn cards_need_a_valid_number() {
         assert_eq!(all("card 4111 1111 1111 1111 paid"), "card [CARD] paid");
         assert_eq!(all("card 4111-1111-1111-1111"), "card [CARD]");
@@ -307,7 +370,7 @@ mod tests {
         assert_eq!(c.iter().sum::<u64>(), 3);
         let o = Options { email: false, ..Options::default() };
         assert_eq!(run(&o, "a@b.com 1.2.3.4").0, "a@b.com [IP]");
-        let none = Options { urlcreds: false, jwt: false, bearer: false, secrets: false, keys: false, email: false, card: false, ipv4: false, ipv6: false, custom: vec![] };
+        let none = Options { urlcreds: false, jwt: false, bearer: false, secrets: false, keys: false, email: false, card: false, ipv4: false, ipv6: false, custom: vec![], key_values: vec![] };
         assert_eq!(run(&none, "a@b.com 1.2.3.4").0, "a@b.com 1.2.3.4");
     }
 
