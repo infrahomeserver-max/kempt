@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.39] - 2026-12-11
+
 ### Changed
 - Table-heading browser test: reports why it cannot start (tests only).
 
