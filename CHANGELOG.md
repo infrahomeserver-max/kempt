@@ -6,6 +6,9 @@ versioning: [SemVer](https://semver.org/).
 ## [Unreleased]
 
 ### Changed
+- **README, Install:** one command first (Linux/macOS and Windows), a row of links to each system, and one section per system in the same order (install, check and start, good to know, remove). The command boxes hold only commands, so the copy button gives something you can paste as it is.
+
+### Changed
 - A CSV could stay as plain text on a busy machine; the page now asks the server again.
 - Typing or deleting while Find is open now explains that the file is read-only until Esc.
 

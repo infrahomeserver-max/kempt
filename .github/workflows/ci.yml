@@ -125,6 +125,7 @@ jobs:
           python3 tests/test_tabs_shrink.py
           python3 tests/test_convert_keys.py
           python3 tests/test_find_readonly.py
+          python3 tests/test_readme_install.py
           python3 tests/test_reattach.py
           python3 tests/test_features.py
           python3 tests/test_stable.py

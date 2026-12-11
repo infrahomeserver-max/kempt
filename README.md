@@ -28,7 +28,7 @@ make ordinary editors struggle: 250 MB logs, gigabyte-sized JSON, one-line minif
 
 **Getting started**
 1. [Download](#1-download-and-verify)
-2. [Install](#2-install) — [Ubuntu / Debian](#21-ubuntu-debian-linux-mint-pop_os-deb-package) · [other Linux](#22-other-linux-fedora-rhel-opensuse-arch) · [macOS](#23-macos) · [Windows](#24-windows) · [from source](#25-build-from-source) · [apt / Homebrew](#26-apt-and-homebrew-when-published)
+2. [Install](#2-install) — [one command](#quick-install-one-command) · [Ubuntu / Debian](#21-ubuntu-debian-linux-mint-pop_os-deb-package) · [other Linux](#22-other-linux-fedora-rhel-opensuse-arch) · [macOS](#23-macos) · [Windows](#24-windows) · [from source](#25-build-from-source) · [apt / Homebrew](#26-apt-and-homebrew-when-published)
 3. [First run](#3-first-run)
 4. [Update](#4-update) · 5. [Uninstall](#5-uninstall)
 6. [Supported platforms](#6-supported-platforms) · 7. [Optional formatters](#7-optional-formatters-for-other-languages)
@@ -78,93 +78,187 @@ You want `OK` (Linux/macOS) or identical text (Windows). If it differs, download
 
 Kempt installs a few files and stores nothing else, so it can be removed completely. You never need to be an administrator except for the optional all-users installs.
 
+**Jump to your system:**
+[**Ubuntu / Debian**](#21-ubuntu-debian-linux-mint-pop_os-deb-package) · [**Other Linux**](#22-other-linux-fedora-rhel-opensuse-arch) · [**macOS**](#23-macos) · [**Windows**](#24-windows) · [**Build from source**](#25-build-from-source)
+
+Every grey command box below has a **copy button** at its right edge. Each box holds only commands, so you can copy it whole and paste it into a terminal. The explanations are always outside the boxes.
+
+### Quick install: one command
+
+This downloads the newest release, checks it against `SHA256SUMS` and installs it.
+
+Linux or macOS (copy and paste into a terminal):
+```bash
+curl -fsSL https://github.com/infrahomeserver-max/kempt/releases/latest/download/install.sh | bash
+```
+
+Windows (copy and paste into PowerShell; close Kempt first):
+```powershell
+irm https://github.com/infrahomeserver-max/kempt/releases/latest/download/install.ps1 | iex
+```
+
+What it does on each system: Debian and Ubuntu get the `.deb` package. Other Linux and macOS install under `~/.local` without `sudo`. Windows installs under `%LOCALAPPDATA%\Programs\Kempt` and adds the right-click entry "Open with Kempt".
+
+More options for the Linux and macOS installer.
+
+Clean reinstall that also deletes your Kempt settings and notes:
+```bash
+curl -fsSL https://github.com/infrahomeserver-max/kempt/releases/latest/download/install.sh | bash -s -- --purge
+```
+
+A particular release, not the newest:
+```bash
+curl -fsSL https://github.com/infrahomeserver-max/kempt/releases/latest/download/install.sh | bash -s -- --version v0.2.39
+```
+
+Read the script before running it:
+```bash
+curl -fsSLO https://github.com/infrahomeserver-max/kempt/releases/latest/download/install.sh
+bash install.sh
+```
+
+Windows: to skip the right-click entry, add `-NoContextMenu`:
+```powershell
+& ([scriptblock]::Create((irm https://github.com/infrahomeserver-max/kempt/releases/latest/download/install.ps1))) -NoContextMenu
+```
+
+If you prefer to download the file yourself first, use the steps for your system below.
+
 ### 2.1 Ubuntu, Debian, Linux Mint, Pop!_OS (.deb package)
 
 Needs Ubuntu 22.04 or newer, Debian 12 or newer (any release with glibc 2.34+).
 
+**Install** the downloaded file (PC, 64-bit):
 ```bash
 cd ~/Downloads
-sudo apt install ./kempt_0.2.39-1_amd64.deb      # arm64 machines: ./kempt_0.2.39-1_arm64.deb
-kempt --version                                 # should print: kempt 0.2.39
-kempt gui                                       # starts Kempt in your browser
+sudo apt install ./kempt_0.2.39-1_amd64.deb
 ```
+On an ARM machine (Raspberry Pi 4/5 64-bit, ARM servers) use the other file:
+```bash
+cd ~/Downloads
+sudo apt install ./kempt_0.2.39-1_arm64.deb
+```
+**Check and start:**
+```bash
+kempt --version
+kempt gui
+```
+`kempt --version` should print `kempt 0.2.39`; `kempt gui` opens Kempt in your browser. You can also start it from the application menu ("Kempt").
+
+**Good to know**
 - Keep the `./` in front of the file name; without it `apt` looks for a package in the online lists instead of your file.
-- It installs `/usr/bin/kempt`, an application-menu entry ("Kempt"), an icon and the documentation. You can also double-click the `.deb` in the file manager and press *Install*.
-- Remove it: `sudo apt remove kempt`.
-- One-line install or clean reinstall of the newest release, with a live download progress bar. It checks the download against `SHA256SUMS` and test-unpacks the package before touching the installed copy. `--purge` also deletes your Kempt settings and notes, `--version v0.2.39` picks a release:
-  ```bash
-  curl -fsSL https://github.com/infrahomeserver-max/kempt/releases/latest/download/install.sh | bash
-  # the same line works on macOS and every Linux (Debian/Ubuntu get the .deb; others and macOS install under ~/.local, no sudo)
-  curl -fsSL https://github.com/infrahomeserver-max/kempt/releases/latest/download/install.sh | bash -s -- --purge     # clean reinstall
-  ```
-  To read the script before running it: `curl -fsSLO https://github.com/infrahomeserver-max/kempt/releases/latest/download/install.sh`, then `bash install.sh`.
+- It installs `/usr/bin/kempt`, an application-menu entry, an icon and the documentation. You can also double-click the `.deb` in the file manager and press *Install*.
+
+**Remove it:**
+```bash
+sudo apt remove kempt
+```
 
 ### 2.2 Other Linux (Fedora, RHEL, openSUSE, Arch)
 
+**Install** the downloaded file (PC, 64-bit). It installs for you only, into `~/.local`, without `sudo`:
 ```bash
 cd ~/Downloads
-tar xzf kempt-0.2.39-linux-x86_64.tar.gz         # or ...-linux-aarch64.tar.gz
+tar xzf kempt-0.2.39-linux-x86_64.tar.gz
 cd kempt-0.2.39-linux-x86_64
-./install.sh --dry-run                          # optional: show what it found and what it would do
-./install.sh                                    # installs for you only, into ~/.local (no sudo)
+./install.sh
 ```
-Then open a new terminal and run `kempt --version`. If it says *command not found*, add `~/.local/bin` to your PATH:
+On an ARM machine, use `kempt-0.2.39-linux-aarch64.tar.gz` and the folder `kempt-0.2.39-linux-aarch64` instead.
+
+To see first what the installer found and what it would do, without changing anything, run `./install.sh --dry-run` before `./install.sh`.
+
+**Check and start.** Open a new terminal, then:
+```bash
+kempt --version
+kempt gui
+```
+If it says *command not found*, add `~/.local/bin` to your PATH once:
 ```bash
 echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc && source ~/.bashrc
 ```
-For everyone on the machine use `sudo ./install.sh --system` (installs into `/usr/local`).
+
+**For everyone on the machine,** run `sudo ./install.sh --system` instead (it installs into `/usr/local`).
+
+**Remove it:**
+```bash
+kempt-uninstall
+```
 
 ### 2.3 macOS
 
 Needs macOS 11 (Big Sur) or newer.
 
+**Install** the downloaded file. This is for a Mac with an Apple chip (M1 to M4):
 ```bash
 cd ~/Downloads
-tar xzf kempt-0.2.39-macos-arm64.tar.gz          # Intel Mac: kempt-0.2.39-macos-x86_64.tar.gz
+tar xzf kempt-0.2.39-macos-arm64.tar.gz
 cd kempt-0.2.39-macos-arm64
 ./install.sh
+```
+On a Mac with an Intel chip, use `kempt-0.2.39-macos-x86_64.tar.gz` and the folder `kempt-0.2.39-macos-x86_64` instead.
+
+**Check and start.** Add the program folder to your PATH once, then:
+```bash
 echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc
 kempt --version
+kempt gui
 ```
-The installer also creates `~/Applications/Kempt.app`, removes the download quarantine flag and ad-hoc signs the binary. The program is **not notarised by Apple**; if macOS still says it cannot verify the developer, right-click `Kempt.app` → *Open* → *Open*, or run `xattr -dr com.apple.quarantine ~/.local/bin/kempt`.
+**Good to know**
+- The installer also creates `~/Applications/Kempt.app`, removes the download quarantine flag and ad-hoc signs the binary.
+- The program is **not notarised by Apple**. If macOS still says it cannot verify the developer, right-click `Kempt.app` → *Open* → *Open*, or run:
+```bash
+xattr -dr com.apple.quarantine ~/.local/bin/kempt
+```
+
+**Remove it:**
+```bash
+kempt-uninstall
+```
 
 ### 2.4 Windows
 
 Needs Windows 10 or 11 (64-bit).
 
-**Quick install (PowerShell):** this downloads the newest release, checks it against `SHA256SUMS` and installs it, including the right-click "Open with Kempt" entry. Close Kempt first.
+**Option A, one command (PowerShell).** See [Quick install](#quick-install-one-command) above. It includes the right-click "Open with Kempt" entry.
 
-```powershell
-irm https://github.com/infrahomeserver-max/kempt/releases/latest/download/install.ps1 | iex
-```
-
-Add `-NoContextMenu` to skip the right-click entry: `& ([scriptblock]::Create((irm https://github.com/infrahomeserver-max/kempt/releases/latest/download/install.ps1))) -NoContextMenu`. Or install by hand:
+**Option B, from the downloaded zip:**
 
 1. Right-click the downloaded zip → **Extract All…** (do not run it from inside the zip).
-2. Open the extracted folder and **double-click `install.cmd`**. (Or in PowerShell: `.\install.ps1`.) No administrator rights are needed; it installs to `%LOCALAPPDATA%\Programs\Kempt`.
+2. Open the extracted folder and **double-click `install.cmd`**. (Or in PowerShell, from that folder: `.\install.ps1`.) No administrator rights are needed; it installs to `%LOCALAPPDATA%\Programs\Kempt`.
 3. Open a **new** terminal window (PATH changes only reach new windows) and run `kempt --version`, or use the **Kempt** entry in the Start menu.
 
-Windows SmartScreen may warn "Windows protected your PC" because the program is not code-signed: choose *More info* → *Run anyway*. Optional: `.\install.ps1 -ContextMenu` adds "Open with Kempt" to the right-click menu; `-System` installs for all users (run PowerShell as administrator); `-DryRun` previews. Remove it under **Settings → Apps → Installed apps → Kempt**.
+**Good to know**
+- Windows SmartScreen may warn "Windows protected your PC" because the program is not code-signed. Choose *More info* → *Run anyway*.
+- Options for `install.ps1`: `-ContextMenu` adds "Open with Kempt" to the right-click menu, `-System` installs for all users (run PowerShell as administrator), `-DryRun` previews.
+
+**Remove it:** Settings → Apps → Installed apps → Kempt → Uninstall.
 
 ### 2.5 Build from source
 
 Needs Rust 1.85+ and a C compiler (`build-essential` on Ubuntu, Xcode command-line tools on macOS).
 
 ```bash
-git clone https://github.com/infrahomeserver-max/kempt.git && cd kempt      # or unpack kempt-0.2.39-src.tar.gz
-cargo build --release                                          # produces target/release/kempt
+git clone https://github.com/infrahomeserver-max/kempt.git
+cd kempt
+cargo build --release
 ./target/release/kempt --version
-./install.sh                                                   # optional: install it (Linux / macOS)
+```
+Or unpack `kempt-0.2.39-src.tar.gz` instead of cloning. The program is `target/release/kempt`. On Linux and macOS you can also install it:
+```bash
+./install.sh
 ```
 `./install.sh` on its own also builds from source when no prebuilt binary suits your system (for example Alpine or very old distributions).
 
 ### 2.6 apt and Homebrew (when published)
 
-If the maintainer has published the package repositories (see [Publishing](#publishing-updates-apt-and-homebrew)), you install and update with your normal tools:
+If the maintainer has published the package repositories (see [Publishing](#publishing-updates-apt-and-homebrew)), you install and update with your normal tools.
+
+Ubuntu / Debian (the repository address and key come from the project's Releases page):
 ```bash
-# Ubuntu / Debian: the repository address and key come from the project's Releases page
 sudo apt update && sudo apt install kempt && sudo apt upgrade
-# macOS / Linux with Homebrew
+```
+macOS or Linux with Homebrew:
+```bash
 brew tap infrahomeserver-max/kempt && brew install kempt && brew upgrade kempt
 ```
 
