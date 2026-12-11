@@ -244,7 +244,7 @@ with sync_playwright() as pw:
     check("compare opens", pg.locator(".drow").count() > 0)
     pg.click(".drow .cell:not(.empty) >> nth=0"); pg.wait_for_selector(".cell-edit")
     check("one click turns a compare cell into an editor", pg.locator(".cell-edit").count() == 1)
-    pg.fill(".cell-edit", '{"rules":[]}'); pg.keyboard.press("Enter"); pg.wait_for_timeout(600)
+    pg.fill(".cell-edit", '{"rules":[]}'); pg.keyboard.press("Control+Enter"); pg.wait_for_timeout(600)
     check("the typed line is shown after Enter", "rules" in pg.inner_text(".vsroot") and pg.locator(".cell-edit").count() == 0)
     check("left side is marked unsaved", pg.locator(".lh .dirty").count() == 1)
     pg.click(".b-sl"); pg.wait_for_timeout(600)

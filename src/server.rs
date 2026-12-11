@@ -223,7 +223,7 @@ impl DiffSession {
         })
     }
 
-    fn row_json(&self, r: usize, lc: &Copy, rc: &Copy, m: Option<&Matcher>) -> Value {
+    fn row_json(&self, r: usize, lc: &Copy, rc: &Copy, m: Option<&Matcher>, side: u8) -> Value {
         let row = self.view.row(r);
         if row.kind == RowKind::Fold {
             return json!({"i": r, "k": "fold", "f": row.fold});
@@ -252,10 +252,10 @@ impl DiffSession {
             v["rs"] = json!(b);
         }
         if let Some(m) = m {
-            if let Some(t) = &lt {
+            if let (Some(t), true) = (&lt, side != 2) {
                 v["lm"] = ranges_json(Some(m), t);
             }
-            if let Some(t) = &rt {
+            if let (Some(t), true) = (&rt, side != 1) {
                 v["rm"] = ranges_json(Some(m), t);
             }
         }
@@ -1799,7 +1799,8 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
             let from = gu(p, "from")? as usize;
             let count = (gu(p, "count")? as usize).min(500);
             let end = (from + count).min(s.view.total());
-            let rows: Vec<Value> = (from..end).map(|r| s.row_json(r, &lc, &rc, m.as_ref())).collect();
+            let side = side_of(p);
+            let rows: Vec<Value> = (from..end).map(|r| s.row_json(r, &lc, &rc, m.as_ref(), side)).collect();
             Ok(json!({"rows": rows, "total": s.view.total(), "lver": s.lver, "rver": s.rver}))
         }
         "diff/nav" => {
@@ -1868,15 +1869,22 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
             let doc = if gs(p, "side") == Some("right") { s.right.clone() } else { s.left.clone() };
             let line = gu(p, "line")? as usize;
             let Some(text) = gs(p, "text") else { return bad("missing text") };
-            if text.contains('\n') || text.contains('\r') {
-                return bad("a single line cannot contain a line break");
-            }
+            let text = text.replace("\r\n", "\n").replace('\r', "\n");
             let cur = doc.current();
             if line == 0 || line > cur.count() {
                 return bad("line out of range");
             }
-            let mut ins = text.as_bytes().to_vec();
-            ins.extend_from_slice(cur.eol(line - 1));
+            // the typed text may hold line breaks (Enter in the box): they become the file's own line ending
+            let eol = cur.eol(line - 1).to_vec();
+            let sep: &[u8] = if eol.is_empty() { b"\n" } else { &eol };
+            let mut ins: Vec<u8> = Vec::new();
+            for (k, part) in text.split('\n').enumerate() {
+                if k > 0 {
+                    ins.extend_from_slice(sep);
+                }
+                ins.extend_from_slice(part.as_bytes());
+            }
+            ins.extend_from_slice(&eol);
             doc.splice(line - 1, 1, &ins)?;
             s.undo.push(doc);   // a typed line change can be undone with Undo / Ctrl+Z like a copied one
             s.redo.clear();
@@ -1940,16 +1948,37 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
             }
             let from = p.get("row").and_then(|v| v.as_i64()).unwrap_or(-1);
             let dir = p.get("dir").and_then(|v| v.as_i64()).unwrap_or(1);
+            let side = side_of(p);
             for step in 1..=total as i64 {
                 let r = if dir >= 0 { (from + step).rem_euclid(total as i64) } else { (from - step).rem_euclid(total as i64) } as usize;
                 let row = s.view.row(r);
                 if row.kind == RowKind::Fold {
                     continue;
                 }
-                let hit = row.left.is_some_and(|i| m.line_matches(lc.line(i))) || row.right.is_some_and(|i| m.line_matches(rc.line(i)));
+                let hit = (side != 2 && row.left.is_some_and(|i| m.line_matches(lc.line(i)))) || (side != 1 && row.right.is_some_and(|i| m.line_matches(rc.line(i))));
                 if hit {
                     let wrapped = if dir >= 0 { (r as i64) <= from } else { (r as i64) >= from };
                     return Ok(json!({"row": r, "wrapped": wrapped}));
+                }
+            }
+            Ok(json!({"none": true}))
+        }
+        "diff/locate" => {
+            // the row that shows line `line` (1-based) of one side: for jumping to a marker
+            let s = app.sess(p)?;
+            let mut s = s.lock().unwrap();
+            s.sync();
+            let line = gu(p, "line")? as usize;
+            let left = gs(p, "side") != Some("right");
+            let total = s.view.total();
+            for r in 0..total {
+                let row = s.view.row(r);
+                if row.kind == RowKind::Fold {
+                    continue;
+                }
+                let at = if left { row.left } else { row.right };
+                if at == Some(line.wrapping_sub(1)) {
+                    return Ok(json!({"row": r}));
                 }
             }
             Ok(json!({"none": true}))
@@ -1970,6 +1999,15 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
 }
 
 // ───────────────────────────── HTTP plumbing ─────────────────────────────
+
+/// which side a compare search is limited to: 0 both, 1 left, 2 right
+fn side_of(p: &Value) -> u8 {
+    match p.get("spec").and_then(|s| s.get("side")).and_then(|v| v.as_str()) {
+        Some("left") => 1,
+        Some("right") => 2,
+        _ => 0,
+    }
+}
 
 fn hdr(k: &str, v: &str) -> Header {
     Header::from_bytes(k.as_bytes(), v.as_bytes()).unwrap()

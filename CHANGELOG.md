@@ -5,6 +5,13 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Markers in Compare.** Click a line number to mark that line (a dot appears beside it), like a breakpoint, to find your way back later. F2 and Shift+F2 jump to the next and previous marker, Ctrl+F2 marks the current row, and the Markers button does the same (Shift+click clears them all). Markers follow line numbers, so they do not move if you insert lines above them. In a single file, clicking a line number toggles the existing bookmark.
+- **Search one side in Compare.** Find has a Both files / Left file / Right file choice.
+
+### Changed
+- **Editing a line in Compare.** Enter now adds a new line; Ctrl+Enter or clicking elsewhere saves, Esc cancels. Pasted text keeps its line breaks.
+
 ### Changed
 - **Find and Replace work inside the editor.** Press Ctrl+F while editing and the text stays editable: type, delete and select as usual while the hits are painted in the editor, Enter and Shift+Enter step through them, Replace and Replace all work (one Ctrl+Z undoes Replace all). Esc closes Find and leaves you where you were; before, closing it reloaded the editor at the top. The time-range, overview and grep tools in the Find box still use the read-only view and now bring you back to the same place.
 
