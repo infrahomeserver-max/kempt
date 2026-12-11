@@ -82,5 +82,5 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo build --release
       - run: pip install playwright pyte python-xlib && playwright install --with-deps chromium
-      - name: Tests in this group (list: tests/ci_browser_tests.txt)
+      - name: Tests in this group, list in tests/ci_browser_tests.txt
         run: python3 tests/run_shard.py ${{ matrix.shard }} 4
