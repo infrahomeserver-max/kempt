@@ -30,7 +30,7 @@ with sync_playwright() as pw:
     sl = pg.evaluate("document.querySelector('.cell-edit').scrollLeft")
     check("edit box opens at the start of the line (not scrolled to the end)", sl == 0, sl)
     check("edit box holds the whole line", pg.evaluate("document.querySelector('.cell-edit').value").endswith("changed"))
-    pg.keyboard.press("End"); pg.keyboard.type("!"); pg.keyboard.press("Enter"); pg.wait_for_timeout(600)
+    pg.keyboard.press("End"); pg.keyboard.type("!"); pg.keyboard.press("Control+Enter"); pg.wait_for_timeout(600)
     check("the edit reached the real file", (txt(1)).splitlines()[1].endswith("changed!"), txt(1)[-40:])
     # --- Ctrl+Z from inside an untouched edit box undoes that edit
     rows().nth(3).locator(".cell").nth(1).click(); pg.wait_for_selector(".cell-edit")
