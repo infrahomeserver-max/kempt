@@ -5,6 +5,12 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- **Compare: editing a line.** The edit box puts the cursor where you clicked and selects nothing, so pressing Enter or typing no longer replaces the whole line.
+- **Compare: search one file.** Each file's header has a search button that searches only that file.
+- **Faster, steadier CI.** The browser tests run in four parallel groups, and a test that fails once is run again (reported as FLAKY if it then passes).
+- **Release script.** `scripts/release.sh` no longer asks before it commits, pushes and tags; it still refuses unless CI and the Security audit are green.
+
 ## [0.2.41] - 2026-12-11
 
 ### Added

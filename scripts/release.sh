@@ -229,7 +229,7 @@ BIN="${CARGO_TARGET_DIR:-target}/release/kempt"; [[ $("$BIN" --version) == "kemp
 LEFT=$(grep -rn --include=*.toml --include=*.sh --include=*.ps1 --include=*.cmd --include=*.md "$OLDRE" . 2>/dev/null | grep -v 'CHANGELOG\|THIRD_PARTY\|target/\|Cargo.lock' || true)
 [[ -z $LEFT ]] || { echo "warning: the old version $CUR is still mentioned:"; echo "$LEFT"; }
 git --no-pager diff --stat
-if (( ! YES )); then read -r -p "==> Commit, push and tag $TAG? [y/N] " r; [[ $r == y || $r == Y ]] || { say "stopped. Undo with: git checkout -- . "; exit 1; }; fi
+# no question here: CI and Security audit were already checked green above, and --dry-run stops before this point
 
 # last look before publishing: if origin/main moved while this ran (a merge on GitHub, another laptop), undo the version bump and say so,
 # instead of leaving a half-made release behind

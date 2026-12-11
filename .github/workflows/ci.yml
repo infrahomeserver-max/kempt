@@ -70,85 +70,17 @@ jobs:
           if ([Environment]::GetEnvironmentVariable('Path','User') -ne $pathBefore) { throw 'PATH not restored' }
 
   gui:
-    name: Browser tests (Linux)
+    name: Browser tests (Linux ${{ matrix.shard }}/4)
     runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - run: cargo build --release
       - run: pip install playwright pyte python-xlib && playwright install --with-deps chromium
-      - run: |
-          python3 tests/test_api.py
-          python3 tests/test_security.py
-          python3 tests/test_update.py
-          python3 tests/test_undo_sort.py
-          python3 tests/test_tip_ver.py
-          python3 tests/test_cells.py
-          python3 tests/test_formats_more.py
-          python3 tests/test_guide.py
-          python3 tests/test_tools_theme.py
-          python3 tests/test_batch15.py
-          python3 tests/test_shot.py
-          python3 tests/test_clip.py
-          python3 tests/test_clip_ui.py
-          python3 tests/test_clip_paste.py
-          python3 tests/test_shot_x11.py
-          python3 tests/test_shot_edit.py
-          python3 tests/test_shot_screens.py
-          python3 tests/test_decode_examples.py
-          python3 tests/test_html_preview.py
-          python3 tests/test_json_tree_edit.py
-          python3 tests/test_app_window.py
-          python3 tests/test_logoverview_more.py
-          python3 tests/test_save_dialog.py
-          python3 tests/test_grep.py
-          python3 tests/test_desk_keys.py
-          python3 tests/test_findbar.py
-          python3 tests/test_update_now.py
-          python3 tests/test_update_ui.py
-          python3 tests/test_restart.py
-          python3 tests/test_perms.py
-          python3 tests/test_xss.py
-          python3 tests/test_fuzz_files.py
-          python3 tests/test_fuzz_api.py
-          python3 tests/test_ui.py
-          python3 tests/test_edge.py
-          python3 tests/test_ui_new.py
-          python3 tests/test_calendar.py
-          python3 tests/test_calendar_drag.py
-          python3 tests/test_paste.py
-          python3 tests/test_handover.py
-          python3 tests/test_welcome.py
-          python3 tests/test_start_page.py
-          python3 tests/test_table_head.py
-          python3 tests/test_tabs_shrink.py
-          python3 tests/test_convert_keys.py
-          python3 tests/test_find_edit.py
-          python3 tests/test_compare_tools.py
-          python3 tests/test_readme_install.py
-          python3 tests/test_reattach.py
-          python3 tests/test_features.py
-          python3 tests/test_stable.py
-          python3 tests/test_tour.py
-          python3 tests/test_burst.py
-          python3 tests/test_picker_race.py
-          python3 tests/test_retire.py
-          python3 tests/test_dupopen.py
-          python3 tests/test_logtools.py
-          python3 tests/test_truncate.py
-          python3 tests/test_gone.py
-          python3 tests/test_logtools.py
-          python3 tests/test_truncate.py
-          python3 tests/test_logtools.py
-          python3 tests/test_compare_tabs.py
-          python3 tests/test_clock_new.py
-          python3 tests/test_notes_new.py
-          python3 tests/test_ui_v2.py
-          python3 tests/test_ui_v3.py
-          python3 tests/test_tui.py
-          python3 tests/test_redact.py
-          python3 tests/test_query.py
-          python3 tests/test_dircmp.py
-          python3 tests/test_ui_batch.py
-          python3 tests/test_winget_scoop.py
+      - name: Tests in this group (list: tests/ci_browser_tests.txt)
+        run: python3 tests/run_shard.py ${{ matrix.shard }} 4

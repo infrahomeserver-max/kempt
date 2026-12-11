@@ -33,6 +33,11 @@ with sync_playwright() as pw:
     pg.keyboard.press("Control+Enter"); pg.wait_for_timeout(500)
     check("a pasted block of lines is kept as lines", pg.evaluate("Tabs.active.st.right.lines") == 42, pg.evaluate("Tabs.active.st.right.lines"))
     pg.keyboard.press("Control+z"); pg.wait_for_timeout(500)
+    # ---- the cursor lands where you click; nothing is selected, so Enter or typing never wipes the line
+    pg.locator(".panel.show .drow:has(.ln[data-n='6']) .cell").nth(1).click(); pg.wait_for_selector("textarea.cell-edit")
+    sel = pg.evaluate("(() => { const t = document.querySelector('textarea.cell-edit'); return [t.selectionStart, t.selectionEnd, t.value.length]; })()")
+    check("the edit box opens with nothing selected", sel[0] == sel[1], sel)
+    pg.keyboard.press("Escape"); pg.wait_for_selector("textarea.cell-edit", state="detached")
     # ---- search one file
     pg.keyboard.press("Control+f"); pg.wait_for_selector(".panel.show .find:not([hidden])")
     check("compare Find has a which-file choice", pg.is_visible(".panel.show .find select.side"))
@@ -46,7 +51,16 @@ with sync_playwright() as pw:
     pg.keyboard.press("Enter"); pg.wait_for_timeout(400)
     check("left file only: 'beta' is not in the left file", "No results" in pg.inner_text(".panel.show .find .cnt"), pg.inner_text(".panel.show .find .cnt"))
     pg.select_option(".panel.show .find select.side", "both"); pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
+    # a search button in each file's header searches only that file
+    check("each file header has a search button", pg.locator(".panel.show .dhead .hs").count() == 2)
+    pg.locator(".panel.show .dhead .rh .hs").click(); pg.wait_for_timeout(300)
+    check("the right header's button picks the right file", pg.eval_on_selector(".panel.show .find select.side", "e => e.value") == "right")
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
+    pg.locator(".panel.show .dhead .lh .hs").click(); pg.wait_for_timeout(300)
+    check("the left header's button picks the left file", pg.eval_on_selector(".panel.show .find select.side", "e => e.value") == "left")
+    pg.select_option(".panel.show .find select.side", "both"); pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
     # ---- markers
+    pg.evaluate("Tabs.active.scroller.scrollToRow(0, true); Tabs.active.scroller.render()"); pg.wait_for_timeout(300)
     pg.locator(".panel.show .drow .ln[data-n='5']").first.click(); pg.wait_for_timeout(200)
     pg.locator(".panel.show .drow .ln[data-n='30'][data-s='r']").first.scroll_into_view_if_needed() if pg.locator(".panel.show .drow .ln[data-n='30'][data-s='r']").count() else None
     pg.evaluate("Tabs.active.scroller.scrollToRow(29, true); Tabs.active.scroller.render()"); pg.wait_for_timeout(300)
