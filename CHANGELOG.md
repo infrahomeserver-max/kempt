@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.42] - 2026-12-11
+
 ### Changed
 - **Compare: editing a line.** The edit box puts the cursor where you clicked and selects nothing, so pressing Enter or typing no longer replaces the whole line.
 - **Compare: search one file.** Each file's header has a search button that searches only that file.
