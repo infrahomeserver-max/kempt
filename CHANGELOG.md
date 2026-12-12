@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.45] - 2026-12-12
+
 ### Fixed
 - **Ctrl+F works while a line is being edited in Compare** (before, the browser's own find bar opened), the two find bars sit on one tidy row, the stray box in the middle of Compare is gone, the Fold button is always shown and its menu is aligned, and the Markers count can be read
 
