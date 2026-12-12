@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.49] - 2026-12-12
+
 ### Changed
 - Find bar: one line, with the switches inside the search box and the tools as icons; each tool (replace, filter, saved searches, levels, go to time, extract) opens one line of its own, one at a time, with no popups
 - Filter: with or without the search, any number of lines around (0 to 20), in a new tab
