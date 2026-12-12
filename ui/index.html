@@ -290,7 +290,8 @@ mark.cm { background:#ff9f1c; color:#111; outline:2px solid #ff9f1c; border-radi
 .vs-row .fo.c::before { transform:rotate(-45deg); left:3px; top:4px; }
 .vs-row:hover .fo, .vs-root:hover .fo.c, .fo.c { opacity:.85; } .vs-row .fo:hover { background:var(--hover, rgba(128,128,128,.25)); opacity:1; }
 .vs-row .fdot { margin:0 4px; padding:0 6px; border-radius:4px; background:rgba(128,128,128,.22); color:var(--fg-dim); cursor:pointer; font-size:.9em; } .vs-row .fdot:hover { color:var(--fg); }
-.tmenu.fmenu { min-width:250px; padding:4px; } .tmenu.fmenu button { display:flex !important; align-items:center; justify-content:flex-start !important; gap:14px; width:100%; height:30px; padding:0 10px !important; border:0 !important; background:transparent; color:var(--fg); text-align:left; border-radius:6px !important; } .tmenu.fmenu button:hover { background:var(--bg-hover) !important; } .tmenu.fmenu .tl { flex:1; } .tmenu.fmenu .tk { font:11px ui-monospace,monospace; color:var(--fg-dim); min-width:12px; text-align:right; } .tmenu .sepl { height:1px; background:var(--border); margin:3px 0; } .tmenu .kb { float:right; margin-left:18px; color:var(--fg-dim); font-size:11px; } .vs-row.line.bm .ln::before { content:'●'; color:#e5484d; font-size:9px; margin-right:4px; vertical-align:1px; }
+.ig { background-image:repeating-linear-gradient(90deg, var(--guide, rgba(128,128,128,.30)) 0 1px, transparent 1px calc(var(--u) * 1ch)); background-size:calc(var(--n) * 1ch) 100%; background-repeat:no-repeat; }
+.tmenu.fmenu button:disabled { opacity:.45; } .tmenu.fmenu { min-width:250px; padding:4px; } .tmenu.fmenu button { display:flex !important; align-items:center; justify-content:flex-start !important; gap:14px; width:100%; height:30px; padding:0 10px !important; border:0 !important; background:transparent; color:var(--fg); text-align:left; border-radius:6px !important; } .tmenu.fmenu button:hover { background:var(--bg-hover) !important; } .tmenu.fmenu .tl { flex:1; } .tmenu.fmenu .tk { font:11px ui-monospace,monospace; color:var(--fg-dim); min-width:12px; text-align:right; } .tmenu .sepl { height:1px; background:var(--border); margin:3px 0; } .tmenu .kb { float:right; margin-left:18px; color:var(--fg-dim); font-size:11px; } .vs-row.line.bm .ln::before { content:'●'; color:#e5484d; font-size:9px; margin-right:4px; vertical-align:1px; }
 .b-mk .mkn { margin-left:4px; font-size:11px; color:var(--accent); } .b-mk.on .mkn { color:inherit; font-weight:700; } .b-mk .mkn:empty { display:none; }
 .drow .cell { overflow:hidden; padding-left:4px; user-select:text; min-width:0; }
 .drow .cell > .in { display:inline-block; transform:translateX(calc(var(--hoff,0) * -1px)); }
@@ -3212,6 +3213,7 @@ class DocTab {
     q('.hr').oninput = e => { this.hoff = +e.target.value * this.charW(); this.applyH(); };
     this.scroller.root.addEventListener('keydown', e => this.keydown(e));
     this.scroller.root.addEventListener('mousedown', e => { if (this.rowClick(e) === true) return; this.selDown(e); });
+    this.scroller.root.addEventListener('contextmenu', e => this.rightClick(e));
     this.scroller.root.addEventListener('dblclick', e => {
       // in a matching-lines tab, a double-click shows that line in the file it came from
       const g = this.opt.grep, row = e.target.closest('.vs-row');
@@ -3465,7 +3467,7 @@ class DocTab {
   foldOn() { return prefs.get('fcode', true) !== false && !this.opt.grep; }
   foldBtn() { const b = this.panel && $('.b-fold', this.panel); if (b) { b.hidden = false; b.disabled = this.mode !== 'text'; b.title = this.mode === 'text' ? 'Fold or unfold { } [ ] blocks (Ctrl+Shift+[ folds, Ctrl+Shift+] unfolds)' : 'Folding works in the plain viewer, not while editing'; } }
   async loadFolds() {
-    this.coll.clear(); this.folds = null; this.scroller.setHidden([]); this.fv++; this.foldBtn();
+    this.coll.clear(); this.folds = null; this._iu = null; this.scroller.setHidden([]); this.fv++; this.foldBtn();
     if (!this.foldOn()) { this.scroller.render(); return; }
     let r; try { r = await api('folds', { id: this.info.id }); } catch (e) { return; }
     if (!r.ok || !r.s.length) { this.scroller.render(); return; }
@@ -3501,9 +3503,10 @@ class DocTab {
   }
   foldMenu(anchor) {
     const on = prefs.get('fcode', true) !== false;
-    const p = popup(anchor, `<button data-a="all"><span class="tl">Fold all</span></button><button data-a="none"><span class="tl">Unfold all</span></button><div class="sepl"></div>${[1, 2, 3].map(n => `<button data-a="l${n}"><span class="tl">Fold level ${n}</span></button>`).join('')}<div class="sepl"></div><button data-a="fold"><span class="tl">Fold here</span><span class="tk">Ctrl+Shift+[</span></button><button data-a="unfold"><span class="tl">Unfold here</span><span class="tk">Ctrl+Shift+]</span></button><div class="sepl"></div><button data-a="off"><span class="tl">Arrows beside line numbers</span><span class="tk">${on ? '✓' : ''}</span></button>`); p.classList.add('fmenu');
+    const p = popup(anchor, `<button data-a="all"><span class="tl">Fold all</span></button><button data-a="none"><span class="tl">Unfold all</span></button><div class="sepl"></div>${[1, 2, 3].map(n => `<button data-a="l${n}"><span class="tl">Fold level ${n}</span></button>`).join('')}<div class="sepl"></div><button data-a="fold"><span class="tl">Fold here</span><span class="tk">Ctrl+Shift+[</span></button><button data-a="unfold"><span class="tl">Unfold here</span><span class="tk">Ctrl+Shift+]</span></button><div class="sepl"></div><button data-a="ig"><span class="tl">Indent guides</span><span class="tk">${IG.on() ? '✓' : ''}</span></button><button data-a="off"><span class="tl">Arrows beside line numbers</span><span class="tk">${on ? '✓' : ''}</span></button>`); p.classList.add('fmenu');
     p.addEventListener('click', e => {
       const a = e.target.closest('button')?.dataset.a; if (!a) return; closePopup();
+      if (a === 'ig') { IG.toggle(); return; }
       if (a === 'off') { prefs.set('fcode', !on); for (const t of Tabs.list) if (t.loadFolds) t.loadFolds(); toast(on ? 'Arrows hidden. Pick the same item in the Fold menu to show them again.' : 'Arrows shown.', 'info'); return; }
       if (a[0] === 'l' && a.length === 2) this.foldCmd('level', +a[1]); else this.foldCmd(a);
     });
@@ -3520,8 +3523,9 @@ class DocTab {
     const cls = 'vs-row line' + (i === this.curLine ? ' cur' : '') + (this.bms && this.bms.has(i) ? ' bm' : '') + (l ? '' : ' loading');
     if (r._c !== cls) { r.className = cls; r._c = cls; }
     const isCm = i === this.curMatch, sl = this.selSpan(i, l ? l.t.length : 0);
-    const sig = i + ':' + this.cache.gen + ':' + (l ? (this.cache.fresh(i) ? 2 : 1) : 0) + ':' + this.word + ':' + t + ':' + (isCm ? 1 : 0) + ':' + (sl ? sl.join('-') : '') + ':' + this.fv;
+    const sig = i + ':' + this.cache.gen + ':' + (l ? (this.cache.fresh(i) ? 2 : 1) : 0) + ':' + this.word + ':' + t + ':' + (isCm ? 1 : 0) + ':' + (sl ? sl.join('-') : '') + ':' + this.fv + ':' + (IG.on() ? this._iu || 2 : 0);
     if (r._s === sig) return; r._s = sig;
+    if (this._iu == null && l) { const u = IG.unit(k => { const x = this.cache.get(k); return x && x.t; }, Math.max(0, i - 30), 80); if (u) this._iu = u; }
     if (!l) { r.innerHTML = `<span class="ln" style="width:${w * 8 + 22 + fw}px${fw ? ';padding-right:26px' : ''}">${this.opt.grep ? '' : i + 1}</span><span class="tx"><span class="in">…</span></span>`; r._h = null; return; }
     let text = l.t; const marks = baseMarks(text, this.info.kind, this.info.name).concat(wordMarks(text, this.word), findMarks(l.m, isCm));
     if (sl) marks.push({ s: sl[0], e: sl[1], c: 'sl', tag: 'mark' });
@@ -3529,7 +3533,7 @@ class DocTab {
     if (l.x) html += `<span class="more">  … (+${fmtNum(l.x - 8000)} more bytes not shown — use Format to break long lines)</span>`;
     if (fcl) html += `<span class="fdot" data-l="${i}" title="Click to expand">⋯ ${fmtNum(this.folds.e[fk] - i)} lines</span>${esc(this.folds.t[fk])}`;
     const fo = fk >= 0 ? `<i class="fo${fcl ? ' c' : ''}" data-l="${i}" title="${fcl ? 'Click to expand' : 'Click to collapse'}"></i>` : '';
-    const out = `<span class="ln" style="width:${w * 8 + 22 + fw}px${fw ? ';padding-right:26px' : ''}">${num}${fo}</span><span class="tx"><span class="in">${html || ' '}</span></span>`;
+    const out = `<span class="ln" style="width:${w * 8 + 22 + fw}px${fw ? ';padding-right:26px' : ''}">${num}${fo}</span><span class="tx"><span class="in${IG.attr(text, this._iu)}">${html || ' '}</span></span>`;
     if (r._h !== out) { r.innerHTML = out; r._h = out; }   // same markup: leave the DOM alone (no flash, selection kept)
   }
   onRender(first, n) { this.cache.want(Math.max(0, first - 20), Math.min(this.info.lines - 1, first + n + 40)); this.applyH(false); }
@@ -3564,6 +3568,30 @@ class DocTab {
     }
   }
   /** bookmarks (viewer): Ctrl+F2 marks or unmarks the current line, F2 / Shift+F2 go to the next / previous one */
+  // right click in the text: the things you would look for, in one small menu (the editor keeps the browser's own menu, which has Paste)
+  rightClick(e) {
+    if (this.mode !== 'text' || e.target.closest('.find, button')) return;
+    const row = e.target.closest('.vs-row'), ln = row && row._i != null ? row._i : -1, native = getSelection().toString(), seed = native && !native.includes('\n') && native.length < 100 ? native : '';
+    e.preventDefault(); if (ln >= 0 && !native) this.curLine = ln;
+    const copy = async t => { try { await navigator.clipboard.writeText(t); } catch (x) { const ta = el('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); } toast('Copied', 'ok', 1200); };
+    const line = ln >= 0 ? this.cache.get(ln) : null, hasBm = ln >= 0 && this.bms && this.bms.has(ln);
+    const items = [
+      ['Copy', 'Ctrl+C', () => this.allSel ? this.copyAll() : this.csel ? this.copySel() : copy(native), !native && !this.allSel && !this.csel],
+      ['Copy line', '', () => copy(line.t), !line],
+      ['Select all', 'Ctrl+A', () => { this.allSel = true; this.scroller.root.classList.add('allsel'); setStatus(null, `all ${fmtNum(this.info.lines)} lines selected · Ctrl+C copies them`); }],
+      null,
+      ['Find…', 'Ctrl+F', () => this.openFind(false)],
+      [seed ? 'Find "' + (seed.length > 18 ? seed.slice(0, 18) + '…' : seed) + '"' : 'Find the selected text', '', () => this.openFind(false), !seed],
+      null,
+      [hasBm ? 'Remove bookmark' : 'Bookmark this line', 'Ctrl+F2', () => { this.curLine = ln; this.toggleBookmark(); }, ln < 0],
+      null,
+      ['Fold here', 'Ctrl+Shift+[', () => { this.curLine = ln; this.foldCmd('fold'); }, !this.folds || ln < 0],
+      ['Unfold here', 'Ctrl+Shift+]', () => { this.curLine = ln; this.foldCmd('unfold'); }, !this.folds || ln < 0],
+      ['Fold all', '', () => this.foldCmd('all'), !this.folds],
+      ['Unfold all', '', () => this.foldCmd('none'), !this.folds],
+    ];
+    ctxMenu(e, items);
+  }
   toggleBookmark() {
     if (this.curLine < 0) return toast('Click a line first, then press Ctrl+F2.', 'info');
     this.bms = this.bms || new Set(); const l = this.curLine, had = this.bms.delete(l); if (!had) this.bms.add(l);
@@ -4140,6 +4168,22 @@ class DocTab {
 const fmtD = x => Number.isFinite(x) ? Number(x.toPrecision(12)).toLocaleString(undefined, { maximumFractionDigits: 6 }) : String(x);
 let openPopup = null;
 function closePopup() { if (openPopup) { document.removeEventListener('mousedown', openPopup.off, true); document.removeEventListener('keydown', openPopup.key, true); openPopup.el.remove(); openPopup = null; } }
+/* ---- indent guides: faded vertical lines for each indentation level, and a small right-click menu helper */
+const IG = {
+  on: () => prefs.get('iguides', true) !== false,
+  // the indentation step of a file: the smallest indent (2 to 8 spaces) among the nearby lines; tab-indented files step by 8
+  unit(text, from, n) { let m = 0; for (let k = from; k < from + n; k++) { const t = text(k); if (!t) continue; if (t.charCodeAt(0) === 9) return 8; let c = 0; while (t.charCodeAt(c) === 32) c++; if (c >= 2 && c <= 8 && (!m || c < m)) m = c; } return m; },
+  // class and style for the text box of a line: columns of leading white space, and the step
+  attr(t, u) { if (!t || !IG.on()) return ''; let c = 0; for (let k = 0; k < t.length; k++) { const ch = t.charCodeAt(k); if (ch === 32) c++; else if (ch === 9) c = (Math.floor(c / 8) + 1) * 8; else break; } return c > 0 ? ` ig" style="--n:${c};--u:${u || 2}` : ''; },
+  toggle() { prefs.set('iguides', !IG.on()); for (const t of Tabs.list) if (t.fv != null && t.scroller) { t.fv++; t.scroller.render(); } toast(IG.on() ? 'Indent guides on.' : 'Indent guides off.', 'info'); },
+};
+const ctxMenu = (e, items) => {   // items: [label, key, action, disabled] or null for a line
+  const at = { getBoundingClientRect: () => ({ left: e.clientX, right: e.clientX, top: e.clientY, bottom: e.clientY }) };
+  const p = popup(at, items.map((it, i) => it ? `<button data-i="${i}"${it[3] ? ' disabled' : ''}><span class="tl">${esc(it[0])}</span><span class="tk">${esc(it[1] || '')}</span></button>` : '<div class="sepl"></div>').join(''));
+  p.classList.add('fmenu');
+  p.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b || b.disabled) return; closePopup(); const it = items[+b.dataset.i]; guard(() => it[2]())(); });
+  return p;
+};
 function popup(anchor, html) {
   closePopup();
   const p = el('div', 'tmenu', html); document.body.appendChild(p);
@@ -4726,7 +4770,7 @@ function colLetters(i) { let s = ''; for (;;) { s = String.fromCharCode(65 + i %
 /* ═════════════════════════ COMPARE TAB ═════════════════════════ */
 class DiffTab {
   constructor(sid, st) {
-    this.sid = sid; this.st = st; this.kind = 'diff'; this.icon = ic('columns', 14); this.spec = null; this.hoff = 0; this.cur = -1; this.curRow = -1; this.vers = null; this.mk = { l: new Set(), r: new Set() }; this.mkv = 0; this.cf = null; this.coll = new Set(); this.fv = 0;
+    this.sid = sid; this.st = st; this.kind = 'diff'; this.icon = ic('columns', 14); this.spec = null; this.hoff = 0; this.cur = -1; this.curRow = -1; this.vers = null; this.mk = { l: new Set(), r: new Set() }; this.mkv = 0; this.cf = null; this.coll = new Set(); this.fv = 0; this._iu = { l: null, r: null };
     this.panel = el('div', 'panel');
     this.panel.innerHTML = `
       <div class="toolbar">
@@ -4774,6 +4818,7 @@ class DiffTab {
     q('.b-swap').onclick = guard(() => this.swap()); q('.b-undo').onclick = guard(() => this.undo()); q('.b-redo').onclick = guard(() => this.redo());
     q('.b-cl').onclick = guard(() => this.copySide('left')); q('.b-cr').onclick = guard(() => this.copySide('right'));
     this.scroller.rows.addEventListener('mousedown', e => this.selDown(e));
+    this.scroller.root.addEventListener('contextmenu', e => this.rightClick(e));
     this.scroller.rows.addEventListener('click', e => { const c = e.target.closest('.cell'); if (c && !c.classList.contains('empty') && !this._drag && !e.target.closest('button') && !e.target.closest('.cell-edit') && getSelection().isCollapsed) { this._cx = e.clientX; this._cy = e.clientY; } if (c && !c.classList.contains('empty') && !this._drag && !e.target.closest('button') && !e.target.closest('.cell-edit') && getSelection().isCollapsed) guard(() => this.editCell(c, c.closest('.vs-row')))(); });
     q('.b-sl').onclick = guard(() => this.saveSide('left')); q('.b-sr').onclick = guard(() => this.saveSide('right'));
     q('.b-allr').onclick = guard(() => this.applyAll('right')); q('.b-alll').onclick = guard(() => this.applyAll('left'));
@@ -4886,9 +4931,10 @@ class DiffTab {
   }
   foldMenu(anchor) {
     const on = this.foldOn();
-    const p = popup(anchor, `<button data-a="all"><span class="tl">Fold all</span></button><button data-a="none"><span class="tl">Unfold all</span></button><div class="sepl"></div>${[1, 2, 3].map(n => `<button data-a="l${n}"><span class="tl">Fold level ${n}</span></button>`).join('')}<div class="sepl"></div><button data-a="fold"><span class="tl">Fold here</span><span class="tk">Ctrl+Shift+[</span></button><button data-a="unfold"><span class="tl">Unfold here</span><span class="tk">Ctrl+Shift+]</span></button><div class="sepl"></div><button data-a="off"><span class="tl">Arrows beside line numbers</span><span class="tk">${on ? '✓' : ''}</span></button>`); p.classList.add('fmenu');
+    const p = popup(anchor, `<button data-a="all"><span class="tl">Fold all</span></button><button data-a="none"><span class="tl">Unfold all</span></button><div class="sepl"></div>${[1, 2, 3].map(n => `<button data-a="l${n}"><span class="tl">Fold level ${n}</span></button>`).join('')}<div class="sepl"></div><button data-a="fold"><span class="tl">Fold here</span><span class="tk">Ctrl+Shift+[</span></button><button data-a="unfold"><span class="tl">Unfold here</span><span class="tk">Ctrl+Shift+]</span></button><div class="sepl"></div><button data-a="ig"><span class="tl">Indent guides</span><span class="tk">${IG.on() ? '✓' : ''}</span></button><button data-a="off"><span class="tl">Arrows beside line numbers</span><span class="tk">${on ? '✓' : ''}</span></button>`); p.classList.add('fmenu');
     p.addEventListener('click', e => {
       const a = e.target.closest('button')?.dataset.a; if (!a) return; closePopup();
+      if (a === 'ig') { IG.toggle(); return; }
       if (a === 'off') { prefs.set('fcode', !on); for (const t of Tabs.list) { if (t.kind === 'diff') t.loadFolds().catch(() => { }); else if (t.loadFolds) t.loadFolds(); } toast(on ? 'Arrows hidden. Pick the same item in the Fold menu to show them again.' : 'Arrows shown.', 'info'); return; }
       if (a[0] === 'l' && a.length === 2) this.foldCmd('level', +a[1]); else this.foldCmd(a);
     });
@@ -4901,12 +4947,13 @@ class DiffTab {
   }
   fillRow(r, i) {
     const row = this.cache.get(i); r.dataset.i = i;
-    const sig = i + ':' + this.cache.gen + ':' + (row ? row.k + (this.cache.fresh(i) ? '!' : '') : '-') + ':' + this.st.left.lines + ':' + this.st.right.lines + ':' + this.mkv + ':' + this.fv;
+    const sig = i + ':' + this.cache.gen + ':' + (row ? row.k + (this.cache.fresh(i) ? '!' : '') : '-') + ':' + this.st.left.lines + ':' + this.st.right.lines + ':' + this.mkv + ':' + this.fv + ':' + (IG.on() ? (this._iu.l || 2) + '/' + (this._iu.r || 2) : 0);
     if (!row) { r.className = 'vs-row drow'; if (r._s !== sig) { r._s = sig; r.innerHTML = '<span class="ln"></span><span class="cell">…</span><span class="gut"></span><span class="ln"></span><span class="cell"></span>'; } return; }
     r.className = 'vs-row drow ' + (row.k === 'fold' ? 'fold' : 'k-' + row.k) + (i === this.curRow ? ' cur' : ''); this.paintSel(r, i);
     if (r._s === sig) return; r._s = sig;
     if (row.k === 'fold') { r.innerHTML = `⋯ ${fmtNum(row.f)} unchanged line${row.f === 1 ? '' : 's'} ⋯`; return; }
     const kind = this.filekind();
+    for (const sd of ['l', 'r']) if (this._iu[sd] == null) { const u = IG.unit(k => { const x = this.cache.get(k); return x && x[sd + 't']; }, Math.max(0, i - 30), 80); if (u) this._iu[sd] = u; }
     const side = (text, segs, ranges, cls, tag, sd) => {
       if (text == null) return `<span class="cell empty"></span>`;
       const marks = [];
@@ -4915,7 +4962,7 @@ class DiffTab {
       marks.push(...wordMarks(text, ''), ...findMarks(ranges));
       let extra = ''; const fk = sd ? this.foldAt(sd, i) : -1;
       if (fk >= 0 && this.coll.has(sd + ':' + this.cf[sd].n[fk])) { const f = this.cf[sd]; extra = `<span class="fdot" data-s="${sd}" data-i="${i}" title="Click to expand (this hides the rows on both sides)">⋯ ${fmtNum(f.e[fk] - f.s[fk])} rows</span>${esc(f.t[fk])}`; }
-      return `<span class="cell ${cls}"><span class="in">${decorate(text, marks) || ' '}${extra}</span></span>`;
+      return `<span class="cell ${cls}"><span class="in${IG.attr(text, sd && this._iu[sd])}">${decorate(text, marks) || ' '}${extra}</span></span>`;
     };
     const lcls = row.k === 'chg' || row.k === 'del' ? 'del' : '', rcls = row.k === 'chg' || row.k === 'ins' ? 'add' : '';
     const btn = (cls, d, txt, title, extra = '') => `<button class="cp ${cls}" data-d="${d}" ${extra} title="${esc(title)}" aria-label="${esc(title)}" tabindex="-1">${txt}</button>`;
@@ -5112,6 +5159,29 @@ class DiffTab {
     let path = null;
     if (!i.path) { path = await saveDialog(i.name, prefs.get('dir', '')); if (!path) return; }
     const r = await api('doc/save', { id: i.id, path }); toast('Saved ' + r.path, 'ok'); rememberRecent(r.path); await this.syncState();
+  }
+  // right click on a line: copy, find in that file, mark the line, fold (the buttons and the edit box keep the browser's menu)
+  rightClick(e) {
+    const rowEl = e.target.closest('.drow'); if (!rowEl || e.target.closest('.gut, button, .cell-edit, .find') || rowEl.classList.contains('fold')) return;
+    const i = +rowEl.dataset.i, row = this.cache.get(i); if (!row) return;
+    const sd = this.curPane === 'right' ? 'r' : 'l', side = sd === 'r' ? 'right' : 'left', text = sd === 'r' ? row.rt : row.lt, n = sd === 'r' ? row.r : row.l, native = getSelection().toString();
+    e.preventDefault(); this.curRow = i; this.scroller.render();
+    const copy = async t => { try { await navigator.clipboard.writeText(t); } catch (x) { const ta = el('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); } toast('Copied', 'ok', 1200); };
+    const seed = native && !native.includes('\n') && native.length < 100 ? native : '';
+    ctxMenu(e, [
+      ['Copy', 'Ctrl+C', () => this.sel ? this.copySel() : copy(native), !native && !this.sel],
+      ['Copy line', '', () => copy(text), text == null],
+      ['Select all of the ' + side + ' file', 'Ctrl+A', () => { this.side = sd; this.selectAll(); }],
+      null,
+      ['Find in the ' + side + ' file', 'Ctrl+F', () => this.fw(side).open(false, seed)],
+      null,
+      [n && this.mk[sd].has(n) ? 'Remove marker' : 'Mark this line', 'Ctrl+F2', () => this.toggleMk(sd, n), !n],
+      null,
+      ['Fold here', 'Ctrl+Shift+[', () => this.foldCmd('fold'), !this.cf],
+      ['Unfold here', 'Ctrl+Shift+]', () => this.foldCmd('unfold'), !this.cf],
+      ['Fold all', '', () => this.foldCmd('all'), !this.cf],
+      ['Unfold all', '', () => this.foldCmd('none'), !this.cf],
+    ]);
   }
   // find in compare
   fw(pane) { return (pane || this.curPane) === 'right' ? this.findR : this.findL; }

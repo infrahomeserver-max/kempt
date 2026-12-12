@@ -5,6 +5,10 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Indent guides**: faded vertical lines for each indentation level in the file view and in Compare; switch them off or on in the Fold menu
+- **Right-click menu** in the file text and in Compare: copy, find, bookmark or mark a line, fold and unfold
+
 ## [0.2.46] - 2026-12-12
 
 ### Fixed
