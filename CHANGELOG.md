@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.51] - 2026-12-13
+
 ### Changed
 - Screenshot and Clipboard history: one key each (Alt+Shift+S, Alt+Shift+H); "Make it work in every app" on the start page gives that same key to the whole system (GNOME)
 
