@@ -196,7 +196,10 @@ mark.cm { background:#ff9f1c; color:#111; outline:2px solid #ff9f1c; border-radi
 .find .col { display:flex; flex-direction:column; gap:4px; min-width:0; }
 .find select.mode { width:84px; font-size:12px; }
 .find select.side { width:96px; font-size:12px; }
-.find.pane .rsz-w, .find.pane .rsz-e { display:none; } .find.pane { cursor:default; }
+.find.pane .rsz-w, .find.pane .rsz-e { display:none; } .find.pane { cursor:default; align-items:center; box-sizing:border-box; }
+.find.pane .col > .r:first-child, .find.pane .fctl { flex-wrap:nowrap; }
+.find.pane .qw { flex:1 1 auto; display:flex; align-items:center; min-width:0; } .find.pane input.q { width:100%; min-width:0; }
+.find.pane .svm, .find.pane .grp { display:none; } .find.pane .cnt { width:auto; max-width:92px; } .find.pane .cnt:empty { display:none; }
 .find .r { display:flex; align-items:center; gap:3px; }
 .find .col > .r:first-child { flex-wrap:wrap; row-gap:4px; }   /* a narrow bar: the buttons go to a second line, together, inside the bar */
 .find .fctl { display:inline-flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:4px 3px; flex:0 1 auto; max-width:100%; margin-left:auto; }
@@ -287,8 +290,8 @@ mark.cm { background:#ff9f1c; color:#111; outline:2px solid #ff9f1c; border-radi
 .vs-row .fo.c::before { transform:rotate(-45deg); left:3px; top:4px; }
 .vs-row:hover .fo, .vs-root:hover .fo.c, .fo.c { opacity:.85; } .vs-row .fo:hover { background:var(--hover, rgba(128,128,128,.25)); opacity:1; }
 .vs-row .fdot { margin:0 4px; padding:0 6px; border-radius:4px; background:rgba(128,128,128,.22); color:var(--fg-dim); cursor:pointer; font-size:.9em; } .vs-row .fdot:hover { color:var(--fg); }
-.tmenu .sepl { height:1px; background:var(--border); margin:3px 0; } .tmenu .kb { float:right; margin-left:18px; color:var(--fg-dim); font-size:11px; } .vs-row.line.bm .ln::before { content:'●'; color:#e5484d; font-size:9px; margin-right:4px; vertical-align:1px; }
-.b-mk .mkn { margin-left:4px; font-size:11px; color:var(--accent); } .b-mk .mkn:empty { display:none; }
+.tmenu.fmenu { min-width:250px; padding:4px; } .tmenu.fmenu button { display:flex !important; align-items:center; justify-content:flex-start !important; gap:14px; width:100%; height:30px; padding:0 10px !important; border:0 !important; background:transparent; color:var(--fg); text-align:left; border-radius:6px !important; } .tmenu.fmenu button:hover { background:var(--bg-hover) !important; } .tmenu.fmenu .tl { flex:1; } .tmenu.fmenu .tk { font:11px ui-monospace,monospace; color:var(--fg-dim); min-width:12px; text-align:right; } .tmenu .sepl { height:1px; background:var(--border); margin:3px 0; } .tmenu .kb { float:right; margin-left:18px; color:var(--fg-dim); font-size:11px; } .vs-row.line.bm .ln::before { content:'●'; color:#e5484d; font-size:9px; margin-right:4px; vertical-align:1px; }
+.b-mk .mkn { margin-left:4px; font-size:11px; color:var(--accent); } .b-mk.on .mkn { color:inherit; font-weight:700; } .b-mk .mkn:empty { display:none; }
 .drow .cell { overflow:hidden; padding-left:4px; user-select:text; min-width:0; }
 .drow .cell > .in { display:inline-block; transform:translateX(calc(var(--hoff,0) * -1px)); }
 .drow .gut { display:flex; align-items:center; justify-content:center; gap:1px; background:var(--bg2); border-left:1px solid var(--border); border-right:1px solid var(--border); user-select:none; }
@@ -299,7 +302,7 @@ mark.cm { background:#ff9f1c; color:#111; outline:2px solid #ff9f1c; border-radi
 .drow .cp.hk { font-size:12px; }
 .drow .del { background:var(--del-bg); } .drow .add { background:var(--add-bg); }
 .drow .empty { background:var(--empty-bg); }
-.drow.cur .gut { box-shadow:inset 0 0 0 1px var(--accent); }
+.drow.cur > .ln:first-child { box-shadow:inset 2px 0 0 var(--accent); }
 .drow ins, .drow del2 { text-decoration:none; }
 .drow .ci-d { background:var(--del-strong); border-radius:2px; } .drow .ci-a { background:var(--add-strong); border-radius:2px; }
 .drow.fold { display:block; text-align:center; color:var(--fg-dim); background:var(--bg2); font-size:12px; }
@@ -1610,51 +1613,51 @@ function openSettings() {
           <div class="theme-grid" role="radiogroup" aria-label="Theme">${themes.map(([v, n, d]) => `
             <button class="theme-card" role="radio" data-v="${v}" aria-checked="${prefs.theme === v}">
               <span class="swatch sw-${v}"><i></i><i></i><i></i></span><b>${n}</b><small>${d}</small></button>`).join('')}</div>
-          ${grp('Text', rw('Code font size', 'Applies to the file view and Compare.', `<input type="range" id="set-fs" min="11" max="16" step="0.5" value="${prefs.fontSize}" aria-label="Code font size"><output id="set-fs-out">${prefs.fontSize} px</output><button id="set-fs-reset" class="flat">Reset</button>`), rw('Code font', 'The built-in font works everywhere; the system one follows your desktop.', `<select id="set-mono" aria-label="Code font"><option value="">JetBrains Mono (built in)</option><option value="sys">Your system's monospace font</option></select>`))}
-          ${grp('Colour', rw('Accent colour', 'Used for buttons, selections and highlights.', '<div class="s-row swr" id="set-acc" role="radiogroup" aria-label="Accent colour"></div>'))}
+          ${grp('Text', rw('Code font size', 'File view and Compare.', `<input type="range" id="set-fs" min="11" max="16" step="0.5" value="${prefs.fontSize}" aria-label="Code font size"><output id="set-fs-out">${prefs.fontSize} px</output><button id="set-fs-reset" class="flat">Reset</button>`), rw('Code font', '', `<select id="set-mono" aria-label="Code font"><option value="">JetBrains Mono (built in)</option><option value="sys">Your system's monospace font</option></select>`))}
+          ${grp('Colour', rw('Accent colour', '', '<div class="s-row swr" id="set-acc" role="radiogroup" aria-label="Accent colour"></div>'))}
         </section>
         <section data-p="startup" hidden>
           ${grp('Starting Kempt',
-            sw('set-autostart', 'Start in the background at login', 'Keeps reminders and the tray icon working after you log in.'),
-            rw('Browser', 'Used when Kempt opens itself (<code>kempt gui</code>, the tray icon, login). If it is not installed, the system default is used. <span id="set-bw-note"></span>', `<select id="set-browser" aria-label="Browser"><option value="">System default</option><option value="chrome">Google Chrome</option><option value="firefox">Firefox</option><option value="edge">Microsoft Edge</option><option value="brave">Brave</option><option value="chromium">Chromium</option><option value="vivaldi">Vivaldi</option><option value="safari">Safari (macOS)</option></select>`),
-            sw('set-appwin', 'Open in its own window', 'Gives Kempt its own window and taskbar icon (on by default). Needs Chrome, Edge, Brave or Chromium; without one it opens in a browser tab.'),
-            sw('set-notify', 'Alert me when a file opens while Kempt is in the background', 'Browsers do not let a page jump to the front by itself. This shows a notification; clicking it brings Kempt up. (Notifications must be allowed for this page.)'),
-            sw('set-stable', 'Keep the same address between runs', 'Kempt remembers its last port and access token, so a link from your browser history or a bookmark opens again after Kempt was restarted (if that port is still free). Turn off to get a new random address every time; this applies the next time Kempt starts.'))}
+            sw('set-autostart', 'Start in the background at login', 'Keeps reminders and the tray icon running.'),
+            rw('Browser', 'Where Kempt opens. Not installed: the system default. <span id="set-bw-note"></span>', `<select id="set-browser" aria-label="Browser"><option value="">System default</option><option value="chrome">Google Chrome</option><option value="firefox">Firefox</option><option value="edge">Microsoft Edge</option><option value="brave">Brave</option><option value="chromium">Chromium</option><option value="vivaldi">Vivaldi</option><option value="safari">Safari (macOS)</option></select>`),
+            sw('set-appwin', 'Open in its own window', 'Own window and taskbar icon. Needs Chrome, Edge, Brave or Chromium; otherwise a browser tab.'),
+            sw('set-notify', 'Notify me when a file opens in the background', 'Click the notification to bring Kempt up. Notifications must be allowed.'),
+            sw('set-stable', 'Keep the same address between runs', 'Bookmarks keep working after a restart. Off: a new address each time.'))}
           ${grp('Desktop shortcuts',
-            rw('Screenshot', 'Freezes the screen: drag an area or click a window, then mark it up. Works anywhere, also with Kempt in the background. Same as <code>kempt shot</code>.', '<button type="button" class="kb-set" id="set-key-shot" data-w="shot" disabled>…</button><button type="button" class="flat kb-del" data-w="shot" title="Remove this shortcut">Remove</button>'),
-            rw('Clipboard history', 'A small window at the mouse; pick an entry and it is pasted where you were. Same as <code>kempt clip</code>.', '<button type="button" class="kb-set" id="set-key-clip" data-w="clip" disabled>…</button><button type="button" class="flat kb-del" data-w="clip" title="Remove this shortcut">Remove</button>'),
+            rw('Screenshot', 'Capture and mark up. Same as <code>kempt shot</code>.', '<button type="button" class="kb-set" id="set-key-shot" data-w="shot" disabled>…</button><button type="button" class="flat kb-del" data-w="shot" title="Remove this shortcut">Remove</button>'),
+            rw('Clipboard history', 'Pick an entry and it is pasted. Same as <code>kempt clip</code>.', '<button type="button" class="kb-set" id="set-key-clip" data-w="clip" disabled>…</button><button type="button" class="flat kb-del" data-w="clip" title="Remove this shortcut">Remove</button>'),
             '<p class="s-note" id="set-key-note" hidden></p>')}
-          ${grp('Updates', sw('set-upd', 'Tell me when a new version is out', 'Kempt asks github.com once at start (at most twice a day) whether a newer release exists. It sends no document, no setting, no file name and not even your version, and never downloads or installs anything on its own. Only if you click Update now (under About) does it download the new version, check it against its published checksum and install it. GitHub can see your IP address, as with any website. Off = Kempt never goes online by itself.'))}
+          ${grp('Updates', sw('set-upd', 'Tell me when a new version is out', 'Asks github.com once at start (twice a day at most). Sends nothing about you or your files and installs nothing by itself. Off: Kempt never goes online.'))}
           ${grp('Backup & reset',
-            rw('Backup', 'Settings, clock zones, alerts, checklist and notes in one file. Import replaces what is here.', '<button id="set-export" type="button">Export…</button><button id="set-import" type="button">Import…</button><input type="file" id="set-impfile" accept=".json,application/json" hidden>'),
-            rw('Reset preferences', 'Theme, fonts, formats, shortcuts and the like go back to their defaults. Your files, notes, checklist, calendar, zones and holidays are kept.', '<button id="set-reset" type="button" class="danger">Reset preferences…</button>'))}
+            rw('Backup', 'One file with your settings and notes. Import replaces them.', '<button id="set-export" type="button">Export…</button><button id="set-import" type="button">Import…</button><input type="file" id="set-impfile" accept=".json,application/json" hidden>'),
+            rw('Reset preferences', 'Back to defaults. Files, notes and the calendar are kept.', '<button id="set-reset" type="button" class="danger">Reset preferences…</button>'))}
         </section>
         <section data-p="editor" hidden>
           ${grp('Opening files',
-            sw('set-readonly', 'Open files read-only', 'Browse without accidental typing. Find, Format, Fix and Replace still work.'),
-            sw('set-astext', 'Open delimited text as plain text', 'Off: .txt/.csv files split by tabs, pipes, semicolons or commas open as a table. You can also switch one file with the table icon.'),
-            sw('set-showhid', 'Show hidden files in the Open dialog', 'Files and folders whose names start with a dot.'))}
-          ${grp('Viewing', sw('set-wrap', 'Show the wrapped-line pane for long lines', 'Shows the current line wrapped under the editor (also the Wrap button, Alt+Z).'))}
+            sw('set-readonly', 'Open files read-only', 'Find, Format, Fix and Replace still work.'),
+            sw('set-astext', 'Open delimited text as plain text', 'Off: delimited files open as a table.'),
+            sw('set-showhid', 'Show hidden files in the Open dialog', 'Names starting with a dot.'))}
+          ${grp('Viewing', sw('set-wrap', 'Wrapped-line pane for long lines', 'Alt+Z toggles it.'))}
           ${grp('Formatting',
-            rw('Indentation', 'Used by <b>Format</b> and <b>Fix</b>, and as the width of the <b>Tab</b> key. Changing it re-indents the open JSON/XML file (Ctrl+Z undoes it).', `<select id="set-indent" aria-label="Indentation"><option value="2">2 spaces</option><option value="4">4 spaces</option><option value="tab">Tab</option></select>`),
-            sw('set-expand', 'Expand JSON stored inside strings', 'Shows escaped JSON inside strings as real JSON in Format and Compare. Changes the data\'s shape; Ctrl+Z undoes it.'))}
+            rw('Indentation', 'For Format, Fix and the Tab key.', `<select id="set-indent" aria-label="Indentation"><option value="2">2 spaces</option><option value="4">4 spaces</option><option value="tab">Tab</option></select>`),
+            sw('set-expand', 'Expand JSON stored inside strings', 'In Format and Compare. Changes the data; Ctrl+Z undoes it.'))}
         </section>
         <section data-p="tools" hidden>
           ${grp('Calendar',
             rw('First day of the week', '', `<select id="set-ws" aria-label="First day of the week">${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'].map((d, i) => `<option value="${i}">${d}</option>`).join('')}</select>`),
-            rw('Date format', 'How dates are written in the calendar, checklist and clock.', `<select id="set-dfmt" aria-label="Date format">${DF.OPTS.map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select>`),
-            rw('Working hours', 'Shaded in the world clock.', '<span class="wh2"><select id="set-hf" aria-label="Working day starts"></select> to <select id="set-ht" aria-label="Working day ends"></select></span>'))}
+            rw('Date format', '', `<select id="set-dfmt" aria-label="Date format">${DF.OPTS.map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select>`),
+            rw('Working hours', '', '<span class="wh2"><select id="set-hf" aria-label="Working day starts"></select> to <select id="set-ht" aria-label="Working day ends"></select></span>'))}
           ${grp('World clock',
             rw('Clock', '', `<select id="set-c12" aria-label="Clock format"><option value="0">24-hour</option><option value="1">12-hour (AM/PM)</option></select>`),
-            rw('Season colours', 'Day and night colours of the clock strips. Auto follows the season of the date shown (northern hemisphere).', `<select id="set-season" aria-label="World clock season colours"><option value="auto">Auto (follows the date)</option>${Object.entries(WC.SEASONS).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('')}</select>`))}
-          ${grp('Reminders', `<label class="s-feat"><span><b>Play a sound for reminders</b><small>Plays when a reminder or alert is due.</small></span><button id="set-snd-test" type="button">Test</button><input type="checkbox" id="set-sound" aria-label="Play a sound for reminders"></label>`)}
+            rw('Season colours', '', `<select id="set-season" aria-label="World clock season colours"><option value="auto">Auto (follows the date)</option>${Object.entries(WC.SEASONS).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('')}</select>`))}
+          ${grp('Reminders', `<label class="s-feat"><span><b>Play a sound for reminders</b></span><button id="set-snd-test" type="button">Test</button><input type="checkbox" id="set-sound" aria-label="Play a sound for reminders"></label>`)}
           ${grp('Checklist',
             rw('Sort by', '', `<select id="set-nsort" aria-label="Checklist sort"><option value="date">Date</option><option value="imp">Important first</option><option value="new">Newest first</option><option value="az">A to Z</option></select>`),
-            sw('set-ndone', 'Show ticked items', 'Keep finished items visible in the list.'))}
+            sw('set-ndone', 'Show ticked items', ''))}
         </section>
         <section data-p="features" hidden>
           <h4>Features</h4>
-          <p class="s-note" style="display:block">Everything is on by default. Switch off what you do not use: it disappears from the menus, welcome screen and shortcuts, and is not started. With a single feature left, Kempt opens straight into it.</p>
+          <p class="s-note" style="display:block">Switch off what you do not use. It leaves the menus and is not started.</p>
           <div class="s-presets" id="set-presets"></div>
           <div id="set-features" class="s-feats"></div>
         </section>
@@ -1662,7 +1665,7 @@ function openSettings() {
           <div class="about"><img class="logo logo-d" src="/logo-dark.png" width="48" height="48" alt=""><img class="logo logo-l" src="/logo-light.png" width="48" height="48" alt="">
             <div><b>Kempt</b> <span class="s-note" id="s-ver">version @VERSION@</span><br><span class="s-note">Open, search, fix, format and compare big JSON, XML and log files.</span></div></div>
           <div id="about-upd" class="about-upd"><div class="au-line"><span id="au-msg"></span><button id="au-check" type="button">Check for updates</button></div><div id="au-how" hidden></div><label class="au-snd"><input type="checkbox" id="au-sound"> Play a short tone when a new version is found</label></div>
-          <p class="s-note">Runs on this computer only; nothing is uploaded. Notes and checklist are stored encrypted.</p>
+          <p class="s-note">Runs on this computer only. Nothing is uploaded.</p>
           <p class="s-actions"><button id="set-guide">Interactive guide</button><button id="set-tour">Show the introduction</button><button id="set-help">Help &amp; shortcuts</button><button id="set-quit" class="danger" title="Stop the Kempt server on this computer">Quit Kempt</button></p>
         </section>
       </div></div></div>`;
@@ -1772,7 +1775,7 @@ function openSettings() {
   document.addEventListener('mouseout', e => { if (cur && !cur.contains(e.relatedTarget)) hide(); }, true);
   for (const ev of ['mousedown', 'keydown', 'wheel', 'scroll', 'blur']) addEventListener(ev, () => { if (cur) hide(); }, true);
 }
-$('#btn-settings').onclick = openSettings;
+$('#btn-settings').onclick = () => { const up = $('#btn-settings').classList.contains('has-upd'); openSettings(); if (up) { const t = $('#settings button[data-p="about"]'); if (t) t.click(); } };   /* an update is waiting: the gear opens on About, where the news is */
 { const go = () => { openSettings(); const t = $('#settings button[data-p="about"]'); if (t) t.click(); }; const bv = $('#bv'); bv.onclick = go; bv.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }; }
 
 /* ───────────── query tokenizer (mirrors the server) ───────────── */
@@ -1792,7 +1795,7 @@ function tokenize(q) {   // mirrors the server: spaces separate, "quotes" group,
   flush(); return out;
 }
 
-/* ═════════════════ syntax colours: the editor Dark+ / Light+ palette through --sy-* variables ═════════════════ */
+/* ═════════════════ syntax colours: dark and light palettes through --sy-* variables ═════════════════ */
 const Syn = (() => {
   const W = s => '\\b(?:' + s.trim().split(/\s+/).join('|') + ')\\b';
   const R = (s, f) => new RegExp(s, f);
@@ -3182,7 +3185,7 @@ class DocTab {
         <button class="b-cmp" title="Compare with another file…">${ic('columns')}<span class="lbl">Compare with…</span></button>
         <span class="sep"></span>
         <button class="b-wrap tgl" title="Wrap lines (Alt+Z)">${ic('wrap')}<span class="lbl">Wrap</span></button>
-        <button class="b-fold" title="Fold: collapse or expand { } [ ] blocks and indented blocks (Ctrl+Shift+[ folds, Ctrl+Shift+] unfolds)" aria-haspopup="menu" hidden>${ic('fold')}<span class="lbl">Fold</span></button>
+        <button class="b-fold" title="Fold: collapse or expand { } [ ] blocks and indented blocks (Ctrl+Shift+[ folds, Ctrl+Shift+] unfolds)" aria-haspopup="menu">${ic('fold')}<span class="lbl">Fold</span></button>
         <button class="b-view tgl" title="Rendered view (Alt+V)">${ic('eye')}<span class="lbl">View</span></button><button class="b-live tgl" title="Edit with a live preview beside it (Alt+Shift+V)" hidden>${ic('livet')}<span class="lbl">Live</span></button>
         <button class="b-tbl tgl" title="Table view">${ic('table')}<span class="lbl">Table</span></button>
         <span class="sp"></span><span class="info"></span>
@@ -3460,7 +3463,7 @@ class DocTab {
   // ---- folding: collapse a { } or [ ] block (or an indented block) to one line, like an editor's fold arrows
   foldKeys(e) { return this.mode === 'text' && !!this.folds && this.scroller.root.contains(e.target); }
   foldOn() { return prefs.get('fcode', true) !== false && !this.opt.grep; }
-  foldBtn() { const b = this.panel && $('.b-fold', this.panel); if (b) b.hidden = !(this.folds && this.mode === 'text'); }
+  foldBtn() { const b = this.panel && $('.b-fold', this.panel); if (b) { b.hidden = false; b.disabled = this.mode !== 'text'; b.title = this.mode === 'text' ? 'Fold or unfold { } [ ] blocks (Ctrl+Shift+[ folds, Ctrl+Shift+] unfolds)' : 'Folding works in the plain viewer, not while editing'; } }
   async loadFolds() {
     this.coll.clear(); this.folds = null; this.scroller.setHidden([]); this.fv++; this.foldBtn();
     if (!this.foldOn()) { this.scroller.render(); return; }
@@ -3498,10 +3501,10 @@ class DocTab {
   }
   foldMenu(anchor) {
     const on = prefs.get('fcode', true) !== false;
-    const p = popup(anchor, `<button data-a="all">Fold all</button><button data-a="none">Unfold all</button><div class="sepl"></div>${[1, 2, 3].map(n => `<button data-a="l${n}">Fold level ${n}</button>`).join('')}<div class="sepl"></div><button data-a="fold">Fold here <span class="kb">Ctrl+Shift+[</span></button><button data-a="unfold">Unfold here <span class="kb">Ctrl+Shift+]</span></button><div class="sepl"></div><button data-a="off">${on ? 'Turn fold arrows off' : 'Turn fold arrows on'}</button>`);
+    const p = popup(anchor, `<button data-a="all"><span class="tl">Fold all</span></button><button data-a="none"><span class="tl">Unfold all</span></button><div class="sepl"></div>${[1, 2, 3].map(n => `<button data-a="l${n}"><span class="tl">Fold level ${n}</span></button>`).join('')}<div class="sepl"></div><button data-a="fold"><span class="tl">Fold here</span><span class="tk">Ctrl+Shift+[</span></button><button data-a="unfold"><span class="tl">Unfold here</span><span class="tk">Ctrl+Shift+]</span></button><div class="sepl"></div><button data-a="off"><span class="tl">Arrows beside line numbers</span><span class="tk">${on ? '✓' : ''}</span></button>`); p.classList.add('fmenu');
     p.addEventListener('click', e => {
       const a = e.target.closest('button')?.dataset.a; if (!a) return; closePopup();
-      if (a === 'off') { prefs.set('fcode', !on); for (const t of Tabs.list) if (t.loadFolds) t.loadFolds(); toast(on ? 'Fold arrows are off. Fold menu > Turn fold arrows on brings them back.' : 'Fold arrows are on.', 'info'); return; }
+      if (a === 'off') { prefs.set('fcode', !on); for (const t of Tabs.list) if (t.loadFolds) t.loadFolds(); toast(on ? 'Arrows hidden. Pick the same item in the Fold menu to show them again.' : 'Arrows shown.', 'info'); return; }
       if (a[0] === 'l' && a.length === 2) this.foldCmd('level', +a[1]); else this.foldCmd(a);
     });
   }
@@ -4737,7 +4740,7 @@ class DiffTab {
         <span class="sep"></span>
         <button class="b-find" title="Find (Ctrl+F)">${ic('search')}<span class="lbl">Find</span></button>
         <button class="b-mk" title="Markers: click a line number to mark it, like a breakpoint, to find your way back. Click here for the next marker (F2; Shift+F2 goes back; Ctrl+F2 marks the current row; Shift+click clears all)">${ic('flag')}<span class="lbl">Markers</span><span class="mkn"></span></button>
-        <button class="b-fold" title="Fold: collapse or expand { } [ ] blocks in either file (arrows beside the line numbers; Ctrl+Shift+[ folds, Ctrl+Shift+] unfolds). A folded block hides its rows on both sides." aria-haspopup="menu" hidden>${ic('fold')}<span class="lbl">Fold</span></button>
+        <button class="b-fold" title="Fold: collapse or expand { } [ ] blocks in either file (arrows beside the line numbers; Ctrl+Shift+[ folds, Ctrl+Shift+] unfolds). A folded block hides its rows on both sides." aria-haspopup="menu">${ic('fold')}<span class="lbl">Fold</span></button>
         <button class="b-swap" title="Swap left and right">${ic('swap')}<span class="lbl">Swap</span></button>
         <span class="sep"></span>
         <button class="b-allr" title="Left ⇒ right">${ic('allr')}</button><button class="b-alll" title="Right ⇒ left">${ic('alll')}</button>
@@ -4840,7 +4843,7 @@ class DiffTab {
     this.coll = keep; this.foldUi(); this.applyFolds();
   }
   foldUi() {
-    const b = this.q('.b-fold'); if (b) b.hidden = !this.cf;
+    const b = this.q('.b-fold'); if (b) b.hidden = false;
     const w = String(Math.max(this.st.left.lines, this.st.right.lines)).length * 8 + 18 + (this.cf ? 14 : 0);
     this.panel.style.setProperty('--dcols', `${w}px minmax(0,1fr) 60px ${w}px minmax(0,1fr)`); this.panel.style.setProperty('--lnpr', this.cf ? '22px' : '8px');
   }
@@ -4883,10 +4886,10 @@ class DiffTab {
   }
   foldMenu(anchor) {
     const on = this.foldOn();
-    const p = popup(anchor, `<button data-a="all">Fold all</button><button data-a="none">Unfold all</button><div class="sepl"></div>${[1, 2, 3].map(n => `<button data-a="l${n}">Fold level ${n}</button>`).join('')}<div class="sepl"></div><button data-a="fold">Fold here <span class="kb">Ctrl+Shift+[</span></button><button data-a="unfold">Unfold here <span class="kb">Ctrl+Shift+]</span></button><div class="sepl"></div><button data-a="off">${on ? 'Turn fold arrows off' : 'Turn fold arrows on'}</button>`);
+    const p = popup(anchor, `<button data-a="all"><span class="tl">Fold all</span></button><button data-a="none"><span class="tl">Unfold all</span></button><div class="sepl"></div>${[1, 2, 3].map(n => `<button data-a="l${n}"><span class="tl">Fold level ${n}</span></button>`).join('')}<div class="sepl"></div><button data-a="fold"><span class="tl">Fold here</span><span class="tk">Ctrl+Shift+[</span></button><button data-a="unfold"><span class="tl">Unfold here</span><span class="tk">Ctrl+Shift+]</span></button><div class="sepl"></div><button data-a="off"><span class="tl">Arrows beside line numbers</span><span class="tk">${on ? '✓' : ''}</span></button>`); p.classList.add('fmenu');
     p.addEventListener('click', e => {
       const a = e.target.closest('button')?.dataset.a; if (!a) return; closePopup();
-      if (a === 'off') { prefs.set('fcode', !on); for (const t of Tabs.list) { if (t.kind === 'diff') t.loadFolds().catch(() => { }); else if (t.loadFolds) t.loadFolds(); } toast(on ? 'Fold arrows are off. Fold menu > Turn fold arrows on brings them back.' : 'Fold arrows are on.', 'info'); return; }
+      if (a === 'off') { prefs.set('fcode', !on); for (const t of Tabs.list) { if (t.kind === 'diff') t.loadFolds().catch(() => { }); else if (t.loadFolds) t.loadFolds(); } toast(on ? 'Arrows hidden. Pick the same item in the Fold menu to show them again.' : 'Arrows shown.', 'info'); return; }
       if (a[0] === 'l' && a.length === 2) this.foldCmd('level', +a[1]); else this.foldCmd(a);
     });
   }
@@ -5015,8 +5018,11 @@ class DiffTab {
       } catch (e) { fail(e); rowEl._s = null; this.scroller.render(); }
       this.scroller.root.focus({ preventScroll: true });
     };
-    inp.onkeydown = e => { e.stopPropagation();
+    inp.onkeydown = e => {
       const c = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+      // Ctrl+F and Ctrl+S are the app's: keep the line, then do them (otherwise the browser's own find bar pops up)
+      if (c && !e.shiftKey && !e.altKey && (k === 'f' || k === 's')) { e.preventDefault(); e.stopPropagation(); finish(true).then(() => this.shortcut(e)); return; }
+      e.stopPropagation();
       // nothing typed in this box yet: Ctrl+Z / Ctrl+Y belong to the edits already made to the files, not to the empty box
       if (c && inp.value === text && ((k === 'z' && !e.shiftKey && this.st.can_undo) || ((k === 'y' || (k === 'z' && e.shiftKey)) && this.st.can_redo))) {
         e.preventDefault(); const redo = k === 'y' || e.shiftKey; finish(false).then(() => guard(() => redo ? this.redo() : this.undo())()); return;
@@ -5112,11 +5118,11 @@ class DiffTab {
   placeFind(pane, R) {
     const host = R.offsetParent || R.parentNode, h = host.getBoundingClientRect(), hd = this.q(pane === 'left' ? '.lh' : '.rh').getBoundingClientRect();
     R.style.left = ''; R.style.top = ''; R.style.width = ''; R.style.right = Math.max(8, h.right - hd.right + (pane === 'left' ? 14 : 26)) + 'px';
-    R.style.maxWidth = Math.max(300, hd.width - 40) + 'px';
+    R.style.width = Math.max(260, Math.min(430, hd.width - 40)) + 'px'; R.style.maxWidth = '';
   }
   async setSpec(pane, spec) {
     this.specs[pane] = spec ? { ...spec, side: pane } : null; this.cache.refresh(); this.scroller.render();
-    this.fw(pane).setCount(spec ? 'Enter = next match' : ''); if (spec) this.step(1, true, pane);
+    this.fw(pane).setCount(''); if (spec) this.step(1, true, pane);
   }
   async step(dir, quiet, pane) {
     pane = pane || this.curPane; let f = this.fw(pane);
@@ -5125,7 +5131,7 @@ class DiffTab {
       const r = await api('diff/find', { sid: this.sid, spec: this.specs[pane], row: this.curRow >= 0 ? this.curRow : this.scroller.topLine() - 1, dir });
       if (r.none) { f.setCount('No results', true); return; }
       this.reveal(r.row); this.curRow = r.row; this.scroller.scrollToRow(r.row, true); this.scroller.render();
-      f.setCount(r.wrapped ? 'wrapped ↻' : 'Enter = next match', false);
+      f.setCount(r.wrapped ? 'wrapped ↻' : '', false);
     } catch (e) { f.setCount(e.message.replace(/^invalid pattern: /, ''), true); }
   }
   shortcut(e) {
@@ -6406,7 +6412,7 @@ class ShotTab {
     q('.shany').oninput = e => this.setColor(e.target.value);
     q('.shany').onchange = e => this.addCustom(e.target.value);
     this.renderCustom();
-    // : the wheel changes the size, Ctrl+wheel zooms, a right click opens the colour palette
+    // the wheel changes the size, Ctrl+wheel zooms, a right click opens the colour palette
     this.cv.addEventListener('wheel', e => this.onWheel(e), { passive: false });
     this.cv.addEventListener('contextmenu', e => { e.preventDefault(); this.palette(e.clientX, e.clientY); });
     q('.s-undo').onclick = () => this.undo(); q('.s-redo').onclick = () => this.redo();
@@ -7846,7 +7852,7 @@ const Popup = {
     const bye = () => { try { window.close(); } catch (_) { } api('clip/popclose', {}).catch(() => { }); };
     ClipPop.close = bye;
     ClipPop.t.copy = async id => { try { await api('clip/copy', { id, paste: true }); } catch (e) { fail(e); return; } bye(); };
-    //: clicking anywhere else closes it, once it has had the focus for a moment. Right after it opens the desktop may
+    // clicking anywhere else closes it, once it has had the focus for a moment. Right after it opens the desktop may
     // take the focus away and give it back (GNOME's focus-stealing guard, the app you came from): that is not a click elsewhere.
     Popup.since = document.hasFocus() ? Date.now() : 0;
     addEventListener('focus', () => { if (!Popup.since) Popup.since = Date.now(); });

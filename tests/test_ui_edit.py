@@ -46,7 +46,7 @@ with sync_playwright() as pw:
         pg.wait_for_timeout(500); return g, pg
     col = lambda pg, sel: pg.eval_on_selector(sel, "e => getComputedStyle(e).color")
 
-    print("== syntax colours (the editor Dark+ / Light+)")
+    print("== syntax colours (dark and light palettes)")
     for scheme, kw, st, cm, num in (("dark", "#569cd6", "#ce9178", "#6a9955", "#b5cea8"), ("light", "#0000ff", "#a31515", "#008000", "#098658")):
         g = Gui([P("a.py")]); pg = new_page(g.url, scheme); pg.wait_for_selector(".panel.show .line:not(.loading) .sy-k", timeout=20000)
         check(f"{scheme}: python keyword colour", col(pg, ".sy-k") == RGB(kw), col(pg, ".sy-k"))

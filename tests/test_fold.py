@@ -63,7 +63,7 @@ with sync_playwright() as pw:
     check("the Fold menu's Unfold all works", len(shown()) == n_lines)
     # the arrows can be turned off
     pg.click(".panel.show .b-fold"); pg.wait_for_selector(".tmenu button[data-a='off']"); pg.click(".tmenu button[data-a='off']"); pg.wait_for_timeout(900)
-    check("with the arrows off there are none", pg.locator(".panel.show .vs-row .fo").count() == 0 and not pg.locator(".panel.show .b-fold").is_visible())
+    check("with the arrows off there are none, the Fold button stays", pg.locator(".panel.show .vs-row .fo").count() == 0 and pg.locator(".panel.show .b-fold").is_visible())
     pg.evaluate("prefs.set('fcode', true); Tabs.list.forEach(t => t.loadFolds && t.loadFolds())"); pg.wait_for_timeout(900)
     check("and they come back", pg.locator(".panel.show .vs-row .fo").count() >= 3)
     # a long file: scrolling and the scrollbar follow the shown lines

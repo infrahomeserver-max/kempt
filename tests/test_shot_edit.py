@@ -1,4 +1,4 @@
-""" controls in the screenshot editor: the wheel changes the size (and the selected mark), Ctrl+wheel zooms, a right
+"""Controls in the screenshot editor: the wheel changes the size (and the selected mark), Ctrl+wheel zooms, a right
 click opens the colour palette, any colour can be picked and is remembered, blur strength follows the size, circle and marker tools."""
 import os, sys, tempfile
 sys.path.insert(0, os.path.dirname(__file__))

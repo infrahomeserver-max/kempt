@@ -63,7 +63,7 @@ with sync_playwright() as pw:
     check("editing a line works with fold arrows on", pg.locator("textarea.cell-edit").count() == 0 and pg.evaluate("Tabs.active.cf !== null"))
     # the arrows can be turned off
     pg.click(".panel.show .b-fold"); pg.wait_for_selector(".tmenu button[data-a='off']"); pg.click(".tmenu button[data-a='off']"); pg.wait_for_timeout(1200)
-    check("with the arrows off there are none", pg.locator(".panel.show .drow .fo").count() == 0 and not pg.locator(".panel.show .b-fold").is_visible())
+    check("with the arrows off there are none, the Fold button stays", pg.locator(".panel.show .drow .fo").count() == 0 and pg.locator(".panel.show .b-fold").is_visible())
     pg.evaluate("prefs.set('fcode', true); Tabs.active.loadFolds()"); pg.wait_for_timeout(1200)
     check("and they come back", pg.locator(".panel.show .drow .fo").count() >= 2)
     check("no page errors", not errs, errs)

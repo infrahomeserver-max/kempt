@@ -606,7 +606,7 @@ mod x11 {
         let mut hover: Option<Rect> = None;
         let mut result: Option<Rect> = None;
         let mut cur: Option<Rect> = None; // what is highlighted now
-        // after a drag the area stays and can be adjusted (like screenshot tools): moved, resized at its sides and corners, nudged with the
+        // after a drag the area stays and can be adjusted: moved, resized at its sides and corners, nudged with the
         // arrow keys; Enter or a double click takes it
         let mut sel: Option<Rect> = None;
         let mut op: Option<Op> = None;

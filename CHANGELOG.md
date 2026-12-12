@@ -5,6 +5,12 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- **Ctrl+F works while a line is being edited in Compare** (before, the browser's own find bar opened), the two find bars sit on one tidy row, the stray box in the middle of Compare is gone, the Fold button is always shown and its menu is aligned, and the Markers count can be read
+
+### Changed
+- The gear opens Settings on About when an update is waiting; shorter texts in Settings; the interface, README and changelog no longer name other programs
+
 ## [0.2.44] - 2026-12-12
 
 ### Added

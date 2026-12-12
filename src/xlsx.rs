@@ -5,7 +5,7 @@
 //! Supported: shared and inline strings, numbers, booleans, errors, dates (from the cell's number format),
 //! empty rows/columns, several sheets. Not supported: formulas are shown as their last calculated value,
 //! cell formatting (colours, percent, currency) is not reproduced, charts/images are ignored, and the old
-//! old binary .xls format is not read. spreadsheet binary workbooks (.xlsb) are read by the BIFF12 record reader below.
+//! old binary .xls format is not read. Binary spreadsheet workbooks (.xlsb) are read by the BIFF12 record reader below.
 
 use anyhow::{Context, Result, bail};
 use flate2::read::DeflateDecoder;
@@ -299,9 +299,9 @@ fn civil(days: i64) -> (i64, u32, u32) {
     (if m <= 2 { y + 1 } else { y }, m, d)
 }
 
-fn excel_date(serial: f64, date1904: bool) -> String {
+fn serial_date(serial: f64, date1904: bool) -> String {
     let whole = serial.floor();
-    // days since 1970-01-01. spreadsheet's 1900 system wrongly counts 1900-02-29, so serials before 60 are shifted by one day.
+    // days since 1970-01-01. the 1900 date system wrongly counts 1900-02-29, so serials before 60 are shifted by one day.
     let days = if date1904 { whole as i64 - 24_107 } else if serial >= 60.0 { whole as i64 - 25_569 } else { whole as i64 - 25_568 };
     let (y, m, d) = civil(days);
     let secs = ((serial - whole) * 86_400.0).round() as i64;
@@ -550,7 +550,7 @@ impl Book {
             let col = le32(d, 0).unwrap_or(0) as usize;
             let style = (le32(d, 4).unwrap_or(0) & 0x00FF_FFFF) as usize;
             let is_date = self.dates.get(style).copied().unwrap_or(false);
-            let num = |x: f64| if is_date { excel_date(x, self.date1904) } else { num_text(&format!("{x}")) };
+            let num = |x: f64| if is_date { serial_date(x, self.date1904) } else { num_text(&format!("{x}")) };
             let f64at = |o: usize| d.get(o..o + 8).map(|x| f64::from_le_bytes(x.try_into().unwrap()));
             let text = match id {
                 2 => le32(d, 8).map(|r| num(rk_value(r))).unwrap_or_default(),
@@ -584,7 +584,7 @@ impl Book {
         }
         if !zip.has("xl/workbook.xml") {
             if zip.has("EncryptedPackage") || zip.has("EncryptionInfo") {
-                bail!("this workbook is password-protected; remove the password in spreadsheet first");
+                bail!("this workbook is password-protected; remove the password first");
             }
             bail!("this ZIP file is not a spreadsheet workbook (no xl/workbook.xml)");
         }
@@ -671,7 +671,7 @@ impl Book {
                     _ => {
                         let v = val(inner);
                         if !v.trim().is_empty() && self.dates.get(style).copied().unwrap_or(false) {
-                            v.trim().parse::<f64>().map(|x| excel_date(x, self.date1904)).unwrap_or(v)
+                            v.trim().parse::<f64>().map(|x| serial_date(x, self.date1904)).unwrap_or(v)
                         } else {
                             num_text(&v)
                         }
@@ -722,11 +722,11 @@ mod tests {
 
     #[test]
     fn dates_and_numbers() {
-        assert_eq!(excel_date(45000.0, false), "2023-03-15");
-        assert_eq!(excel_date(1.0, false), "1900-01-01");
-        assert_eq!(excel_date(61.0, false), "1900-03-01");
-        assert_eq!(excel_date(44197.5, false), "2021-01-01 12:00:00");
-        assert_eq!(excel_date(0.0, true), "1904-01-01");
+        assert_eq!(serial_date(45000.0, false), "2023-03-15");
+        assert_eq!(serial_date(1.0, false), "1900-01-01");
+        assert_eq!(serial_date(61.0, false), "1900-03-01");
+        assert_eq!(serial_date(44197.5, false), "2021-01-01 12:00:00");
+        assert_eq!(serial_date(0.0, true), "1904-01-01");
         assert_eq!(num_text("3.0"), "3");
         assert_eq!(num_text("0.10000000000000001"), "0.1");
         assert_eq!(col_index("AB12"), Some(27));

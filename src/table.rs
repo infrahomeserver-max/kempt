@@ -1,4 +1,4 @@
-//! spreadsheet-like table view over a delimited text file (CSV, TSV, `;`/`|` separated, …).
+//! Spreadsheet-like table view over a delimited text file (CSV, TSV, `;`/`|` separated, …).
 //!
 //! The file stays a memory-mapped list of lines. A table is only a *view*: a delimiter, a header flag and,
 //! when sorted or filtered, a list of row numbers (4 bytes per row). Rows are parsed when they are shown.
@@ -660,7 +660,7 @@ fn passing(c: &Copy, t: &Table, filters: &[Filter], skip: Option<usize>) -> Vec<
 }
 
 /// Distinct values of a column (with how many rows have each), among the rows that pass every OTHER column's filter,
-/// most frequent first. Like spreadsheet's value list in the filter drop-down.
+/// most frequent first. Like a spreadsheet's value list in the filter drop-down.
 pub fn distinct(c: &Copy, t: &Table, col: usize, limit: usize) -> (Vec<(String, u32)>, bool, usize) {
     let rows = passing(c, t, &t.filters, Some(col));
     let (d, hdr) = (t.delim, t.header);
