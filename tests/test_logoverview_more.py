@@ -23,7 +23,7 @@ with sync_playwright() as pw:
     br = pw.chromium.launch(); g = Gui([f]); errs = []
     ctx = br.new_context(viewport={"width": 1200, "height": 950}, permissions=["clipboard-read", "clipboard-write"])
     pg = ctx.new_page(); pg.set_default_timeout(15000); pg.on("pageerror", lambda e: errs.append(str(e)))
-    pg.goto(g.url); pg.wait_for_function("Tabs.active && Tabs.active.info"); pg.wait_for_timeout(800)
+    pg.goto(g.url); pg.wait_for_function("() => typeof Tabs !== 'undefined' && Tabs.active && Tabs.active.info"); pg.wait_for_timeout(800)
     pg.evaluate("Tabs.active.logOverview()"); pg.wait_for_selector(".lo-wrap .lo-row")
     rows = pg.eval_on_selector_all(".lo-wrap .lo-row", "e => e.map(r => [r.querySelector('.cnt').textContent, r.querySelector('code').textContent])")
     check("errors that differ only by ids are one row (12×)", any(c == "12×" and "send_alert" in m for c, m in rows), rows)

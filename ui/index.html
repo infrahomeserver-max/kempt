@@ -103,7 +103,7 @@ kbd { font:11px var(--mono); font-variant-ligatures:none; background:var(--bg3);
 .toolbar { display:flex; align-items:center; flex-wrap:wrap; gap:4px 6px; padding:5px 8px; background:var(--bg2); border-bottom:1px solid var(--border); }
 .toolbar .sep { width:1px; align-self:stretch; background:var(--border); margin:2px 4px; }
 .toolbar .sp { flex:1; }
-.toolbar .chg { min-width:110px; text-align:center; }
+.toolbar .chg { min-width:96px; text-align:right; color:var(--fg-dim); font-size:12.5px; margin-right:12px; white-space:nowrap; }
 @media (max-width: 1000px) { .toolbar .chg { min-width:64px; font-size:12px; } .toolbar .info { display:none; } .toolbar .sep { margin:0 2px; } }
 .toolbar .info { color:var(--fg-dim); font-size:12px; }
 .toolbar .info .dirty { color:var(--warn); font-weight:600; }
@@ -863,6 +863,7 @@ textarea.jt-edit { height:auto; white-space:pre-wrap; resize:vertical; width:min
 .clp { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .cpop { position:fixed; top:48px; right:14px; z-index:9400; width:min(460px, calc(100vw - 28px)); height:min(560px, calc(100vh - 70px)); display:flex; flex-direction:column; background:var(--bg2); border:1px solid var(--border); border-radius:12px; box-shadow:var(--shadow); overflow:hidden; }
 .cpop[hidden] { display:none; }
+.tmenu.fmenu .fhead { padding:6px 14px 2px; font-size:11px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--fg-dim); }
 .s-wide { width:240px; max-width:100%; }
 .kb-set { min-width:130px; font-family:inherit; text-align:center; } .kb-set.on { border-color:var(--accent); } .kb-set.rec { background:var(--accent); color:var(--accent-fg); }
 .popwin body > *:not(.cpop):not(#toasts):not(.modal-back) { display:none !important; } .popwin .cpop { inset:0; top:0; right:0; width:auto; height:auto; border:0; border-radius:0; box-shadow:none; } .popwin .cpop .c-set, .popwin .cpop .c-clear, .popwin .cpop .con, .popwin .cpop .c-pause, .popwin .cpop [data-a=mark], .popwin .cpop [data-a=ins] { display:none; }
@@ -1785,7 +1786,7 @@ function openSettings() {
   document.addEventListener('mouseout', e => { if (cur && !cur.contains(e.relatedTarget)) hide(); }, true);
   for (const ev of ['mousedown', 'keydown', 'wheel', 'scroll', 'blur']) addEventListener(ev, () => { if (cur) hide(); }, true);
 }
-$('#btn-settings').onclick = () => { const up = $('#btn-settings').classList.contains('has-upd'); openSettings(); if (up) { const t = $('#settings button[data-p="about"]'); if (t) t.click(); } };   /* an update is waiting: the gear opens on About, where the news is */
+$('#btn-settings').onclick = () => { const up = $('#btn-settings').classList.contains('has-upd') || !!(typeof Update !== 'undefined' && Update.installed); openSettings(); if (up) { const t = $('#settings button[data-p="about"]'); if (t) { t.click(); t.focus(); } } };   /* an update is waiting: the gear opens on About, where the news is */
 { const go = () => { openSettings(); const t = $('#settings button[data-p="about"]'); if (t) t.click(); }; const bv = $('#bv'); bv.onclick = go; bv.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }; }
 
 /* ───────────── query tokenizer (mirrors the server) ───────────── */
@@ -2584,7 +2585,7 @@ const Tabs = {
     if (!this.list.includes(tab)) return;
     try { if (tab.kind === 'doc') { if (tab.info.path && !tab.info.dropped) Closed.push({ k: 'doc', path: tab.info.path, name: tab.info.name }); } else if (['notes', 'cal', 'clock', 'paste', 'folders'].includes(tab.kind)) Closed.push({ k: tab.kind }); } catch (_) { }
     const i = this.list.indexOf(tab); this.list.splice(i, 1); tab.panel.remove(); tab.dispose && tab.dispose();
-    if (this.active === tab) { this.active = null; const next = this.list[Math.min(i, this.list.length - 1)]; if (next) this.activate(next); else { this.renderBar(); this.updateWelcome(); document.title = 'Kempt'; setStatus('Ready', ''); } }
+    if (this.active === tab) { this.active = null; const next = this.list[Math.min(i, this.list.length - 1)]; if (next) this.activate(next); else { prefs.set('session', []); this.renderBar(); this.updateWelcome(); document.title = 'Kempt'; setStatus('Ready', ''); } }
     else this.renderBar();
     this.markBar();
   },
@@ -3623,7 +3624,7 @@ class DocTab {
       null,
       ['Fold blocks (Reading view)', '', async () => { await this.toViewer(); }],
       ['Spell check', ta.spellcheck ? '✓' : '', () => { const on = !ta.spellcheck; prefs.set('spell', on); for (const t of Tabs.list) if (t.ce) t.ce.ta.spellcheck = on; toast(on ? 'Spell check on: misspelled words are underlined.' : 'Spell check off.', 'info', 2500); }],
-      ...extraItems(ta.value.slice(ta.selectionStart, Math.min(ta.selectionEnd, ta.selectionStart + 2000000))),
+      ...extraItems(sel ? ta.value.slice(ta.selectionStart, Math.min(ta.selectionEnd, ta.selectionStart + 2000000)) : ((v, i) => { let a = i, b = i; const stop = /[\s"'<>(),;]/; while (a > 0 && !stop.test(v[a - 1])) a--; while (b < v.length && !stop.test(v[b])) b++; return v.slice(a, b); })(ta.value, ta.selectionStart)),
     ]);
   }
   rightClick(e) {
@@ -4264,7 +4265,7 @@ function extraItems(text) {
 }
 const ctxMenu = (e, items) => {   // items: [label, key, action, disabled] or null for a line
   const at = { getBoundingClientRect: () => ({ left: e.clientX, right: e.clientX, top: e.clientY, bottom: e.clientY }) };
-  const p = popup(at, items.map((it, i) => it ? `<button data-i="${i}"${it[3] ? ' disabled' : ''}><span class="tl">${esc(it[0])}</span><span class="tk">${esc(it[1] || '')}</span></button>` : '<div class="sepl"></div>').join(''));
+  const p = popup(at, items.map((it, i) => it && it[2] === null ? `<div class="fhead">${esc(it[0])}</div>` : it ? `<button data-i="${i}"${it[3] ? ' disabled' : ''}><span class="tl">${esc(it[0])}</span><span class="tk">${esc(it[1] || '')}</span></button>` : '<div class="sepl"></div>').join(''));
   p.classList.add('fmenu');
   p.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b || b.disabled) return; closePopup(); const it = items[+b.dataset.i]; guard(() => it[2]())(); });
   return p;
@@ -4860,7 +4861,6 @@ class DiffTab {
     this.panel.innerHTML = `
       <div class="toolbar">
         <button class="b-prev" title="Previous change (Shift+F7)">${ic('prev')}</button><button class="b-next" title="Next change (F7)">${ic('next')}</button>
-        <span class="chg"></span>
         <span class="sep"></span>
         <button class="tgl b-hide" title="Hide unchanged lines">${ic('eyeoff')}</button>
         <button class="tgl b-ws" title="Ignore whitespace differences">${ic('ws')}</button>
@@ -4876,7 +4876,7 @@ class DiffTab {
         <button class="b-undo" title="Undo the last copy (Ctrl+Z)">${ic('undo')}<span class="lbl">Undo</span></button><button class="b-redo" title="Redo (Ctrl+Y or Ctrl+Shift+Z)">${ic('redo')}<span class="lbl">Redo</span></button>
         <span class="sep"></span>
         <button class="b-sl" title="Save the left file">${ic('save')}<span class="bdg">L</span></button><button class="b-sr" title="Save the right file">${ic('save')}<span class="bdg">R</span></button><button class="b-cl" title="Copy left file">${ic('copy')}<span class="bdg">L</span></button><button class="b-cr" title="Copy right file">${ic('copy')}<span class="bdg">R</span></button>
-        <span class="sp"></span><span class="info"></span>
+        <span class="sp"></span><span class="chg"></span><span class="info"></span>
       </div>
       <div class="banner info b-banner" hidden></div>
       <div class="dhead"><div class="ln"></div><div class="lh"></div><div></div><div class="ln"></div><div class="rh"></div></div>

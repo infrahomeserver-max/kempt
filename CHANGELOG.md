@@ -5,6 +5,12 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- Closing the last tab forgets the old session, so Kempt no longer asks to reopen tabs you had closed
+- Compare: the change counter sits beside the statistics, not among the icons
+- Right-click: Open with is a heading; Link and File path work on the word under the cursor
+- The Settings button opens About, with that tab focused, when an update is waiting
+
 ## [0.2.47] - 2026-12-12
 
 ### Added
