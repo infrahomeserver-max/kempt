@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.46] - 2026-12-12
+
 ### Fixed
 - A browser test of opening a file no longer fails on a slow build machine
 
