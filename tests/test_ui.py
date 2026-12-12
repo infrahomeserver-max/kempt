@@ -258,7 +258,11 @@ with sync_playwright() as pw:
     check("picker lists the folder", "broken.json" in pg.inner_text(".pick-list") and "app.log" in pg.inner_text(".pick-list"))
     pg.fill(".flt", "broken"); pg.wait_for_timeout(200)
     check("picker filter works", "app.log" not in pg.inner_text(".pick-list"))
-    pg.dblclick(".pick-item >> text=broken.json"); pg.wait_for_selector(".line", timeout=20000); pg.wait_for_timeout(500)
+    pg.dblclick(".pick-item >> text=broken.json"); pg.wait_for_selector(".line", timeout=20000)
+    for _ in range(80):   # a slow runner needs a moment to show the text
+        if "broken.json" in pg.inner_text("#tabs") and "settings" in pg.inner_text(".panel.show .vs-rows"): break
+        pg.wait_for_timeout(250)
+    pg.wait_for_timeout(300)
     check("double-click opens the file", "broken.json" in pg.inner_text("#tabs") and "settings" in pg.inner_text(".vs-rows"))
     pg.click(".b-fix"); pg.wait_for_selector(".toast.ok", timeout=20000); pg.wait_for_timeout(600)
     toast_txt = pg.inner_text("#toasts")
@@ -269,7 +273,10 @@ with sync_playwright() as pw:
     check("JSON is syntax-coloured (keys/strings/literals)", pg.locator(".vs-rows .sy-v").count() > 3 and pg.locator(".vs-rows .sy-s").count() > 1 and pg.locator(".vs-rows .sy-k").count() >= 2)
     pg.screenshot(path=f"{SHOTS}/fix_after.png")
     check("fixed file is flagged unsaved; disk untouched", "●" in pg.inner_text("#tabs") and open(BROKEN).read().startswith("// settings"))
-    pg.click(".b-undo"); pg.wait_for_timeout(700)
+    pg.click(".b-undo")
+    for _ in range(40):
+        if "// settings" in pg.inner_text(".vs-rows"): break
+        pg.wait_for_timeout(250)
     check("Undo restores the broken original", "// settings" in pg.inner_text(".vs-rows"))
     pg.click(".b-fix"); pg.wait_for_selector(".toast.ok"); pg.wait_for_timeout(600)
     pg.click(".b-save"); pg.wait_for_selector(".toast.ok >> text=Saved", timeout=20000); pg.wait_for_timeout(300)
@@ -294,14 +301,14 @@ with sync_playwright() as pw:
         if pg.locator(".pick-list").count(): pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
         open_mini()
     try:
-        pg.wait_for_selector(".banner:visible", timeout=20000)
+        pg.wait_for_selector(".panel.show .banner:visible", timeout=20000)
     except Exception:
         print("  (banner never appeared) tabs:", repr(pg.inner_text("#tabs"))[:200], "toasts:", repr(pg.inner_text("#toasts"))[:200]); raise
-    check("minified file shows a Format banner", "minified" in pg.inner_text(".banner"))
+    check("minified file shows a Format banner", "minified" in pg.inner_text(".panel.show .banner"))
     check("a one-line file shows its first part (long line handled)", pg.locator(".vs-row:visible").count() >= 1)
-    pg.click(".banner button.primary"); pg.wait_for_timeout(900)
-    check("Format button expands it into many lines", "300" not in pg.inner_text(".toolbar .info") and int(re.search(r"([\d,]+) lines", pg.inner_text(".toolbar .info")).group(1).replace(",", "")) > 1000, pg.inner_text(".toolbar .info"))
-    pg.click(".b-fmt"); pg.wait_for_timeout(500)
+    pg.click(".panel.show .banner button.primary"); pg.wait_for_timeout(900)
+    check("Format button expands it into many lines", "300" not in pg.inner_text(".panel.show .toolbar .info") and int(re.search(r"([\d,]+) lines", pg.inner_text(".panel.show .toolbar .info")).group(1).replace(",", "")) > 1000, pg.inner_text(".panel.show .toolbar .info"))
+    pg.click(".panel.show .b-fmt"); pg.wait_for_timeout(500)
     check("Format on already formatted: no change", "Already formatted" in pg.inner_text("#toasts"))
     # ---- indentation choice
     def second_line():
