@@ -5,6 +5,9 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- Screenshot and Clipboard history: one key each (Alt+Shift+S, Alt+Shift+H); "Make it work in every app" on the start page gives that same key to the whole system (GNOME)
+
 ### Fixed
 - Find bar: Esc closes an open tool line first and keeps the bar, even right after the line opened
 
