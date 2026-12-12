@@ -70,3 +70,5 @@ tests/test_query.py
 tests/test_dircmp.py
 tests/test_ui_batch.py
 tests/test_winget_scoop.py
+tests/test_fold.py
+tests/test_compare_fold.py

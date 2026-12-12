@@ -1520,6 +1520,15 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
             let by: Vec<Value> = names.iter().zip(&counts).filter(|(_, c)| **c > 0).map(|(n, c)| json!({"rule": n, "count": c})).collect();
             Ok(json!({"info": opened, "saved": saved_to, "lines": n, "total": counts.iter().sum::<u64>(), "by": by}))
         }
+        "folds" => {
+            // the blocks of a file that can be folded: parallel lists of first line, last line and the closing text (0-based lines)
+            let d = app.doc(p)?;
+            let i = d.info();
+            let c = d.current();
+            let f = fold_list(&i, &c);
+            Ok(json!({"s": f.iter().map(|x| x.start).collect::<Vec<_>>(), "e": f.iter().map(|x| x.end).collect::<Vec<_>>(),
+                      "t": f.iter().map(|x| x.tail.clone()).collect::<Vec<_>>(), "ok": !f.is_empty(), "version": i.version}))
+        }
         "lines" => {
             let d = app.doc(p)?;
             let m = matcher_from(p)?;
@@ -1973,6 +1982,45 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
             }
             Ok(json!({"none": true}))
         }
+        "diff/folds" => {
+            // foldable blocks of each file, as rows of the comparison: first row, last row, closing text, and the file's own line number
+            let s = app.sess(p)?;
+            let mut s = s.lock().unwrap();
+            s.sync();
+            let total = s.view.total();
+            let mut out = serde_json::Map::new();
+            for (key, doc) in [("l", s.left.clone()), ("r", s.right.clone())] {
+                let i = doc.info();
+                let c = doc.current();
+                let folds = fold_list(&i, &c);
+                let (mut fs, mut fe, mut ft, mut fl) = (vec![], vec![], vec![], vec![]);
+                if !folds.is_empty() {
+                    let mut row_of = vec![u32::MAX; c.count()];
+                    for r in 0..total {
+                        let row = s.view.row(r);
+                        if row.kind == RowKind::Fold {
+                            continue;
+                        }
+                        if let Some(x) = if key == "l" { row.left } else { row.right } {
+                            if x < row_of.len() {
+                                row_of[x] = r as u32;
+                            }
+                        }
+                    }
+                    for f in &folds {
+                        let (a, b) = (row_of[f.start], row_of[f.end]);
+                        if a != u32::MAX && b != u32::MAX && b > a {
+                            fs.push(a);
+                            fe.push(b);
+                            ft.push(f.tail.clone());
+                            fl.push(f.start);
+                        }
+                    }
+                }
+                out.insert(key.to_string(), json!({"s": fs, "e": fe, "t": ft, "n": fl}));
+            }
+            Ok(Value::Object(out))
+        }
         "diff/locate" => {
             // the row that shows line `line` (1-based) of one side: for jumping to a marker
             let s = app.sess(p)?;
@@ -2011,6 +2059,19 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
 // ───────────────────────────── HTTP plumbing ─────────────────────────────
 
 /// which side a compare search is limited to: 0 both, 1 left, 2 right
+/// the foldable blocks of a document: brackets for JSON and code, indentation for Python and YAML, nothing for other files
+fn fold_list(i: &DocInfo, c: &Copy) -> Vec<crate::folds::Fold> {
+    let n = c.count();
+    let lower = i.name.to_ascii_lowercase();
+    let by_indent = i.kind == "text" && (lower.ends_with(".py") || lower.ends_with(".yaml") || lower.ends_with(".yml"));
+    let by_brackets = matches!(i.kind, "json" | "code");
+    if n > 3_000_000 || !(by_indent || by_brackets) {
+        return vec![];
+    }
+    let get = |k: usize| c.line(k).to_vec();
+    if by_indent { crate::folds::indents(n, get) } else { crate::folds::brackets(n, get, i.kind == "code") }
+}
+
 fn side_of(p: &Value) -> u8 {
     match p.get("spec").and_then(|s| s.get("side")).and_then(|v| v.as_str()) {
         Some("left") => 1,

@@ -273,10 +273,21 @@ mark.cm { background:#ff9f1c; color:#111; outline:2px solid #ff9f1c; border-radi
 .dhead .hs { position:absolute; right:6px; top:50%; margin-top:-11px; width:22px; height:22px; padding:0; display:inline-flex; align-items:center; justify-content:center; border:1px solid transparent; border-radius:4px; background:none; color:var(--fg-dim); cursor:pointer; }
 .dhead .hs:hover { color:var(--fg); border-color:var(--border); background:var(--bg); }
 .drow { display:grid; grid-template-columns:var(--dcols); height:20px; line-height:20px; }
-.drow .ln { text-align:right; padding:0 8px; color:var(--gutter); user-select:none; overflow:hidden; }
+.drow .ln { text-align:right; padding:0 var(--lnpr, 8px) 0 8px; color:var(--gutter); user-select:none; overflow:hidden; position:relative; }
+.drow .fo { position:absolute; right:2px; top:50%; width:14px; height:14px; margin-top:-7px; opacity:0; cursor:pointer; border-radius:3px; }
+.drow .fo::before { content:''; position:absolute; left:4px; top:3px; width:5px; height:5px; border-right:1.6px solid currentColor; border-bottom:1.6px solid currentColor; transform:rotate(45deg); }
+.drow .fo.c::before { transform:rotate(-45deg); left:3px; top:4px; }
+.drow:hover .fo, .drow .fo.c { opacity:.85; } .drow .fo:hover { background:rgba(128,128,128,.25); opacity:1; }
+.drow .fdot { margin:0 4px; padding:0 6px; border-radius:4px; background:rgba(128,128,128,.22); color:var(--fg-dim); cursor:pointer; font-size:.9em; } .drow .fdot:hover { color:var(--fg); }
 .drow .ln:not([data-n=""]) { cursor:pointer; } .drow .ln:not([data-n=""]):hover { color:var(--fg); }
 .drow .ln.mk { color:#e9a23b; font-weight:700; } .drow .ln.mk::before { content:'●'; color:#e5484d; font-size:9px; margin-right:4px; vertical-align:1px; }
-.vs-row.line .ln { cursor:pointer; } .vs-row.line.bm .ln::before { content:'●'; color:#e5484d; font-size:9px; margin-right:4px; vertical-align:1px; }
+.vs-row.line .ln { cursor:pointer; position:relative; }
+.vs-row .fo { position:absolute; right:2px; top:50%; width:14px; height:14px; margin-top:-7px; opacity:0; cursor:pointer; border-radius:3px; }
+.vs-row .fo::before { content:''; position:absolute; left:4px; top:3px; width:5px; height:5px; border-right:1.6px solid currentColor; border-bottom:1.6px solid currentColor; transform:rotate(45deg); }
+.vs-row .fo.c::before { transform:rotate(-45deg); left:3px; top:4px; }
+.vs-row:hover .fo, .vs-root:hover .fo.c, .fo.c { opacity:.85; } .vs-row .fo:hover { background:var(--hover, rgba(128,128,128,.25)); opacity:1; }
+.vs-row .fdot { margin:0 4px; padding:0 6px; border-radius:4px; background:rgba(128,128,128,.22); color:var(--fg-dim); cursor:pointer; font-size:.9em; } .vs-row .fdot:hover { color:var(--fg); }
+.tmenu .sepl { height:1px; background:var(--border); margin:3px 0; } .tmenu .kb { float:right; margin-left:18px; color:var(--fg-dim); font-size:11px; } .vs-row.line.bm .ln::before { content:'●'; color:#e5484d; font-size:9px; margin-right:4px; vertical-align:1px; }
 .b-mk .mkn { margin-left:4px; font-size:11px; color:var(--accent); } .b-mk .mkn:empty { display:none; }
 .drow .cell { overflow:hidden; padding-left:4px; user-select:text; min-width:0; }
 .drow .cell > .in { display:inline-block; transform:translateX(calc(var(--hoff,0) * -1px)); }
@@ -1413,6 +1424,7 @@ const IC = {
   table: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16"/>',
   filenew: '<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/><path d="M12 12v6M9 15h6"/>',
   pencil: '<path d="M4 20l1-4L16.500 4.500a2.100 2.100 0 013 3L8 19l-4 1z"/><path d="M14 7l3 3"/>',
+  fold: '<path d="M7 9l5-5 5 5"/><path d="M7 15l5 5 5-5"/>',
   flag: '<path d="M6 21V4"/><path d="M6 4h11l-2.500 4L17 12H6"/>',
   tree: '<rect x="3" y="3" width="7" height="5" rx="1"/><rect x="14" y="10" width="7" height="4.500" rx="1"/><rect x="14" y="17" width="7" height="4.500" rx="1"/><path d="M6.500 8v11.250H14M6.500 12.250H14"/>',
   eye: '<path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
@@ -2001,7 +2013,7 @@ const EdFind = {
 /* ───────────── virtual scroller (own scrollbar: works for millions of rows) ───────────── */
 class VScroll {
   constructor(root, { rowH = 20, fill, onRender, onHScroll } = {}) {
-    this.root = root; this.rowH = rowH; this.fill = fill; this.onRender = onRender; this.total = 0; this.top = 0; this.pool = [];
+    this.root = root; this.rowH = rowH; this.fill = fill; this.onRender = onRender; this.total = 0; this.lines = 0; this.hid = []; this.hcount = 0; this.top = 0; this.pool = [];
     root.classList.add('vs'); root.tabIndex = 0;
     this.rows = el('div', 'vs-rows'); this.bar = el('div', 'vs-bar'); this.ruler = el('canvas', 'vs-ruler'); this.thumb = el('div', 'vs-thumb');
     this.bar.append(this.ruler, this.thumb); root.append(this.rows, this.bar);
@@ -2028,10 +2040,24 @@ class VScroll {
   height() { return this.rows.clientHeight; }
   vis() { return Math.max(1, Math.floor(this.height() / this.rowH)); }
   maxTop() { return Math.max(0, this.total - this.vis()); }
-  setTotal(n) { this.total = n; this.top = Math.min(this.top, this.maxTop()); this.render(); }
+  setTotal(n) { this.lines = n; this.total = n - this.hcount; this.top = Math.min(this.top, this.maxTop()); this.render(); }
+  /* folding: `hid` = sorted, separate [first, last] line ranges that are collapsed away. The scroller shows only the other lines;
+     `top`, `total` and the thumb count shown rows, everything that talks to the document uses line numbers (fill gets the line). */
+  setHidden(hid) {
+    const a = this.topLine(); this.hid = hid; this.hcount = hid.reduce((n, h) => n + h[1] - h[0] + 1, 0); this.total = this.lines - this.hcount;
+    this.top = Math.min(this.visOf(a), this.maxTop()); this.render();
+  }
+  lineOf(v) { let l = v; for (const h of this.hid) { if (l >= h[0]) l += h[1] - h[0] + 1; else break; } return l; }
+  visOf(l) { let v = l; for (const h of this.hid) { if (h[1] < l) v -= h[1] - h[0] + 1; else { if (h[0] <= l) v -= l - h[0] + 1; break; } } return v; }
+  isHidden(l) { return this.hid.some(h => l >= h[0] && l <= h[1]); }
+  topLine() { return this.lineOf(Math.floor(this.top)); }
+  /** is this line one of the rows on screen */
+  shown(l) { if (this.isHidden(l)) return false; const v = this.visOf(l), f = Math.floor(this.top); return v >= f && v < f + this.vis(); }
+  rowOf(l) { return this.pool.find(r => r._ln === l && r.style.display !== 'none') || null; }
   scrollBy(n) { this.setTop(this.top + n); }
   setTop(t) { t = Math.min(Math.max(0, t), this.maxTop()); if (Math.floor(t) === Math.floor(this.top) && t === this.top) return; this.top = t; this.render(); }
   scrollToRow(i, center) {
+    i = this.visOf(i);
     const v = this.vis(), f = Math.floor(this.top);
     if (center) this.setTop(i - Math.floor(v / 2));
     else if (i < f) this.setTop(i); else if (i >= f + v) this.setTop(i - v + 1);
@@ -2039,20 +2065,26 @@ class VScroll {
   render() {
     const first = Math.floor(this.top), n = this.vis() + 1;
     while (this.pool.length < n) { const r = el('div', 'vs-row'); r.style.height = this.rowH + 'px'; r.style.top = (this.pool.length * this.rowH) + 'px'; this.rows.appendChild(r); this.pool.push(r); }
+    let line = this.hid.length ? this.lineOf(first) : first, hi = 0;
+    if (this.hid.length) { hi = this.hid.findIndex(h => h[0] > line); if (hi < 0) hi = this.hid.length; }
     for (let i = 0; i < this.pool.length; i++) {
       const r = this.pool[i], idx = first + i;
-      if (i < n && idx < this.total) { r.style.display = ''; this.fill(r, idx); } else r.style.display = 'none';
+      if (i < n && idx < this.total) {
+        r.style.display = ''; r._ln = line; this.fill(r, line); line++;
+        while (hi < this.hid.length && line >= this.hid[hi][0]) { line = this.hid[hi][1] + 1; hi++; }
+      } else r.style.display = 'none';
     }
     const H = this.bar.clientHeight, v = this.vis();
     if (this.total <= v) this.thumb.style.display = 'none';
     else { const th = Math.max(26, H * v / this.total); this.thumb.style.display = ''; this.thumb.style.height = th + 'px'; this.thumb.style.top = (this.top / this.maxTop() * (H - th)) + 'px'; }
-    this.onRender && this.onRender(first, n);
+    this.onRender && this.onRender(this.hid.length ? this.lineOf(first) : first, n);
   }
   /** items: [{a,b,color}] with a,b in 0..1 of the track */
   paintRuler(items) {
     const dpr = window.devicePixelRatio || 1, w = this.bar.clientWidth, h = this.bar.clientHeight;
     this.ruler.width = w * dpr; this.ruler.height = h * dpr;
     const c = this.ruler.getContext('2d'); c.scale(dpr, dpr); c.clearRect(0, 0, w, h);
+    if (this.hid.length && this.lines) { const f = x => this.visOf(Math.min(this.lines - 1, Math.floor(x * this.lines))) / Math.max(1, this.total); items = items.map(it => ({ ...it, a: f(it.a), b: Math.max(f(it.b), f(it.a) + 0.002) })); }
     for (const it of items) { c.fillStyle = it.color; const y = it.a * h; c.fillRect(2, y, w - 4, Math.max(2, (it.b - it.a) * h)); }
   }
 }
@@ -3150,6 +3182,7 @@ class DocTab {
         <button class="b-cmp" title="Compare with another file…">${ic('columns')}<span class="lbl">Compare with…</span></button>
         <span class="sep"></span>
         <button class="b-wrap tgl" title="Wrap lines (Alt+Z)">${ic('wrap')}<span class="lbl">Wrap</span></button>
+        <button class="b-fold" title="Fold: collapse or expand { } [ ] blocks and indented blocks (Ctrl+Shift+[ folds, Ctrl+Shift+] unfolds)" aria-haspopup="menu" hidden>${ic('fold')}<span class="lbl">Fold</span></button>
         <button class="b-view tgl" title="Rendered view (Alt+V)">${ic('eye')}<span class="lbl">View</span></button><button class="b-live tgl" title="Edit with a live preview beside it (Alt+Shift+V)" hidden>${ic('livet')}<span class="lbl">Live</span></button>
         <button class="b-tbl tgl" title="Table view">${ic('table')}<span class="lbl">Table</span></button>
         <span class="sp"></span><span class="info"></span>
@@ -3166,6 +3199,7 @@ class DocTab {
     this.cache = new ChunkCache(c => this.fetchChunk(c), () => this.scroller.render());
     this.scroller = new VScroll(q('.vsroot'), { rowH: 20, fill: (r, i) => this.fillRow(r, i), onRender: (f, n) => this.onRender(f, n), onHScroll: d => this.hscroll(d) });
     this.scroller.root.classList.add('mono');
+    this.folds = null; this.coll = new Set(); this.fv = 0;
     this.find = new FindWidget(this.ed, { replace: true, onChange: s => this.setSpec(s), onStep: d => this.step(d), onReplace: guard(v => this.replaceHere(v)), onReplaceAll: guard(v => this.replaceAll(v)), onTime: v => this.toViewer().then(() => this.logTime(v)), onOverview: () => this.toViewer().then(() => this.logOverview()), onGrep: () => this.toViewer().then(() => this.grepAsk()).catch(fail), onRange: (a, b) => this.toViewer().then(() => this.logRange(a, b)), onClose: () => { if (this.mode === 'edit' && this.ce) { this.ce.ta.focus({ preventScroll: true }); return; } this.scroller.root.focus({ preventScroll: true }); if (this._back) { this._back = false; this.setMode('edit').then(() => { const p = this._edPos; if (p && this.ce) { this.ce.ta.setSelectionRange(p.a, p.b); this.ce.s.scrollTop = p.top; this.ce.caret(false); this.ce.paint(); } }).catch(fail); } } });
     q('.b-find').onclick = guard(() => this.openFind(true));
     q('.b-fmt').onclick = guard(() => this.doFormat()); q('.b-fix').onclick = guard(() => this.doFix()); q('.b-data').onclick = () => dataMenu(q('.b-data'));
@@ -3174,7 +3208,7 @@ class DocTab {
     q('.b-cmp-disk').onclick = guard(() => actions.compareDisk(this)); q('.b-cmp').onclick = guard(() => actions.compareWith(this));
     q('.hr').oninput = e => { this.hoff = +e.target.value * this.charW(); this.applyH(); };
     this.scroller.root.addEventListener('keydown', e => this.keydown(e));
-    this.scroller.root.addEventListener('mousedown', e => { this.rowClick(e); this.selDown(e); });
+    this.scroller.root.addEventListener('mousedown', e => { if (this.rowClick(e) === true) return; this.selDown(e); });
     this.scroller.root.addEventListener('dblclick', e => {
       // in a matching-lines tab, a double-click shows that line in the file it came from
       const g = this.opt.grep, row = e.target.closest('.vs-row');
@@ -3188,6 +3222,7 @@ class DocTab {
     this.scroller.root.addEventListener('click', e => { if (e.detail === 1) setTimeout(() => this.plainClick(), 0); });
     this.banner = q('.b-banner');
     this.mode = 'text'; this.tv = new TableView(this); q('.tv-slot').replaceWith(this.tv.root);
+    q('.b-fold').onclick = e => this.foldMenu(e.currentTarget);
     q('.b-wrap').onclick = () => this.toggleWrap(); q('.wpx').onclick = () => this.toggleWrap(false); q('.wpc').onclick = () => { navigator.clipboard.writeText(q('.wpb').textContent).then(() => toast('Line copied', 'ok')).catch(() => { }); }; this.wrapPane();
     q('.b-tbl').onclick = guard(() => this.setMode(this.mode === 'table' ? 'text' : 'table'));
     q('.b-tbl').hidden = info.kind === 'json' || info.kind === 'xml';
@@ -3221,7 +3256,7 @@ class DocTab {
     }
     if (m === 'table' && !this.tv.meta) await this.tv.open();
     if (m === 'view') await this.renderView();
-    this.mode = m; this.clearAll();
+    this.mode = m; this.clearAll(); this.foldBtn();
     const t = m === 'table', v = m === 'view', e = m === 'edit';
     $('.editor', this.panel).hidden = t || v || e; $('.hbar:not(.tbar)', this.panel).hidden = t || v || e; this.banner.hidden = this.banner.hidden || t || v; this.tv.root.hidden = !t; this.rv.hidden = !v; this.cp.hidden = !e;
     this.es.hidden = !e; if (!e) this.live = false; this.lp.hidden = !(e && this.live); $('.b-live', this.panel).classList.toggle('on', e && this.live);
@@ -3373,6 +3408,7 @@ class DocTab {
   async reload(first, noSync) {
     const i = await api('info', { id: this.info.id }), same = this.info && i.lines === this.info.lines; this.info = i; this.cache.reset(same); this.scroller.setTotal(i.lines);
     if (first) this.scroller.setTop(0);
+    this.loadFolds();
     this.refreshInfo(); Tabs.renderBar(); this.updateStatus();
     if (this.tv.meta) this.tv.open().catch(() => { });    // the text changed: rebuild the table from it
     if (this.mode === 'view') this.renderView();
@@ -3421,24 +3457,76 @@ class DocTab {
     setStatus(`${this.info.path || this.info.name}`, `Ln ${this.curLine >= 0 ? fmtNum(this.curLine + 1) : '–'} / ${fmtNum(this.info.lines)}${this.bms && this.bms.size ? ` · ${fmtNum(this.bms.size)} bookmark${this.bms.size === 1 ? '' : 's'}` : ''}`);
   }
 
+  // ---- folding: collapse a { } or [ ] block (or an indented block) to one line, like an editor's fold arrows
+  foldKeys(e) { return this.mode === 'text' && !!this.folds && this.scroller.root.contains(e.target); }
+  foldOn() { return prefs.get('fcode', true) !== false && !this.opt.grep; }
+  foldBtn() { const b = this.panel && $('.b-fold', this.panel); if (b) b.hidden = !(this.folds && this.mode === 'text'); }
+  async loadFolds() {
+    this.coll.clear(); this.folds = null; this.scroller.setHidden([]); this.fv++; this.foldBtn();
+    if (!this.foldOn()) { this.scroller.render(); return; }
+    let r; try { r = await api('folds', { id: this.info.id }); } catch (e) { return; }
+    if (!r.ok || !r.s.length) { this.scroller.render(); return; }
+    const by = new Map(), depth = [], st = [];
+    r.s.forEach((s, k) => { by.set(s, k); while (st.length && st[st.length - 1] < s) st.pop(); depth.push(st.length); st.push(r.e[k]); });
+    this.folds = { s: r.s, e: r.e, t: r.t, by, depth }; this.fv++; this.foldBtn(); this.scroller.render();
+  }
+  foldAt(l) { return this.folds ? (this.folds.by.get(l) ?? -1) : -1; }
+  applyFolds() {
+    const f = this.folds, hid = []; let end = -1;
+    if (f) for (const s of [...this.coll].sort((a, b) => a - b)) { const k = f.by.get(s); if (k === undefined || s <= end) continue; hid.push([s + 1, f.e[k]]); end = f.e[k]; }
+    if (this.curLine >= 0 && hid.some(h => this.curLine >= h[0] && this.curLine <= h[1])) this.curLine = hid.find(h => this.curLine >= h[0] && this.curLine <= h[1])[0] - 1;
+    this.fv++; this.scroller.setHidden(hid); this.updateStatus();
+  }
+  toggleFold(l) { if (this.foldAt(l) < 0) return; if (this.coll.has(l)) this.coll.delete(l); else this.coll.add(l); this.applyFolds(); }
+  /** the line that starts the fold a line belongs to: the line itself, or the innermost block around it */
+  foldStartFor(l) {
+    const f = this.folds; if (!f) return -1; if (f.by.has(l)) return l;
+    let k = f.s.length - 1, lo = 0, hi = k; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (f.s[m] <= l) lo = m; else hi = m - 1; } k = lo;
+    for (let n = 0; k >= 0 && n < 5000; k--, n++) if (f.s[k] < l && f.e[k] >= l) return f.s[k];
+    return -1;
+  }
+  reveal(l) { let ch = false; if (this.folds) for (const s of [...this.coll]) { const k = this.folds.by.get(s); if (k !== undefined && s < l && l <= this.folds.e[k]) { this.coll.delete(s); ch = true; } } if (ch) this.applyFolds(); }
+  foldCmd(what, n) {
+    const f = this.folds; if (!f) return toast('This file has nothing to fold.', 'info');
+    const cur = this.curLine >= 0 ? this.curLine : this.scroller.topLine();
+    if (what === 'fold') { const s = this.foldStartFor(cur); if (s < 0) return; this.coll.add(s); this.curLine = s; }
+    else if (what === 'unfold') { const s = this.foldStartFor(cur); if (s >= 0 && this.coll.has(s)) this.coll.delete(s); else this.reveal(cur); }
+    else if (what === 'all') f.s.forEach(s => this.coll.add(s));
+    else if (what === 'none') this.coll.clear();
+    else if (what === 'level') { this.coll.clear(); f.s.forEach((s, k) => { if (f.depth[k] === n - 1) this.coll.add(s); }); }
+    this.applyFolds(); if (this.curLine >= 0) this.scroller.scrollToRow(this.curLine);
+  }
+  foldMenu(anchor) {
+    const on = prefs.get('fcode', true) !== false;
+    const p = popup(anchor, `<button data-a="all">Fold all</button><button data-a="none">Unfold all</button><div class="sepl"></div>${[1, 2, 3].map(n => `<button data-a="l${n}">Fold level ${n}</button>`).join('')}<div class="sepl"></div><button data-a="fold">Fold here <span class="kb">Ctrl+Shift+[</span></button><button data-a="unfold">Unfold here <span class="kb">Ctrl+Shift+]</span></button><div class="sepl"></div><button data-a="off">${on ? 'Turn fold arrows off' : 'Turn fold arrows on'}</button>`);
+    p.addEventListener('click', e => {
+      const a = e.target.closest('button')?.dataset.a; if (!a) return; closePopup();
+      if (a === 'off') { prefs.set('fcode', !on); for (const t of Tabs.list) if (t.loadFolds) t.loadFolds(); toast(on ? 'Fold arrows are off. Fold menu > Turn fold arrows on brings them back.' : 'Fold arrows are on.', 'info'); return; }
+      if (a[0] === 'l' && a.length === 2) this.foldCmd('level', +a[1]); else this.foldCmd(a);
+    });
+  }
+
   // ---- rendering
   fillRow(r, i) {
     const t = this.opt.grep ? Math.max(this.info.lines, this.opt.grep.max) : this.info.lines, w = String(t).length;
     const l = this.cache.get(i); r._i = i;
+    const fk = this.foldAt(i), fcl = fk >= 0 && this.coll.has(i), fw = this.folds ? 14 : 0;
     // a matching-lines tab shows each line's number in the file it came from ("⋯" between groups)
     const num = l && this.opt.grep ? (l.o === null || l.o === undefined ? '⋯' : l.o + 1) : i + 1;
     // class-only changes (current line) never rewrite the DOM, so text selection survives clicks
     const cls = 'vs-row line' + (i === this.curLine ? ' cur' : '') + (this.bms && this.bms.has(i) ? ' bm' : '') + (l ? '' : ' loading');
     if (r._c !== cls) { r.className = cls; r._c = cls; }
     const isCm = i === this.curMatch, sl = this.selSpan(i, l ? l.t.length : 0);
-    const sig = i + ':' + this.cache.gen + ':' + (l ? (this.cache.fresh(i) ? 2 : 1) : 0) + ':' + this.word + ':' + t + ':' + (isCm ? 1 : 0) + ':' + (sl ? sl.join('-') : '');
+    const sig = i + ':' + this.cache.gen + ':' + (l ? (this.cache.fresh(i) ? 2 : 1) : 0) + ':' + this.word + ':' + t + ':' + (isCm ? 1 : 0) + ':' + (sl ? sl.join('-') : '') + ':' + this.fv;
     if (r._s === sig) return; r._s = sig;
-    if (!l) { r.innerHTML = `<span class="ln" style="width:${w * 8 + 22}px">${this.opt.grep ? '' : i + 1}</span><span class="tx"><span class="in">…</span></span>`; r._h = null; return; }
+    if (!l) { r.innerHTML = `<span class="ln" style="width:${w * 8 + 22 + fw}px${fw ? ';padding-right:26px' : ''}">${this.opt.grep ? '' : i + 1}</span><span class="tx"><span class="in">…</span></span>`; r._h = null; return; }
     let text = l.t; const marks = baseMarks(text, this.info.kind, this.info.name).concat(wordMarks(text, this.word), findMarks(l.m, isCm));
     if (sl) marks.push({ s: sl[0], e: sl[1], c: 'sl', tag: 'mark' });
     let html = decorate(text, marks);
     if (l.x) html += `<span class="more">  … (+${fmtNum(l.x - 8000)} more bytes not shown — use Format to break long lines)</span>`;
-    const out = `<span class="ln" style="width:${w * 8 + 22}px">${num}</span><span class="tx"><span class="in">${html || ' '}</span></span>`;
+    if (fcl) html += `<span class="fdot" data-l="${i}" title="Click to expand">⋯ ${fmtNum(this.folds.e[fk] - i)} lines</span>${esc(this.folds.t[fk])}`;
+    const fo = fk >= 0 ? `<i class="fo${fcl ? ' c' : ''}" data-l="${i}" title="${fcl ? 'Click to expand' : 'Click to collapse'}"></i>` : '';
+    const out = `<span class="ln" style="width:${w * 8 + 22 + fw}px${fw ? ';padding-right:26px' : ''}">${num}${fo}</span><span class="tx"><span class="in">${html || ' '}</span></span>`;
     if (r._h !== out) { r.innerHTML = out; r._h = out; }   // same markup: leave the DOM alone (no flash, selection kept)
   }
   onRender(first, n) { this.cache.want(Math.max(0, first - 20), Math.min(this.info.lines - 1, first + n + 40)); this.applyH(false); }
@@ -3451,6 +3539,7 @@ class DocTab {
 
   // ---- interaction
   keydown(e) {
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && this.mode === 'text' && this.folds && (e.code === 'BracketLeft' || e.code === 'BracketRight')) { e.preventDefault(); this.foldCmd(e.code === 'BracketLeft' ? 'fold' : 'unfold'); return; }
     // Find shows the file in the read-only view; typing or deleting there used to do nothing at all. Say why, and how to edit.
     if (this._back && this.mode === 'text' && !this.find.root.hidden && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'Delete' || e.key === 'Backspace' || e.key === 'Enter' || e.key.length === 1) && !(e.target && e.target.closest && e.target.closest('.find'))) {
       e.preventDefault(); if (!(Date.now() - (this._eh || 0) < 3500)) { this._eh = Date.now(); toast('Find is open, so the file is read-only. Press Esc to close Find and edit again.', 'info', 4500); }
@@ -3479,14 +3568,15 @@ class DocTab {
   }
   stepBookmark(d) {
     const all = this.bms ? [...this.bms].sort((a, b) => a - b) : []; if (!all.length) return toast('No bookmarks yet. Ctrl+F2 marks the current line.', 'info');
-    const c = this.curLine < 0 ? Math.floor(this.scroller.top) - (d > 0 ? 1 : -1) : this.curLine;
+    const c = this.curLine < 0 ? this.scroller.topLine() - (d > 0 ? 1 : -1) : this.curLine;
     const next = d > 0 ? (all.find(x => x > c) ?? all[0]) : ([...all].reverse().find(x => x < c) ?? all[all.length - 1]);
     this.jump(next); const k = all.indexOf(next) + 1; toast(`Bookmark ${k} of ${all.length} · line ${fmtNum(next + 1)}`, 'info');
   }
   rowClick(e) {
     this.clearAll();
+    const fo = e.target.closest('.fo, .fdot'); if (fo) { e.preventDefault(); this.toggleFold(+fo.dataset.l); return true; }
     const row = e.target.closest('.vs-row'); if (!row || e.target.closest('.vs-bar')) return;
-    const i = Math.floor(this.scroller.top) + this.scroller.pool.indexOf(row);
+    const i = row._ln != null ? row._ln : Math.floor(this.scroller.top) + this.scroller.pool.indexOf(row);
     if (i >= 0 && i < this.info.lines) { this.curLine = i; if (e.target.closest('.ln')) { this.toggleBookmark(); return; } this.scroller.render(); this.updateStatus(); }   // a click on the line number marks the line
   }
   /* ---- selection that survives scrolling: (line, column) anchor + focus, drawn as marks; turned into a normal text selection when both ends are on screen */
@@ -3500,9 +3590,9 @@ class DocTab {
   /** (line, column) under the pointer; above/below the rows it clamps to the first/last visible line */
   selPos(x, y) {
     const sc = this.scroller, rr = sc.rows.getBoundingClientRect();
-    let r = Math.floor((y - rr.top) / sc.rowH); const top = Math.floor(sc.top);
-    let l = Math.max(0, Math.min(this.info.lines - 1, top + Math.max(0, r)));
-    const row = sc.pool[Math.max(0, Math.min(sc.pool.length - 1, l - top))]; if (!row) return null;
+    const nvis = sc.pool.filter(x => x.style.display !== 'none').length; if (!nvis) return null;
+    const r = Math.max(0, Math.min(nvis - 1, Math.floor((y - rr.top) / sc.rowH)));
+    const row = sc.pool[r]; if (!row) return null; const l = row._ln;
     if (y < rr.top) return { l, c: 0 };
     const tx = row.querySelector('.tx'); if (!tx) return { l, c: 0 };
     const tb = tx.getBoundingClientRect(), cx = Math.min(Math.max(x, tb.left + 1), tb.right - 1), cy = row.getBoundingClientRect().top + sc.rowH / 2;
@@ -3546,11 +3636,11 @@ class DocTab {
   selDone() {
     const c = this.csel; this._cselText = null; if (!c) return;
     let a = c.a, f = c.f; if (a.l > f.l || (a.l === f.l && a.c > f.c)) [a, f] = [f, a];
-    const sc = this.scroller, top = Math.floor(sc.top), vis = sc.pool.filter(r => r.style.display !== 'none').length;
+    const sc = this.scroller;
     this.curLine = c.f.l; this.updateStatus();
-    if (a.l >= top && f.l < top + vis && f.l - top < sc.pool.length) {
+    if (!sc.hcount && sc.shown(a.l) && sc.shown(f.l)) {
       this.csel = null; sc.render();
-      const pos = (l, col) => { const tx = sc.pool[l - top].querySelector('.tx'), w = document.createTreeWalker(tx, NodeFilter.SHOW_TEXT); let n, acc = 0, last = null; while ((n = w.nextNode())) { last = n; if (col <= acc + n.nodeValue.length) return [n, col - acc]; acc += n.nodeValue.length; } return last ? [last, last.nodeValue.length] : [tx, 0]; };
+      const pos = (l, col) => { const tx = sc.rowOf(l).querySelector('.tx'), w = document.createTreeWalker(tx, NodeFilter.SHOW_TEXT); let n, acc = 0, last = null; while ((n = w.nextNode())) { last = n; if (col <= acc + n.nodeValue.length) return [n, col - acc]; acc += n.nodeValue.length; } return last ? [last, last.nodeValue.length] : [tx, 0]; };
       try { const [n1, o1] = pos(a.l, a.c), [n2, o2] = pos(f.l, f.c), rg = document.createRange(); rg.setStart(n1, o1); rg.setEnd(n2, o2); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(rg); } catch (e) { /* ignore */ }
       return;
     }
@@ -3765,7 +3855,7 @@ class DocTab {
     const r = await api('log/range', { id: this.info.id, from: a, to: b });
     Tabs.add(new DocTab(r.info, false)); toast(`Opened ${fmtNum(r.lines)} lines in a new tab`);
   }
-  jump(line) { this.curLine = line; this.scroller.scrollToRow(line, true); this.scroller.render(); this.updateStatus(); }
+  jump(line) { this.reveal(line); this.curLine = line; this.scroller.scrollToRow(line, true); this.scroller.render(); this.updateStatus(); }
 
   // ---- find and replace inside the editor (the text stays editable; hits are painted in the editor itself)
   async toViewer() { if (this.mode === 'edit') { const ta = this.ce.ta; this._edPos = { top: this.ce.s.scrollTop, a: ta.selectionStart, b: ta.selectionEnd }; this._back = true; await this.setMode('viewer'); await this._specP; } }
@@ -3872,7 +3962,7 @@ class DocTab {
           // the view only moves once typing has paused, and not at all when a match is already on screen
           const wait = this._typed + 300 - Date.now(); if (wait > 0) await sleep(wait);
           if (my !== this._sg) return;
-          jumped = true; await this.step(1, true, Math.floor(this.scroller.top) - 1, true);
+          jumped = true; await this.step(1, true, this.scroller.topLine() - 1, true);
           if (my !== this._sg) return;
         }
         this.paintRuler();
@@ -3885,11 +3975,11 @@ class DocTab {
   async step(dir, silent, from, stay) {
     if (this.mode === 'edit' && this.ce) return this.edStep(dir);
     if (!this.job) { if (this.find.root.hidden) this.openFind(false); return; }
-    const r = await api('search/step', { job: this.job, from: from != null ? from : (this.curLine >= 0 ? this.curLine : Math.floor(this.scroller.top) - 1), dir });
+    const r = await api('search/step', { job: this.job, from: from != null ? from : (this.curLine >= 0 ? this.curLine : this.scroller.topLine() - 1), dir });
     if (r.none) { this.find.setCount('No results', true); return; }
     if (r.pending) { toast('Still searching… try again in a moment'); return; }
-    const f0 = Math.floor(this.scroller.top); this.curMatch = r.line;
-    if (stay && r.line >= f0 && r.line < f0 + this.scroller.vis()) { this.curLine = r.line; this.scroller.render(); this.updateStatus(); }   // already visible: do not move the view
+    this.curMatch = r.line;
+    if (stay && this.scroller.shown(r.line)) { this.curLine = r.line; this.scroller.render(); this.updateStatus(); }   // already visible: do not move the view
     else { this.jump(r.line); if (stay) this.fade(); }
     this.find.setCount(`${fmtNum(r.index + 1)} of ${fmtNum(r.total)}`);
     if (r.wrapped && !silent) setStatus(null, 'search wrapped around');
@@ -4633,7 +4723,7 @@ function colLetters(i) { let s = ''; for (;;) { s = String.fromCharCode(65 + i %
 /* ═════════════════════════ COMPARE TAB ═════════════════════════ */
 class DiffTab {
   constructor(sid, st) {
-    this.sid = sid; this.st = st; this.kind = 'diff'; this.icon = ic('columns', 14); this.spec = null; this.hoff = 0; this.cur = -1; this.curRow = -1; this.vers = null; this.mk = { l: new Set(), r: new Set() }; this.mkv = 0;
+    this.sid = sid; this.st = st; this.kind = 'diff'; this.icon = ic('columns', 14); this.spec = null; this.hoff = 0; this.cur = -1; this.curRow = -1; this.vers = null; this.mk = { l: new Set(), r: new Set() }; this.mkv = 0; this.cf = null; this.coll = new Set(); this.fv = 0;
     this.panel = el('div', 'panel');
     this.panel.innerHTML = `
       <div class="toolbar">
@@ -4647,6 +4737,7 @@ class DiffTab {
         <span class="sep"></span>
         <button class="b-find" title="Find (Ctrl+F)">${ic('search')}<span class="lbl">Find</span></button>
         <button class="b-mk" title="Markers: click a line number to mark it, like a breakpoint, to find your way back. Click here for the next marker (F2; Shift+F2 goes back; Ctrl+F2 marks the current row; Shift+click clears all)">${ic('flag')}<span class="lbl">Markers</span><span class="mkn"></span></button>
+        <button class="b-fold" title="Fold: collapse or expand { } [ ] blocks in either file (arrows beside the line numbers; Ctrl+Shift+[ folds, Ctrl+Shift+] unfolds). A folded block hides its rows on both sides." aria-haspopup="menu" hidden>${ic('fold')}<span class="lbl">Fold</span></button>
         <button class="b-swap" title="Swap left and right">${ic('swap')}<span class="lbl">Swap</span></button>
         <span class="sep"></span>
         <button class="b-allr" title="Left ⇒ right">${ic('allr')}</button><button class="b-alll" title="Right ⇒ left">${ic('alll')}</button>
@@ -4673,8 +4764,10 @@ class DiffTab {
     q('.b-find').onclick = () => this.fw().open(false);
     q('.dhead').addEventListener('mousedown', e => { if (e.target.closest('.hs')) e.preventDefault(); });
     q('.dhead').addEventListener('click', e => { const b = e.target.closest('.hs'); if (!b) return; this.curPane = b.dataset.s; this.fw().open(false); });
+    q('.b-fold').onclick = e => this.foldMenu(e.currentTarget);
     q('.b-mk').onclick = e => guard(() => e.shiftKey ? this.clearMk() : this.nextMk(1))();
-    this.scroller.rows.addEventListener('click', e => { const n = e.target.closest('.ln'); if (n && n.dataset.n && n.closest('.drow')) { e.stopPropagation(); this.toggleMk(n.dataset.s, +n.dataset.n); } }, true);
+    this.scroller.rows.addEventListener('mousedown', e => { if (e.target.closest('.fo, .fdot')) e.stopPropagation(); }, true);
+    this.scroller.rows.addEventListener('click', e => { const fo = e.target.closest('.fo, .fdot'); if (fo) { e.stopPropagation(); this.toggleFold(fo.dataset.s, +fo.dataset.i); return; } const n = e.target.closest('.ln'); if (n && n.dataset.n && n.closest('.drow')) { e.stopPropagation(); this.toggleMk(n.dataset.s, +n.dataset.n); } }, true);
     q('.b-swap').onclick = guard(() => this.swap()); q('.b-undo').onclick = guard(() => this.undo()); q('.b-redo').onclick = guard(() => this.redo());
     q('.b-cl').onclick = guard(() => this.copySide('left')); q('.b-cr').onclick = guard(() => this.copySide('right'));
     this.scroller.rows.addEventListener('mousedown', e => this.selDown(e));
@@ -4706,8 +4799,8 @@ class DiffTab {
     const prev = this.st; this.st = s;
     if (this.sel && prev && prev.total !== s.total) this.sel = null;   // rows moved: a row range would point at other lines
     const q = this.q;
-    const cols = (() => { const w = String(Math.max(s.left.lines, s.right.lines)).length * 8 + 18; return `${w}px minmax(0,1fr) 60px ${w}px minmax(0,1fr)`; })();
-    this.panel.style.setProperty('--dcols', cols);
+    const cols = (() => { const w = String(Math.max(s.left.lines, s.right.lines)).length * 8 + 18 + (this.cf ? 14 : 0); return `${w}px minmax(0,1fr) 60px ${w}px minmax(0,1fr)`; })();
+    this.panel.style.setProperty('--dcols', cols); this.panel.style.setProperty('--lnpr', this.cf ? '22px' : '8px');
     const head = (side, i) => `${esc(i.name)}${i.dirty ? ' <span class="dirty">●</span>' : ''} <span style="font-weight:400;color:var(--fg-dim)">${fmtNum(i.lines)} lines</span>`;
     { const hl = head('l', s.left) + `<button class="hs" data-s="left" title="Search only this file (Ctrl+F searches both)" aria-label="Search only the left file">${ic('search', 13)}</button>`, hr = head('r', s.right) + `<button class="hs" data-s="right" title="Search only this file (Ctrl+F searches both)" aria-label="Search only the right file">${ic('search', 13)}</button>`;
       // only when it changed: rewriting the header between mouse-down and mouse-up would swallow a click on the button
@@ -4726,7 +4819,76 @@ class DiffTab {
     else b.hidden = true;
     Tabs.renderBar(); this.updateStatus(); this.mkCount();
     if (first || !prev || prev.total !== s.total) this.scroller.setTotal(s.total);
+    if (first || !prev || prev.total !== s.total) this.scroller.setHidden([]);   // rows moved: folded ranges are recomputed below
     this.cache.reset(!first && prev && prev.total === s.total); this.scroller.render(); this.paintRuler();
+    if (first || !prev || prev.total !== s.total || prev.left.version !== s.left.version || prev.right.version !== s.right.version || prev.left.lines !== s.left.lines || prev.right.lines !== s.right.lines) this.loadFoldsSoon();
+  }
+  /* ---- folding: each file's { } [ ] blocks (or indented blocks) collapse; a folded block hides its rows on BOTH sides, because the rows are lined up */
+  foldKeys(e) { return !!this.cf && this.scroller.root.contains(e.target); }
+  foldOn() { return prefs.get('fcode', true) !== false; }
+  loadFoldsSoon() { clearTimeout(this._ft); this._ft = setTimeout(() => this.loadFolds().catch(() => { }), 150); }
+  async loadFolds() {
+    if (!this.foldOn()) { this.cf = null; this.coll.clear(); this.foldUi(); this.applyFolds(); return; }
+    const key = this.st.total + ':' + this.st.left.lines + ':' + this.st.right.lines + ':' + (this.st.left.version || 0) + ':' + (this.st.right.version || 0);
+    const r = await api('diff/folds', { sid: this.sid });
+    if (key !== this.st.total + ':' + this.st.left.lines + ':' + this.st.right.lines + ':' + (this.st.left.version || 0) + ':' + (this.st.right.version || 0)) return;   // changed meanwhile
+    const mk = d => { const by = new Map(), depth = [], st = []; d.s.forEach((x, k) => { by.set(x, k); while (st.length && st[st.length - 1] < x) st.pop(); depth.push(st.length); st.push(d.e[k]); }); return { ...d, by, depth }; };
+    const l = mk(r.l), rr = mk(r.r);
+    this.cf = (l.s.length || rr.s.length) ? { l, r: rr } : null;
+    // folds the user collapsed stay collapsed if the block is still there (matched by the file's own line number)
+    const keep = new Set(); if (this.cf) for (const sd of ['l', 'r']) this.cf[sd].n.forEach((n, k) => { if (this.coll.has(sd + ':' + n)) keep.add(sd + ':' + n); });
+    this.coll = keep; this.foldUi(); this.applyFolds();
+  }
+  foldUi() {
+    const b = this.q('.b-fold'); if (b) b.hidden = !this.cf;
+    const w = String(Math.max(this.st.left.lines, this.st.right.lines)).length * 8 + 18 + (this.cf ? 14 : 0);
+    this.panel.style.setProperty('--dcols', `${w}px minmax(0,1fr) 60px ${w}px minmax(0,1fr)`); this.panel.style.setProperty('--lnpr', this.cf ? '22px' : '8px');
+  }
+  foldAt(sd, row) { const f = this.cf && this.cf[sd]; return f ? (f.by.get(row) ?? -1) : -1; }
+  applyFolds() {
+    const hid = [];
+    if (this.cf) for (const sd of ['l', 'r']) { const f = this.cf[sd]; f.n.forEach((n, k) => { if (this.coll.has(sd + ':' + n)) hid.push([f.s[k] + 1, f.e[k]]); }); }
+    hid.sort((a, b) => a[0] - b[0]); const m = [];
+    for (const h of hid) { const t = m[m.length - 1]; if (t && h[0] <= t[1] + 1) t[1] = Math.max(t[1], h[1]); else m.push([h[0], h[1]]); }
+    if (this.curRow >= 0) { const c = m.find(h => this.curRow >= h[0] && this.curRow <= h[1]); if (c) this.curRow = c[0] - 1; }
+    this.fv++; this.scroller.setHidden(m); this.scroller.render(); this.paintRuler();
+  }
+  toggleFold(sd, row) {
+    const k = this.foldAt(sd, row); if (k < 0) return; const key = sd + ':' + this.cf[sd].n[k];
+    if (this.coll.has(key)) this.coll.delete(key); else this.coll.add(key); this.applyFolds();
+  }
+  /** open every folded block that hides this row */
+  reveal(row) {
+    if (!this.cf) return; let ch = false;
+    for (const sd of ['l', 'r']) { const f = this.cf[sd]; f.n.forEach((n, k) => { const key = sd + ':' + n; if (this.coll.has(key) && f.s[k] < row && row <= f.e[k]) { this.coll.delete(key); ch = true; } }); }
+    if (ch) this.applyFolds();
+  }
+  foldStartFor(sd, row) {
+    const f = this.cf && this.cf[sd]; if (!f) return -1; if (f.by.has(row)) return f.by.get(row);
+    let k = f.s.length - 1, lo = 0, hi = k; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (f.s[m] <= row) lo = m; else hi = m - 1; } k = lo;
+    for (let n = 0; k >= 0 && n < 5000; k--, n++) if (f.s[k] < row && f.e[k] >= row) return k;
+    return -1;
+  }
+  foldCmd(what, n) {
+    if (!this.cf) return toast('Nothing to fold in these files.', 'info');
+    const row = this.curRow >= 0 ? this.curRow : this.scroller.topLine(), sd = this.curPane === 'right' ? 'r' : 'l';
+    if (what === 'fold' || what === 'unfold') {
+      let k = this.foldStartFor(sd, row), side = sd; if (k < 0) { side = sd === 'l' ? 'r' : 'l'; k = this.foldStartFor(side, row); } if (k < 0) return;
+      const key = side + ':' + this.cf[side].n[k];
+      if (what === 'fold') { this.coll.add(key); this.curRow = this.cf[side].s[k]; } else if (this.coll.has(key)) this.coll.delete(key); else this.reveal(row);
+    } else if (what === 'all') for (const s of ['l', 'r']) this.cf[s].n.forEach(x => this.coll.add(s + ':' + x));
+    else if (what === 'none') this.coll.clear();
+    else if (what === 'level') { this.coll.clear(); for (const s of ['l', 'r']) this.cf[s].n.forEach((x, k) => { if (this.cf[s].depth[k] === n - 1) this.coll.add(s + ':' + x); }); }
+    this.applyFolds(); if (this.curRow >= 0) this.scroller.scrollToRow(this.curRow);
+  }
+  foldMenu(anchor) {
+    const on = this.foldOn();
+    const p = popup(anchor, `<button data-a="all">Fold all</button><button data-a="none">Unfold all</button><div class="sepl"></div>${[1, 2, 3].map(n => `<button data-a="l${n}">Fold level ${n}</button>`).join('')}<div class="sepl"></div><button data-a="fold">Fold here <span class="kb">Ctrl+Shift+[</span></button><button data-a="unfold">Unfold here <span class="kb">Ctrl+Shift+]</span></button><div class="sepl"></div><button data-a="off">${on ? 'Turn fold arrows off' : 'Turn fold arrows on'}</button>`);
+    p.addEventListener('click', e => {
+      const a = e.target.closest('button')?.dataset.a; if (!a) return; closePopup();
+      if (a === 'off') { prefs.set('fcode', !on); for (const t of Tabs.list) { if (t.kind === 'diff') t.loadFolds().catch(() => { }); else if (t.loadFolds) t.loadFolds(); } toast(on ? 'Fold arrows are off. Fold menu > Turn fold arrows on brings them back.' : 'Fold arrows are on.', 'info'); return; }
+      if (a[0] === 'l' && a.length === 2) this.foldCmd('level', +a[1]); else this.foldCmd(a);
+    });
   }
   async fetchChunk(c) {
     const r = await api('diff/rows', { sid: this.sid, from: c * 100, count: 100, spec: this.specs.left, spec2: this.specs.right });
@@ -4736,19 +4898,21 @@ class DiffTab {
   }
   fillRow(r, i) {
     const row = this.cache.get(i); r.dataset.i = i;
-    const sig = i + ':' + this.cache.gen + ':' + (row ? row.k + (this.cache.fresh(i) ? '!' : '') : '-') + ':' + this.st.left.lines + ':' + this.st.right.lines + ':' + this.mkv;
+    const sig = i + ':' + this.cache.gen + ':' + (row ? row.k + (this.cache.fresh(i) ? '!' : '') : '-') + ':' + this.st.left.lines + ':' + this.st.right.lines + ':' + this.mkv + ':' + this.fv;
     if (!row) { r.className = 'vs-row drow'; if (r._s !== sig) { r._s = sig; r.innerHTML = '<span class="ln"></span><span class="cell">…</span><span class="gut"></span><span class="ln"></span><span class="cell"></span>'; } return; }
     r.className = 'vs-row drow ' + (row.k === 'fold' ? 'fold' : 'k-' + row.k) + (i === this.curRow ? ' cur' : ''); this.paintSel(r, i);
     if (r._s === sig) return; r._s = sig;
     if (row.k === 'fold') { r.innerHTML = `⋯ ${fmtNum(row.f)} unchanged line${row.f === 1 ? '' : 's'} ⋯`; return; }
     const kind = this.filekind();
-    const side = (text, segs, ranges, cls, tag) => {
+    const side = (text, segs, ranges, cls, tag, sd) => {
       if (text == null) return `<span class="cell empty"></span>`;
       const marks = [];
       marks.push(...baseMarks(text, kind, this.st.left.name || ''));
       if (segs) { let p = 0; for (const [s, ch] of segs) { if (ch) marks.push({ s: p, e: p + s.length, c: tag }); p += s.length; } }
       marks.push(...wordMarks(text, ''), ...findMarks(ranges));
-      return `<span class="cell ${cls}"><span class="in">${decorate(text, marks) || ' '}</span></span>`;
+      let extra = ''; const fk = sd ? this.foldAt(sd, i) : -1;
+      if (fk >= 0 && this.coll.has(sd + ':' + this.cf[sd].n[fk])) { const f = this.cf[sd]; extra = `<span class="fdot" data-s="${sd}" data-i="${i}" title="Click to expand (this hides the rows on both sides)">⋯ ${fmtNum(f.e[fk] - f.s[fk])} rows</span>${esc(f.t[fk])}`; }
+      return `<span class="cell ${cls}"><span class="in">${decorate(text, marks) || ' '}${extra}</span></span>`;
     };
     const lcls = row.k === 'chg' || row.k === 'del' ? 'del' : '', rcls = row.k === 'chg' || row.k === 'ins' ? 'add' : '';
     const btn = (cls, d, txt, title, extra = '') => `<button class="cp ${cls}" data-d="${d}" ${extra} title="${esc(title)}" aria-label="${esc(title)}" tabindex="-1">${txt}</button>`;
@@ -4763,8 +4927,8 @@ class DiffTab {
     }
     const w = String(Math.max(this.st.left.lines, this.st.right.lines)).length;
     const lmore = row.lx ? `<span class="more"> …+</span>` : '', rmore = row.rx ? `<span class="more"> …+</span>` : '';
-    const lnc = (n, sd) => `<span class="ln${n && this.mk[sd].has(n) ? ' mk' : ''}" data-s="${sd}" data-n="${n || ''}"${n ? ' title="Click to mark this line"' : ''}>${n || ''}</span>`;
-    r.innerHTML = `${lnc(row.l, 'l')}${side(row.lt, row.ls, row.lm, lcls, 'ci-d').replace('</span></span>', lmore + '</span></span>')}<span class="gut">${gut}</span>${lnc(row.r, 'r')}${side(row.rt, row.rs, row.rm, rcls, 'ci-a').replace('</span></span>', rmore + '</span></span>')}`;
+    const lnc = (n, sd) => `<span class="ln${n && this.mk[sd].has(n) ? ' mk' : ''}" data-s="${sd}" data-n="${n || ''}"${n ? ' title="Click to mark this line"' : ''}>${n || ''}${(() => { const fk = this.foldAt(sd, i); if (fk < 0) return ''; const c = this.coll.has(sd + ':' + this.cf[sd].n[fk]); return `<i class="fo${c ? ' c' : ''}" data-s="${sd}" data-i="${i}" title="${c ? 'Click to expand' : 'Click to collapse'} (hides the rows on both sides)"></i>`; })()}</span>`;
+    r.innerHTML = `${lnc(row.l, 'l')}${side(row.lt, row.ls, row.lm, lcls, 'ci-d', 'l').replace('</span></span>', lmore + '</span></span>')}<span class="gut">${gut}</span>${lnc(row.r, 'r')}${side(row.rt, row.rs, row.rm, rcls, 'ci-a', 'r').replace('</span></span>', rmore + '</span></span>')}`;
   }
   /* ---- markers: click a line number to mark it (like a breakpoint) and come back to it with F2; they follow line numbers */
   mkTotal() { return this.mk.l.size + this.mk.r.size; }
@@ -4780,10 +4944,10 @@ class DiffTab {
     const all = [...[...this.mk.l].map(n => ['left', n]), ...[...this.mk.r].map(n => ['right', n])];
     const rows = (await Promise.all(all.map(async ([sd, n]) => { const r = await api('diff/locate', { sid: this.sid, side: sd, line: n }); return r.none ? null : { row: r.row, sd, n }; }))).filter(Boolean).sort((a, b) => a.row - b.row);
     if (!rows.length) return toast('The marked lines are hidden right now (unchanged lines are folded).', 'info');
-    const from = this.curRow >= 0 ? this.curRow : Math.floor(this.scroller.top) - (dir > 0 ? 1 : 0);
+    const from = this.curRow >= 0 ? this.curRow : this.scroller.topLine() - (dir > 0 ? 1 : 0);
     let k = dir > 0 ? rows.findIndex(x => x.row > from) : -1;
     if (dir < 0) { for (let i = rows.length - 1; i >= 0; i--) if (rows[i].row < from) { k = i; break; } if (k < 0) k = rows.length - 1; } else if (k < 0) k = 0;
-    const m = rows[k]; this.curRow = m.row; this.scroller.scrollToRow(m.row, true); this.scroller.render();
+    const m = rows[k]; this.reveal(m.row); this.curRow = m.row; this.scroller.scrollToRow(m.row, true); this.scroller.render();
     setStatus(null, `Marker ${k + 1} of ${rows.length}: ${m.sd} line ${fmtNum(m.n)}`);
   }
   filekind() { const n = (this.st.left.kind === this.st.right.kind) ? this.st.left.kind : 'text'; return n; }
@@ -4801,11 +4965,11 @@ class DiffTab {
   }
 
   async nav(dir) {
-    const from = this.cur >= 0 ? this.curRowOfChange : Math.floor(this.scroller.top) - (dir > 0 ? 1 : 0);
+    const from = this.cur >= 0 ? this.curRowOfChange : this.scroller.topLine() - (dir > 0 ? 1 : 0);
     const r = await api('diff/nav', { sid: this.sid, row: this.cur >= 0 && this.curRowOfChange != null ? this.curRowOfChange : from, dir });
     if (r.none) return;
     this.cur = r.index; this.curRowOfChange = r.row; this.curRow = r.row;
-    this.scroller.scrollToRow(r.row, true); this.scroller.render();
+    this.reveal(r.row); this.scroller.scrollToRow(r.row, true); this.scroller.render();
     this.q('.chg').textContent = `Change ${fmtNum(r.index + 1)} of ${fmtNum(r.total)}`;
     if (r.wrapped) setStatus(null, 'wrapped around');
   }
@@ -4873,7 +5037,7 @@ class DiffTab {
     const s = this.sel, on = !!s && i >= Math.min(s.a, s.f) && i <= Math.max(s.a, s.f);
     r.classList.toggle('sl-l', on && s.side === 'l'); r.classList.toggle('sl-r', on && s.side === 'r');
   }
-  rowAt(y) { const sc = this.scroller, rr = sc.rows.getBoundingClientRect(); return Math.max(0, Math.min(this.st.total - 1, Math.floor(sc.top) + Math.floor((y - rr.top) / sc.rowH))); }
+  rowAt(y) { const sc = this.scroller, rr = sc.rows.getBoundingClientRect(), n = sc.pool.filter(x => x.style.display !== 'none').length; if (!n) return 0; const k = Math.max(0, Math.min(n - 1, Math.floor((y - rr.top) / sc.rowH))); return sc.pool[k]._ln; }
   selDown(e) {
     if (e.button !== 0) return;
     const cell = e.target.closest('.cell'); if (!cell || e.target.closest('button') || e.target.closest('.cell-edit')) return;
@@ -4958,9 +5122,9 @@ class DiffTab {
     pane = pane || this.curPane; let f = this.fw(pane);
     if (!this.specs[pane]) { const o = pane === 'left' ? 'right' : 'left'; if (!this.specs[o]) return; pane = o; f = this.fw(o); }
     try {
-      const r = await api('diff/find', { sid: this.sid, spec: this.specs[pane], row: this.curRow >= 0 ? this.curRow : Math.floor(this.scroller.top) - 1, dir });
+      const r = await api('diff/find', { sid: this.sid, spec: this.specs[pane], row: this.curRow >= 0 ? this.curRow : this.scroller.topLine() - 1, dir });
       if (r.none) { f.setCount('No results', true); return; }
-      this.curRow = r.row; this.scroller.scrollToRow(r.row, true); this.scroller.render();
+      this.reveal(r.row); this.curRow = r.row; this.scroller.scrollToRow(r.row, true); this.scroller.render();
       f.setCount(r.wrapped ? 'wrapped ↻' : 'Enter = next match', false);
     } catch (e) { f.setCount(e.message.replace(/^invalid pattern: /, ''), true); }
   }
@@ -4976,8 +5140,9 @@ class DiffTab {
       if (c && !e.shiftKey && k === 'z') { if (this.st.can_undo) guard(() => this.undo())(); return true; }
       if (c && (k === 'y' || (e.shiftKey && k === 'z'))) { if (this.st.can_redo) guard(() => this.redo())(); return true; }
     }
+    if (c && e.shiftKey && this.cf && (e.code === 'BracketLeft' || e.code === 'BracketRight')) { this.foldCmd(e.code === 'BracketLeft' ? 'fold' : 'unfold'); return true; }
     if (e.key === 'F3') { this.step(e.shiftKey ? -1 : 1); return true; }
-    if (e.key === 'F2') { if (c) { const r = this.cache.get(this.curRow >= 0 ? this.curRow : Math.floor(this.scroller.top)); if (r && r.k !== 'fold') { if (r.l) this.toggleMk('l', r.l); else if (r.r) this.toggleMk('r', r.r); } } else guard(() => this.nextMk(e.shiftKey ? -1 : 1))(); return true; }
+    if (e.key === 'F2') { if (c) { const r = this.cache.get(this.curRow >= 0 ? this.curRow : this.scroller.topLine()); if (r && r.k !== 'fold') { if (r.l) this.toggleMk('l', r.l); else if (r.r) this.toggleMk('r', r.r); } } else guard(() => this.nextMk(e.shiftKey ? -1 : 1))(); return true; }
     if (e.key === 'Escape') { const o = this.fw(), t = o.root.hidden ? this.fw(this.curPane === 'left' ? 'right' : 'left') : o; if (!t.root.hidden) { t.close(); return true; } }
     return false;
   }
@@ -5479,7 +5644,8 @@ document.addEventListener('keydown', e => {
   if (e.key === 'F1') { e.preventDefault(); actions.help(); return; }
   const t = Tabs.active;
   const nav = d => { e.preventDefault(); if (Tabs.list.length > 1) Tabs.activate(Tabs.list[(Tabs.list.indexOf(t) + d + Tabs.list.length) % Tabs.list.length]); };
-  if (t && ((c && e.shiftKey && (e.code === 'BracketRight' || e.code === 'BracketLeft')) || (c && (e.code === 'PageDown' || e.code === 'PageUp')))) return nav(e.code === 'BracketLeft' || e.code === 'PageUp' ? -1 : 1);
+  // Ctrl+Shift+[ and ] fold and unfold while the text of a foldable file has the focus; everywhere else they still switch tabs (Ctrl+PageUp / PageDown always do)
+  if (t && ((c && e.shiftKey && (e.code === 'BracketRight' || e.code === 'BracketLeft') && !(t.foldKeys && t.foldKeys(e))) || (c && (e.code === 'PageDown' || e.code === 'PageUp')))) return nav(e.code === 'BracketLeft' || e.code === 'PageUp' ? -1 : 1);
   if (t && e.altKey && !c && (e.code === 'PageDown' || e.code === 'PageUp' || e.code === 'Period' || e.code === 'Comma')) return nav(e.code === 'PageUp' || e.code === 'Comma' ? -1 : 1);
   if (t && e.altKey && !c && /^[1-9]$/.test(e.key) && Tabs.list.length) { e.preventDefault(); Tabs.activate(e.key === '9' ? Tabs.list[Tabs.list.length - 1] : Tabs.list[Math.min(+e.key, Tabs.list.length) - 1]); return; }
   if (e.altKey && e.shiftKey && !c && k === 'w') { e.preventDefault(); if (!e.repeat) guard(() => Tabs.closeAll())(); return; }

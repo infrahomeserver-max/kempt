@@ -10,6 +10,7 @@ mod dircmp;
 mod docs;
 mod external;
 mod fmtcmd;
+mod folds;
 mod index;
 mod jsonfix;
 mod plat;
