@@ -5,6 +5,9 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Start page: Screenshot and Clipboard history show their key for every app next to the key in Kempt, set in one click (GNOME)
+
 ## [0.2.49] - 2026-12-12
 
 ### Changed
