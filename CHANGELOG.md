@@ -6,6 +6,14 @@ versioning: [SemVer](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **Right-click menu in the editor**: undo, redo, cut, copy, paste, select all, find and replace; no more browser menu on empty areas
+- **Indent guides in the editing view**, and Fold works from it; a Reading/Editing switch in the toolbar
+
+### Changed
+- Settings, About: Check for updates, Update now and Restart share one fixed button slot, so nothing moves
+- Compare: a line is edited in place with no frame; the keys are shown in the status bar
+
+### Added
 - **Indent guides**: faded vertical lines for each indentation level in the file view and in Compare; switch them off or on in the Fold menu
 - **Right-click menu** in the file text and in Compare: copy, find, bookmark or mark a line, fold and unfold
 

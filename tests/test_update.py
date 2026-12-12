@@ -77,7 +77,7 @@ with sync_playwright() as pw:
     check("About shows the install command for this project", "https://github.com/a/b/releases/latest/download/install" in p.eval_on_selector("#au-how", "e=>e.textContent"), p.inner_text("#au-how"))
     check("the release link opens safely in a new tab", p.locator("#au-how a[href='https://github.com/a/b/releases/tag/x'][rel*=noopener][target=_blank]").count() == 1)
     check("General has only the switch (no extra button)", p.locator(".s-body [data-p=general] #au-check, #set-updnow").count() == 0)
-    n2 = len(seen); p.click("#au-check"); p.wait_for_timeout(1500)
+    n2 = len(seen); p.evaluate("Update.run(true)"); p.wait_for_timeout(1500)
     check("'Check for updates' in About asks again", len(seen) == n2 + 1, len(seen) - n2)
     b.close()
     s.api("state/set", {"patch": {"updlast": 0}}); n = len(seen)

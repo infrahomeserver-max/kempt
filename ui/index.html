@@ -177,9 +177,9 @@ mark.cm { background:#ff9f1c; color:#111; outline:2px solid #ff9f1c; border-radi
 .ce.wrap .ce-ta { width:calc(100% - 20px); }
 .ce.wrap .ce-gi { white-space:normal; }
 .ce .ce-l { min-height:20px; }
-.cell-edit { position:fixed; z-index:300; box-sizing:border-box; font-family:var(--mono); line-height:1.5; color:var(--fg); background:var(--bg); border:1px solid var(--accent); border-radius:3px; padding:2px 4px; margin:0; outline:none; resize:none; white-space:pre-wrap; overflow-wrap:anywhere; overflow-y:auto; box-shadow:none; min-height:22px; }
+.cell-edit { position:fixed; z-index:300; box-sizing:border-box; font-family:var(--mono); line-height:1.5; color:var(--fg); background:var(--bg); border:0; border-radius:3px; padding:2px 4px; margin:0; outline:none; resize:none; white-space:pre-wrap; overflow-wrap:anywhere; overflow-y:auto; box-shadow:inset 0 -2px 0 var(--accent); min-height:22px; }
 .cell-edit-hint { position:fixed; z-index:300; font:500 11px var(--ui); color:var(--fg-dim); background:var(--bg2); border:1px solid var(--border); border-radius:5px; padding:1px 6px; pointer-events:none; }
-.tcell-edit { position:fixed; z-index:50; box-sizing:border-box; border-width:2px; padding:0 6px; font:inherit; font-size:13px; }
+.tcell-edit { position:fixed; z-index:50; box-sizing:border-box; border:2px solid var(--accent); box-shadow:none; padding:0 6px; font:inherit; font-size:13px; }
 .ce-pane { position:relative; flex:1; min-height:0; }
 .sy-k { color:var(--sy-k); } .sy-s { color:var(--sy-s); } .sy-n { color:var(--sy-n); } .sy-cm { color:var(--sy-cm); font-style:italic; } .sy-f { color:var(--sy-f); }
 .sy-t { color:var(--sy-t); } .sy-v { color:var(--sy-v); } .sy-c { color:var(--sy-c); } .sy-p { color:var(--sy-p); } .sy-at { color:var(--sy-at); } .sy-tg { color:var(--sy-tg); }
@@ -290,7 +290,7 @@ mark.cm { background:#ff9f1c; color:#111; outline:2px solid #ff9f1c; border-radi
 .vs-row .fo.c::before { transform:rotate(-45deg); left:3px; top:4px; }
 .vs-row:hover .fo, .vs-root:hover .fo.c, .fo.c { opacity:.85; } .vs-row .fo:hover { background:var(--hover, rgba(128,128,128,.25)); opacity:1; }
 .vs-row .fdot { margin:0 4px; padding:0 6px; border-radius:4px; background:rgba(128,128,128,.22); color:var(--fg-dim); cursor:pointer; font-size:.9em; } .vs-row .fdot:hover { color:var(--fg); }
-.ig { background-image:repeating-linear-gradient(90deg, var(--guide, rgba(128,128,128,.30)) 0 1px, transparent 1px calc(var(--u) * 1ch)); background-size:calc(var(--n) * 1ch) 100%; background-repeat:no-repeat; }
+.ce-i { display:inline-block; } .ig { background-image:repeating-linear-gradient(90deg, var(--guide, rgba(128,128,128,.30)) 0 1px, transparent 1px calc(var(--u) * 1ch)); background-size:calc(var(--n) * 1ch) 100%; background-repeat:no-repeat; }
 .tmenu.fmenu button:disabled { opacity:.45; } .tmenu.fmenu { min-width:250px; padding:4px; } .tmenu.fmenu button { display:flex !important; align-items:center; justify-content:flex-start !important; gap:14px; width:100%; height:30px; padding:0 10px !important; border:0 !important; background:transparent; color:var(--fg); text-align:left; border-radius:6px !important; } .tmenu.fmenu button:hover { background:var(--bg-hover) !important; } .tmenu.fmenu .tl { flex:1; } .tmenu.fmenu .tk { font:11px ui-monospace,monospace; color:var(--fg-dim); min-width:12px; text-align:right; } .tmenu .sepl { height:1px; background:var(--border); margin:3px 0; } .tmenu .kb { float:right; margin-left:18px; color:var(--fg-dim); font-size:11px; } .vs-row.line.bm .ln::before { content:'●'; color:#e5484d; font-size:9px; margin-right:4px; vertical-align:1px; }
 .b-mk .mkn { margin-left:4px; font-size:11px; color:var(--accent); } .b-mk.on .mkn { color:inherit; font-weight:700; } .b-mk .mkn:empty { display:none; }
 .drow .cell { overflow:hidden; padding-left:4px; user-select:text; min-width:0; }
@@ -483,7 +483,8 @@ button.danger:hover:not(:disabled) { background:var(--danger); border-color:var(
 .about-upd .au-snd { display:flex; align-items:center; gap:7px; margin-top:8px; font-size:12.5px; color:var(--fg-dim); cursor:pointer; }
 .has-upd::after { content:''; position:absolute; top:4px; right:4px; width:7px; height:7px; border-radius:50%; background:var(--accent); }
 .about-upd { margin:10px 0; padding:10px 12px; border:1px solid var(--border); border-radius:8px; }
-.about-upd .au-line { display:flex; gap:10px; align-items:center; justify-content:space-between; font-size:13px; }
+.about-upd .au-line { display:flex; gap:10px; align-items:center; justify-content:space-between; font-size:13px; min-height:32px; }
+.au-slot { flex:none; width:150px; display:flex; } .au-slot button { width:100%; white-space:nowrap; }
 .au-cmd { display:flex; gap:8px; align-items:center; margin:6px 0; }
 .au-cmd code { flex:1; min-width:0; white-space:normal; word-break:break-all; padding:6px 8px; background:var(--bg-2, rgba(127,127,127,.12)); border-radius:6px; font-size:12px; }
 .toast .btn-link { color:var(--accent); margin:0 10px; text-decoration:underline; cursor:pointer; }
@@ -861,7 +862,7 @@ textarea.jt-edit { height:auto; white-space:pre-wrap; resize:vertical; width:min
 .clp { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .cpop { position:fixed; top:48px; right:14px; z-index:9400; width:min(460px, calc(100vw - 28px)); height:min(560px, calc(100vh - 70px)); display:flex; flex-direction:column; background:var(--bg2); border:1px solid var(--border); border-radius:12px; box-shadow:var(--shadow); overflow:hidden; }
 .cpop[hidden] { display:none; }
-.kb-set { min-width:120px; font-family:var(--mono); } .kb-set.on { border-color:var(--accent); } .kb-set.rec { background:var(--accent); color:var(--accent-fg); }
+.kb-set { min-width:130px; font-family:inherit; text-align:center; } .kb-set.on { border-color:var(--accent); } .kb-set.rec { background:var(--accent); color:var(--accent-fg); }
 .popwin body > *:not(.cpop):not(#toasts):not(.modal-back) { display:none !important; } .popwin .cpop { inset:0; top:0; right:0; width:auto; height:auto; border:0; border-radius:0; box-shadow:none; } .popwin .cpop .c-set, .popwin .cpop .c-clear, .popwin .cpop .con, .popwin .cpop .c-pause, .popwin .cpop [data-a=mark], .popwin .cpop [data-a=ins] { display:none; }
 .cpop-h { display:flex; align-items:center; justify-content:space-between; padding:8px 10px 6px 14px; border-bottom:1px solid var(--border); font-weight:600; }
 .cpop-t { display:inline-flex; gap:7px; align-items:center; }
@@ -1665,7 +1666,7 @@ function openSettings() {
         <section data-p="about" hidden>
           <div class="about"><img class="logo logo-d" src="/logo-dark.png" width="48" height="48" alt=""><img class="logo logo-l" src="/logo-light.png" width="48" height="48" alt="">
             <div><b>Kempt</b> <span class="s-note" id="s-ver">version @VERSION@</span><br><span class="s-note">Open, search, fix, format and compare big JSON, XML and log files.</span></div></div>
-          <div id="about-upd" class="about-upd"><div class="au-line"><span id="au-msg"></span><button id="au-check" type="button">Check for updates</button></div><div id="au-how" hidden></div><label class="au-snd"><input type="checkbox" id="au-sound"> Play a short tone when a new version is found</label></div>
+          <div id="about-upd" class="about-upd"><div class="au-line"><span id="au-msg"></span><span class="au-slot" id="au-slot"><button id="au-check" type="button">Check for updates</button></span></div><div id="au-how" hidden></div><label class="au-snd"><input type="checkbox" id="au-sound"> Play a short tone when a new version is found</label></div>
           <p class="s-note">Runs on this computer only. Nothing is uploaded.</p>
           <p class="s-actions"><button id="set-guide">Interactive guide</button><button id="set-tour">Show the introduction</button><button id="set-help">Help &amp; shortcuts</button><button id="set-quit" class="danger" title="Stop the Kempt server on this computer">Quit Kempt</button></p>
         </section>
@@ -3047,7 +3048,7 @@ class CodeEditor {
   get value() { return this.ta.value; }
   setValue(t, keepScroll) {
     const top = this.s.scrollTop, left = this.s.scrollLeft;
-    this.ta.value = t; this.dirty = false; this.rescan(0); this.measure(); this.size(); if (!keepScroll) { this.s.scrollTop = 0; this.s.scrollLeft = 0; } this.paint();
+    this.ta.value = t; this.dirty = false; this._iu = null; this.rescan(0); this.measure(); this.size(); if (!keepScroll) { this.s.scrollTop = 0; this.s.scrollLeft = 0; } this.paint();
     if (keepScroll) { this.s.scrollTop = top; this.s.scrollLeft = left; } else { this.s.scrollTop = 0; this.s.scrollLeft = 0; this.ta.setSelectionRange(0, 0); }
     this.caret(false);
   }
@@ -3068,7 +3069,8 @@ class CodeEditor {
       const t = this.lines[i];
       if (t.length > 4000) out.push(esc(t)); else { const r = Syn.line(this.lang, t, st); st = r.state; out.push(decorate(t, this.fnd ? r.marks.concat(this.fmarks(i, t)) : r.marks)); }
     }
-    this.hl.innerHTML = out.map(h => `<div class="ce-l">${h}</div>`).join('');
+    if (this._iu == null) { const u = IG.unit(k => this.lines[k], 0, 120, 4); if (u) this._iu = u; }
+    this.hl.innerHTML = out.map((h, i) => `<div class="ce-l${IG.attr(this.lines[i], this._iu, 4)}">${h}</div>`).join('');
     const kids = this.hl.children, hs = [], tops = []; let y = 0;
     for (let i = 0; i < n; i++) { const h = kids[i] ? kids[i].offsetHeight || this.RH : this.RH; tops.push(y); hs.push(h); y += h; }
     this.lt = tops; this.lh = hs;
@@ -3099,10 +3101,12 @@ class CodeEditor {
     if (this.wrap) return this.paintWrap();
     const n = this.lines.length, top = this.s.scrollTop, vh = this.s.clientHeight;
     const first = Math.max(0, Math.floor((top - this.PAD) / this.RH) - 3), last = Math.min(n, Math.ceil((top + vh) / this.RH) + 3);
+    if (this._iu == null) { const u = IG.unit(k => this.lines[k], Math.max(0, first - 30), 80, 4); if (u) this._iu = u; }
     let st = this.stateAt(first), out = [], nums = [];
     for (let i = first; i < last; i++) {
       const t = this.lines[i];
       if (t.length > 4000) { out.push(esc(t)); } else { const r = Syn.line(this.lang, t, st); st = r.state; out.push(decorate(t, this.fnd ? r.marks.concat(this.fmarks(i, t)) : r.marks)); }
+      out[out.length - 1] = `<span class="ce-i${IG.attr(t, this._iu, 4)}">${out[out.length - 1]}</span>`;
       nums.push(i + 1);
     }
     this.hl.style.transform = `translateY(${first * this.RH + this.PAD}px)`; this.hl.innerHTML = out.join('\n') + '\n';
@@ -3186,6 +3190,7 @@ class DocTab {
         <button class="b-cmp" title="Compare with another file…">${ic('columns')}<span class="lbl">Compare with…</span></button>
         <span class="sep"></span>
         <button class="b-wrap tgl" title="Wrap lines (Alt+Z)">${ic('wrap')}<span class="lbl">Wrap</span></button>
+        <button class="b-mode tgl" title="" hidden>${ic('pencil')}<span class="lbl">Editing</span></button>
         <button class="b-fold" title="Fold: collapse or expand { } [ ] blocks and indented blocks (Ctrl+Shift+[ folds, Ctrl+Shift+] unfolds)" aria-haspopup="menu">${ic('fold')}<span class="lbl">Fold</span></button>
         <button class="b-view tgl" title="Rendered view (Alt+V)">${ic('eye')}<span class="lbl">View</span></button><button class="b-live tgl" title="Edit with a live preview beside it (Alt+Shift+V)" hidden>${ic('livet')}<span class="lbl">Live</span></button>
         <button class="b-tbl tgl" title="Table view">${ic('table')}<span class="lbl">Table</span></button>
@@ -3227,13 +3232,14 @@ class DocTab {
     this.scroller.root.addEventListener('click', e => { if (e.detail === 1) setTimeout(() => this.plainClick(), 0); });
     this.banner = q('.b-banner');
     this.mode = 'text'; this.tv = new TableView(this); q('.tv-slot').replaceWith(this.tv.root);
-    q('.b-fold').onclick = e => this.foldMenu(e.currentTarget);
+    q('.b-fold').onclick = guard(async () => { const b = q('.b-fold'); if (this.mode === 'edit') await this.toViewer(); this.foldMenu(b); });
+    q('.b-mode').onclick = guard(async () => { if (this.mode === 'edit') await this.toViewer(); else if (this.mode === 'text') { await this.setMode('edit'); if (this.mode === 'edit') this.ce.ta.focus({ preventScroll: true }); } });
     q('.b-wrap').onclick = () => this.toggleWrap(); q('.wpx').onclick = () => this.toggleWrap(false); q('.wpc').onclick = () => { navigator.clipboard.writeText(q('.wpb').textContent).then(() => toast('Line copied', 'ok')).catch(() => { }); }; this.wrapPane();
     q('.b-tbl').onclick = guard(() => this.setMode(this.mode === 'table' ? 'text' : 'table'));
     q('.b-tbl').hidden = info.kind === 'json' || info.kind === 'xml';
     const ext = (info.name.match(/\.([^.]+)$/) || [, ''])[1].toLowerCase();
     this.vkind = ['md', 'markdown', 'mdown', 'mkd'].includes(ext) ? 'md' : ['html', 'htm', 'xhtml'].includes(ext) ? 'html' : info.kind === 'json' ? 'json' : '';
-    this.cp = q('.ce-pane'); q('.b-copy').onclick = guard(() => this.copyText());
+    this.cp = q('.ce-pane'); this.cp.addEventListener('contextmenu', e => this.editMenu(e)); q('.b-copy').onclick = guard(() => this.copyText());
     this.rv = q('.rv'); q('.b-view').hidden = !this.vkind; this.allSel = false;
     this.es = q('.ed-split'); this.lp = q('.lp'); this.live = false;
     q('.b-live').hidden = !['md', 'html'].includes(this.vkind); q('.b-live').onclick = guard(() => this.toggleLive());
@@ -3465,7 +3471,11 @@ class DocTab {
   // ---- folding: collapse a { } or [ ] block (or an indented block) to one line, like an editor's fold arrows
   foldKeys(e) { return this.mode === 'text' && !!this.folds && this.scroller.root.contains(e.target); }
   foldOn() { return prefs.get('fcode', true) !== false && !this.opt.grep; }
-  foldBtn() { const b = this.panel && $('.b-fold', this.panel); if (b) { b.hidden = false; b.disabled = this.mode !== 'text'; b.title = this.mode === 'text' ? 'Fold or unfold { } [ ] blocks (Ctrl+Shift+[ folds, Ctrl+Shift+] unfolds)' : 'Folding works in the plain viewer, not while editing'; } }
+  foldBtn() {
+    const b = this.panel && $('.b-fold', this.panel), m = this.panel && $('.b-mode', this.panel), txt = this.mode === 'text' || this.mode === 'edit';
+    if (b) { b.hidden = false; b.disabled = !txt; b.title = this.mode === 'edit' ? 'Fold { } [ ] blocks: switches to the Read view (Ctrl+Shift+[ folds, Ctrl+Shift+] unfolds)' : 'Fold or unfold { } [ ] blocks (Ctrl+Shift+[ folds, Ctrl+Shift+] unfolds)'; }
+    if (m) { m.hidden = !txt || (this.info && this.info.size > EDIT_MAX); m.classList.toggle('on', this.mode === 'text'); m.title = this.mode === 'text' ? 'Reading view: folding and indent guides, no typing. Click to edit' : 'Editing view: type directly. Click for the Reading view (fold blocks, bookmarks)'; const l = m.querySelector('.lbl'); if (l) l.textContent = this.mode === 'text' ? 'Reading' : 'Editing'; }
+  }
   async loadFolds() {
     this.coll.clear(); this.folds = null; this._iu = null; this.scroller.setHidden([]); this.fv++; this.foldBtn();
     if (!this.foldOn()) { this.scroller.render(); return; }
@@ -3569,6 +3579,24 @@ class DocTab {
   }
   /** bookmarks (viewer): Ctrl+F2 marks or unmarks the current line, F2 / Shift+F2 go to the next / previous one */
   // right click in the text: the things you would look for, in one small menu (the editor keeps the browser's own menu, which has Paste)
+  editMenu(e) {
+    if (this.mode !== 'edit' || !this.ce || e.target.closest('.find, button')) return;
+    const ta = this.ce.ta, sel = ta.selectionEnd > ta.selectionStart, seed = sel && ta.selectionEnd - ta.selectionStart < 100 && !ta.value.slice(ta.selectionStart, ta.selectionEnd).includes('\n');
+    e.preventDefault(); ta.focus({ preventScroll: true });
+    const paste = async () => { let t = null; try { t = await navigator.clipboard.readText(); } catch (x) {} if (t == null) { toast('The browser did not allow it. Press Ctrl+V to paste.', 'info'); return; } this.ce.ins(t); };
+    ctxMenu(e, [
+      ['Undo', 'Ctrl+Z', () => this.undo()], ['Redo', 'Ctrl+Y', () => this.redo()],
+      null,
+      ['Cut', 'Ctrl+X', () => { ta.focus(); document.execCommand('cut'); }, !sel],
+      ['Copy', 'Ctrl+C', () => { ta.focus(); document.execCommand('copy'); }, !sel],
+      ['Paste', 'Ctrl+V', paste],
+      ['Select all', 'Ctrl+A', () => { ta.focus(); ta.select(); }],
+      null,
+      ['Find…', 'Ctrl+F', () => this.openFind(false)], ['Replace…', 'Ctrl+H', () => this.openFind(true)],
+      null,
+      ['Fold blocks (Reading view)', '', async () => { await this.toViewer(); }],
+    ]);
+  }
   rightClick(e) {
     if (this.mode !== 'text' || e.target.closest('.find, button')) return;
     const row = e.target.closest('.vs-row'), ln = row && row._i != null ? row._i : -1, native = getSelection().toString(), seed = native && !native.includes('\n') && native.length < 100 ? native : '';
@@ -4172,11 +4200,12 @@ function closePopup() { if (openPopup) { document.removeEventListener('mousedown
 const IG = {
   on: () => prefs.get('iguides', true) !== false,
   // the indentation step of a file: the smallest indent (2 to 8 spaces) among the nearby lines; tab-indented files step by 8
-  unit(text, from, n) { let m = 0; for (let k = from; k < from + n; k++) { const t = text(k); if (!t) continue; if (t.charCodeAt(0) === 9) return 8; let c = 0; while (t.charCodeAt(c) === 32) c++; if (c >= 2 && c <= 8 && (!m || c < m)) m = c; } return m; },
+  unit(text, from, n, tw = 8) { let m = 0; for (let k = from; k < from + n; k++) { const t = text(k); if (!t) continue; if (t.charCodeAt(0) === 9) return tw; let c = 0; while (t.charCodeAt(c) === 32) c++; if (c >= 2 && c <= 8 && (!m || c < m)) m = c; } return m; },
   // class and style for the text box of a line: columns of leading white space, and the step
-  attr(t, u) { if (!t || !IG.on()) return ''; let c = 0; for (let k = 0; k < t.length; k++) { const ch = t.charCodeAt(k); if (ch === 32) c++; else if (ch === 9) c = (Math.floor(c / 8) + 1) * 8; else break; } return c > 0 ? ` ig" style="--n:${c};--u:${u || 2}` : ''; },
-  toggle() { prefs.set('iguides', !IG.on()); for (const t of Tabs.list) if (t.fv != null && t.scroller) { t.fv++; t.scroller.render(); } toast(IG.on() ? 'Indent guides on.' : 'Indent guides off.', 'info'); },
+  attr(t, u, tw = 8) { if (!t || !IG.on()) return ''; let c = 0; for (let k = 0; k < t.length; k++) { const ch = t.charCodeAt(k); if (ch === 32) c++; else if (ch === 9) c = (Math.floor(c / tw) + 1) * tw; else break; } return c > 0 ? ` ig" style="--n:${c};--u:${u || 2}` : ''; },
+  toggle() { prefs.set('iguides', !IG.on()); for (const t of Tabs.list) { if (t.fv != null && t.scroller) { t.fv++; t.scroller.render(); } if (t.ce) t.ce.paint(); } toast(IG.on() ? 'Indent guides on.' : 'Indent guides off.', 'info'); },
 };
+document.addEventListener('contextmenu', e => { if (e.defaultPrevented) return; const t = e.target; if (t && t.closest && t.closest('input, textarea, select, [contenteditable=true]')) return; e.preventDefault(); });
 const ctxMenu = (e, items) => {   // items: [label, key, action, disabled] or null for a line
   const at = { getBoundingClientRect: () => ({ left: e.clientX, right: e.clientX, top: e.clientY, bottom: e.clientY }) };
   const p = popup(at, items.map((it, i) => it ? `<button data-i="${i}"${it[3] ? ' disabled' : ''}><span class="tl">${esc(it[0])}</span><span class="tk">${esc(it[1] || '')}</span></button>` : '<div class="sepl"></div>').join(''));
@@ -4858,7 +4887,7 @@ class DiffTab {
     q('.info').innerHTML = `<span style="color:var(--ok)">+${fmtNum(t.added)}</span> <span style="color:var(--danger)">−${fmtNum(t.removed)}</span> <span style="color:var(--warn)">~${fmtNum(t.changed)}</span>`;
     q('.b-hide').classList.toggle('on', s.hide_unchanged); q('.b-ws').classList.toggle('on', s.ws); q('.b-case').classList.toggle('on', s.case); q('.b-mask').classList.toggle('on', s.mask);
     q('.b-undo').disabled = !s.can_undo; q('.b-redo').disabled = !s.can_redo; q('.b-sl').disabled = !s.left.dirty && !!s.left.path; q('.b-sr').disabled = !s.right.dirty && !!s.right.path;
-    q('.b-prev').disabled = q('.b-next').disabled = !s.changes;
+    q('.b-prev').disabled = q('.b-next').disabled = !s.changes; q('.chg').title = 'Where you are among the changes. Step with the arrows, or F7 and Shift+F7.';
     q('.chg').textContent = s.changes ? (this.cur >= 0 && this.cur < s.changes ? `Change ${fmtNum(this.cur + 1)} of ${fmtNum(s.changes)}` : `${fmtNum(s.changes)} change${s.changes === 1 ? '' : 's'}`) : (s.identical ? 'No differences' : '—');
     const b = q('.b-banner');
     if (s.identical && !s.eol_only) { b.hidden = false; b.className = 'banner info b-banner'; b.textContent = s.ws || s.case || s.mask ? 'No differences with the current ignore options.' : 'The files are identical.'; }
@@ -5038,10 +5067,11 @@ class DiffTab {
     // a box laid over the cell that wraps the whole line and grows with it (a one-line box hid most of a long JSON line)
     const inp = el('textarea', 'cell-edit mono'); inp.value = text; inp.spellcheck = false; inp.rows = 1; inp.setAttribute('aria-label', 'Edit line ' + line);
     const cr = cell.getBoundingClientRect(), fs = getComputedStyle(cell).fontSize;
-    const hint = el('div', 'cell-edit-hint', 'Ctrl+Enter saves · Enter adds a line · Esc cancels');
-    inp.style.cssText = `left:${Math.max(4, cr.left)}px;top:${cr.top - 3}px;width:${Math.min(cr.width, innerWidth - cr.left - 8)}px;font-size:${fs}`;
-    const fit = () => { inp.style.height = 'auto'; const h = Math.min(inp.scrollHeight + 2, Math.max(60, innerHeight * .6)); inp.style.height = h + 'px'; const r = inp.getBoundingClientRect(); if (r.bottom > innerHeight - 30) inp.style.top = Math.max(4, innerHeight - 30 - h) + 'px'; const r2 = inp.getBoundingClientRect(); hint.style.cssText = `left:${r2.left}px;top:${r2.bottom + 2}px`; };
-    document.body.append(inp, hint); fit(); inp.focus(); inp.scrollTop = 0;
+    const hintText = 'Editing this line. Ctrl+Enter saves · Enter adds a line · Esc cancels';
+    const bg = getComputedStyle(cell).backgroundColor; inp.style.background = bg && bg !== 'rgba(0, 0, 0, 0)' ? bg : 'var(--bg)';
+    inp.style.cssText += `;left:${Math.max(4, cr.left)}px;top:${cr.top - 2}px;width:${Math.min(cr.width, innerWidth - cr.left - 8)}px;font-size:${fs}`;
+    const fit = () => { inp.style.height = 'auto'; const h = Math.min(inp.scrollHeight + 2, Math.max(60, innerHeight * .6)); inp.style.height = h + 'px'; const r = inp.getBoundingClientRect(); if (r.bottom > innerHeight - 30) inp.style.top = Math.max(4, innerHeight - 30 - h) + 'px'; };
+    document.body.append(inp); sbMsg(hintText, '', 0); fit(); inp.focus(); inp.scrollTop = 0;
     {   // the cursor goes where you clicked (nothing is selected, so Enter or typing never wipes the line)
       let at = text.length;
       try {
@@ -5058,7 +5088,7 @@ class DiffTab {
     const onScroll = () => inp.blur(); this.scroller.root.addEventListener('scroll', onScroll, { once: true });
     let done = false;
     const finish = async save => {
-      if (done) return; done = true; inp.remove(); hint.remove(); this.scroller.root.removeEventListener('scroll', onScroll);
+      if (done) return; done = true; inp.remove(); if ($('#sb-msg').textContent === hintText) sbMsg(''); this.scroller.root.removeEventListener('scroll', onScroll);
       try {
         if (save && inp.value !== text) { const s = await api('diff/edit', { sid: this.sid, side, line, text: inp.value }); this.cur = -1; this.curRowOfChange = null; this.applyState(s, false); }
         else { rowEl._s = null; this.scroller.render(); }
@@ -5944,12 +5974,12 @@ const Update = {
     if (g) g.classList.toggle('has-upd', newer || !!this.installed);
     const msg = $('#au-msg'), how = $('#au-how'), btn = $('#au-check'); if (!msg) return;
     const on = prefs.get('updchk', null) === true;
-    how.replaceChildren();
+    how.replaceChildren(); const slot = $('#au-slot'); if (slot) for (const b of [...slot.children]) if (b.id !== 'au-check') b.remove();
     // installed: the box shows only that, and one button
     if (this.installed) {
-      btn.hidden = true; how.hidden = false; msg.textContent = `Kempt ${this.installed} is installed. Restart to use it.`; msg.classList.remove('err');
+      btn.hidden = true; msg.textContent = `Kempt ${this.installed} is installed. Restart to use it.`; msg.classList.remove('err');
       const rb = el('button'); rb.type = 'button'; rb.id = 'au-restart'; rb.className = 'primary'; rb.textContent = 'Restart now'; rb.title = 'Quit Kempt and start the new version'; rb.onclick = () => Stale.restart();
-      const urow = el('div'); urow.className = 'au-upd'; urow.appendChild(rb); how.appendChild(urow);
+      how.hidden = true; slot.appendChild(rb);
       return;
     }
     btn.hidden = false; btn.disabled = this.busy; btn.textContent = this.busy ? 'Checking…' : 'Check for updates';
@@ -5962,10 +5992,10 @@ const Update = {
       const cmd = win ? `irm ${base}install.ps1 | iex` : `curl -fsSL ${base}install.sh | bash`;
       const u = this.upd || { state: 'idle', msg: '' }, urow = el('div'); urow.className = 'au-upd';
       const working = u.state === 'working';
-      btn.hidden = working;
-      const ub = el('button'); ub.type = 'button'; ub.id = 'au-upd'; ub.className = 'primary'; ub.textContent = working ? 'Updating…' : 'Update now'; ub.disabled = working; ub.onclick = () => this.install();
+      btn.hidden = true;
+      const ub = el('button'); ub.type = 'button'; ub.id = 'au-upd'; ub.className = 'primary'; ub.textContent = working ? 'Updating…' : 'Update now'; ub.disabled = working; ub.onclick = () => this.install(); slot.appendChild(ub);
       const um = el('span'); um.id = 'au-umsg'; um.className = 's-note'; um.textContent = u.state === 'idle' ? 'Downloads, checks and installs it. Then you press Restart.' : u.msg; if (u.state === 'failed') um.classList.add('err');
-      urow.appendChild(ub); urow.appendChild(um); how.appendChild(urow);
+      urow.appendChild(um); how.appendChild(urow);
       if (working) {
         const bar = el('div'); bar.id = 'au-bar'; bar.className = 'au-bar'; const fill = el('i');
         if (typeof u.pct === 'number') { fill.style.width = u.pct + '%'; bar.setAttribute('aria-valuenow', u.pct); } else bar.classList.add('moving');

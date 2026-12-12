@@ -20,7 +20,7 @@ with sync_playwright() as pw:
     # ---- editing a line: Enter adds a line, Ctrl+Enter saves
     pg.locator(".panel.show .drow:has(.ln[data-n='3']) .cell").nth(1).click()
     pg.wait_for_selector("textarea.cell-edit")
-    check("the box says how to save", "Ctrl+Enter" in pg.inner_text(".cell-edit-hint"), pg.inner_text(".cell-edit-hint"))
+    check("the status bar says how to save", "Ctrl+Enter" in pg.inner_text("#sb-msg"), pg.inner_text("#sb-msg"))
     pg.keyboard.press("End"); pg.keyboard.press("Enter"); pg.keyboard.type("an extra line")
     check("Enter adds a line in the box", "\n" in pg.eval_on_selector("textarea.cell-edit", "t => t.value"))
     pg.keyboard.press("Control+Enter"); pg.wait_for_selector("textarea.cell-edit", state="detached"); pg.wait_for_timeout(400)

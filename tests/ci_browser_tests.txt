@@ -74,3 +74,4 @@ tests/test_fold.py
 tests/test_compare_fold.py
 tests/test_ui47.py
 tests/test_guides_ctx.py
+tests/test_ui50.py

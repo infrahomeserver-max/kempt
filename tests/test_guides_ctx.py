@@ -1,4 +1,4 @@
-"""Indent guides (faded vertical lines for each level, optional) and the right-click menu in the file text and in Compare."""
+"""Indent guides (faded vertical lines for each level, optional) and the right-click menu in the file text, the editor and Compare."""
 import os, sys, tempfile, json
 sys.path.insert(0, os.path.dirname(__file__))
 from ui_common import *
@@ -49,7 +49,7 @@ with sync_playwright() as pw:
     pg.evaluate("Tabs.active.setMode('edit')"); pg.wait_for_timeout(800)
     if pg.locator(".panel.show .ce-ta").count():
         pg.locator(".panel.show .ce-ta").click(button="right"); pg.wait_for_timeout(300)
-        check("the editor has no custom menu (paste stays available)", pg.locator(".tmenu.fmenu").count() == 0)
+        check("the editor has Kempt's own menu with Paste", pg.locator(".tmenu.fmenu").count() == 1 and "Paste" in pg.inner_text(".tmenu.fmenu"))
     check("no script errors", not errs, errs)
     br.close(); g.stop()
     # Compare
