@@ -5,6 +5,14 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- Find bar: one line, with the switches inside the search box and the tools as icons; each tool (replace, filter, saved searches, levels, go to time, extract) opens one line of its own, one at a time, with no popups
+- Filter: with or without the search, any number of lines around (0 to 20), in a new tab
+- Saved searches: the last used come first, a box narrows them, right-click renames or deletes, up to 200, and the same search is not saved twice
+- Log levels: add your own level words; the log icons show only in log files
+- Tray: one "Clipboard history…" entry opens the small clipboard window at the mouse instead of listing every copied item
+- Switching the clipboard history on offers Ctrl+Alt+V as a desktop key that works from any app (GNOME)
+
 ## [0.2.48] - 2026-12-12
 
 ### Changed

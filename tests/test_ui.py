@@ -123,7 +123,7 @@ with sync_playwright() as pw:
     pg.keyboard.press("F3"); pg.wait_for_timeout(400)
     check("F3 also steps", int(pg.inner_text(".line.cur .ln").strip()) > n1)
 
-    pg.select_option(".find .mode", "and"); wait_label(pg, r"lines| of |No results")
+    pg.eval_on_selector(".panel.show .find .mode", "(e, v) => { if (e.value !== v) e.click(); }", "and"); wait_label(pg, r"lines| of |No results")
     expand = truth(lambda l: "ERROR" in l and "timeout" in l)
     pg.wait_for_timeout(300)
     lab = label(pg)
@@ -135,7 +135,7 @@ with sync_playwright() as pw:
     cur = pg.inner_text(".line.cur")
     check("AND hit contains both words, both highlighted", "worker-1" in cur and "timeout" in cur and pg.locator(".line.cur mark").count() >= 2, cur)
 
-    pg.select_option(".find .mode", "or")
+    pg.eval_on_selector(".panel.show .find .mode", "(e, v) => { if (e.value !== v) e.click(); }", "or")
     pg.fill(".find .q", "WARN -worker-0"); pg.wait_for_timeout(1200)
     expx = truth(lambda l: "WARN" in l and "worker-0" not in l)
     check("exclusion  -word", f"{expx:,}" in label(pg), (label(pg), expx))

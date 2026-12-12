@@ -31,7 +31,7 @@ def start(pw, path):
         except Exception: pass
         pg.wait_for_timeout(250)
     pg.wait_for_timeout(800); pg.evaluate("() => Tabs.active.openFind(false)"); pg.wait_for_timeout(300)
-    pg.locator(".panel.show .find .lgb:visible").first.click(); pg.wait_for_timeout(500)
+    pg.wait_for_selector(".panel.show .find .lgo:visible"); pg.wait_for_timeout(300)
     return br, g, pg, errs
 with sync_playwright() as pw:
     br, g, pg, errs = start(pw, p1)
@@ -58,10 +58,10 @@ with sync_playwright() as pw:
     pg.wait_for_selector(".lo-chart"); pg.wait_for_timeout(500)
     chk("clicking Overview many times opens only one dialog", pg.locator(".lo-chart").count() == 1, pg.locator(".lo-chart").count())
     pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
-    chk("button keeps its name and is back to normal after", pg.locator(".panel.show .find .lgo").inner_text() == "Overview" and pg.locator(".panel.show .find .lgo").is_enabled())
+    chk("button keeps its name and is back to normal after", pg.locator(".panel.show .find .lgo").get_attribute("aria-label") == "Overview" and pg.locator(".panel.show .find .lgo").is_enabled())
     chk("status line is cleared of 'Reading' after", "Reading" not in pg.locator("#sb-msg").inner_text(), pg.locator("#sb-msg").inner_text())
     t0 = pg.evaluate("() => performance.now()"); pg.locator(".panel.show .find .lgo").click(); pg.wait_for_selector(".lo-chart"); pg.keyboard.press("Escape")
-    chk("log tools row: every control is the same height and on one centre line", pg.evaluate("""() => { const r = document.querySelector('.panel.show .find .lg'); const els = [...r.querySelectorAll(':scope > button:not([hidden]), :scope > input, :scope > select, .lv button')].filter(e => e.offsetParent); const hs = els.filter(e => !e.closest('.lv')).map(e => Math.round(e.getBoundingClientRect().height)); const cs = els.map(e => { const b = e.getBoundingClientRect(); return b.top + b.height / 2; }); const first = cs.slice(0, 5); return new Set(hs).size === 1 && Math.max(...first) - Math.min(...first) < 2 && Math.max(...cs.slice(5)) - Math.min(...cs.slice(5)) < 2; }"""))
+    chk("the tool line: every control is the same height and on one centre line", pg.evaluate("""() => { const f = document.querySelector('.panel.show .find'); Tabs.active.find.openTool('rg', true); const r = f.querySelector('.tl-rg'); const els = [...r.querySelectorAll('.fbox, .act')]; const hs = els.map(e => Math.round(e.getBoundingClientRect().height)); const cs = els.map(e => { const b = e.getBoundingClientRect(); return b.top + b.height / 2; }); const ok = new Set(hs).size === 1 && Math.max(...cs) - Math.min(...cs) < 1.5; Tabs.active.find.openTool(null); return ok; }"""))
     chk("no page errors", not errs, errs); br.close(); g.stop()
     br, g, pg, errs = start(pw, p2)
     pg.locator(".panel.show .find .lgo").click(); pg.wait_for_selector(".lo-chart"); pg.wait_for_timeout(300)

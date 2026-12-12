@@ -45,14 +45,14 @@ with sync_playwright() as pw:
     chk("chips: two words + label", pg.locator(F + " .chips .chip").count() == 2 and "any" in pg.inner_text(F + " .chips .lab"))
     reset(); setq("8837"); chk("one word: Any/All box hidden", not pg.locator(F + " .mode").is_visible())
     chk("one word: 3 lines", total() == 3, cnt())
-    setq("8837 sent"); pg.select_option(F + " .mode", "and"); pg.wait_for_timeout(600); chk("All words: 1 line", total() == 1, cnt())
+    setq("8837 sent"); pg.eval_on_selector(F + " .mode", "(e, v) => { if (e.value !== v) e.click(); }", "and"); pg.wait_for_timeout(600); chk("All words: 1 line", total() == 1, cnt())
     chk("chips label says all", "all" in pg.inner_text(F + " .chips .lab"))
     setq("8837 timeout"); pg.wait_for_timeout(500); chk("All words, no line has both: No results", total() == 0, cnt())
     chk("hint offers 'Match any word'", pg.locator(F + " .hint .hb", has_text="Match any word").count() == 1, pg.inner_text(F + " .hint") if pg.locator(F + " .hint").count() else "")
-    pg.click(F + " .hint .hb"); pg.wait_for_timeout(700); chk("clicking it switches to Any: 4 lines", total() == 4 and pg.input_value(F + " .mode") == "or", cnt())
+    pg.click(F + " .hint .hb"); pg.wait_for_timeout(700); chk("clicking it switches to Any: 4 lines", total() == 4 and pg.eval_on_selector(F + " .mode", "e => e.value") == "or", cnt())
     # Alt+A
-    pg.focus(Q); pg.keyboard.press("Alt+a"); pg.wait_for_timeout(600); chk("Alt+A switches to All", pg.input_value(F + " .mode") == "and")
-    pg.keyboard.press("Alt+a"); pg.wait_for_timeout(300); chk("Alt+A switches back to Any", pg.input_value(F + " .mode") == "or")
+    pg.focus(Q); pg.keyboard.press("Alt+a"); pg.wait_for_timeout(600); chk("Alt+A switches to All", pg.eval_on_selector(F + " .mode", "e => e.value") == "and")
+    pg.keyboard.press("Alt+a"); pg.wait_for_timeout(300); chk("Alt+A switches back to Any", pg.eval_on_selector(F + " .mode", "e => e.value") == "or")
     # exclusions, quotes
     reset(); setq("connection -debug"); chk("exclusion: 2 lines (WARN + Connection Reset)", total() == 2, cnt())
     chk("chips show the excluded word struck through", pg.locator(F + " .chips .chip.neg").count() == 1)

@@ -195,7 +195,6 @@ textarea.cell-edit:focus, textarea.cell-edit:focus-visible { outline:none; borde
 .find[hidden] { display:none; }
 .find .chev { border:none; background:transparent; padding:2px 4px; align-self:stretch; color:var(--fg-dim); }
 .find .col { display:flex; flex-direction:column; gap:4px; min-width:0; }
-.find select.mode { width:84px; font-size:12px; }
 .find select.side { width:96px; font-size:12px; }
 .find.pane .rsz-w, .find.pane .rsz-e { display:none; } .find.pane { cursor:default; align-items:center; box-sizing:border-box; }
 .find.pane .col > .r:first-child, .find.pane .fctl { flex-wrap:nowrap; }
@@ -203,7 +202,6 @@ textarea.cell-edit:focus, textarea.cell-edit:focus-visible { outline:none; borde
 .find.pane .svm, .find.pane .grp { display:none; } .find.pane .cnt { width:auto; max-width:92px; } .find.pane .cnt:empty { display:none; }
 .find .r { display:flex; align-items:center; gap:3px; }
 .find .col > .r:first-child { flex-wrap:wrap; row-gap:4px; }   /* a narrow bar: the buttons go to a second line, together, inside the bar */
-.find .fctl { display:inline-flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:4px 3px; flex:0 1 auto; max-width:100%; margin-left:auto; }
 .find .fnav { display:inline-flex; align-items:center; gap:3px; flex:none; }
 .find .qw { flex:1 1 170px; } .find .qw input.q { min-width:0; }
 .find input.q, .find input.rep { width:150px; font-size:12.5px; padding:2px 6px; }
@@ -225,29 +223,9 @@ textarea.cell-edit:focus, textarea.cell-edit:focus-visible { outline:none; borde
 .find .tgs .tg { border-color:transparent; background:transparent; }
 .find .tgs .tg:hover { background:var(--bg2); }
 .find .tgs .tg.on { background:var(--accent); color:#fff; }
-.find select.mode.off { visibility:hidden; }
 .find .chips, .find .hint { width:0; min-width:100%; box-sizing:border-box; }   /* they follow the width of the search row, never widen it */
-.find select.mode.all { color:var(--accent); font-weight:600; }
 .find input.q:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent); }
 .find .chips:empty { display:none; }
-.find .lg { flex-wrap:wrap; gap:4px; margin-top:4px; padding:4px 0 0; border-top:1px solid var(--border); }
-.find .lg[hidden] { display:none; }
-.find .lg input { width:auto; min-width:0; }
-.find .lv { display:inline-flex; gap:2px; }
-.find .lv button { padding:1px 7px; border-radius:10px; font-size:11px; }
-.find .lv button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
-.find .lg { align-items:center; }
-.find.islog { width:min(1060px, calc(100% - 60px)); box-sizing:border-box; }   /* same width with the log tools open or closed, so nothing moves */
-.find.islog .col { flex:1; }
-.find.islog .lg input.gt { flex:1 1 150px; width:auto; min-width:120px; }
-.find.islog .qw { flex:1; min-width:190px; } .find.islog input.q { flex:1; width:auto; min-width:0; }
-.find .lgb { gap:5px; padding:0 8px; }
-.find .lgb svg { width:14px; height:14px; flex:none; }
-.find .lg > button, .find .lg > input, .find .lg > select { height:26px; box-sizing:border-box; padding-top:0; padding-bottom:0; font-size:12px; line-height:1; }
-.find .lg .lv { align-items:center; height:26px; }
-.find .lg .lv button { height:22px; padding:0 8px; box-sizing:border-box; }
-.find .lg button:disabled { opacity:.6; cursor:progress; }
-.find .lgb.on { background:color-mix(in srgb, var(--accent) 22%, transparent); color:var(--fg); border:1px solid var(--accent); }
 .find { cursor:grab; } .find input, .find textarea { cursor:text; } .find button, .find select, .find a, .find label { cursor:pointer; }
 .find.dragging, .find.dragging * { cursor:grabbing !important; user-select:none; }
 .find .rsz { position:absolute; right:0; bottom:0; width:12px; height:12px; cursor:ew-resize; background:linear-gradient(135deg, transparent 50%, var(--fg-dim) 50%, var(--fg-dim) 58%, transparent 58%, transparent 70%, var(--fg-dim) 70%, var(--fg-dim) 78%, transparent 78%); opacity:.5; border-bottom-right-radius:8px; }
@@ -259,7 +237,6 @@ textarea.cell-edit:focus, textarea.cell-edit:focus-visible { outline:none; borde
 .find .qw .qx { position:absolute; right:2px; top:50%; transform:translateY(-50%) !important; width:18px; min-width:18px; height:18px; padding:0; border:0; background:transparent; color:var(--fg-dim); font-size:11px; border-radius:4px; display:flex; align-items:center; justify-content:center; }
 .find .qw .qx:hover { background:var(--bg-hover); color:var(--fg); }
 .find button:active:not(:disabled) { transform:none; }
-.find .lgt { font-size:11px; font-weight:600; color:var(--fg-dim); text-transform:uppercase; letter-spacing:.05em; padding:0 4px 0 2px; cursor:help; }
 .find.moved .col { flex:1; } .find.moved input.q { width:auto; flex:1; } .find.moved .qw { flex:1; }
 .svmenu { min-width:260px; } .svmenu .sv-row { display:flex; align-items:center; gap:2px; }
 .svmenu .sv-row .sv-use { flex:1; min-width:0; } .svmenu .sv-row .sv-del { flex:none; width:auto; color:var(--danger); font-size:12px; padding:4px 8px; }
@@ -446,7 +423,77 @@ button.primary kbd { background:rgba(255,255,255,.18); border-color:rgba(255,255
 .find .chev { height:auto; padding:0 3px; }
 .find .col { gap:3px; }
 .find input.q, .find input.rep { padding:0 6px; }
-.find select.mode { padding:0 2px; }
+/* find bar: one line (the box with its switches inside, then the count, the arrows, the tool icons and close); each tool opens one line of its own under it */
+.find:not(.pane) { width:min(720px, calc(100% - 44px)); box-sizing:border-box; container-type:inline-size; padding:6px; }
+.find .col { flex:1; min-width:0; gap:6px; }
+.find .col > .r.r1 { display:flex; flex-wrap:nowrap; align-items:center; gap:4px; row-gap:6px; }
+.find .qw, .find .fbox { flex:1 1 140px; min-width:0; display:flex; align-items:center; gap:2px; height:28px; box-sizing:border-box; padding:0 3px 0 0; border:1px solid var(--border); border-radius:6px; background:var(--bg); box-shadow:inset 0 1px 2px rgba(0,0,0,.22); position:relative; }
+.find .qw:focus-within, .find .fbox:focus-within { border-color:var(--accent); box-shadow:inset 0 1px 2px rgba(0,0,0,.22), 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent); }
+.find .qw input.q, .find .fbox input, .find.islog .qw input.q, .find.moved .qw input.q { flex:1; width:auto; min-width:0; height:26px; border:0 !important; background:transparent !important; box-shadow:none !important; outline:none; padding:0 4px 0 9px !important; font-size:13px; }
+.find .qw .qx { position:static; transform:none !important; flex:none; width:20px; min-width:20px; height:20px; }
+.find .qw .qx svg { width:11px; height:11px; }
+.find .ins { display:inline-flex; align-items:center; gap:2px; flex:none; }
+.find .ins .tgs { background:transparent; padding:0; gap:2px; }
+.find .ins .tg, .find .ins .mode { height:22px; min-width:24px; padding:0 4px; border:0; border-radius:4px; background:transparent; color:var(--fg-dim); font-size:12px; font-family:var(--mono); font-variant-ligatures:none; }
+.find .ins .tg:hover, .find .ins .mode:hover { background:var(--bg3); color:var(--fg); }
+.find .ins .tg.on, .find .ins .mode.all { background:color-mix(in srgb, var(--accent) 22%, transparent); color:var(--accent); font-weight:400; }
+.find .ins .mode.off { display:none; }
+.find .fnav { display:inline-flex; align-items:center; gap:2px; flex:none; margin-left:0; }
+.find .fnav .cnt { width:auto; min-width:44px; max-width:120px; padding:0 4px; }
+.find .fnav .cnt:empty { min-width:0; padding:0; }
+.find .tools { display:inline-flex; align-items:center; gap:2px; } .find .tools[hidden] { display:none; }
+.find .fsep { display:block; width:1px; height:16px; background:var(--border); margin:0 3px; flex:none; }
+.find .fnav .flat, .find .tl .act { width:28px; min-width:28px; height:28px; padding:0; border:0; border-radius:6px; background:transparent; color:var(--fg-dim); display:inline-flex; align-items:center; justify-content:center; font-size:14px; transition:width .12s, min-width .12s; }
+.find .fnav .flat:hover { background:var(--bg3); color:var(--fg); }
+.find .fnav .tool.on { background:color-mix(in srgb, var(--accent) 22%, transparent); color:var(--accent); }
+.find .fnav .flat svg, .find .tl .act svg, .find .tli svg { width:16px; height:16px; }
+.find .fnav .tool[hidden] { display:none; }
+.find .fnav .lgo:disabled { opacity:.5; cursor:progress; }
+/* while typing the tool icons shrink so the box gets more room; the mouse over them brings them back. The box only grows to the right. */
+.find.typing:not(.pane) .tools .tool { width:20px; min-width:20px; }
+.find.typing:not(.pane) .tools .tool svg { width:13px; height:13px; }
+.find.typing:not(.pane) .fnav:hover .tools .tool { width:28px; min-width:28px; }
+.find.typing:not(.pane) .fnav:hover .tools .tool svg { width:16px; height:16px; }
+/* the tool lines: same height, the tool's icon on the left, its action on the right */
+.find .tl { display:flex; align-items:center; gap:6px; min-width:0; } .find .tl[hidden] { display:none !important; }
+.find .tli { width:22px; display:inline-flex; justify-content:center; color:var(--fg-dim); flex:none; font-style:normal; }
+.find .tl .act { border:1px solid var(--border); flex:none; }
+.find .tl .act:hover { color:var(--fg); background:var(--bg3); }
+.find .tl .act.primary { background:color-mix(in srgb, var(--accent) 22%, transparent); color:var(--accent); border-color:color-mix(in srgb, var(--accent) 45%, transparent); }
+.find .tl .act.primary:hover { background:color-mix(in srgb, var(--accent) 32%, transparent); }
+.find .tlk, .find .tlc { font-size:12px; color:var(--fg-dim); white-space:nowrap; flex:none; }
+.find .tlc { margin-left:auto; } .find .tlc:empty { display:none; }
+.find .seg { display:inline-flex; border:1px solid var(--border); border-radius:6px; overflow:hidden; flex:none; padding:0; background:transparent; }
+.find .seg button { height:26px; padding:0 11px; border:0; border-radius:0; background:transparent; color:var(--fg-dim); font-size:12px; }
+.find .seg button.on { background:color-mix(in srgb, var(--accent) 22%, transparent); color:var(--accent); }
+.find .stp { display:inline-flex; align-items:center; height:28px; box-sizing:border-box; border:1px solid var(--border); border-radius:6px; background:var(--bg); box-shadow:inset 0 1px 2px rgba(0,0,0,.22); flex:none; }
+.find .stp button { width:24px; min-width:24px; height:26px; padding:0; border:0; background:transparent; color:var(--fg-dim); font-size:14px; }
+.find .stp button:hover { color:var(--fg); }
+.find .stp input { width:28px; height:26px; padding:0 !important; border:0 !important; background:transparent !important; box-shadow:none !important; text-align:center; font-size:13px; outline:none; }
+.find .crow { flex:1; min-width:0; display:flex; gap:4px; overflow:hidden; scroll-behavior:smooth; -webkit-mask-image:linear-gradient(90deg, #000 88%, transparent); mask-image:linear-gradient(90deg, #000 88%, transparent); } .find .crow[hidden] { display:none; }
+.find .crow button { flex:none; height:24px; padding:0 10px; border-radius:12px; border:1px solid var(--border); background:transparent; color:var(--fg-dim); font-size:12px; white-space:nowrap; display:inline-flex; align-items:center; gap:6px; }
+.find .crow button:hover { color:var(--fg); border-color:var(--fg-dim); }
+.find .crow button.on { background:color-mix(in srgb, var(--accent) 22%, transparent); color:var(--accent); border-color:color-mix(in srgb, var(--accent) 50%, transparent); }
+.find .crow-empty { font-size:12px; color:var(--fg-dim); align-self:center; white-space:nowrap; }
+.find .sbox { flex:0 1 170px; padding-left:8px; color:var(--fg-dim); } .find .sbox input { padding-left:6px !important; }
+.find .sbox svg { width:13px; height:13px; flex:none; }
+.find .tl-rg .fbox { flex:1 1 0; }
+.find .chips, .find .hint { width:0; min-width:100%; box-sizing:border-box; }
+/* a narrow bar: the count, arrows, tools and close go to the line under the box, on the right */
+@container (max-width:479px) {
+  .find:not(.pane) .col > .r.r1 { flex-wrap:wrap; }
+  .find:not(.pane) .qw { flex:1 1 100%; }
+  .find:not(.pane) .fnav { flex:1 1 100%; justify-content:flex-end; }
+  .find:not(.pane) .fnav .cnt { margin-right:auto; }
+  .find:not(.pane) .tlk { display:none; }
+}
+@container (max-width:399px) {
+  .find:not(.pane) .fnav { flex-wrap:wrap; row-gap:4px; }
+  .find:not(.pane) .fnav .flat { width:24px; min-width:24px; }
+  .find:not(.pane) .fsep { margin:0 1px; }
+  .find:not(.pane) .tl-grp .tlc { display:none; }
+  .find:not(.pane) .seg button { padding:0 8px; }
+}
 .chip { border-radius:10px; font-weight:500; }
 
 /* status bar: quiet, neutral */
@@ -2137,47 +2184,91 @@ class ChunkCache {
 }
 
 /* ───────────── find widget (shared by viewer and compare) ───────────── */
+/* the find bar's own small icons (16 px, drawn with the text colour) */
+const FBI = (() => {
+  const s = (d, extra = '') => `<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}${extra}</svg>`;
+  return {
+    replace: s('<path d="M3 5.5h9L9.8 3.3"/><path d="M13 10.5H4l2.2 2.2"/>'),
+    replaceAll: s('<path d="M3 4.5h9L9.8 2.3"/><path d="M13 9H4l2.2 2.2"/><path d="M3 13.6h10"/>'),
+    filter: s('<path d="M2 3h12l-4.5 5.2V13l-3 1.2V8.2z"/>'),
+    bookmark: s('<path d="M4 2.5h8v11l-4-3-4 3z"/>'),
+    bookmarkPlus: s('<path d="M4 2.5h8v11l-4-3-4 3z"/><path d="M8 4.8v3.6M6.2 6.6h3.6"/>'),
+    levels: s('<path d="M8 2.4l6.2 11.1H1.8z"/><path d="M8 6.6v3"/><path d="M8 11.7v.1"/>'),
+    clock: s('<circle cx="8" cy="8" r="5.6"/><path d="M8 4.9v3.3l2.2 1.4"/>'),
+    range: s('<circle cx="4.3" cy="4.4" r="1.8"/><circle cx="4.3" cy="11.6" r="1.8"/><path d="M5.8 5.5l7.7 6.6M5.8 10.5l7.7-6.6"/>'),
+    chart: s('<path d="M2.5 13.5h11M4.5 11V8M8 11V4.5M11.5 11V6.8"/>'),
+    go: s('<path d="M3 8h10M9.5 4.5L13 8l-3.5 3.5"/>'),
+    newTab: s('<path d="M9 2.5h4.5V7M13.5 2.5L8 8"/><path d="M12 9.5V13a.5.5 0 01-.5.5h-8A.5.5 0 013 13V5a.5.5 0 01.5-.5H7"/>'),
+    plus: s('<path d="M8 3.5v9M3.5 8h9"/>'),
+    check: s('<path d="M3.5 8.5l3 3 6-7"/>'),
+    search: s('<circle cx="7" cy="7" r="4.3"/><path d="M10.2 10.2l3.3 3.3"/>'),
+    x: s('<path d="M4 4l8 8M12 4l-8 8"/>'),
+  };
+})();
+/* the built-in log levels: what each one searches for, and its colour */
+const FB_LEVELS = [
+  { n: 'Error', l: 'ERROR|FATAL|CRITICAL|SEVERE', c: 'lv-e' }, { n: 'Warn', l: 'WARN|WARNING', c: 'lv-w' }, { n: 'Info', l: 'INFO', c: 'lv-i' },
+  { n: 'Debug', l: 'DEBUG', c: 'lv-d' }, { n: 'Trace', l: 'TRACE', c: 'lv-t' },
+];
+const SAVED_MAX = 200, LEVELS_MAX = 30;
 class FindWidget {
-  constructor(host, { replace = false, sides = false, pane = null, place = null, onChange, onStep, onReplace, onReplaceAll, onClose, onTime, onRange, onOverview, onGrep }) {
-    this.cb = { onChange, onStep, onReplace, onReplaceAll, onClose, onTime, onRange, onOverview, onGrep }; this.hasReplace = replace;
+  constructor(host, { replace = false, sides = false, pane = null, place = null, onChange, onStep, onReplace, onReplaceAll, onClose, onTime, onRange, onOverview, onGrep, count, isLog }) {
+    this.cb = { onChange, onStep, onReplace, onReplaceAll, onClose, onTime, onRange, onOverview, onGrep, count, isLog }; this.hasReplace = replace;
     this.root = el('div', 'find'); this.root.hidden = true;
+    const tool = (t, cls, icon, title) => `<button class="flat tool ${cls}" data-t="${t}" title="${title}" aria-label="${title.replace(/ \(.*$/, '')}" aria-pressed="false">${icon}</button>`;
     this.root.innerHTML = `
-
-      <button class="chev" title="Show replace (Ctrl+H)" ${replace ? '' : 'hidden'}>▸</button>
       <div class="col">
-        <div class="r">
-          <span class="qw"><input type="text" class="q" placeholder='Find: several words, "exact phrase", -exclude' spellcheck="false" aria-label="Find"><button class="qx" title="Clear the search box" aria-label="Clear the search box" tabindex="-1">✕</button></span>
-          <span class="fctl">
-          <select class="mode off" title="Several words (Alt+A): any word = a line with at least one of them, all words = a line with every one of them"><option value="or" title="A line matching any of the words counts">Any word</option><option value="and" title="A line must contain all of the words">All words</option></select>
+        <div class="r r1">
+          <span class="qw"><input type="text" class="q" placeholder='Find: words, "exact phrase", -exclude' spellcheck="false" aria-label="Find"><button class="qx" title="Clear the search box" aria-label="Clear the search box" tabindex="-1">${FBI.x}</button><span class="ins">
+          <button class="mode off" value="or" title="Several words (Alt+A): any = a line with at least one of them, all = a line with every one of them">any</button>
           <span class="tgs">
           <button class="tg case" title="Match case (Alt+C)">Aa</button>
           <button class="tg word" title="Whole word (Alt+W)">ab</button>
+          <button class="tg ph" title="One phrase (Alt+P): search for exactly what is typed, spaces, quotes and dashes included, without splitting it into several words">"ab"</button>
           <button class="tg re" title="Regular expression (Alt+R): the whole text is one pattern, words are not split">.*</button>
-          <button class="tg ph" title="One phrase (Alt+P): search for exactly what is typed, spaces, quotes and dashes included, without splitting it into several words">“ ”</button>
-          </span>
+          </span></span></span>
           <span class="fnav"><span class="cnt"></span>
-          <button class="flat grp" title="Show only the lines that match, in a tab of their own (Alt+G)" aria-label="Show only matching lines" aria-haspopup="dialog"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h12l-4.5 5.2V13l-3 1.2V8.2z"/></svg></button>
-          <button class="flat svm" title="Saved searches: save this search, or use one you saved" aria-haspopup="menu"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 2.5h8v11l-4-3-4 3z"/></svg></button>
-          <button class="flat lgb" title="Log tools: levels, go to time, extract a range, overview, saved searches" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.5 3.5h11M2.5 8h7M2.5 12.5h11"/><circle cx="12.5" cy="8" r="1.4" fill="currentColor" stroke="none"/></svg>Log</button>
-          <button class="flat prev" title="Previous match (Shift+Enter)">↑</button>
-          <button class="flat next" title="Next match (Enter)">↓</button>
-          <button class="flat x" title="Close the find bar (Esc)" aria-label="Close the find bar"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></span></span>
+          <button class="flat prev" title="Previous match (Shift+Enter)" aria-label="Previous match">↑</button>
+          <button class="flat next" title="Next match (Enter)" aria-label="Next match">↓</button>
+          <i class="fsep"></i>
+          <span class="tools">${replace ? tool('rep', 'chev', FBI.replace, 'Replace (Ctrl+H)') : ''}${tool('grp', 'grp', FBI.filter, 'Show only the lines that match, in a new tab (Alt+G)')}${tool('sv', 'svm', FBI.bookmark, 'Saved searches')}</span>
+          <span class="tools ltools" hidden><i class="fsep"></i>${tool('lv', 'lvb', FBI.levels, 'Log levels')}${tool('gt', 'gtt', FBI.clock, 'Go to a time')}${tool('rg', 'rgt', FBI.range, 'Extract a time range to a new tab')}<button class="flat tool lgo" title="Overview: errors and warnings over time, and the messages that repeat the most" aria-label="Overview">${FBI.chart}</button></span>
+          <i class="fsep"></i>
+          <button class="flat x" title="Close the find bar (Esc)" aria-label="Close the find bar">${FBI.x}</button></span>
         </div>
         <div class="chips"></div>
         <div class="hint" hidden></div>
-        <div class="r r2" hidden>
-          <input type="text" class="rep" placeholder="Replace with (regex mode: $1 groups)" spellcheck="false" aria-label="Replace">
-          <button class="rep1" title="Replace on the current line">Replace</button>
-          <button class="repall primary" title="Replace all">Replace All</button>
+        <div class="r tl r2" data-t="rep" hidden><i class="tli">${FBI.replace}</i>
+          <span class="fbox"><input type="text" class="rep" placeholder="Replace with (regex: $1 for groups)" spellcheck="false" aria-label="Replace"></span>
+          <button class="flat act rep1" title="Replace this one (Enter)" aria-label="Replace this one">${FBI.replace}</button>
+          <button class="act primary repall" title="Replace all (Ctrl+Enter)" aria-label="Replace all">${FBI.replaceAll}</button>
         </div>
-        <div class="r lg" hidden>
-          <span class="lgt" title="Tools for log files. Levels search for those words; Go jumps to a time; Extract opens the lines between two times in a new tab; Overview counts errors and warnings over time">Log</span>
-          <span class="lv"><button data-l="ERROR|FATAL|CRITICAL|SEVERE" class="lv-e">Error</button><button data-l="WARN|WARNING" class="lv-w">Warn</button><button data-l="INFO" class="lv-i">Info</button><button data-l="DEBUG" class="lv-d">Debug</button><button data-l="TRACE" class="lv-t">Trace</button></span>
-          <input type="text" class="gt" placeholder="Go to time: 10:30 or 2026-11-27 10:30:15" spellcheck="false" aria-label="Go to time" size="22">
-          <button class="gtb" title="Go to time">Go</button>
-          <input type="text" class="rf" placeholder="From" spellcheck="false" aria-label="Range start" size="9"><input type="text" class="rt" placeholder="To" spellcheck="false" aria-label="Range end" size="9">
-          <button class="rgb" title="Open range in a new tab">Extract</button>
-          <button class="lgo" title="Overview: errors and warnings over time, and the messages that repeat the most">Overview</button>
+        <div class="r tl tl-grp" data-t="grp" hidden><i class="tli">${FBI.filter}</i>
+          <span class="seg gp-inv" role="group" aria-label="Which lines"><button data-v="0" class="on">With</button><button data-v="1">Without</button></span>
+          <span class="tlk" title="Lines before and after each match, like grep -C">Around</span>
+          <span class="stp gp-ctx"><button class="dn" title="Fewer lines around" aria-label="Fewer lines around">−</button><input type="text" class="gp-n" inputmode="numeric" maxlength="2" aria-label="Lines around each match, 0 to 20" title="0 to 20 lines around each match. Arrow keys change it"><button class="up" title="More lines around" aria-label="More lines around">+</button></span>
+          <span class="tlc gp-h"></span>
+          <button class="act primary gp-go" title="Show these lines in a new tab (Enter)" aria-label="Show lines in a new tab">${FBI.newTab}</button>
+        </div>
+        <div class="r tl tl-sv" data-t="sv" hidden><i class="tli">${FBI.bookmark}</i>
+          <span class="fbox sbox">${FBI.search}<input type="text" class="svq" spellcheck="false" aria-label="Find a saved search"></span>
+          <span class="crow svc"></span>
+          <span class="tlc svn"></span>
+          <button class="act primary sv-save" title="Save this search" aria-label="Save this search">${FBI.bookmarkPlus}</button>
+        </div>
+        <div class="r tl lg" data-t="lv" hidden><i class="tli">${FBI.levels}</i>
+          <span class="crow lv"></span>
+          <span class="fbox lvadd" hidden><input type="text" class="lvq" spellcheck="false" maxlength="24" placeholder="A level word, like NOTICE" aria-label="New level word"></span>
+          <span class="tlc lvn"></span>
+          <button class="act primary lv-add" title="Add a level word of your own" aria-label="Add a level word">${FBI.plus}</button>
+        </div>
+        <div class="r tl tl-gt" data-t="gt" hidden><i class="tli">${FBI.clock}</i>
+          <span class="fbox"><input type="text" class="gt" placeholder="Go to time: 10:30 or 2026-11-27 10:30:15" spellcheck="false" aria-label="Go to time"></span>
+          <button class="act primary gtb" title="Go to this time (Enter)" aria-label="Go to time">${FBI.go}</button>
+        </div>
+        <div class="r tl tl-rg" data-t="rg" hidden><i class="tli">${FBI.range}</i>
+          <span class="fbox"><input type="text" class="rf" placeholder="From" spellcheck="false" aria-label="Range start"></span><span class="fbox"><input type="text" class="rt" placeholder="To" spellcheck="false" aria-label="Range end"></span>
+          <button class="act primary rgb" title="Extract these lines to a new tab (Enter)" aria-label="Extract to a new tab">${FBI.newTab}</button>
         </div>
       </div>
       <span class="rsz" title="Drag to change the width" aria-hidden="true"></span><span class="rsz-e" title="Drag to change the width" aria-hidden="true"></span><span class="rsz-w" title="Drag to change the width" aria-hidden="true"></span>`;
@@ -2191,20 +2282,24 @@ class FindWidget {
     this.st = { case: false, word: false, regex: false, phrase: false };
     const fire = debounce(() => this.changed(), 180);
     // pasting a phrase (words with spaces, one line) into an empty box, or over everything in it, searches it as one phrase
-    this.q.addEventListener('paste', e => { const t = (e.clipboardData && e.clipboardData.getData('text') || '').trim(); const whole = !this.q.value || (this.q.selectionStart === 0 && this.q.selectionEnd === this.q.value.length); if (!whole || !/\s/.test(t) || /[\r\n"]/.test(t) || t.length > 100 || this.st.regex) return; e.preventDefault(); this.q.value = t; this.st.phrase = true; this.root.querySelector('.ph').classList.add('on'); this.changed(); });
+    this.q.addEventListener('paste', e => { const t = (e.clipboardData && e.clipboardData.getData('text') || '').trim(); const whole = !this.q.value || (this.q.selectionStart === 0 && this.q.selectionEnd === this.q.value.length); if (!whole || !/\s/.test(t) || /[\r\n"]/.test(t) || t.length > 100 || this.st.regex) return; e.preventDefault(); this.q.value = t; this.st.phrase = true; this.root.querySelector('.ph').classList.add('on'); this.showX && this.showX(); this.changed(); });
     this.q.addEventListener('input', fire);
-    this.mode.addEventListener('change', () => { this.changed(); this.q.focus(); });
+    // while typing the tool icons get smaller so the box has more room; the mouse over them brings them back
+    this.q.addEventListener('focus', () => this.root.classList.add('typing'));
+    this.q.addEventListener('blur', () => this.root.classList.remove('typing'));
+    this.mode.addEventListener('click', () => { this.mode.value = this.mode.value === 'and' ? 'or' : 'and'; this.changed(); this.q.focus(); });
     for (const k of ['case', 'word', 're', 'ph']) q('.' + k).addEventListener('click', e => { const key = k === 're' ? 'regex' : k === 'ph' ? 'phrase' : k; this.st[key] = !this.st[key]; e.currentTarget.classList.toggle('on', this.st[key]); this.changed(); this.q.focus(); });
-    this.initLog(q);
     q('.next').onclick = () => this.cb.onStep(1); q('.prev').onclick = () => this.cb.onStep(-1);
     q('.x').onclick = () => this.close();
     const qx = q('.qx'), showX = () => { qx.style.visibility = this.q.value ? 'visible' : 'hidden'; };
     this.q.addEventListener('input', showX); this.showX = showX; showX();
-    qx.onclick = () => { this.q.value = ''; showX(); this.root.querySelectorAll('.lv button.on').forEach(b => b.classList.remove('on')); this.changed(); this.q.focus(); };
+    qx.onclick = () => { this.q.value = ''; showX(); this.root.querySelectorAll('.lv button.on').forEach(b => b.classList.remove('on')); this.lvCount(); this.changed(); this.q.focus(); };
     // clicking a button must not take the keyboard away from the search box (a blur in the middle of a click could swallow it)
     this.root.addEventListener('mousedown', e => { const b = e.target.closest('button'); if (b && e.button === 0) e.preventDefault(); });
-    q('.svm').onclick = e => this.savedMenu(e.currentTarget);
-    q('.grp').onclick = () => this.cb.onGrep && this.cb.onGrep(); q('.grp').hidden = !onGrep;
+    // one rule for every tool: its icon opens its own line under the search box (one at a time), the icon again or Esc closes it
+    for (const b of this.root.querySelectorAll('.tool[data-t]')) b.addEventListener('click', () => this.openTool(b.dataset.t));
+    this.initGrep(q); this.initSaved(q); this.initLog(q);
+    if (!onGrep) q('.grp').hidden = true;
     this.initMove(this.root, q('.rsz'), q('.rsz-e'), q('.rsz-w'));
     if (pane && place) {   // compare: one bar per file, sitting over its own side; the place is not remembered
       this.pane = pane; this.noMem = true; this.root.classList.add('pane', 'pane-' + pane);
@@ -2213,77 +2308,156 @@ class FindWidget {
     }
     q('.rep1').onclick = () => this.cb.onReplace && this.cb.onReplace(this.rep.value);
     q('.repall').onclick = () => this.cb.onReplaceAll && this.cb.onReplaceAll(this.rep.value);
-    q('.chev').onclick = () => this.showReplace(this.r2.hidden);
     this.root.addEventListener('keydown', e => {
-      if (e.key === 'Enter') { e.preventDefault(); if (e.target === this.rep) { if (e.ctrlKey || e.metaKey) this.cb.onReplaceAll(this.rep.value); else this.cb.onReplace(this.rep.value); } else this.cb.onStep(e.shiftKey ? -1 : 1); }
-      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); this.close(); }
+      if (e.key === 'Enter' && e.target.closest('.tl-grp')) { e.preventDefault(); e.stopPropagation(); this.root.querySelector('.gp-go').click(); }
+      else if (e.key === 'Enter') { e.preventDefault(); if (e.target === this.rep) { if (e.ctrlKey || e.metaKey) this.cb.onReplaceAll(this.rep.value); else this.cb.onReplace(this.rep.value); } else if (e.target === this.q || !e.target.closest('.tl')) this.cb.onStep(e.shiftKey ? -1 : 1); }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (this.tool && e.target.closest('.tl')) { this.openTool(null); this.q.focus(); } else this.close(); }
       else if (e.altKey && 'cwrp'.includes(e.key.toLowerCase())) { e.preventDefault(); q({ c: '.case', w: '.word', r: '.re', p: '.ph' }[e.key.toLowerCase()]).click(); }
       else if (e.altKey && e.key.toLowerCase() === 'a') { e.preventDefault(); this.mode.value = this.mode.value === 'and' ? 'or' : 'and'; this.changed(); }
       else if (e.key === 'F3') { e.preventDefault(); this.cb.onStep(e.shiftKey ? -1 : 1); }
     });
   }
-  /** log tools row: levels, go to time, extract range, saved searches (all on demand) */
-  initLog(q) {
-    const b = q('.lgb'), row = q('.lg'); if (!this.cb.onTime) return;
-    b.hidden = false; this.root.classList.add('islog');
-    const say = (t, bad) => sbMsg(t, bad ? 'err' : '');
-    const tryit = async f => { try { if (!$('#sb-msg').classList.contains('busy')) say(''); await f(); } catch (e) { say(e.message, true); } };
-    b.onclick = () => { row.hidden = !row.hidden; b.classList.toggle('on', !row.hidden); b.setAttribute('aria-pressed', String(!row.hidden)); prefs.set('logRow', !row.hidden); if (!row.hidden) tryit(() => this.cb.onTime('')).then(() => 0); };
-    if (prefs.get('logRow', false)) { row.hidden = false; b.classList.add('on'); this._lgInit = () => tryit(() => this.cb.onTime('')); }
-    const lv = [...row.querySelectorAll('.lv button')];
-    lv.forEach(x => x.onclick = () => {
-      x.classList.toggle('on'); const on = lv.filter(y => y.classList.contains('on')).map(y => y.dataset.l);
-      this.q.value = on.length ? '\\b(' + on.join('|') + ')\\b' : ''; this.st.regex = true; this.st.case = true; this.st.phrase = false;
-      for (const [k, key] of [['re', 'regex'], ['case', 'case'], ['ph', 'phrase']]) q('.' + k).classList.toggle('on', !!this.st[key]);
-      this.changed(); this.q.focus();
+  /** the log icons show only in a log file (a .log name, or timestamps at the start of the lines); asked once */
+  logCheck() {
+    if (this._logChecked || !this.cb.onTime || !this.cb.isLog) return; this._logChecked = true;
+    Promise.resolve(this.cb.isLog()).then(on => { if (!on) return; this.root.querySelector('.ltools').hidden = false; this.root.classList.add('islog'); }, () => 0);
+  }
+  /** show one tool's line (or none with null); the same tool again closes it */
+  openTool(t, keep) {
+    if (t && !keep && this.tool === t) t = null;
+    const row = t && this.root.querySelector(`.tl[data-t="${t}"]`); if (t && !row) return;
+    this.tool = t || null;
+    for (const r of this.root.querySelectorAll('.tl')) r.hidden = r !== row;
+    for (const b of this.root.querySelectorAll('.tool[data-t]')) { const on = b.dataset.t === this.tool; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
+    if (!row) return;
+    const first = { rep: '.rep', grp: '.gp-go', sv: '.svq', lv: null, gt: '.gt', rg: '.rf' }[t];
+    if (t === 'grp') this.grepCount();
+    if (t === 'sv') { this.root.querySelector('.svq').value = ''; this.svRender(); }
+    if (t === 'lv') this.lvRender();
+    if (t === 'gt' && this.cb.onTime) this.tryit(() => this.cb.onTime(''));
+    if (first) setTimeout(() => { const f = this.root.querySelector(first); if (f && !row.hidden) { f.focus(); if (f.select) f.select(); } }, 0);
+  }
+  async tryit(f) { try { if (!$('#sb-msg').classList.contains('busy')) sbMsg(''); await f(); } catch (e) { sbMsg(e.message, 'err'); } }
+  /** the filter line: the lines with (or without) the search, with some lines around each, in a new tab */
+  initGrep(q) {
+    const inv = q('.gp-inv'), n = q('.gp-n');
+    const setN = v => { v = Math.max(0, Math.min(20, parseInt(v, 10) || 0)); n.value = String(v); prefs.set('grepCtx', v); };
+    setN(prefs.get('grepCtx', 0));
+    inv.querySelectorAll('button').forEach(b => b.onclick = () => { inv.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); this.grepCount(); });
+    q('.gp-ctx .dn').onclick = () => setN(+n.value - 1); q('.gp-ctx .up').onclick = () => setN(+n.value + 1);
+    n.addEventListener('input', () => { n.value = n.value.replace(/\D/g, ''); });
+    n.addEventListener('change', () => setN(n.value));
+    n.addEventListener('keydown', e => {
+      if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); setN(+n.value + (e.key === 'ArrowUp' ? 1 : -1)); }
+      else if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); setN(n.value); q('.gp-go').click(); }
     });
-    q('.gtb').onclick = () => tryit(() => this.cb.onTime(q('.gt').value));
-    q('.gt').addEventListener('keydown', e => { if (e.key === 'Enter') { e.stopPropagation(); e.preventDefault(); q('.gtb').click(); } });
-    q('.rgb').onclick = () => tryit(() => this.cb.onRange(q('.rf').value, q('.rt').value));
-    const ob = q('.lgo');
-    ob.onclick = () => { if (ob.disabled) return; ob.disabled = true; sbMsg('Reading the log…', 'busy', 0); tryit(() => this.cb.onOverview()).finally(() => { ob.disabled = false; if ($('#sb-msg').classList.contains('busy')) sbMsg(''); }); };
-    for (const c of ['.rf', '.rt']) q(c).addEventListener('keydown', e => { if (e.key === 'Enter') { e.stopPropagation(); e.preventDefault(); q('.rgb').click(); } });
+    q('.gp-go').onclick = () => {
+      if (!this.spec()) { sbMsg('Type what to look for first.', 'err'); this.q.focus(); return; }
+      setN(n.value); const invert = q('.gp-inv .on').dataset.v === '1';
+      this.cb.onGrep && this.cb.onGrep(+n.value, invert);
+    };
+  }
+  grepCount() {
+    const h = this.root.querySelector('.gp-h'); if (!h) return;
+    const inv = this.root.querySelector('.gp-inv .on').dataset.v === '1', m = this.cb.count ? this.cb.count() : 0;
+    h.textContent = !this.spec() ? 'Type a search first' : inv ? 'Lines without it' : m ? fmtNum(m) + ' matching line' + (m === 1 ? '' : 's') : '';
   }
   saved() { const l = prefs.get('saved', []); return Array.isArray(l) ? l.filter(v => v && v.n && v.s && typeof v.s.q === 'string') : []; }
-  /** apply a saved search */
+  /** apply a saved search; it moves to the front, so the ones in use stay first */
   useSaved(x) {
     this.q.value = x.s.q; Object.assign(this.st, { case: !!x.s.case, word: !!x.s.word, regex: !!x.s.regex, phrase: !!x.s.phrase }); this.mode.value = x.s.mode || 'or';
     for (const [k, key] of [['re', 'regex'], ['case', 'case'], ['word', 'word'], ['ph', 'phrase']]) this.root.querySelector('.' + k).classList.toggle('on', !!this.st[key]);
+    prefs.set('saved', [x, ...this.saved().filter(v => v.n !== x.n)]);
     this.showX && this.showX(); this.changed(); this.q.focus();
   }
-  /** the bookmark button: save what is typed now, or pick (or delete) a saved search. Works for every file, not only logs. */
-  savedMenu(anchor) {
-    document.querySelectorAll('.svmenu').forEach(m => m.remove());
-    const m = el('div', 'ctxm svmenu'); m.setAttribute('role', 'menu');
-    const close = () => { m.remove(); removeEventListener('mousedown', off, true); removeEventListener('keydown', key, true); };
-    const off = e => { if (!m.contains(e.target) && e.target !== anchor) close(); }, key = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
-    const sp = this.spec(), list = this.saved();
-    const sv = el('button', 'sv-save'); sv.innerHTML = `<span class="ml">${sp ? 'Save this search…' : 'Type a search, then save it here'}</span>`; sv.disabled = !sp; m.appendChild(sv);
-    sv.onclick = async () => {
-      close(); const n = ((await promptBox('Save search', 'Name', sp.q.slice(0, 40))) || '').trim(); if (!n) return;
-      prefs.set('saved', [{ n, s: sp }, ...this.saved().filter(v => v.n !== n)].slice(0, 40)); toast('Saved “' + n + '”. Find it under the bookmark button.', 'ok');
+  /** the saved-searches line: a box to narrow them, the ones that match as chips, and save */
+  initSaved(q) {
+    const box = q('.svq'), row = q('.svc');
+    box.addEventListener('input', () => this.svRender());
+    box.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); const f = row.querySelector('.sv-chip'); if (f) f.click(); } });
+    row.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { row.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+    q('.sv-save').onclick = async () => {
+      const sp = this.spec(); if (!sp) { sbMsg('Type a search, then save it.', 'err'); this.q.focus(); return; }
+      const list = this.saved(), same = list.find(v => JSON.stringify(Object.assign({}, v.s, { side: undefined })) === JSON.stringify(Object.assign({}, sp, { side: undefined })));
+      if (same) { sbMsg(`Already saved as “${same.n}”.`); return; }
+      if (list.length >= SAVED_MAX) { sbMsg(`${SAVED_MAX} saved searches. Delete some to save more (right-click one).`, 'err'); return; }
+      const n = ((await promptBox('Save search', 'Name', sp.q.slice(0, 40))) || '').trim(); if (!n) return;
+      prefs.set('saved', [{ n, s: sp }, ...this.saved().filter(v => v.n !== n)]); sbMsg(`Saved “${n}”.`); this.svRender();
     };
-    const h = el('div', 'hd'); h.textContent = list.length ? 'Saved searches' : 'No saved searches yet'; m.appendChild(el('div', 'sep')); m.appendChild(h);
+  }
+  svRender() {
+    const box = this.root.querySelector('.svq'), row = this.root.querySelector('.svc'), cnt = this.root.querySelector('.svn');
+    const all = this.saved(), f = box.value.trim().toLowerCase();
+    const list = f ? all.filter(v => (v.n + ' ' + v.s.q).toLowerCase().includes(f)) : all;
+    box.placeholder = all.length ? `${fmtNum(all.length)} saved` : 'None saved yet';
+    cnt.textContent = f ? `${fmtNum(list.length)} of ${fmtNum(all.length)}` : '';
+    row.innerHTML = ''; row.scrollLeft = 0;
     for (const x of list) {
-      const r = el('div', 'sv-row'), u = el('button', 'sv-use'), d = el('button', 'sv-del');
-      u.innerHTML = `<span class="ml">${esc(x.n)}</span><kbd>${esc(x.s.q.length > 24 ? x.s.q.slice(0, 23) + '…' : x.s.q)}</kbd>`; u.title = 'Search for: ' + x.s.q;
-      d.textContent = 'Delete'; d.title = 'Delete the saved search “' + x.n + '”';
-      u.onclick = () => { close(); this.useSaved(x); };
-      d.onclick = () => { prefs.set('saved', this.saved().filter(v => v.n !== x.n)); r.remove(); if (!this.saved().length) h.textContent = 'No saved searches yet'; };
-      r.append(u, d); m.appendChild(r);
+      const c = el('button', 'sv-chip'); c.textContent = x.n; c.title = 'Search for: ' + x.s.q + '\nRight-click to rename or delete';
+      c.onclick = () => this.useSaved(x);
+      c.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); ctxMenu(e, [
+        ['Rename…', '', async () => { const n = ((await promptBox('Rename saved search', 'Name', x.n)) || '').trim(); if (!n || n === x.n) return; prefs.set('saved', this.saved().map(v => v.n === x.n ? { n, s: v.s } : v).filter((v, i, a) => a.findIndex(w => w.n === v.n) === i)); this.svRender(); }],
+        ['Delete', '', () => { prefs.set('saved', this.saved().filter(v => v.n !== x.n)); this.svRender(); }],
+      ]); });
+      row.appendChild(c);
     }
-    document.body.appendChild(m); const rc = anchor.getBoundingClientRect();
-    m.style.left = Math.max(8, Math.min(rc.right - m.offsetWidth, innerWidth - m.offsetWidth - 8)) + 'px'; m.style.top = Math.min(rc.bottom + 4, innerHeight - m.offsetHeight - 8) + 'px';
-    setTimeout(() => { addEventListener('mousedown', off, true); addEventListener('keydown', key, true); }, 0);
+    if (!list.length) { const e2 = el('span', 'crow-empty'); e2.textContent = all.length ? 'No saved search has that' : 'Type a search, then press the bookmark with + to keep it'; row.appendChild(e2); }
+  }
+  /** the log tools: levels, go to time, extract a range (each a line of its own) and the overview */
+  initLog(q) {
+    if (!this.cb.onTime) return;
+    const lv = q('.lv'), add = q('.lvadd'), inp = q('.lvq'), plus = q('.lv-add');
+    lv.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { lv.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+    const adding = on => { add.hidden = !on; lv.hidden = on; plus.innerHTML = on ? FBI.check : FBI.plus; plus.title = on ? 'Add this word (Enter)' : 'Add a level word of your own'; if (on) { inp.value = ''; inp.focus(); } };
+    const commit = () => {
+      const w = inp.value.trim(); if (!w) { adding(false); return; }
+      const mine = this.lvMine();
+      if (FB_LEVELS.some(x => x.l.split('|').includes(w)) || mine.includes(w)) { sbMsg(`“${w}” is already a level.`); adding(false); return; }
+      if (FB_LEVELS.length + mine.length >= LEVELS_MAX) { sbMsg(`${LEVELS_MAX} levels at most. Right-click one of yours to remove it.`, 'err'); return; }
+      prefs.set('lvlx', [...mine, w]); adding(false); this.lvRender();
+    };
+    plus.onclick = () => add.hidden ? adding(true) : commit();
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); commit(); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); adding(false); } });
+    q('.gtb').onclick = () => this.tryit(() => this.cb.onTime(q('.gt').value));
+    q('.gt').addEventListener('keydown', e => { if (e.key === 'Enter') { e.stopPropagation(); e.preventDefault(); q('.gtb').click(); } });
+    q('.rgb').onclick = () => this.tryit(() => this.cb.onRange(q('.rf').value, q('.rt').value));
+    for (const c of ['.rf', '.rt']) q(c).addEventListener('keydown', e => { if (e.key === 'Enter') { e.stopPropagation(); e.preventDefault(); q('.rgb').click(); } });
+    const ob = q('.lgo');
+    ob.onclick = () => { if (ob.disabled) return; ob.disabled = true; sbMsg('Reading the log…', 'busy', 0); this.tryit(() => this.cb.onOverview()).finally(() => { ob.disabled = false; if ($('#sb-msg').classList.contains('busy')) sbMsg(''); }); };
+    this.lvRender();
+  }
+  lvMine() { const l = prefs.get('lvlx', []); return Array.isArray(l) ? l.filter(w => typeof w === 'string' && w.trim()).slice(0, LEVELS_MAX) : []; }
+  /** the level chips: the ones that are on first (sorted when the line opens, never under the mouse), then the built-in ones, then yours */
+  lvRender() {
+    const lv = this.root.querySelector('.lv'); if (!lv) return;
+    const on = new Set([...lv.querySelectorAll('button.on')].map(b => b.dataset.l));
+    const esc2 = w => w.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
+    const items = [...FB_LEVELS.map(x => ({ n: x.n, l: x.l, c: x.c })), ...this.lvMine().map(w => ({ n: w, l: esc2(w), c: 'lv-x', mine: true }))];
+    items.sort((a, b) => (on.has(b.l) ? 1 : 0) - (on.has(a.l) ? 1 : 0));
+    lv.innerHTML = ''; lv.scrollLeft = 0;
+    for (const x of items) {
+      const b = el('button', x.c + (on.has(x.l) ? ' on' : '')); b.dataset.l = x.l; b.textContent = x.n;
+      b.title = 'Search for ' + x.l.split('|').join(', ') + (x.mine ? '\nRight-click to remove' : '');
+      b.onclick = () => { b.classList.toggle('on'); this.lvApply(); };
+      if (x.mine) b.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); ctxMenu(e, [['Remove “' + x.n + '”', '', () => { prefs.set('lvlx', this.lvMine().filter(w => w !== x.n)); b.classList.remove('on'); this.lvApply(); this.lvRender(); }]]); });
+      lv.appendChild(b);
+    }
+    this.lvCount();
+  }
+  lvApply() {
+    const on = [...this.root.querySelectorAll('.lv button.on')].map(y => y.dataset.l);
+    this.q.value = on.length ? '\\b(' + on.join('|') + ')\\b' : ''; this.st.regex = true; this.st.case = true; this.st.phrase = false;
+    for (const [k, key] of [['re', 'regex'], ['case', 'case'], ['ph', 'phrase']]) this.root.querySelector('.' + k).classList.toggle('on', !!this.st[key]);
+    this.showX && this.showX(); this.lvCount(); this.changed(); this.q.focus();
+  }
+  lvCount() {
+    const c = this.root.querySelector('.lvn'); if (!c) return;
+    const all = this.root.querySelectorAll('.lv button').length, on = this.root.querySelectorAll('.lv button.on').length;
+    c.textContent = on ? `${on} on · ${all}` : '';
   }
   /** drag the bar by its grip, widen it by the corner; the place is remembered (double-click the grip to put it back) */
   /** the narrowest the bar may be: its widest piece beside the grip and the replace arrow, never less than 320 px */
-  minWidth() {
-    const f = this.root.querySelector('.fctl'), c = this.root.querySelector('.chev');
-    const pad = (c && !c.hidden ? c.offsetWidth : 0) + 36;
-    const widest = f ? Math.max(0, ...[...f.children].map(x => x.offsetWidth)) : 0;   // the buttons may wrap, one piece never splits
-    return Math.max(320, Math.ceil(widest + pad));
-  }
+  minWidth() { return 320; }
   initMove(grip, rsz, edgeR, edgeL) {
     const R = this.root, host = () => R.offsetParent || R.parentNode;
     const apply = () => {
@@ -2319,7 +2493,7 @@ class FindWidget {
   get active() { return !this.root.hidden && this.q.value.trim() !== ''; }
   spec() { const q = this.q.value; if (!q.trim() || this.root.hidden) return null; const sp = { q, case: this.st.case, word: this.st.word, regex: this.st.regex, phrase: this.st.phrase, mode: this.mode.value }; if (this.side && this.side.value !== 'both') sp.side = this.side.value; return sp; }
   open(replaceMode, seed) {
-    this.root.hidden = false; if (this.placeBar) this.placeBar(); if (this._lgInit) { const f = this._lgInit; this._lgInit = null; f(); }
+    this.root.hidden = false; if (this.placeBar) this.placeBar(); this.logCheck();
     if (seed) {   // a selected phrase is searched as one phrase; a single word needs no phrase mode
       this.q.value = seed; this.showX && this.showX(); this.st.phrase = /\s/.test(seed); this.root.querySelector('.ph').classList.toggle('on', this.st.phrase); this.changed();
     }
@@ -2328,7 +2502,7 @@ class FindWidget {
   }
   /** Ctrl+E: add another word to what is already being searched */
   addWord(w) { w = (w || '').trim(); if (!w || /\n/.test(w) || w.length > 100) return false; this.root.hidden = false; let cur = this.q.value.trim(); if (this.st.phrase && /\s/.test(cur) && !/^"/.test(cur)) cur = '"' + cur + '"'; this.q.value = cur && !this.st.regex ? cur + ' ' + (/\s/.test(w) ? '"' + w + '"' : w) : w; this.st.phrase = false; this.root.querySelector('.ph').classList.remove('on'); this.changed(); this.q.focus(); return true; }
-  showReplace(on) { if (!this.hasReplace) return; this.r2.hidden = !on; this.root.querySelector('.chev').textContent = on ? '▾' : '▸'; if (on) this.rep.focus(); }
+  showReplace(on) { if (!this.hasReplace) return; if (on) this.openTool('rep', true); else if (this.tool === 'rep') this.openTool(null); }
   close() { this.root.hidden = true; this.cb.onChange(null); this.cb.onClose && this.cb.onClose(); }
   changed() {
     this.renderChips(); this.q.classList.remove('bad'); this.hint.hidden = true;
@@ -2341,7 +2515,7 @@ class FindWidget {
     this.chips.innerHTML = '';
     const toks = this.words(), inc = toks.filter(t => !t.neg).length;
     this.mode.classList.toggle('off', inc < 2);   // Any / All only means something with two or more words (kept in the layout so the bar does not change width while typing)
-    this.mode.classList.toggle('all', this.mode.value === 'and');
+    this.mode.classList.toggle('all', this.mode.value === 'and'); this.mode.textContent = this.mode.value === 'and' ? 'all' : 'any';
     if (toks.length < 2 && !toks.some(t => t.neg)) return;
     const lab = el('span', 'lab'); lab.textContent = inc < 2 ? 'Searching:' : this.mode.value === 'and' ? 'Lines with all of:' : 'Lines with any of:'; this.chips.appendChild(lab);
     let i = 0;
@@ -2366,7 +2540,7 @@ class FindWidget {
     h.innerHTML = ''; h.hidden = !tips.length;
     for (const [t, a] of tips.slice(0, 2)) { const d = el('div', 'tip'); d.append(t + ' '); const b = el('button', 'hb'); b.textContent = a.label; b.onclick = a.f; d.appendChild(b); h.appendChild(d); }
   }
-  setCount(text, err) { this.cnt.textContent = text; this.cnt.classList.toggle('err', !!err); this.q.classList.toggle('bad', !!err); this.updateHint(); }
+  setCount(text, err) { this.cnt.textContent = text; this.cnt.classList.toggle('err', !!err); this.q.classList.toggle('bad', !!err); this.updateHint(); if (this.tool === 'grp') this.grepCount(); }
   focus() { this.q.focus(); this.q.select(); }
 }
 
@@ -3237,7 +3411,7 @@ class DocTab {
     this.scroller = new VScroll(q('.vsroot'), { rowH: 20, fill: (r, i) => this.fillRow(r, i), onRender: (f, n) => this.onRender(f, n), onHScroll: d => this.hscroll(d) });
     this.scroller.root.classList.add('mono');
     this.folds = null; this.coll = new Set(); this.fv = 0;
-    this.find = new FindWidget(this.ed, { replace: true, onChange: s => this.setSpec(s), onStep: d => this.step(d), onReplace: guard(v => this.replaceHere(v)), onReplaceAll: guard(v => this.replaceAll(v)), onTime: v => this.toViewer().then(() => this.logTime(v)), onOverview: () => this.toViewer().then(() => this.logOverview()), onGrep: () => this.toViewer().then(() => this.grepAsk()).catch(fail), onRange: (a, b) => this.toViewer().then(() => this.logRange(a, b)), onClose: () => { if (this.mode === 'edit' && this.ce) { this.ce.ta.focus({ preventScroll: true }); return; } this.scroller.root.focus({ preventScroll: true }); if (this._back) { this._back = false; this.setMode('edit').then(() => { const p = this._edPos; if (p && this.ce) { this.ce.ta.setSelectionRange(p.a, p.b); this.ce.s.scrollTop = p.top; this.ce.caret(false); this.ce.paint(); } }).catch(fail); } } });
+    this.find = new FindWidget(this.ed, { replace: true, onChange: s => this.setSpec(s), onStep: d => this.step(d), onReplace: guard(v => this.replaceHere(v)), onReplaceAll: guard(v => this.replaceAll(v)), onTime: v => this.toViewer().then(() => this.logTime(v)), onOverview: () => this.toViewer().then(() => this.logOverview()), onGrep: (n, inv) => this.toViewer().then(() => this.grep(n, inv)).catch(fail), count: () => { if (this.mode === 'edit' && this.ce) { const t = this.ce.ta.value, hs = this.edHits || []; let n = 0, last = -1, ln = 0, pos = 0; for (const h of hs) { for (;;) { const nl = t.indexOf('\n', pos); if (nl < 0 || nl >= h.a) break; ln++; pos = nl + 1; } if (ln !== last) { n++; last = ln; } } return n || this.edLines || 0; } return this.matchTotal || 0; }, isLog: () => /\.(log|out)(\.\d+)?$/i.test(this.info.name || '') || api('log/time', { id: this.info.id, at: '' }).then(r => !!(r && r.span), () => false), onRange: (a, b) => this.toViewer().then(() => this.logRange(a, b)), onClose: () => { if (this.mode === 'edit' && this.ce) { this.ce.ta.focus({ preventScroll: true }); return; } this.scroller.root.focus({ preventScroll: true }); if (this._back) { this._back = false; this.setMode('edit').then(() => { const p = this._edPos; if (p && this.ce) { this.ce.ta.setSelectionRange(p.a, p.b); this.ce.s.scrollTop = p.top; this.ce.caret(false); this.ce.paint(); } }).catch(fail); } } });
     q('.b-find').onclick = guard(() => this.openFind(true));
     q('.b-fmt').onclick = guard(() => this.doFormat()); q('.b-fix').onclick = guard(() => this.doFix()); q('.b-data').onclick = () => dataMenu(q('.b-data'));
     q('.b-undo').onclick = guard(() => this.undo()); q('.b-redo').onclick = guard(() => this.redo());
@@ -3794,27 +3968,9 @@ class DocTab {
   /** grep without commands: the lines that match the find bar (or that do not), with a few lines around each, in a tab of their
    * own. A small box asks for the two choices that matter; Enter opens the tab. */
   async grepAsk() {
-    if (!this.spec || !this.spec.q || !this.spec.q.trim()) { await this.openFind(false); toast('Type what to look for, then press Alt+G (or the funnel button) to see only those lines.', 'info', 5000); return; }
-    $$('.gp-pop').forEach(x => x.remove());
-    const btn = this.find.root.querySelector('.grp'), r = btn.getBoundingClientRect();
-    const ctx = +prefs.get('grepCtx', 0) || 0, inv = false;
-    const p = el('div', 'gp-pop'); p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Show only matching lines');
-    p.innerHTML = `<div class="gp-t">Only the lines with “${esc(this.spec.q.length > 40 ? this.spec.q.slice(0, 40) + '…' : this.spec.q)}”</div>
-      <div class="gp-r"><span title="Lines before and after each match, like grep -C">Lines around</span><span class="seg gp-ctx">${[0, 1, 2, 3, 5, 10].map(n => `<button data-n="${n}" class="${n === ctx ? 'on' : ''}">${n}</button>`).join('')}</span></div>
-      <label class="gp-r gp-inv"><input type="checkbox"${inv ? ' checked' : ''}> The lines <b>without</b> it instead</label>
-      <div class="gp-f"><span class="gp-h">${this.matchTotal ? fmtNum(this.matchTotal) + ' matching line' + (this.matchTotal === 1 ? '' : 's') : ''}</span><button class="primary gp-go">Show lines</button></div>`;
-    document.body.appendChild(p);
-    const pr = p.getBoundingClientRect();
-    p.style.left = Math.max(8, Math.min(r.right - pr.width, innerWidth - pr.width - 8)) + 'px'; p.style.top = (r.bottom + 6) + 'px';
-    let n = ctx;
-    p.querySelectorAll('.gp-ctx button').forEach(b => b.onclick = () => { n = +b.dataset.n; p.querySelectorAll('.gp-ctx button').forEach(x => x.classList.toggle('on', x === b)); });
-    const close = () => { p.remove(); removeEventListener('mousedown', out, true); removeEventListener('keydown', key, true); };
-    const out = e => { if (!p.contains(e.target) && !e.target.closest('.grp')) close(); };
-    const key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } else if (e.key === 'Enter' && p.contains(document.activeElement) && !e.target.closest('.gp-ctx')) { e.preventDefault(); e.stopPropagation(); go(); } };
-    const go = () => { const invert = $('.gp-inv input', p).checked; close(); prefs.set('grepCtx', n); this.grep(n, invert).catch(fail); };
-    $('.gp-go', p).onclick = go;
-    setTimeout(() => addEventListener('mousedown', out, true), 0); addEventListener('keydown', key, true);
-    $('.gp-go', p).focus();
+    await this.openFind(false);
+    if (!this.spec || !this.spec.q || !this.spec.q.trim()) { toast('Type what to look for, then press Alt+G (or the funnel button) to see only those lines.', 'info', 5000); return; }
+    this.find.openTool('grp', true);
   }
   async grep(context, invert) {
     Stats.use('findbar');
@@ -6367,7 +6523,7 @@ class ClipTab {
     const q = s => $(s, this.panel);
     this.q = q('.cq'); this.on = q('.c-on'); this.list = q('.clist'); this.note = q('.c-note'); this.box = q('.cbox');
     this.q.oninput = () => { clearTimeout(this._t); this._t = setTimeout(() => this.refresh(), 150); };
-    this.on.onchange = () => this.set({ enabled: this.on.checked });
+    this.on.onchange = () => { this.set({ enabled: this.on.checked }); if (this.on.checked) deskKeyTipClip(); };
     q('.c-pics').onchange = e => this.set({ pics: e.target.checked });
     q('.c-pause').onclick = () => this.set({ paused: !(this.g && this.g.cfg.paused) });
     q('.c-set').onclick = e => { this.box.hidden = !this.box.hidden; e.currentTarget.setAttribute('aria-expanded', String(!this.box.hidden)); };
@@ -6500,6 +6656,25 @@ function deskKeyTip() {
       clearTimeout(tm); bye();
       await api('desk/keys/set', { which: 'shot', binding: '<Alt><Shift>s' });
       toast('Alt+Shift+S now takes a screenshot from any app, also with Kempt closed. Change it in Settings → General → Desktop shortcuts.', 'ok', 7000);
+    });
+  }).catch(() => { });
+}
+/** when the clipboard history is switched on: offer one desktop key that opens it from any app (Ctrl+Alt+V), also with Kempt's window closed */
+function deskKeyTipClip() {
+  if (prefs.get('deskTipClip')) return;
+  api('desk/keys', {}).then(k => {
+    if (!k.gnome || k.clip) return;
+    prefs.set('deskTipClip', true);
+    const t = el('div', 'toast info remind dk-tip');
+    t.innerHTML = '<span>Open the clipboard from any app with Ctrl+Alt+V, also when Kempt\'s window is closed. Pick an entry and it is pasted where you were.</span><button class="primary dk-yes">Set Ctrl+Alt+V</button><button class="dk-no">Not now</button>';
+    $('#toasts').appendChild(t);
+    const bye = () => { t.classList.add('out'); setTimeout(() => t.remove(), 300); };
+    const tm = setTimeout(bye, 40000);
+    $('.dk-no', t).onclick = () => { clearTimeout(tm); bye(); toast('You can set it any time: Settings → General → Desktop shortcuts.', 'info', 5000); };
+    $('.dk-yes', t).onclick = guard(async () => {
+      clearTimeout(tm); bye();
+      await api('desk/keys/set', { which: 'clip', binding: '<Ctrl><Alt>v' });
+      toast('Ctrl+Alt+V now opens the clipboard from any app. Change it in Settings → General → Desktop shortcuts.', 'ok', 7000);
     });
   }).catch(() => { });
 }
@@ -7831,7 +8006,7 @@ const Guide = {
   },
   /** type into the open search bar as if by hand */
   async findType(v) { const t = Guide.doc(); if (!t) return; if (t.find.root.hidden) await t.openFind(false); t.find.q.value = v; t.find.q.dispatchEvent(new Event('input', { bubbles: true })); await sleep(300); },
-  async logRow(on) { const t = Guide.doc(); if (!t) return; if (t.find.root.hidden) await t.openFind(false); const row = t.find.root.querySelector('.lg'); if (row && row.hidden === on) t.find.root.querySelector('.lgb').click(); await sleep(200); },
+  async logRow(tool) { const t = Guide.doc(); if (!t) return; if (t.find.root.hidden) await t.openFind(false); if (tool) t.find.openTool(tool, true); await sleep(200); },
   menus() { const b = $('#btn-tools'); if (b && b.getAttribute('aria-expanded') === 'true') b.click(); },
   click(sel, root) { const b = (root || document).querySelector(sel); if (b) b.click(); return !!b; },
   TOPICS: [
@@ -7852,18 +8027,18 @@ const Guide = {
     { id: 'findbar', ic: 'filter', t: 'The search bar in detail', d: 'Any or all words, phrases, the four switches, saved searches, moving it.', before: async () => { const t = await Guide.sample('log'); await t.openFind(false); }, steps: [
       { sel: () => Guide.Q('.find .qw'), t: 'Type several words', p: 'Each word is searched on its own: <code>timeout reset</code> finds lines with <b>either</b> word. Put a phrase in quotes, <code>"connection reset"</code>, and leave lines out with a minus, <code>-INFO</code>. The <b>✕</b> inside the box clears it.',
         run: () => Guide.findType('ERROR "connection reset" -payments'), runLabel: 'Try it' },
-      { sel: () => Guide.Q('.find .chips'), t: 'The coloured chips', p: 'Each word gets a chip in its own colour, and the same colour marks it in the text. Click a chip to drop that word. The box next to the switches picks <b>Any word</b> (a line needs one) or <b>All words</b> (a line needs every one).',
-        before: () => Guide.findType('ERROR timeout'), run: () => { const m = Guide.Q('.find .mode'); if (m) { m.value = 'and'; m.dispatchEvent(new Event('change')); } }, runLabel: 'Switch to All words' },
-      { sel: () => Guide.Q('.find .tgs'), t: 'The four switches', p: '<b>Aa</b> match capital letters exactly (<kbd>Alt+C</kbd>). <b>ab</b> whole words only, so <code>err</code> does not find <code>error</code> (<kbd>Alt+W</kbd>). <b>.*</b> treats the box as one regular expression (<kbd>Alt+R</kbd>). <b>“ ”</b> searches exactly what you typed as one phrase (<kbd>Alt+P</kbd>). A tip under the bar tells you when a switch hides results.' },
-      { sel: () => Guide.Q('.find .svm'), t: 'Saved searches', p: 'The bookmark button saves the search you typed, with its switches, under a name. It works in every file. Choose a saved one from the same menu; <b>Delete</b> there removes it. The <b>✕</b> at the end of the bar only closes the bar.', run: () => Guide.click('.find .svm', Guide.doc().panel), runLabel: 'Open the menu' },
+      { sel: () => Guide.Q('.find .chips'), t: 'The coloured chips', p: 'Each word gets a chip in its own colour, and the same colour marks it in the text. Click a chip to drop that word. With two or more words, <b>any</b> inside the box switches to <b>all</b>: a line then needs every word.',
+        before: () => Guide.findType('ERROR timeout'), run: () => { const m = Guide.Q('.find .mode'); if (m && m.value !== 'and') m.click(); }, runLabel: 'Switch to all words' },
+      { sel: () => Guide.Q('.find .tgs'), t: 'The four switches', p: '<b>Aa</b> match capital letters exactly (<kbd>Alt+C</kbd>). <b>ab</b> whole words only, so <code>err</code> does not find <code>error</code> (<kbd>Alt+W</kbd>). <b>"ab"</b> searches exactly what you typed as one phrase (<kbd>Alt+P</kbd>). <b>.*</b> treats the box as one regular expression (<kbd>Alt+R</kbd>). A tip under the bar tells you when a switch hides results.' },
+      { sel: () => Guide.Q('.find .svm'), t: 'Saved searches', p: 'The bookmark opens a line with your saved searches, the ones you used last first. Type in its box to narrow them, click one to use it, right-click to rename or delete it. The bookmark with <b>+</b> saves the search you typed. It works in every file.', run: () => Guide.doc().find.openTool('sv', true), runLabel: 'Open saved searches' },
       { sel: () => Guide.Q('.find'), t: 'Move it out of the way', p: 'Drag any empty part of the bar to move it, and its sides or the corner at the bottom right to make it wider or narrower. Kempt remembers the place. Double-click an empty part to put it back. <kbd>Esc</kbd> closes it, <kbd>Enter</kbd> and <kbd>Shift+Enter</kbd> step through the matches.' },
     ] },
     { id: 'logs', ic: 'info', t: 'Log tools: levels, time, extract, overview', d: 'For log files: jump to a time, cut out a time range, see errors over time.', before: async () => { const t = await Guide.sample('log'); await t.openFind(false); }, steps: [
-      { sel: () => Guide.Q('.find .lgb'), t: 'The Log button', p: 'In a log file the search bar has a <b>Log</b> button. It opens one extra row under the bar with the log tools; press it again to hide them. The row stays open the next time if you leave it open.', run: () => Guide.logRow(true), runLabel: 'Open the log tools' },
-      { sel: () => Guide.Q('.find .lv'), t: 'Levels', p: '<b>Error</b>, <b>Warn</b>, <b>Info</b>, <b>Debug</b>, <b>Trace</b> search for those words. Press two to see both, press one again to drop it. This is a normal search, so Enter steps through the lines.', before: () => Guide.logRow(true), run: () => Guide.click('.find .lv-e', Guide.doc().panel), runLabel: 'Show errors' },
-      { sel: () => Guide.Q('.find .gt'), t: 'Go to a time', p: 'Type a time like <code>09:03</code> or a full date and time, then <b>Go</b>. Kempt jumps to the first line at or after it, even in a file of many gigabytes. With the box empty the status bar shows the time the log covers.', before: () => Guide.logRow(true), run: async () => { const g = Guide.Q('.find .gt'); if (g) { g.value = '09:03'; Guide.click('.find .gtb', Guide.doc().panel); } }, runLabel: 'Go to 09:03' },
-      { sel: () => Guide.Q('.find .rgb'), t: 'Extract a time range', p: 'Fill <b>From</b> and <b>To</b> (times or dates) and press <b>Extract</b>. The lines in between open in a <b>new tab</b>, so you can search, save or share just that part. The original file is not changed.', before: () => Guide.logRow(true), run: async () => { const had = Tabs.list.slice(); Guide.Q('.find .rf').value = '09:01'; Guide.Q('.find .rt').value = '09:03'; Guide.click('.find .rgb', Guide.doc().panel); for (let k = 0; k < 30 && Tabs.list.length === had.length; k++) await sleep(100); for (const t of Tabs.list) if (!had.includes(t)) { t._gk = 'range'; Guide.samples.push(t); } }, runLabel: 'Extract 09:01 to 09:03' },
-      { sel: () => Guide.Q('.find .lgo'), t: 'Overview versus search', p: '<b>Search</b> finds and marks single lines. <b>Overview</b> reads the whole log once and sums it up: how many errors and warnings came in each stretch of time, and which messages repeat the most (numbers and ids are ignored, so the same message counts once). Click a bar or a message there to jump to it.', before: async () => { const t = await Guide.sample('log'); await t.openFind(false); await Guide.logRow(true); }, run: () => Guide.click('.find .lgo', Guide.doc().panel), runLabel: 'Open the overview' },
+      { sel: () => Guide.Q('.find .ltools'), t: 'The log icons', p: 'In a log file the search bar has four more icons: <b>levels</b>, <b>go to a time</b>, <b>extract a range</b> and the <b>overview</b>. Each of the first three opens its own line under the box, one at a time; press it again or <kbd>Esc</kbd> to close it.', run: () => Guide.logRow('lv'), runLabel: 'Open the levels' },
+      { sel: () => Guide.Q('.find .lv'), t: 'Levels', p: '<b>Error</b>, <b>Warn</b>, <b>Info</b>, <b>Debug</b>, <b>Trace</b> search for those words. Press two to see both, press one again to drop it. This is a normal search, so Enter steps through the lines. The <b>+</b> adds a level word of your own, like NOTICE.', before: () => Guide.logRow('lv'), run: () => Guide.click('.find .lv-e', Guide.doc().panel), runLabel: 'Show errors' },
+      { sel: () => Guide.Q('.find .gt'), t: 'Go to a time', p: 'Type a time like <code>09:03</code> or a full date and time, then <b>Go</b>. Kempt jumps to the first line at or after it, even in a file of many gigabytes. With the box empty the status bar shows the time the log covers.', before: () => Guide.logRow('gt'), run: async () => { const g = Guide.Q('.find .gt'); if (g) { g.value = '09:03'; Guide.click('.find .gtb', Guide.doc().panel); } }, runLabel: 'Go to 09:03' },
+      { sel: () => Guide.Q('.find .rgb'), t: 'Extract a time range', p: 'Fill <b>From</b> and <b>To</b> (times or dates) and press the <b>new-tab</b> button. The lines in between open in a <b>new tab</b>, so you can search, save or share just that part. The original file is not changed.', before: () => Guide.logRow('rg'), run: async () => { const had = Tabs.list.slice(); Guide.Q('.find .rf').value = '09:01'; Guide.Q('.find .rt').value = '09:03'; Guide.click('.find .rgb', Guide.doc().panel); for (let k = 0; k < 30 && Tabs.list.length === had.length; k++) await sleep(100); for (const t of Tabs.list) if (!had.includes(t)) { t._gk = 'range'; Guide.samples.push(t); } }, runLabel: 'Extract 09:01 to 09:03' },
+      { sel: () => Guide.Q('.find .lgo'), t: 'Overview versus search', p: '<b>Search</b> finds and marks single lines. <b>Overview</b> reads the whole log once and sums it up: how many errors and warnings came in each stretch of time, and which messages repeat the most (numbers and ids are ignored, so the same message counts once). Click a bar or a message there to jump to it.', before: async () => { const t = await Guide.sample('log'); await t.openFind(false); }, run: () => Guide.click('.find .lgo', Guide.doc().panel), runLabel: 'Open the overview' },
     ] },
     { id: 'tables', ic: 'table', t: 'Tables: edit, filter, sort', d: 'CSV, TSV and spreadsheet files as tables.', before: () => Guide.sample('people'), steps: [
       { sel: () => Guide.Q('.tgrid'), t: 'A file that is a table', p: 'CSV, TSV, spreadsheet and delimited text open as a grid. Click a cell, drag to select a block, <kbd>Ctrl+C</kbd> copies it. Drag a column edge to resize.' },

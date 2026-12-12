@@ -50,15 +50,15 @@ with sync_playwright() as pw:
     # options
     find("alpha -beta"); check("exclusion: lines with beta are left out", marks() == 1, marks())
     find("beta road"); check("two words (OR): both are found", marks() >= 2, marks())
-    pg.select_option(".panel.show .find select.mode", "and"); pg.wait_for_timeout(300)
+    pg.eval_on_selector(".panel.show .find .mode", "(e, v) => { if (e.value !== v) e.click(); }", "and"); pg.wait_for_timeout(300)
     find("beta road"); check("AND: only a line with both", marks() == 2, marks())
-    pg.select_option(".panel.show .find select.mode", "or")
+    pg.eval_on_selector(".panel.show .find .mode", "(e, v) => { if (e.value !== v) e.click(); }", "or")
     find("ALPHA"); check("case-insensitive by default", marks() == 3, marks())
     # replace
     find("alpha")
     pg.click(".panel.show .find .chev"); pg.wait_for_timeout(200)
     pg.fill(".panel.show .find input.rep", "OMEGA")
-    pg.click(".panel.show .find >> text=Replace all"); pg.wait_for_timeout(500)
+    pg.click(".panel.show .find .repall"); pg.wait_for_timeout(500)
     check("Replace all works in the editor", T().count("OMEGA") == 3 and "alpha" not in T(), T())
     pg.keyboard.press("Control+z"); pg.wait_for_timeout(300)
     check("Ctrl+Z undoes Replace all in one step", "alpha" in T() and "OMEGA" not in T(), T()[:60])

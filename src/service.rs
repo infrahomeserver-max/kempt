@@ -909,36 +909,17 @@ pub fn start_tray(url: String, own_window: bool, clip: std::sync::Arc<crate::sta
             }), ..Default::default() }.into());
             v.push(MenuItem::Separator);
             if self.on {
-                // the newest copies; clicking one puts it back on the clipboard (the underscore is a menu shortcut marker, so it is doubled)
-                let mut sub: Vec<ksni::MenuItem<Self>> = Vec::new();
-                if self.recent.is_empty() {
-                    sub.push(StandardItem { label: "Nothing copied yet".into(), enabled: false, ..Default::default() }.into());
-                } else {
-                    // say what a click does: it only puts the text on the clipboard, pasting is up to you
-                    sub.push(StandardItem { label: "Click one to copy it, then press Ctrl+V".into(), enabled: false, ..Default::default() }.into());
-                }
-                for (id, label) in &self.recent {
-                    let id = id.clone();
-                    sub.push(StandardItem { label: label.replace('_', "__"), activate: Box::new(move |t: &mut Self| {
-                        match crate::clip::copy_id(&t.clip, &id) {
-                            Ok(()) => { let _ = notify("Copied", "Press Ctrl+V where you want it (Ctrl+Shift+V in a terminal)."); }
-                            Err(e) => { let _ = notify("Could not copy", &e); }
-                        }
-                    }), ..Default::default() }.into());
-                }
-                sub.push(MenuItem::Separator);
-                // the small window at the pointer (the same as the keyboard shortcut), not the whole Kempt window
-                sub.push(StandardItem { label: "Open the clipboard window…".into(), activate: Box::new(|t: &mut Self| {
+                // one entry opens the small clipboard window at the mouse (the same as the keyboard shortcut): pick an entry and it is pasted where you were
+                v.push(StandardItem { label: "Clipboard history…".into(), activate: Box::new(|t: &mut Self| {
                     if let Ok(me) = std::env::current_exe() {
-                        if let Ok(mut ch) = std::process::Command::new(me).args(["clip", "--no-paste"]).stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).spawn() {
+                        if let Ok(mut ch) = std::process::Command::new(me).arg("clip").stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).spawn() {
                             std::thread::spawn(move || ch.wait());
                             return;
                         }
                     }
                     tray_open("&view=clip", &t.url, t.own);
                 }), ..Default::default() }.into());
-                sub.push(CheckmarkItem { label: "Pause".into(), checked: self.paused, activate: Box::new(|t: &mut Self| { crate::clip::set_paused(&t.clip, !t.paused); t.refresh(); }), ..Default::default() }.into());
-                v.push(SubMenu { label: "Clipboard".into(), submenu: sub, ..Default::default() }.into());
+                v.push(CheckmarkItem { label: "Pause clipboard history".into(), checked: self.paused, activate: Box::new(|t: &mut Self| { crate::clip::set_paused(&t.clip, !t.paused); t.refresh(); }), ..Default::default() }.into());
             } else {
                 v.push(item("Clipboard history…", "&view=clip"));
             }
