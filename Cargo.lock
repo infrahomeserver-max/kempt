@@ -948,7 +948,7 @@ dependencies = [
 
 [[package]]
 name = "kempt"
-version = "0.2.43"
+version = "0.2.44"
 dependencies = [
  "aes-gcm",
  "ahash",

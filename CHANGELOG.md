@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.44] - 2026-12-12
+
 ### Added
 - **Code folding.** Fold arrows beside the line numbers collapse { } and [ ] blocks (JSON and code) and indented blocks (Python, YAML) to one line that says how many lines it hides; click the arrow or the dots to open it again. It works in the file viewer and in Compare, where each file has its own arrows and a folded block hides its rows on both sides. A Fold menu in the toolbar has Fold all, Unfold all, Fold level 1 to 3, Fold here, Unfold here and an on/off switch for the arrows; Ctrl+Shift+[ and ] fold and unfold at the cursor when the text has the focus. Jumping to a change, a marker or a search hit opens the blocks around it. The editor itself cannot fold yet.
 
