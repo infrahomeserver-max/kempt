@@ -177,7 +177,8 @@ mark.cm { background:#ff9f1c; color:#111; outline:2px solid #ff9f1c; border-radi
 .ce.wrap .ce-ta { width:calc(100% - 20px); }
 .ce.wrap .ce-gi { white-space:normal; }
 .ce .ce-l { min-height:20px; }
-.cell-edit { position:fixed; z-index:300; box-sizing:border-box; font-family:var(--mono); line-height:1.5; color:var(--fg); background:var(--bg); border:0; border-radius:3px; padding:2px 4px; margin:0; outline:none; resize:none; white-space:pre-wrap; overflow-wrap:anywhere; overflow-y:auto; box-shadow:inset 0 -2px 0 var(--accent); min-height:22px; }
+.cell-edit { position:fixed; z-index:300; box-sizing:border-box; font-family:var(--mono); line-height:1.5; color:var(--fg); background:var(--bg); border:0; border-radius:0; padding:0; margin:0; outline:none; resize:none; white-space:pre-wrap; overflow-wrap:anywhere; overflow-y:auto; box-shadow:inset 0 -2px 0 var(--accent); min-height:20px; }
+textarea.cell-edit:focus, textarea.cell-edit:focus-visible { outline:none; border:0; }
 .cell-edit-hint { position:fixed; z-index:300; font:500 11px var(--ui); color:var(--fg-dim); background:var(--bg2); border:1px solid var(--border); border-radius:5px; padding:1px 6px; pointer-events:none; }
 .tcell-edit { position:fixed; z-index:50; box-sizing:border-box; border:2px solid var(--accent); box-shadow:none; padding:0 6px; font:inherit; font-size:13px; }
 .ce-pane { position:relative; flex:1; min-height:0; }
@@ -862,6 +863,7 @@ textarea.jt-edit { height:auto; white-space:pre-wrap; resize:vertical; width:min
 .clp { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .cpop { position:fixed; top:48px; right:14px; z-index:9400; width:min(460px, calc(100vw - 28px)); height:min(560px, calc(100vh - 70px)); display:flex; flex-direction:column; background:var(--bg2); border:1px solid var(--border); border-radius:12px; box-shadow:var(--shadow); overflow:hidden; }
 .cpop[hidden] { display:none; }
+.s-wide { width:240px; max-width:100%; }
 .kb-set { min-width:130px; font-family:inherit; text-align:center; } .kb-set.on { border-color:var(--accent); } .kb-set.rec { background:var(--accent); color:var(--accent-fg); }
 .popwin body > *:not(.cpop):not(#toasts):not(.modal-back) { display:none !important; } .popwin .cpop { inset:0; top:0; right:0; width:auto; height:auto; border:0; border-radius:0; box-shadow:none; } .popwin .cpop .c-set, .popwin .cpop .c-clear, .popwin .cpop .con, .popwin .cpop .c-pause, .popwin .cpop [data-a=mark], .popwin .cpop [data-a=ins] { display:none; }
 .cpop-h { display:flex; align-items:center; justify-content:space-between; padding:8px 10px 6px 14px; border-bottom:1px solid var(--border); font-weight:600; }
@@ -1643,6 +1645,10 @@ function openSettings() {
           ${grp('Formatting',
             rw('Indentation', 'For Format, Fix and the Tab key.', `<select id="set-indent" aria-label="Indentation"><option value="2">2 spaces</option><option value="4">4 spaces</option><option value="tab">Tab</option></select>`),
             sw('set-expand', 'Expand JSON stored inside strings', 'In Format and Compare. Changes the data; Ctrl+Z undoes it.'))}
+          ${grp('Right-click look-ups',
+            sw('set-spell', 'Spell check in the editor', 'Underlines misspelled words. Also in the right-click menu.'),
+            rw('Meaning address', 'Opens in your browser when you click. Use %s for the words.', `<input type="text" id="set-lk-mean" class="s-wide" placeholder="https://…/%s" spellcheck="false" aria-label="Meaning address">`),
+            rw('Translate address', 'Only the selected words are sent, and only on a click.', `<input type="text" id="set-lk-tr" class="s-wide" placeholder="https://…/%s" spellcheck="false" aria-label="Translate address">`))}
         </section>
         <section data-p="tools" hidden>
           ${grp('Calendar',
@@ -1726,6 +1732,8 @@ function openSettings() {
   q('#set-fs-reset').onclick = () => { fs.value = 12.5; fs.oninput(); };
   const ind = q('#set-indent'); ind.value = prefs.indent;
   ind.onchange = guard(async () => { prefs.set('indent', ind.value); const t = Tabs.active; if (t && t.reindent) await t.reindent(); });
+  { const sp = q('#set-spell'); sp.checked = prefs.get('spell', false) === true; sp.onchange = () => { prefs.set('spell', sp.checked); for (const t of Tabs.list) if (t.ce) t.ce.ta.spellcheck = sp.checked; };
+    for (const [id, k] of [['#set-lk-mean', 'lkMean'], ['#set-lk-tr', 'lkTr']]) { const i = q(id); i.value = prefs.get(k, '') || ''; i.onchange = () => { const v = i.value.trim(); if (v && !/^https?:\/\/\S*%s/i.test(v)) { toast('Start with https:// and put %s where the words go.', 'err', 5000); return; } prefs.set(k, v); }; } }
   const sn = q('#set-sound'); sn.checked = prefs.get('sound', true) !== false; sn.onchange = () => prefs.set('sound', sn.checked); q('#set-snd-test').onclick = () => { if (!Sound.ring()) toast('This browser cannot play sounds.', 'info'); };
   const au = q('#set-autostart'); api('service/autostart', {}).then(r => au.checked = !!r.on).catch(() => { au.disabled = true; });
   au.onchange = async () => { try { const r = await api('service/autostart', { on: au.checked }); au.checked = !!r.on; } catch (e) { au.checked = !au.checked; toast('Could not change start at login: ' + e.message, 'err', 6000); } };
@@ -2391,6 +2399,25 @@ function modal(title, bodyHTML, buttons, opts) {
   });
 }
 /** recently closed tabs (files by path, tool tabs by kind), kept between runs so a closed file can be brought back from the tab menu */
+// the files that were open last time: one that will not open (busy machine, file gone) must not stop the others; try again once, then say which one
+async function restoreSession() {
+  for (const p of [...prefs.get('session', [])]) {
+    let ok = false;
+    for (let i = 0; i < 2 && !ok; i++) { try { await actions.openPath(p); ok = Tabs.list.some(t => t.info && t.info.path === p) || /\.(png|jpe?g|gif|webp|bmp|ico|svg|avif|pdf)$/i.test(p); } catch (_) { } if (!ok) await new Promise(r => setTimeout(r, 800)); }
+    if (!ok) toast(`Could not reopen ${Welcome.base(p)}`, 'err');
+  }
+}
+// on start with nothing open: ask once whether to bring last time's tabs back
+function askRestore() {
+  if (navigator.webdriver && !new URLSearchParams(location.search).has('restoreask')) return;
+  const ps = prefs.get('session', []) || []; if (!ps.length || Tabs.list.length || prefs.get('restoreAsk', true) === false || $('#rs-ask')) return;
+  const box = el('div', 'toast remind'); box.id = 'rs-ask';
+  box.innerHTML = `<span>${ic('refresh', 14)} <b></b></span>`; $('b', box).textContent = 'Reopen your last tabs?';
+  box.firstChild.title = ps.join('\n');
+  const yes = el('button'); yes.textContent = 'Yes'; yes.onclick = () => { box.remove(); restoreSession(); };
+  const no = el('button'); no.textContent = 'No'; no.onclick = () => box.remove();
+  box.appendChild(yes); box.appendChild(no); $('#toasts').appendChild(box);
+}
 const Closed = {
   same(a, b) { return a.path ? a.path === b.path : !b.path && a.k === b.k; },
   list() { return (prefs.get('closed', []) || []).filter(x => x && (x.path || x.k)); },
@@ -3018,7 +3045,7 @@ class CodeEditor {
     this.root.innerHTML = `<div class="ce-g"><div class="ce-gi"></div></div><div class="ce-s" tabindex="-1"><div class="ce-in"><div class="ce-cur"></div><pre class="ce-hl" aria-hidden="true"></pre><textarea class="ce-ta" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="File text"></textarea></div></div>`;
     host.appendChild(this.root);
     const q = s => this.root.querySelector(s);
-    this.g = q('.ce-g'); this.gi = q('.ce-gi'); this.s = q('.ce-s'); this.inn = q('.ce-in'); this.hl = q('.ce-hl'); this.ta = q('.ce-ta'); this.cur = q('.ce-cur');
+    this.g = q('.ce-g'); this.gi = q('.ce-gi'); this.s = q('.ce-s'); this.inn = q('.ce-in'); this.hl = q('.ce-hl'); this.ta = q('.ce-ta'); this.ta.spellcheck = prefs.get('spell', false) === true; this.cur = q('.ce-cur');
     this.s.addEventListener('scroll', () => this.wrap ? this.scrollGutter() : this.paint());
     // a click in the empty space below the last line puts the cursor at the very end of the text
     this.s.addEventListener('mousedown', e => {
@@ -3595,6 +3622,8 @@ class DocTab {
       ['Find…', 'Ctrl+F', () => this.openFind(false)], ['Replace…', 'Ctrl+H', () => this.openFind(true)],
       null,
       ['Fold blocks (Reading view)', '', async () => { await this.toViewer(); }],
+      ['Spell check', ta.spellcheck ? '✓' : '', () => { const on = !ta.spellcheck; prefs.set('spell', on); for (const t of Tabs.list) if (t.ce) t.ce.ta.spellcheck = on; toast(on ? 'Spell check on: misspelled words are underlined.' : 'Spell check off.', 'info', 2500); }],
+      ...extraItems(ta.value.slice(ta.selectionStart, Math.min(ta.selectionEnd, ta.selectionStart + 2000000))),
     ]);
   }
   rightClick(e) {
@@ -3617,6 +3646,7 @@ class DocTab {
       ['Unfold here', 'Ctrl+Shift+]', () => { this.curLine = ln; this.foldCmd('unfold'); }, !this.folds || ln < 0],
       ['Fold all', '', () => this.foldCmd('all'), !this.folds],
       ['Unfold all', '', () => this.foldCmd('none'), !this.folds],
+      ...extraItems(native.slice(0, 2000000)),
     ];
     ctxMenu(e, items);
   }
@@ -4206,6 +4236,32 @@ const IG = {
   toggle() { prefs.set('iguides', !IG.on()); for (const t of Tabs.list) { if (t.fv != null && t.scroller) { t.fv++; t.scroller.render(); } if (t.ce) t.ce.paint(); } toast(IG.on() ? 'Indent guides on.' : 'Indent guides off.', 'info'); },
 };
 document.addEventListener('contextmenu', e => { if (e.defaultPrevented) return; const t = e.target; if (t && t.closest && t.closest('input, textarea, select, [contenteditable=true]')) return; e.preventDefault(); });
+// right-click extras: "Open with" and look-ups (they only act on a click; nothing is sent unless you set an address in Settings → Editor)
+async function textTab(name, text) {
+  const r = await api('file/new', { dir: '', name, memory: true, text }).catch(e => { fail(e); return null; }); if (!r) return;
+  Tabs.add(new DocTab(r.info, false, { edit: true }));
+}
+function lookupGo(key, text, what) {
+  const u = (prefs.get(key, '') || '').trim();
+  if (!/^https?:\/\/\S*%s/i.test(u)) { toast(`Set the ${what} address in Settings → Editor first. Write %s where the words go.`, 'info', 7000); return; }
+  window.open(u.replace('%s', encodeURIComponent(text.slice(0, 500))), '_blank', 'noopener');
+}
+function extraItems(text) {
+  const t = (text || '').trim(), has = !!t, cut = t.length > 16 ? t.slice(0, 16) + '…' : t;
+  const url = /^https?:\/\/\S+$/i.test(t), path = !t.includes('\n') && /^(\/|~\/|[A-Za-z]:[\\/])/.test(t), json = /^[\[{]/.test(t);
+  return [
+    null,
+    ['Open with', '', null, true],
+    ['New tab with the selection', '', () => textTab('selection.txt', text), !has],
+    ['New tab as JSON', '', () => textTab('selection.json', t + '\n'), !json],
+    ['Link in the browser', '', () => window.open(t, '_blank', 'noopener'), !url],
+    ['File path in Kempt', '', () => actions.openPath(t), !path],
+    ['Decode…', '', () => actions.decode(t), !has],
+    null,
+    [has ? `Meaning of "${cut}"` : 'Meaning of the selection', '', () => lookupGo('lkMean', t, 'meaning'), !has],
+    [has ? `Translate "${cut}"` : 'Translate the selection', '', () => lookupGo('lkTr', t, 'translation'), !has],
+  ];
+}
 const ctxMenu = (e, items) => {   // items: [label, key, action, disabled] or null for a line
   const at = { getBoundingClientRect: () => ({ left: e.clientX, right: e.clientX, top: e.clientY, bottom: e.clientY }) };
   const p = popup(at, items.map((it, i) => it ? `<button data-i="${i}"${it[3] ? ' disabled' : ''}><span class="tl">${esc(it[0])}</span><span class="tk">${esc(it[1] || '')}</span></button>` : '<div class="sepl"></div>').join(''));
@@ -5069,7 +5125,8 @@ class DiffTab {
     const cr = cell.getBoundingClientRect(), fs = getComputedStyle(cell).fontSize;
     const hintText = 'Editing this line. Ctrl+Enter saves · Enter adds a line · Esc cancels';
     const bg = getComputedStyle(cell).backgroundColor; inp.style.background = bg && bg !== 'rgba(0, 0, 0, 0)' ? bg : 'var(--bg)';
-    inp.style.cssText += `;left:${Math.max(4, cr.left)}px;top:${cr.top - 2}px;width:${Math.min(cr.width, innerWidth - cr.left - 8)}px;font-size:${fs}`;
+    const ie = cell.querySelector('.in'), ir = ie ? ie.getBoundingClientRect() : cr;
+    inp.style.cssText += `;left:${Math.max(4, ir.left)}px;top:${ir.top}px;width:${Math.max(120, Math.min(cr.right - ir.left, innerWidth - ir.left - 8))}px;font-size:${fs}`;
     const fit = () => { inp.style.height = 'auto'; const h = Math.min(inp.scrollHeight + 2, Math.max(60, innerHeight * .6)); inp.style.height = h + 'px'; const r = inp.getBoundingClientRect(); if (r.bottom > innerHeight - 30) inp.style.top = Math.max(4, innerHeight - 30 - h) + 'px'; };
     document.body.append(inp); sbMsg(hintText, '', 0); fit(); inp.focus(); inp.scrollTop = 0;
     {   // the cursor goes where you clicked (nothing is selected, so Enter or typing never wipes the line)
@@ -7434,7 +7491,7 @@ const Welcome = {
     const feats = this.featOrder();
     const card = (f, k, kind, fresh) => `<${f.topic || f.act ? 'button' : 'div'} class="ft${fresh ? ' fresh' : ''}" data-${kind}="${k}">${ic(f.ic, 18)}<b>${esc(f.t)}${fresh ? '<em>Not tried yet</em>' : ''}</b><small>${esc(f.d)}</small>${f.topic ? '<span class="go">Show me →</span>' : f.act ? '<span class="go">Open →</span>' : '<span class="go dim">Open an .html or .md file</span>'}</${f.topic || f.act ? 'button' : 'div'}>`;
     const dark = `<div class="wl wl-dark"><div class="hd"><img class="lg-img logo-d" src="/logo-dark.png" width="40" height="40" alt=""><img class="lg-img logo-l" src="/logo-light.png" width="40" height="40" alt="">
-      <div class="hi"><h1>${rec.length ? 'Welcome back' : 'Welcome to Kempt'}</h1><p><span class="wl-guide">New here? <a href="#" class="w-tour">1-minute tour</a> · <a href="#" class="w-guide">Interactive guide</a></span></p></div>
+      <div class="hi"><h1>${rec.length ? 'Welcome back' : 'Welcome to Kempt'}</h1>${rec.length ? '' : '<p><span class="wl-guide">New here? <a href="#" class="w-tour">1-minute tour</a> · <a href="#" class="w-guide">Interactive guide</a></span></p>'}</div>
       <span class="sp"></span><div class="acts">${acts}</div></div>
       <div class="strip stats" role="list" aria-label="Your numbers (scroll sideways for more)">${stats.map(([a, b, c]) => `<div class="stat" role="listitem"><small>${a}</small><b>${b}</b><span>${c}</span></div>`).join('')}</div><div class="sdots" aria-hidden="false"></div>
       <div class="cols3"><div class="box files"><h3>📌 Pinned</h3>${sess.length ? `<button class="w-restore" title="${esc(sess.join('\n'))}">${ic('refresh', 15)}<span><b>Restore ${sess.length === 1 ? 'last tab' : 'last ' + sess.length + ' tabs'}</b><small>${esc(sess.slice(0, 3).map(x => this.base(x)).join(', ') + (sess.length > 3 ? ' …' : ''))}</small></span></button>` : ''}<div id="w-pins">${this.pins()}</div><h3>🕘 Recent</h3><div id="w-rows" class="rows">${this.rows()}</div></div>
@@ -7528,14 +7585,7 @@ const Welcome = {
     w.querySelectorAll('.w-new').forEach(b => b.onclick = () => actions.newFile());
     w.querySelectorAll('.w-paste').forEach(b => b.onclick = () => actions.paste());
     w.querySelectorAll('.w-shot').forEach(b => b.onclick = () => actions.shot());
-    w.querySelectorAll('.w-restore').forEach(b => b.onclick = async () => {
-      // one file that will not open (busy machine, file gone) must not stop the others; try again once, then say which one
-      for (const p of [...prefs.get('session', [])]) {
-        let ok = false;
-        for (let i = 0; i < 2 && !ok; i++) { try { await actions.openPath(p); ok = Tabs.list.some(t => t.info && t.info.path === p) || /\.(png|jpe?g|gif|webp|bmp|ico|svg|avif|pdf)$/i.test(p); } catch (_) { } if (!ok) await new Promise(r => setTimeout(r, 800)); }
-        if (!ok) toast(`Could not reopen ${this.base(p)}`, 'err');
-      }
-    });
+    w.querySelectorAll('.w-restore').forEach(b => b.onclick = () => restoreSession());
     this.bindRows(w); this.fill(w);
   },
 };
@@ -7980,6 +8030,7 @@ Pick.start();
   } catch (e) { fail(e); }
   fillIcons();
   if (Features.on('notes') || Features.on('cal')) Notes.load().then(async () => { try { await CAL.load(); await CAL.script(); CAL.sync(); } catch (_) { } });
+  setTimeout(() => askRestore(), 1800);
   setTimeout(() => Update.auto(), 5000);
   Stale.start();
   { const qs = new URLSearchParams(location.search);   // opened from the tray menu or by a second `kempt gui file`

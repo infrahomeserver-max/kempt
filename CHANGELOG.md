@@ -6,6 +6,14 @@ versioning: [SemVer](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **Right-click, Open with**: the selection in a new tab or as JSON, a link, a file path, Decode; **Spell check** (off until switched on); **Meaning** and **Translate** open an address you set in Settings, only when clicked
+
+### Changed
+- On start with nothing open, Kempt asks "Reopen your last tabs?"; returning users no longer see the first-time note on the start page
+- The tray's clipboard entry opens the small clipboard window, like the shortcut
+- Compare: editing a line has no frame at all
+
+### Added
 - **Right-click menu in the editor**: undo, redo, cut, copy, paste, select all, find and replace; no more browser menu on empty areas
 - **Indent guides in the editing view**, and Fold works from it; a Reading/Editing switch in the toolbar
 

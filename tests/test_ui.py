@@ -228,7 +228,7 @@ with sync_playwright() as pw:
     check("Settings has Appearance, Editor, General and About pages", pg.eval_on_selector_all(".s-nav [role=tab]", "e => e.map(x => x.textContent.trim())") == ["Appearance", "General", "Editor", "Calendar & tools", "Features", "About"])
     pg.click(".s-nav [data-p=editor]"); pg.wait_for_timeout(100)
     check("every setting shows its short explanation, no hidden 'i' buttons", pg.locator(".s-body section[data-p=editor] .s-inf").count() == 0 and pg.locator(".s-body section[data-p=editor] .s-feat small:visible").count() >= 6)
-    check("settings are grouped in cards like Features", pg.locator(".s-body section[data-p=editor] .s-fgrp").count() == 3 and all(pg.locator(f".s-body section[data-p={p}] .s-fgrp").count() >= 2 for p in ("appearance", "startup", "tools")))
+    check("settings are grouped in cards like Features", pg.locator(".s-body section[data-p=editor] .s-fgrp").count() == 4 and all(pg.locator(f".s-body section[data-p={p}] .s-fgrp").count() >= 2 for p in ("appearance", "startup", "tools")))
     check("the fonts line is not in About", "Fonts: Inter" not in pg.inner_text("#settings"))
     pg.click(".s-nav [data-p=startup]"); pg.wait_for_timeout(100)
     check("General has short labels", all(t in pg.inner_text(".s-body section[data-p=startup]") for t in ("Start in the background at login", "Open in its own window")))

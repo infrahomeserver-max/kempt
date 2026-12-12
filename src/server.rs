@@ -821,7 +821,12 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
             };
             // memory only: nothing is written until the first Save (which asks where)
             if gb(p, "memory").unwrap_or(false) {
-                let doc = Arc::new(Doc::untitled(app.id(), &name, starter.as_bytes())?);
+                let given = gs(p, "text").unwrap_or("");
+                if given.len() > (64 << 20) {
+                    return bad("That selection is larger than 64 MB.");
+                }
+                let body: &[u8] = if given.is_empty() { starter.as_bytes() } else { given.as_bytes() };
+                let doc = Arc::new(Doc::untitled(app.id(), &name, body)?);
                 app.docs.lock().unwrap().insert(doc.id, doc.clone());
                 return Ok(json!({"info": info_json(&doc.info()), "path": ""}));
             }

@@ -927,7 +927,16 @@ pub fn start_tray(url: String, own_window: bool, clip: std::sync::Arc<crate::sta
                     }), ..Default::default() }.into());
                 }
                 sub.push(MenuItem::Separator);
-                sub.push(item("Open the clipboard window…", "&view=clip"));
+                // the small window at the pointer (the same as the keyboard shortcut), not the whole Kempt window
+                sub.push(StandardItem { label: "Open the clipboard window…".into(), activate: Box::new(|t: &mut Self| {
+                    if let Ok(me) = std::env::current_exe() {
+                        if let Ok(mut ch) = std::process::Command::new(me).args(["clip", "--no-paste"]).stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).spawn() {
+                            std::thread::spawn(move || ch.wait());
+                            return;
+                        }
+                    }
+                    tray_open("&view=clip", &t.url, t.own);
+                }), ..Default::default() }.into());
                 sub.push(CheckmarkItem { label: "Pause".into(), checked: self.paused, activate: Box::new(|t: &mut Self| { crate::clip::set_paused(&t.clip, !t.paused); t.refresh(); }), ..Default::default() }.into());
                 v.push(SubMenu { label: "Clipboard".into(), submenu: sub, ..Default::default() }.into());
             } else {

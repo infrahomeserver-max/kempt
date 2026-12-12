@@ -45,7 +45,7 @@ with sync_playwright() as pw:
     # header and Restore
     check("Restore sits in the Pinned box and names the file", pg.locator(".wl-dark .files .w-restore").count() == 1 and "b.log" in pg.inner_text(".wl-dark .files .w-restore"), pg.locator(".wl-dark .w-restore").count())
     check("no Restore button in the header", pg.locator(".wl-dark .hd .w-restore").count() == 0)
-    check("the short note under Welcome back", "1-minute tour" in pg.inner_text(".wl-dark .hd .hi") and "Interactive guide" in pg.inner_text(".wl-dark .hd .hi"))
+    check("no first-time note under Welcome back", "1-minute tour" not in pg.inner_text(".wl-dark .hd .hi"))
 
     # layout: never a page scroll, only whole cards, 4 numbers per page
     for w, h in ((1366, 900), (1280, 720), (900, 640)):
