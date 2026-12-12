@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.48] - 2026-12-12
+
 ### Changed
 - Closing the last tab forgets the old session, so Kempt no longer asks to reopen tabs you had closed
 - Compare: the change counter sits beside the statistics, not among the icons
