@@ -5,6 +5,9 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- Find bar: Esc closes an open tool line first and keeps the bar, even right after the line opened
+
 ## [0.2.50] - 2026-12-12
 
 ### Added

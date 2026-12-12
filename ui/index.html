@@ -608,7 +608,7 @@ button.danger:hover:not(:disabled) { background:var(--danger); border-color:var(
 .wl .tiphd { display:flex; align-items:center; justify-content:space-between; } .wl .tiphd h3 { margin:0; } .wl .tiphd .w-tipnext { height:24px; padding:0 8px; font-size:12px; color:var(--fg-dim); }
 .wl .tip .where { display:inline-block; font-size:11px; font-weight:600; letter-spacing:.02em; padding:1px 7px; margin:0 6px 4px 0; border-radius:999px; background:color-mix(in srgb, var(--accent) 18%, transparent); color:var(--accent); }
 .wl .tip .tt { margin-right:6px; } .wl .tip .w-show { white-space:nowrap; }
-.wl ul.keys li { display:flex; align-items:center; justify-content:space-between; gap:10px; } .wl ul.keys li.dkrow { flex-wrap:wrap; row-gap:4px; } .wl ul.keys .dk { flex:1 1 100%; display:flex; align-items:center; justify-content:space-between; gap:10px; } .wl ul.keys .dk[hidden] { display:none; } .wl ul.keys .dk small { color:var(--fg-dim); font-size:11.5px; } .wl ul.keys .dk-key { font-family:var(--mono); font-size:12px; padding:2px 7px; border-radius:5px; border:1px solid var(--accent); background:color-mix(in srgb, var(--accent) 14%, transparent); color:var(--fg); height:auto; min-height:0; } .wl ul.keys .dk-set { font-size:12px; padding:2px 9px; height:auto; min-height:0; border-radius:5px; background:color-mix(in srgb, var(--accent) 20%, transparent); color:var(--accent); border:1px solid color-mix(in srgb, var(--accent) 45%, transparent); } .wl ul.keys .dk-cmd { font-family:var(--mono); font-size:11.5px; color:var(--fg-dim); } .wl ul.keys li span { display:grid; } .wl ul.keys li b { font-weight:500; } .wl ul.keys li small { color:var(--fg-dim); font-size:11.5px; }
+.wl ul.keys li { display:flex; align-items:center; justify-content:space-between; gap:10px; } .wl ul.keys li span { display:grid; } .wl ul.keys li b { font-weight:500; } .wl ul.keys li small { color:var(--fg-dim); font-size:11.5px; } .wl ul.keys li.dkrow { flex-wrap:wrap; row-gap:2px; } .wl ul.keys li.dkrow > span:first-child { flex:1; min-width:0; } .wl ul.keys .dk { flex:1 1 100%; order:3; display:flex; justify-content:flex-start; margin-top:-2px; } .wl ul.keys .dk[hidden] { display:none; } .wl ul.keys kbd.dk-on { border-color:var(--accent); color:var(--accent); cursor:pointer; } .wl ul.keys .dk-set { border:0; background:transparent; color:var(--accent); padding:0; height:auto; min-height:0; font-size:12px; cursor:pointer; } .wl ul.keys .dk-set:hover { text-decoration:underline; } .wl ul.keys .dk-cmd { font-family:var(--mono); font-size:11px; color:var(--fg-dim); }
 .wl .feats { margin-top:16px; } .wl .fgrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:10px; }
 .wl .ft, .wl button.ft { display:grid; grid-template-columns:auto 1fr; grid-template-rows:auto auto auto; column-gap:10px; row-gap:2px; align-items:start; text-align:left; height:auto; padding:12px 12px 10px; border-radius:10px; border:1px solid var(--border); background:var(--bg); color:var(--fg); font:inherit; }
 .wl .ft svg { grid-row:1 / span 3; color:var(--accent); margin-top:1px; } .wl .ft b { font-size:13px; font-weight:600; } .wl .ft small { color:var(--fg-dim); font-size:12px; line-height:1.4; }
@@ -2311,7 +2311,7 @@ class FindWidget {
     this.root.addEventListener('keydown', e => {
       if (e.key === 'Enter' && e.target.closest('.tl-grp')) { e.preventDefault(); e.stopPropagation(); this.root.querySelector('.gp-go').click(); }
       else if (e.key === 'Enter') { e.preventDefault(); if (e.target === this.rep) { if (e.ctrlKey || e.metaKey) this.cb.onReplaceAll(this.rep.value); else this.cb.onReplace(this.rep.value); } else if (e.target === this.q || !e.target.closest('.tl')) this.cb.onStep(e.shiftKey ? -1 : 1); }
-      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (this.tool && e.target.closest('.tl')) { this.openTool(null); this.q.focus(); } else this.close(); }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (this.tool) { this.openTool(null); this.q.focus(); } else this.close(); }
       else if (e.altKey && 'cwrp'.includes(e.key.toLowerCase())) { e.preventDefault(); q({ c: '.case', w: '.word', r: '.re', p: '.ph' }[e.key.toLowerCase()]).click(); }
       else if (e.altKey && e.key.toLowerCase() === 'a') { e.preventDefault(); this.mode.value = this.mode.value === 'and' ? 'or' : 'and'; this.changed(); }
       else if (e.key === 'F3') { e.preventDefault(); this.cb.onStep(e.shiftKey ? -1 : 1); }
@@ -6448,6 +6448,7 @@ const DeskKeys = {
     if (!mods && k.length === 1) return null;
     return mods + k;
   },
+  gnome(k) { const p = String(k || '').split('+'), key = p.pop() || ''; return p.map(m => ({ Ctrl: '<Control>', Alt: '<Alt>', Shift: '<Shift>', Super: '<Super>', Meta: '<Super>' }[m] || '')).join('') + (key.length === 1 ? key.toLowerCase() : key); },
   label(a) { return !a ? 'Not set' : a.replace(/<Control>|<Ctrl>/g, 'Ctrl+').replace(/<Alt>/g, 'Alt+').replace(/<Shift>/g, 'Shift+').replace(/<Super>/g, 'Super+').replace(/<Primary>/g, 'Ctrl+').replace(/\+([a-z])$/, (m, c) => '+' + c.toUpperCase()).replace(/^([a-z])$/, c => c.toUpperCase()); },
   draw(q, r) {
     const note = q('#set-key-note');
@@ -6659,22 +6660,22 @@ function deskKeyTip() {
     });
   }).catch(() => { });
 }
-/** when the clipboard history is switched on: offer one desktop key that opens it from any app (Ctrl+Alt+V), also with Kempt's window closed */
+/** when the clipboard history is switched on: offer to make Kempt's own key (Alt+Shift+H) open it from any app, also with Kempt's window closed */
 function deskKeyTipClip() {
   if (prefs.get('deskTipClip')) return;
   api('desk/keys', {}).then(k => {
     if (!k.gnome || k.clip) return;
     prefs.set('deskTipClip', true);
     const t = el('div', 'toast info remind dk-tip');
-    t.innerHTML = '<span>Open the clipboard from any app with Ctrl+Alt+V, also when Kempt\'s window is closed. Pick an entry and it is pasted where you were.</span><button class="primary dk-yes">Set Ctrl+Alt+V</button><button class="dk-no">Not now</button>';
+    t.innerHTML = '<span>Make Alt+Shift+H open the clipboard in every app, also when Kempt\'s window is closed. Pick an entry and it is pasted where you were.</span><button class="primary dk-yes">Make it work in every app</button><button class="dk-no">Not now</button>';
     $('#toasts').appendChild(t);
     const bye = () => { t.classList.add('out'); setTimeout(() => t.remove(), 300); };
     const tm = setTimeout(bye, 40000);
     $('.dk-no', t).onclick = () => { clearTimeout(tm); bye(); toast('You can set it any time: Settings → General → Desktop shortcuts.', 'info', 5000); };
     $('.dk-yes', t).onclick = guard(async () => {
       clearTimeout(tm); bye();
-      await api('desk/keys/set', { which: 'clip', binding: '<Control><Alt>v' });
-      toast('Ctrl+Alt+V now opens the clipboard from any app. Change it in Settings → General → Desktop shortcuts.', 'ok', 7000);
+      await api('desk/keys/set', { which: 'clip', binding: DeskKeys.gnome(KEYS.eff('clip')) });
+      toast(KEYS.eff('clip') + ' now opens the clipboard in every app. Change it in Settings → General → Desktop shortcuts.', 'ok', 7000);
     });
   }).catch(() => { });
 }
@@ -7690,15 +7691,18 @@ const Welcome = {
   async deskKeys(w) {
     const rows = w.querySelectorAll('.dkrow'); if (!rows.length) return;
     let r; try { r = await api('desk/keys', {}); } catch (_) { return; }
-    const DEF = { shot: '<Alt><Shift>s', clip: '<Control><Alt>v' };
     for (const li of rows) {
-      const k = li.dataset.w, box = $('.dk', li); box.hidden = false;
-      if (!r.gnome) { box.innerHTML = `<small>anywhere in the system</small><span class="dk-cmd" title="Add a key in your desktop's keyboard settings that runs this command">${esc(r.exe)} ${k}</span>`; continue; }
-      if (r[k]) { box.innerHTML = `<small>anywhere in the system</small><button class="dk-key" title="Works in every app, also with Kempt closed. Click to change it">${esc(DeskKeys.label(r[k]))}</button>`; }
-      else { box.innerHTML = `<small>anywhere in the system</small><button class="dk-set" title="Works in every app, also with Kempt closed">Set ${esc(DeskKeys.label(DEF[k]))}</button>`; }
-      const set = $('.dk-set', box), chg = $('.dk-key', box);
-      if (set) set.onclick = async () => { try { await api('desk/keys/set', { which: k, binding: DEF[k] }); toast(`${DeskKeys.label(DEF[k])} now ${k === 'shot' ? 'takes a screenshot' : 'opens the clipboard'} in every app.`, 'ok'); this.deskKeys(w); } catch (e) { fail(e); } };
-      if (chg) chg.onclick = () => { openSettings(); const t = $('#settings button[data-p="startup"]'); if (t) t.click(); setTimeout(() => { const b = $('#set-key-' + k); if (b) { b.scrollIntoView({ block: 'center' }); b.focus(); } }, 150); };
+      const k = li.dataset.w, sm = $('small', li), kb = $('kbd', li), box = $('.dk', li), mine = KEYS.eff(k);
+      if (!r.gnome) { sm.textContent = 'in Kempt'; box.hidden = false; box.innerHTML = `<span class="dk-cmd" title="To use it in every app, add a key in your desktop's keyboard settings that runs this command">every app: ${esc(r.exe)} ${k}</span>`; continue; }
+      if (r[k]) {
+        kb.textContent = DeskKeys.label(r[k]); kb.classList.add('dk-on'); kb.title = 'Works in every app, also with Kempt closed. Click to change it'; kb.setAttribute('role', 'button'); kb.tabIndex = 0;
+        sm.textContent = 'in every app, also with Kempt closed'; box.hidden = true;
+        kb.onclick = kb.onkeydown = e => { if (e.type === 'keydown' && e.key !== 'Enter') return; openSettings(); const t = $('#settings button[data-p="startup"]'); if (t) t.click(); setTimeout(() => { const b = $('#set-key-' + k); if (b) { b.scrollIntoView({ block: 'center' }); b.focus(); } }, 150); };
+      } else {
+        kb.textContent = mine; kb.classList.remove('dk-on'); kb.removeAttribute('role'); kb.onclick = kb.onkeydown = null; sm.textContent = 'in Kempt';
+        box.hidden = false; box.innerHTML = '<button class="dk-set" title="The same key, also in other apps and with Kempt closed">Make it work in every app</button>';
+        $('.dk-set', box).onclick = async () => { try { await api('desk/keys/set', { which: k, binding: DeskKeys.gnome(mine) }); toast(`${mine} now ${k === 'shot' ? 'takes a screenshot' : 'opens the clipboard'} in every app.`, 'ok'); this.deskKeys(w); } catch (e) { fail(e); } };
+      }
     }
   },
   wire(w) {

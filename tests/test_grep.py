@@ -14,10 +14,15 @@ with sync_playwright() as pw:
     br = pw.chromium.launch(); g = Gui([f]); errs = []
     pg = br.new_page(viewport={"width": 1300, "height": 800}); pg.set_default_timeout(15000); pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto(g.url); pg.wait_for_function("() => Tabs.active && Tabs.active.info"); pg.wait_for_timeout(600)
-    pg.keyboard.press("Alt+g"); pg.wait_for_timeout(400)
+    pg.keyboard.press("Alt+g")
+    try: pg.wait_for_function("() => /Alt\\+G/.test(document.querySelector('#toasts').innerText)", timeout=10000)
+    except Exception: pass
     check("nothing typed yet: Alt+G opens the find bar and says what to do", pg.is_visible(".panel.show .find") and "Alt+G" in pg.inner_text("#toasts"))
     pg.keyboard.type("ERROR"); pg.wait_for_function("() => /3/.test(document.querySelector('.panel.show .find .cnt').textContent)")
     pg.click(".panel.show .find .grp"); pg.wait_for_selector(".panel.show .find .tl-grp:visible")
+    # the count fills in once the search has finished counting (a busy machine can take a moment)
+    try: pg.wait_for_function("() => /3 matching lines/.test(document.querySelector('.panel.show .find .tl-grp').innerText)", timeout=10000)
+    except Exception: pass
     check("the funnel opens its line in the bar (no popup) with two things to choose", pg.locator(".gp-pop").count() == 0 and pg.locator(".panel.show .find .tl-grp .gp-inv button").count() == 2 and pg.locator(".panel.show .find .tl-grp .gp-n").count() == 1 and "3 matching lines" in pg.inner_text(".panel.show .find .tl-grp"), pg.inner_text(".panel.show .find .tl-grp"))
     pg.click(".panel.show .find .tl-grp .gp-ctx .up"); pg.click(".panel.show .find .tl-grp .gp-ctx .up"); pg.click(".panel.show .find .tl-grp .gp-ctx .dn")
     check("+ and - change the lines around", pg.input_value(".panel.show .find .tl-grp .gp-n") == "1")
