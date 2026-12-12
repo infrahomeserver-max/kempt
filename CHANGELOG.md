@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.47] - 2026-12-12
+
 ### Added
 - **Right-click, Open with**: the selection in a new tab or as JSON, a link, a file path, Decode; **Spell check** (off until switched on); **Meaning** and **Translate** open an address you set in Settings, only when clicked
 
