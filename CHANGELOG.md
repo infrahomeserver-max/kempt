@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.54] - 2026-12-13
+
 ### Added
 - Two screenshot keys on GNOME: Super+Shift+S copies the picture and offers Edit, Alt+Shift+S opens it in the editor at once (`kempt shot --edit`)
 - The tray offers Open Kempt, Bring Kempt to front or Close Kempt window, whichever fits where the window is
