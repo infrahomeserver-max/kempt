@@ -5,6 +5,13 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- The update and release scripts show aligned steps with a real progress bar (crates compiled, CI jobs finished)
+- New slogan: A fast, private workbench for large JSON, XML, CSV and log files
+
+### Fixed
+- The Keys Save / Reset all bar no longer lets rows show above it
+
 ## [0.2.56] - 2026-12-13
 
 ### Changed

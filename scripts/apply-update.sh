@@ -66,9 +66,9 @@ python3 "$AP" || undo "apply.py stopped."
 python3 scripts/check-changelog.py >/dev/null || undo "CHANGELOG.md is out of order after applying (see above)."
 ui_ok "files and CHANGELOG.md updated"
 ui_step "Building"
-ui_run "cargo build --release" build 60 cargo build --release || undo "the build failed (output above)."
+ui_run "Compiling (cargo build --release)" build 60 cargo build --release || undo "the build failed (output above)."
 ui_step "Running the tests"
-LOG=$(mktemp); ui_run "cargo test --release" test 30 cargo test --release || { grep -E "FAILED|panicked|error" "$UI_LOG" | head -20; undo "tests failed."; }
+LOG=$(mktemp); ui_run "Unit tests (cargo test --release)" test 30 cargo test --release || { grep -E "FAILED|panicked|error" "$UI_LOG" | head -20; undo "tests failed."; }
 R_=$(grep -E "^test result" "$UI_LOG" | tail -1); [[ -n $R_ ]] && ui_info "$R_"
 ui_step "Checking dependencies"
 if command -v cargo-audit >/dev/null; then
@@ -136,5 +136,5 @@ fi
 H=$(git rev-parse HEAD); ui_ok "pushed ${H:0:7}"
 R=$(git remote get-url origin 2>/dev/null | sed -E 's#\.git$##; s#^.*[:/]([^/:]+/[^/:]+)$#\1#')
 ui_done "update applied and pushed"
-echo "  CI status:   gh run list -R $R --commit $H"
-echo "  when green:  scripts/release.sh"
+ui_line "CI status    gh run list -R $R --commit $H"
+ui_line "when green   scripts/release.sh"

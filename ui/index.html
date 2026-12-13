@@ -520,7 +520,7 @@ button.primary kbd { background:rgba(255,255,255,.18); border-color:rgba(255,255
 .s-head { display:flex; align-items:center; border-bottom:1px solid var(--border); } .s-head h3 { flex:1; } .s-head .icon { margin-right:12px; }
 .s-main { display:flex; flex:1; min-height:0; }
 .s-nav { display:flex; flex-direction:column; gap:2px; width:196px; flex:none; padding:12px 10px; border-right:1px solid var(--border); background:var(--bg); border-radius:0 0 0 12px; }
-.s-keys-bar { position:sticky; top:-1px; z-index:3; background:var(--bg); padding:6px 0; border-bottom:1px solid var(--border); margin:0 0 8px; } .s-keys-btns { display:flex; gap:6px; flex:0 0 auto; } #set-keys-save:not(:disabled) { background:var(--accent); color:var(--accent-fg, #fff); border-color:transparent; } #set-keys-msg.bad { color:var(--err, #d33); } .hp-r.dup .hp-k, .kb-set.dup { outline:2px solid var(--err, #d33); outline-offset:1px; }
+.s-keys-bar { position:sticky; top:-10px; z-index:3; background:var(--bg2); padding:12px 0 8px; margin:-10px 0 6px; border-bottom:1px solid var(--border); } .s-keys-btns { display:flex; gap:6px; flex:0 0 auto; } #set-keys-save:not(:disabled) { background:var(--accent); color:var(--accent-fg, #fff); border-color:transparent; } #set-keys-msg.bad { color:var(--err, #d33); } .hp-r.dup .hp-k, .kb-set.dup { outline:2px solid var(--err, #d33); outline-offset:1px; }
 .s-keys-top { display:flex; align-items:center; justify-content:space-between; margin:4px 0 8px; } .s-keys-top small { color:var(--fg-dim); }
 .s-nav button { justify-content:flex-start; background:transparent; border-color:transparent; color:var(--fg-dim); height:34px; padding:0 12px; }
 .s-nav button[aria-selected=true] { background:var(--bg3); color:var(--fg); box-shadow:inset 2px 0 0 var(--accent); }
@@ -1761,7 +1761,7 @@ function openSettings() {
         </section>
         <section data-p="about" hidden>
           <div class="about"><img class="logo logo-d" src="/logo-dark.png" width="48" height="48" alt=""><img class="logo logo-l" src="/logo-light.png" width="48" height="48" alt="">
-            <div><b>Kempt</b> <span class="s-note" id="s-ver">version @VERSION@</span><br><span class="s-note">Open, search, fix, format and compare big JSON, XML and log files.</span></div></div>
+            <div><b>Kempt</b> <span class="s-note" id="s-ver">version @VERSION@</span><br><span class="s-note">A fast, private workbench for large JSON, XML, CSV and log files.</span></div></div>
           <div id="about-upd" class="about-upd"><div class="au-line"><span id="au-msg"></span><span class="au-slot" id="au-slot"><button id="au-check" type="button">Check for updates</button></span></div><div id="au-how" hidden></div><label class="au-snd"><input type="checkbox" id="au-sound"> Play a short tone when a new version is found</label></div>
           <p class="s-note">Runs on this computer only. Nothing is uploaded.</p>
           <p class="s-actions"><button id="set-guide">Interactive guide</button><button id="set-tour">Show the introduction</button><button id="set-help">Help &amp; shortcuts</button><button id="set-quit" class="danger" title="Stop the Kempt server on this computer">Quit Kempt</button></p>
@@ -8080,7 +8080,7 @@ const SAME = (() => {
 /* ---- first-run introduction: what Kempt is and how to use it. Shown once (no tabs open, not an existing user), and from the welcome screen, Help and Settings. ---- */
 const Tour = {
   SLIDES: [
-    { ic: 'K', sc: '<div class="sc sc0"><i class="ch c1">JSON</i><i class="ch c2">XML</i><i class="ch c3">LOG</i><i class="ch c4">CSV</i><span class="lg"><img class="logo logo-d" src="/logo-dark.png" width="56" height="56" alt=""><img class="logo logo-l" src="/logo-light.png" width="56" height="56" alt=""></span></div>', t: 'Welcome to Kempt', p: 'Open, search, fix, format and compare big JSON, XML and log files. Everything runs on this computer: nothing is uploaded and no account is needed.',
+    { ic: 'K', sc: '<div class="sc sc0"><i class="ch c1">JSON</i><i class="ch c2">XML</i><i class="ch c3">LOG</i><i class="ch c4">CSV</i><span class="lg"><img class="logo logo-d" src="/logo-dark.png" width="56" height="56" alt=""><img class="logo logo-l" src="/logo-light.png" width="56" height="56" alt=""></span></div>', t: 'Welcome to Kempt', p: 'A fast, private workbench for large JSON, XML, CSV and log files: open, search, repair, format and compare them. Everything runs on this computer: nothing is uploaded and no account is needed.',
       b: ['Opens files of hundreds of MB in a second or two', 'Works offline, in your browser or its own window', 'One small program: GUI, terminal viewer and command line'] },
     { ic: '📂', sc: '<div class="sc sc1"><div class="win"><span class="tb"></span><span class="tb t2"></span><span class="ln a"></span><span class="ln b"></span><span class="ln c"></span></div><i class="ch fly">big.log</i></div>', t: 'Open anything, any size', p: 'Drag a file onto the window, press Ctrl+O, or run kempt gui file.log. Every file gets its own tab; opening another file while Kempt runs adds a tab here.',
       b: ['Recent and pinned files are on the welcome screen', 'Ctrl+Tab switches tabs, Ctrl+W closes one', '.gz, spreadsheet and CSV files open as readable tables'] },

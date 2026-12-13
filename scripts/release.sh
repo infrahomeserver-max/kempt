@@ -98,6 +98,28 @@ $(grep -E '^(Crate|Version|Title|Solution):' <<<"$AUD" | head -24)
 Usually: cargo update -p <crate>, then commit and push Cargo.lock, wait for CI, and run this again."
 fi
 
+# the real share of finished jobs for a workflow on a commit: prints "PERCENT|done/total jobs", or nothing when GitHub cannot be asked
+gh_progress() { # $1 = commit; the rest = workflow names
+  command -v gh >/dev/null 2>&1 || return 0
+  python3 - "$@" <<'PY' 2>/dev/null || true
+import json, subprocess, sys
+def gh(*a): return json.loads(subprocess.check_output(["gh", *a], text=True, stderr=subprocess.DEVNULL))
+runs = [r for r in gh("run", "list", "--commit", sys.argv[1], "--json", "databaseId,workflowName,createdAt", "--limit", "20") if r["workflowName"] in sys.argv[2:]]
+if not runs: sys.exit(0)
+newest = {}
+for r in runs:
+    if r["workflowName"] not in newest or r["createdAt"] > newest[r["workflowName"]]["createdAt"]: newest[r["workflowName"]] = r
+n = d = 0; done = 0.0
+for r in newest.values():
+    for j in gh("run", "view", str(r["databaseId"]), "--json", "jobs")["jobs"]:
+        n += 1
+        if j["status"] == "completed": d += 1; done += 1
+        elif j["status"] == "in_progress":
+            st = j.get("steps") or []
+            if st: done += sum(1 for s in st if s["status"] == "completed") / len(st)
+if n: print(f"{min(99, int(100 * done / n))}|{d}/{n} jobs")
+PY
+}
 # CI must be green on the commit that is about to be released
 ci_state() { # prints success / failure / pending / unknown
   command -v gh >/dev/null && gh auth status >/dev/null 2>&1 || { echo unknown; return; }
@@ -147,8 +169,9 @@ wait_ci() { # $1 = commit
              die "CI failed on ${1:0:7} (failed jobs above). See: gh run list --commit $1" ;;
     unknown) if [[ ${CI_OK:-} == 1 ]]; then return 0; fi
              read -r -p "==> Cannot check CI from here. Is CI AND Security audit green on ${1:0:7} on GitHub? Type yes: " r; [[ $r == yes ]] || die "stopped: wait for CI to go green." ;;
-    pending) local t0=$SECONDS est; est=$(cat "$TIMES_DIR/ci" 2>/dev/null || echo 900); ui_info "waiting for CI and Security audit on ${1:0:7}"
-             while [[ $(ci_state "$1") == pending ]]; do ui_tick "CI running" $(( SECONDS - t0 )) "$est"; sleep 20; done; ui_tick_end; echo $(( SECONDS - t0 )) >"$TIMES_DIR/ci" 2>/dev/null || true; wait_ci "$1" ;;
+    pending) local t0=$SECONDS P; ui_info "CI and Security audit are running on ${1:0:7}"
+             while [[ $(ci_state "$1") == pending ]]; do P=$(gh_progress "$1" CI "Security audit"); ui_wait 20 "CI running" "${P%%|*}" "${P#*|}" "$t0"; done
+             ui_finished "CI and Security audit finished" $(( SECONDS - t0 )); wait_ci "$1" ;;
   esac
 }
 # After the tag: the Release workflow builds the packages on GitHub's machines and publishes them. A job that failed because GitHub
@@ -169,15 +192,15 @@ PY
 }
 RELRERUNS=0
 wait_release() { # $1 = commit
-  local st waited=0 t0=$SECONDS est; est=$(cat "$TIMES_DIR/release" 2>/dev/null || echo 900)
+  local st waited=0 t0=$SECONDS P
   ui_info "the Release workflow builds and publishes $TAG on all platforms (10 to 20 minutes; Ctrl+C is safe, then: scripts/release.sh --resume)"
   while :; do
     st=$(rel_state "$1")
     case "$st" in
-      success) ui_tick_end; echo $(( SECONDS - t0 )) >"$TIMES_DIR/release" 2>/dev/null || true; ui_ok "$TAG is published"; return 0 ;;
+      success) ui_finished "$TAG is published on GitHub" $(( SECONDS - t0 )); return 0 ;;
       unknown) say "cannot check GitHub from here; see the Actions page"; return 0 ;;
-      none) (( waited > 300 )) && die "no Release workflow started for $TAG after 5 minutes. See the Actions page."; ui_tick "starting" $(( SECONDS - t0 )) "$est"; sleep 20; waited=$((waited + 20)) ;;
-      running) ui_tick "building packages" $(( SECONDS - t0 )) "$est"; sleep 30 ;;
+      none) (( waited > 300 )) && die "no Release workflow started for $TAG after 5 minutes. See the Actions page."; ui_wait 20 "waiting for the Release workflow to start" "" "" "$t0"; waited=$((waited + 20)) ;;
+      running) P=$(gh_progress "$1" Release); ui_wait 20 "building packages" "${P%%|*}" "${P#*|}" "$t0" ;;
       failure*)
         local id=${st#failure }
         local j; j=$(gh run view "$id" --json jobs 2>/dev/null) || die "the Release workflow failed (run $id): gh run view $id"
@@ -234,11 +257,11 @@ OLDRE=${CUR//./\\.}
 sed -i "0,/^version = \"$OLDRE\"/s//version = \"$NEW\"/" Cargo.toml
 for f in install.sh install.ps1 README.md; do [[ -f $f ]] && sed -i "s/$OLDRE/$NEW/g" "$f"; done
 ui_step "Bumping the version and building"
-ui_run "cargo build --release (also updates Cargo.lock)" release_build 60 cargo build --release || die "the build failed (output above)."
+ui_run "Compiling (updates Cargo.lock)" release_build 60 cargo build --release || die "the build failed (output above)."
 BIN="${CARGO_TARGET_DIR:-target}/release/kempt"; [[ $("$BIN" --version) == "kempt $NEW" ]] || die "the built program reports '$("$BIN" --version)', expected 'kempt $NEW'"
 LEFT=$(grep -rn --include=*.toml --include=*.sh --include=*.ps1 --include=*.cmd --include=*.md "$OLDRE" . 2>/dev/null | grep -v 'CHANGELOG\|THIRD_PARTY\|target/\|Cargo.lock' || true)
 [[ -z $LEFT ]] || { echo "warning: the old version $CUR is still mentioned:"; echo "$LEFT"; }
-git --no-pager diff --stat | sed "s/^/  /"
+git --no-pager diff --stat | sed "s/^ */$IND/"
 ui_step "Pushing and tagging $TAG"
 # no question here: CI and Security audit were already checked green above, and --dry-run stops before this point
 
@@ -261,5 +284,5 @@ ui_ok "tagged $TAG"
 ui_step "Publishing $TAG"
 wait_release "$REL"
 ui_done "$TAG is released"
-echo "  Linux:   curl -fsSL https://github.com/infrahomeserver-max/kempt/releases/latest/download/install.sh | bash"
-echo "  Windows: irm https://github.com/infrahomeserver-max/kempt/releases/latest/download/install.ps1 | iex"
+ui_line "Linux     curl -fsSL https://github.com/infrahomeserver-max/kempt/releases/latest/download/install.sh | bash"
+ui_line "Windows   irm https://github.com/infrahomeserver-max/kempt/releases/latest/download/install.ps1 | iex"
