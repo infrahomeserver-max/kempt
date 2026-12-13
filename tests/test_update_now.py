@@ -20,7 +20,13 @@ class H(http.server.BaseHTTPRequestHandler):
             body = mode["script"].encode(); ct = "text/plain"
         else:
             body = json.dumps({"tag_name": mode["tag"], "html_url": "https://github.com/a/b/releases/tag/x"}).encode(); ct = "application/json"
-        self.send_response(200); self.send_header("Content-Type", ct); self.end_headers(); self.wfile.write(body)
+        self.send_response(200); self.send_header("Content-Type", ct)
+        if self.path.endswith(".deb"): self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        if self.path.endswith(".deb") and mode.get("slow"):
+            for i in range(0, len(body), len(body) // 12):
+                self.wfile.write(body[i:i + len(body) // 12]); self.wfile.flush(); time.sleep(0.25)
+        else: self.wfile.write(body)
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
 os.environ.update({"KEMPT_UPDATE_URL": f"http://127.0.0.1:{srv.server_port}/repos/a/b/releases/latest", "KEMPT_UPDATE_INSTALLER_URL": f"http://127.0.0.1:{srv.server_port}/installer.sh",
@@ -101,6 +107,17 @@ def run5():
 j = run5(); a = open(plog).read().split() if os.path.exists(plog) else []
 check("a .deb copy installs through the helper", j["state"] == "done" and a[:1] == [helper] and re.fullmatch(r"/tmp/kempt-update-[A-Za-z0-9]+/" + DEBNAME, a[1] or "") and a[2] == hashlib.sha256(DEB).hexdigest(), (j, a))
 check("the downloaded package folder is removed afterwards", not os.path.exists(os.path.dirname(a[1])), a)
+# a slow download: the percentage must move while it runs (not sit still, then jump)
+DEB = os.urandom(1_200_000); mode["slow"] = True
+s5.api("update/install", {}, ok=False); seen = []
+for _ in range(120):
+    j = s5.api("update/status")
+    if j["state"] == "working" and isinstance(j.get("pct"), int): seen.append(j["pct"])
+    if j["state"] in ("done", "failed"): break
+    time.sleep(0.1)
+mid = sorted({x for x in seen if 6 <= x <= 87})
+check("the percentage moves while a package downloads", len(mid) >= 3 and seen == sorted(seen), (seen, j))
+mode["slow"] = False; DEB = b"not really a package"
 mode["sums"] = lambda: f"{'0' * 64}  {DEBNAME}\n"
 j = run5(); check("a package that does not match its checksum is refused before any password prompt", j["state"] == "failed" and "checksum" in j["msg"] and not os.path.exists(plog), (j, os.path.exists(plog)))
 mode["sums"] = lambda: f"{hashlib.sha256(DEB).hexdigest()}  other.deb\n"

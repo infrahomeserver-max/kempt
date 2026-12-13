@@ -5,6 +5,9 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- Update now: the progress bar moves while the new version downloads, instead of staying at 2% and then jumping to done
+
 ## [0.2.58] - 2026-12-13
 
 ### Changed

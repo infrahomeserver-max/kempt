@@ -1343,26 +1343,33 @@ fn sums_line(text: &str, file: &str) -> Option<String> {
 /// (the size comes from the response headers curl writes to a side file).
 #[cfg(target_os = "linux")]
 fn curl_to(url: &str, proto: &str, dest: &std::path::Path, max: &str, span: Option<(i32, i32)>) -> Result<(), String> {
-    let hdr = dest.with_extension("hdr");
-    let mut child = Command::new("curl")
-        .args(["-q", "-fsSL", "--proto", proto, "--proto-redir", "=https", "--max-redirs", "5", "--max-time", "900", "--max-filesize", max, "-A", "kempt-update", "-D"])
-        .arg(&hdr).arg("-o").arg(dest).arg(url).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn().map_err(|_| "curl was not found on this computer.".to_string())?;
+    // with a span, curl's own progress meter (stderr) tells how far the download is; it needs no header file and works through redirects
+    let mut c = Command::new("curl");
+    c.args(["-q", if span.is_some() { "-fL" } else { "-fsSL" }, "--proto", proto, "--proto-redir", "=https", "--max-redirs", "5", "--max-time", "900", "--max-filesize", max, "-A", "kempt-update"]);
+    if span.is_some() { c.arg("-#"); }
+    let mut child = c.arg("-o").arg(dest).arg(url).stdin(Stdio::null()).stdout(Stdio::null()).stderr(if span.is_some() { Stdio::piped() } else { Stdio::null() }).spawn().map_err(|_| "curl was not found on this computer.".to_string())?;
+    if let (Some((from, to)), Some(mut err)) = (span, child.stderr.take()) {
+        std::thread::spawn(move || {
+            use std::io::Read;
+            let mut buf = [0u8; 512];
+            while let Ok(n) = err.read(&mut buf) {
+                if n == 0 { break; }
+                let t = String::from_utf8_lossy(&buf[..n]).to_string();
+                if let Some(i) = t.rfind('%') {
+                    let num: String = t[..i].chars().rev().take_while(|c| c.is_ascii_digit() || *c == '.').collect::<Vec<_>>().into_iter().rev().collect();
+                    if let Ok(v) = num.parse::<f64>() { set_pct(from + (((to - from) as f64) * v.clamp(0.0, 100.0) / 100.0) as i32); }
+                }
+            }
+        });
+    }
     let bad = || "The download did not work (offline, or the release has no package for this computer). Nothing was changed.".to_string();
     let status = loop {
         match child.try_wait() {
             Ok(Some(st)) => break st,
-            Ok(None) => {
-                if let Some((from, to)) = span {
-                    let total = std::fs::read_to_string(&hdr).unwrap_or_default().lines().filter_map(|l| l.to_ascii_lowercase().strip_prefix("content-length:").and_then(|v| v.trim().parse::<u64>().ok())).last().unwrap_or(0);
-                    let got = std::fs::metadata(dest).map(|m| m.len()).unwrap_or(0);
-                    if total > 0 { set_pct(from + ((to - from) as u64 * got.min(total) / total) as i32); }
-                }
-                std::thread::sleep(std::time::Duration::from_millis(150));
-            }
+            Ok(None) => std::thread::sleep(std::time::Duration::from_millis(150)),
             Err(_) => return Err(bad()),
         }
     };
-    let _ = std::fs::remove_file(&hdr);
     if status.success() { Ok(()) } else { Err(bad()) }
 }
 
