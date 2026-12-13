@@ -4,15 +4,16 @@
 #   scripts/apply-update.sh                       # the newest ~/Downloads/kempt-update*.tar.gz
 #   scripts/apply-update.sh ~/Downloads/kempt-update20.tar.gz
 #   scripts/apply-update.sh --no-push             # stop after the commit
+#   scripts/apply-update.sh --release FILE        # then wait for CI to go green and release (also --release=minor, --release=1.0.0)
 #
 # It never leaves you half-way: it refuses to start in the middle of a rebase or merge, with uncommitted work, or off main;
 # it brings this clone up to date with GitHub BEFORE applying; nothing is committed if the build or the tests fail;
 # and if GitHub refuses the push it puts the commit on top of GitHub's (or, on a conflict, undoes that and says what to do).
 set -euo pipefail
-PUSH=1; PKG=""
+PUSH=1; PKG=""; REL=0; RELARG=""
 for a in "$@"; do
   case "$a" in
-    --no-push) PUSH=0 ;; -h|--help) sed -n 2,10p "$0"; exit 0 ;;
+    --no-push) PUSH=0 ;; --release) REL=1 ;; --release=*) REL=1; RELARG="${a#--release=}" ;; -h|--help) sed -n 2,11p "$0"; exit 0 ;;
     -*) echo "unknown option: $a (try --help)" >&2; exit 2 ;;
     *) PKG="$a" ;;
   esac
@@ -21,8 +22,7 @@ cd "$(git rev-parse --show-toplevel)"
 source "$(dirname "${BASH_SOURCE[0]}")/ui.sh"
 G=$(git rev-parse --git-dir)
 
-ui_head "Kempt update" "check, apply, build, test, commit, push"
-ui_total 6
+ui_head "Kempt update" ""
 ui_step "Checking this clone"
 # ---- the state must be clean before anything is touched ----
 [[ -d $G/rebase-merge || -d $G/rebase-apply ]] && die "a rebase is still in progress. Finish it (git status says how) or undo it: git rebase --abort"
@@ -46,7 +46,7 @@ TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 tar -xzf "$PKG" -C "$TMP" || die "cannot unpack $PKG (is the download complete?)"
 AP=$(find "$TMP" -maxdepth 2 -name apply.py | head -1); [[ -n $AP ]] || die "$PKG has no apply.py"
 NAME=$(basename "$(dirname "$AP")")
-ui_ok "package $NAME  ($(date -r "$PKG" '+%d %b %H:%M'))"
+ui_ok "package ${C_M}$NAME${C_0}  ($(date -r "$PKG" '+%d %b %H:%M'))"
 if git log --format=%B -n 200 | grep -q "^Applied: $NAME\$"; then die "$NAME was already applied (see git log). Nothing was changed."; fi
 
 # ---- up to date with GitHub first, so the push cannot be refused later ----
@@ -69,7 +69,7 @@ ui_step "Building"
 ui_run "Compiling (cargo build --release)" build 60 cargo build --release || undo "the build failed (output above)."
 ui_step "Running the tests"
 LOG=$(mktemp); ui_run "Unit tests (cargo test --release)" test 30 cargo test --release || { grep -E "FAILED|panicked|error" "$UI_LOG" | head -20; undo "tests failed."; }
-R_=$(grep -E "^test result" "$UI_LOG" | tail -1); [[ -n $R_ ]] && ui_info "$R_"
+R_=$(grep -E "^test result" "$UI_LOG" | tail -1 || true); [[ -n $R_ ]] && ui_info "$R_"
 ui_step "Checking dependencies"
 if command -v cargo-audit >/dev/null; then
   if ! cargo audit -q >"$LOG" 2>&1; then grep -E "^(Crate|Version|Title|Solution):" "$LOG" | head -24
@@ -111,7 +111,7 @@ if block not in out[j:k if k >= 0 else len(out)]: sys.exit(1)
 open("CHANGELOG.md", "w", encoding="utf-8").write(out)
 PY
 }
-ui_ok "committed $(git rev-parse --short HEAD): $MSG"
+ui_ok "committed ${C_Y}$(git rev-parse --short HEAD)${C_0}: $MSG"
 (( PUSH )) || { ui_done "committed, not pushed (--no-push). Push with: git push"; exit 0; }
 if ! git push -q origin main; then
   say "GitHub refused the push; putting this commit on top of GitHub's"
@@ -133,8 +133,12 @@ if ! git push -q origin main; then
   fi
   git push -q origin main || die "the push failed again. Your commit is safe on main. Run: git push"
 fi
-H=$(git rev-parse HEAD); ui_ok "pushed ${H:0:7}"
+H=$(git rev-parse HEAD); ui_ok "pushed ${C_Y}${H:0:7}${C_0}"
 R=$(git remote get-url origin 2>/dev/null | sed -E 's#\.git$##; s#^.*[:/]([^/:]+/[^/:]+)$#\1#')
 ui_done "update applied and pushed"
+if (( REL )); then
+  ui_line "releasing: scripts/release.sh waits for CI to go green first, and stops if it fails"
+  exec "$(dirname "${BASH_SOURCE[0]}")/release.sh" ${RELARG:+"$RELARG"}
+fi
 ui_line "CI status    gh run list -R $R --commit $H"
 ui_line "when green   scripts/release.sh"

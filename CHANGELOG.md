@@ -5,6 +5,9 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- scripts/apply-update.sh --release applies an update, waits for CI to go green and then releases (scripts/release.sh does the waiting and stops if CI fails)
+
 ## [0.2.60] - 2026-12-13
 
 ### Fixed
