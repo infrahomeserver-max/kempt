@@ -91,6 +91,12 @@ with sync_playwright() as pw:
     check("the shortcut is registered once and does not clash", ev("KEYS.ACT.filter(a => a[3] === 'Alt+Shift+H').length") == 1 and ev("KEYS.ACT.filter(a => a[3] === 'Alt+Shift+S').length") == 1)
     ev("prefs.set('theme', 'dark'); applyTheme(); ClipPop.open()"); pg.wait_for_selector(".cpop .ci"); pg.click(".cpop .c-set"); pg.wait_for_timeout(300)
     pg.screenshot(path="/tmp/kt/clip.png")
+    # the small clipboard window (kempt clip) remembers where it was and its size, for the next time
+    pp = br.new_page(viewport={"width": 520, "height": 600}); pp.on("pageerror", lambda e: errs.append(str(e)))
+    pp.goto(g.url + "&popup=clip"); pp.wait_for_timeout(800); pp.set_viewport_size({"width": 610, "height": 640}); pp.wait_for_timeout(900)
+    b = pp.evaluate("prefs.get('clipWin')")
+    check("the clipboard window saves its place and size", isinstance(b, dict) and all(k in b for k in ("x", "y", "w", "h")) and b["w"] >= 600, b)
+    pp.close()
     check("no page errors", not errs, errs)
     br.close(); g.stop()
 print(f"\n{PASS} passed, {FAIL} failed"); sys.exit(1 if FAIL else 0)

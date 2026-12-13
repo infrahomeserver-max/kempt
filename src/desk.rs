@@ -156,19 +156,80 @@ pub fn bind(store: &crate::state::Store, which: &str, binding: &str) -> Result<(
     Ok(())
 }
 
+/// Kempt's keys on GNOME: Super+Shift+S for a screenshot, Super+Shift+V for the clipboard (Super is the Windows key).
+/// Alt+Shift is often the keyboard layout switch on Ubuntu, so it is not used here.
+pub const DEFAULTS: [(&str, &str); 2] = [("shot", "<Super><Shift>s"), ("clip", "<Super><Shift>v")];
+
+/// the program a Kempt key runs, from its command (`'/usr/bin/kempt' clip` or `/usr/bin/kempt clip`)
+fn program_of(cmd: &str) -> String {
+    let c = cmd.trim();
+    let c = c.strip_suffix(" clip").or_else(|| c.strip_suffix(" shot")).unwrap_or(c).trim();
+    if c.len() >= 2 && c.starts_with('\'') && c.ends_with('\'') { unquote(c) } else { c.to_string() }
+}
+
+/// At start, on GNOME: give the screenshot and the clipboard their keys the first time (unless the key is taken, or you
+/// removed Kempt's key before), and point Kempt's keys at this program when the program they name is gone (Kempt was
+/// moved or reinstalled elsewhere). Nothing happens on other desktops.
+/// the key Kempt has for `which` on this desktop, written for people (Super+Shift+V), for the tray menu
+pub fn key_label(which: &str) -> Option<String> {
+    if !available() {
+        return None;
+    }
+    let b = current(which)?;
+    let mut out: Vec<String> = Vec::new();
+    let mut rest = b.as_str();
+    while let Some(r) = rest.strip_prefix('<') {
+        let (m, after) = r.split_once('>')?;
+        out.push(match m { "Control" | "Ctrl" | "Primary" => "Ctrl", "Alt" => "Alt", "Shift" => "Shift", "Super" => "Super", o => o }.to_string());
+        rest = after;
+    }
+    out.push(if rest.len() == 1 { rest.to_uppercase() } else { rest.to_string() });
+    Some(out.join("+"))
+}
+
+pub fn auto(store: &crate::state::Store) {
+    if !available() {
+        return;
+    }
+    let st = store.get();
+    let mut done = st["deskAuto"].as_object().cloned().unwrap_or_default();
+    for (w, def) in DEFAULTS {
+        if let Some(b) = current(w) {
+            let one = format!("{ONE}:{}", path_of(w));
+            let prog = get(&one, "command").map(|c| program_of(&unquote(&c))).unwrap_or_default();
+            if prog.is_empty() || (prog.starts_with('/') && !std::path::Path::new(&prog).exists()) {
+                let _ = bind(store, w, &b);
+            }
+        } else if !st["deskOff"][w].as_bool().unwrap_or(false) && !done.get(w).and_then(Value::as_bool).unwrap_or(false) {
+            let list = get(MK, "custom-keybindings").map(|v| parse_list(&v)).unwrap_or_default();
+            let taken = list.iter().any(|x| get(&format!("{ONE}:{x}"), "binding").map(|b| unquote(&b).eq_ignore_ascii_case(def)).unwrap_or(false));
+            if !taken {
+                let _ = bind(store, w, def);
+            }
+            done.insert(w.into(), json!(true));
+        }
+    }
+    let _ = store.set(&json!({ "deskAuto": Value::Object(done) }));
+}
+
 pub fn api(store: &crate::state::Store, name: &str, p: &Value) -> Result<Value, String> {
     match name {
         "desk/keys" => {
             if !available() {
                 return Ok(json!({"gnome": false, "x11": crate::clip::where_you_are().is_some(), "exe": exe()}));
             }
-            Ok(json!({"gnome": true, "shot": current("shot"), "clip": current("clip"), "exe": exe()}))
+            Ok(json!({"gnome": true, "shot": current("shot"), "clip": current("clip"), "exe": exe(), "def": {"shot": DEFAULTS[0].1, "clip": DEFAULTS[1].1}}))
         }
         "desk/keys/set" => {
             if !available() {
                 return Err("Setting shortcuts from here works on GNOME. Add them in your desktop's keyboard settings instead.".into());
             }
-            bind(store, p["which"].as_str().unwrap_or(""), p["binding"].as_str().unwrap_or(""))?;
+            let (w, b) = (p["which"].as_str().unwrap_or(""), p["binding"].as_str().unwrap_or(""));
+            bind(store, w, b)?;
+            // a key you removed stays removed: Kempt does not give it back at the next start
+            let mut off = store.get()["deskOff"].as_object().cloned().unwrap_or_default();
+            off.insert(w.into(), json!(b.is_empty()));
+            let _ = store.set(&json!({ "deskOff": Value::Object(off) }));
             api(store, "desk/keys", &json!({}))
         }
         _ => Err("unknown".into()),

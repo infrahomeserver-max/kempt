@@ -693,10 +693,6 @@ pub fn recent(store: &Store, n: usize) -> Vec<(String, String)> {
         .collect()
 }
 
-pub fn set_paused(store: &Store, paused: bool) {
-    let _ = set_cfg(store, &json!({"paused": paused}));
-}
-
 fn set_cfg(store: &Store, patch: &Value) -> Result<Value, String> {
     let mut out = Cfg::default();
     store.modify(|m| {

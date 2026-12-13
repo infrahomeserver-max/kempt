@@ -2638,6 +2638,8 @@ pub fn run(o: GuiOpts) -> Result<()> {
         sites: Mutex::new(HashMap::new()),
         views: Mutex::new(HashMap::new()),
     });
+    // GNOME: Kempt's screenshot and clipboard keys, set once and kept pointing at this program (see desk::auto)
+    std::thread::spawn(|| crate::desk::auto(&crate::state::Store::new()));
     clean_drops();
 
     // files given on the command line (a spreadsheet workbook becomes one table tab per sheet)
@@ -2798,9 +2800,22 @@ fn clip_inner(no_paste: bool) -> Result<i32> {
     let i = ensure_running()?;
     let (target, x, y, sw, sh) = crate::clip::where_you_are().unwrap_or((0, 200, 200, 1920, 1080));
     crate::service::call(&i, "clip/arm", &json!({"target": target, "paste": !no_paste && target != 0}))?;
-    let (w, h) = (460, 560);
+    let (mut w, mut h) = (460, 560);
     // next to the pointer, kept on the screen
-    let (px, py) = ((x - w / 2).clamp(0, (sw - w).max(0)), (y - 40).clamp(0, (sh - h).max(0)));
+    let (mut px, mut py) = ((x - w / 2).clamp(0, (sw - w).max(0)), (y - 40).clamp(0, (sh - h).max(0)));
+    // where you left the window last time, at that size, if that place is still on a screen (a monitor may be gone)
+    let b = &crate::state::Store::new().get()["clipWin"];
+    if let (Some(bx), Some(by), Some(bw), Some(bh)) = (b["x"].as_i64(), b["y"].as_i64(), b["w"].as_i64(), b["h"].as_i64()) {
+        let (bx, by, bw, bh) = (bx as i32, by as i32, bw.clamp(300, 2000) as i32, bh.clamp(260, 2000) as i32);
+        let (cx, cy) = (bx + bw / 2, by + 30);
+        let on_screen = match crate::shot::screens() {
+            Ok(v) if !v.is_empty() => v.iter().any(|(r, _)| cx >= r.x && cx < r.x + r.w && cy >= r.y && cy < r.y + r.h),
+            _ => cx >= 0 && cx < sw && cy >= 0 && cy < sh,
+        };
+        if on_screen {
+            (px, py, w, h) = (bx, by, bw, bh);
+        }
+    }
     let url = format!("http://127.0.0.1:{}/?t={}&popup=clip", i.port, i.token);
     if !crate::service::open_popup(&url, px, py, w, h) {
         // no Chrome-type browser: the clipboard opens in Kempt's own window instead

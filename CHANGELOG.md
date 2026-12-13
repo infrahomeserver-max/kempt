@@ -5,6 +5,17 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Settings has a Keys tab: change the keys that work in every app and the keys inside Kempt
+- On GNOME, Super+Shift+S (screenshot) and Super+Shift+V (clipboard history) are set up automatically; a key you remove stays removed
+- The clipboard window reopens at the place and size you left it
+- Settings, General: Stop Kempt in the background
+
+### Changed
+- Tray menu regrouped: Clipboard history, Take screenshot, Checklist and reminders, World clock, Open Kempt (no Pause or Quit)
+- Start with the computer moved from the tray to Settings, General
+- The .deb now recommends xclip, xsel or wl-clipboard for the clipboard
+
 ## [0.2.51] - 2026-12-13
 
 ### Changed

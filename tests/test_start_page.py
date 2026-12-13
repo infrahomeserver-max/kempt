@@ -102,7 +102,7 @@ with sync_playwright() as pw:
     check("a used feature (JSON) is not marked", pg.evaluate("[...document.querySelectorAll('.wl-dark .ft')].filter(x => /JSON and XML/.test(x.textContent) && x.classList.contains('fresh')).length") == 0)
 
     # tips say where they apply; every shortcut line says where
-    check("the tip says where it applies", pg.locator(".wl-dark #w-tip .where, .wl-dark #w-tip b, .wl-dark #w-tip span").count() >= 1 and any(w in pg.inner_text(".wl-dark #w-tip") for w in ("In the find bar", "Anywhere", "In a file", "In the", "On ")), pg.inner_text(".wl-dark #w-tip"))
+    check("the tip says where it applies", pg.locator(".wl-dark #w-tip .where, .wl-dark #w-tip b, .wl-dark #w-tip span").count() >= 1 and any(w in pg.inner_text(".wl-dark #w-tip") for w in ("In the find bar", "Anywhere", "In a file", "In a ", "In the", "On ")), pg.inner_text(".wl-dark #w-tip"))
     pg.locator(".wl-dark .w-tipnext").click(); pg.wait_for_timeout(200)
     check("Next tip changes it", pg.inner_text(".wl-dark #w-tip") != "")
 

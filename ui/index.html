@@ -520,6 +520,7 @@ button.primary kbd { background:rgba(255,255,255,.18); border-color:rgba(255,255
 .s-head { display:flex; align-items:center; border-bottom:1px solid var(--border); } .s-head h3 { flex:1; } .s-head .icon { margin-right:12px; }
 .s-main { display:flex; flex:1; min-height:0; }
 .s-nav { display:flex; flex-direction:column; gap:2px; width:196px; flex:none; padding:12px 10px; border-right:1px solid var(--border); background:var(--bg); border-radius:0 0 0 12px; }
+.s-keys-top { display:flex; align-items:center; justify-content:space-between; margin:4px 0 8px; } .s-keys-top small { color:var(--fg-dim); }
 .s-nav button { justify-content:flex-start; background:transparent; border-color:transparent; color:var(--fg-dim); height:34px; padding:0 12px; }
 .s-nav button[aria-selected=true] { background:var(--bg3); color:var(--fg); box-shadow:inset 2px 0 0 var(--accent); }
 .s-body { flex:1; overflow:auto; padding:6px 24px 20px; }
@@ -1637,6 +1638,33 @@ const KEYS = {
     }, true);
   },
   pretty(c) { return c.split('+').map(x => `<kbd>${esc(x)}</kbd>`).join('+'); },
+  /** every key inside Kempt, by group; click one and press the new keys (Settings → Keys and Help → Shortcuts) */
+  drawList(host) {
+    if (!host) return; const groups = [...new Set(this.ACT.map(a => a[1]))]; host.innerHTML = '';
+    const redraw = () => { this.drawList(host); const f = host.querySelector('.hp-k'); if (f) f.focus(); };
+    for (const g of groups) {
+      const d = el('div', 'hp-g'); d.innerHTML = `<h4>${esc(g)}</h4>`;
+      for (const [id, , label, def] of this.ACT.filter(a => a[1] === g)) {
+        const r = el('div', 'hp-r'), cur = this.eff(id); r.innerHTML = `<span>${esc(label)}</span><button type="button" class="hp-k${cur !== def ? ' chg' : ''}" title="Click, then press the new keys">${this.pretty(cur)}</button>${cur !== def ? '<button type="button" class="hp-x" title="Back to ' + esc(def) + '" aria-label="Back to ' + esc(def) + '">↺</button>' : ''}`;
+        const kb = $('.hp-k', r), rx = $('.hp-x', r);
+        kb.onclick = () => {
+          if (this.rec) return; this.rec = true; kb.textContent = 'Press keys…'; kb.classList.add('rec');
+          const done = () => { this.rec = false; window.removeEventListener('keydown', on, true); redraw(); };
+          const on = e => {
+            e.preventDefault(); e.stopPropagation(); if (e.key === 'Escape') return done();
+            const c = this.combo(e); if (!c) return;
+            if (!(e.ctrlKey || e.metaKey || e.altKey || /^F\d+$/.test(e.key))) { toast('Use Ctrl, Alt or a function key.', 'info'); return; }
+            const clash = this.ACT.find(a => a[0] !== id && this.eff(a[0]) === c); if (clash) { toast(c + ' is already used for ' + clash[2], 'info'); return; }
+            const mp = Object.assign({}, this.map()); if (c === def) delete mp[id]; else mp[id] = c; prefs.set('keys', mp); done();
+          };
+          window.addEventListener('keydown', on, true);
+        };
+        if (rx) rx.onclick = () => { const mp = Object.assign({}, this.map()); delete mp[id]; prefs.set('keys', mp); redraw(); };
+        d.appendChild(r);
+      }
+      host.appendChild(d);
+    }
+  },
 };
 KEYS.install();
 
@@ -1654,6 +1682,7 @@ function openSettings() {
       <nav class="s-nav" role="tablist">
         <button role="tab" data-p="appearance" aria-selected="true">${ic('palette')}Appearance</button>
         <button role="tab" data-p="startup" aria-selected="false">${ic('bell')}General</button>
+        <button role="tab" data-p="keys" aria-selected="false">${ic('apps')}Keys</button>
         <button role="tab" data-p="editor" aria-selected="false">${ic('braces')}Editor</button>
         <button role="tab" data-p="tools" aria-selected="false">${ic('cal')}Calendar &amp; tools</button>
         <button role="tab" data-p="features" aria-selected="false">${ic('apps')}Features</button>
@@ -1668,17 +1697,22 @@ function openSettings() {
           ${grp('Text', rw('Code font size', 'File view and Compare.', `<input type="range" id="set-fs" min="11" max="16" step="0.5" value="${prefs.fontSize}" aria-label="Code font size"><output id="set-fs-out">${prefs.fontSize} px</output><button id="set-fs-reset" class="flat">Reset</button>`), rw('Code font', '', `<select id="set-mono" aria-label="Code font"><option value="">JetBrains Mono (built in)</option><option value="sys">Your system's monospace font</option></select>`))}
           ${grp('Colour', rw('Accent colour', '', '<div class="s-row swr" id="set-acc" role="radiogroup" aria-label="Accent colour"></div>'))}
         </section>
+        <section data-p="keys" hidden>
+          ${grp('In every app',
+            rw('Screenshot', 'Also with Kempt closed. Same as <code>kempt shot</code>.', '<button type="button" class="kb-set" id="set-key-shot" data-w="shot" disabled>…</button><button type="button" class="flat kb-del" data-w="shot" title="Remove this shortcut">Remove</button>'),
+            rw('Clipboard history', 'Also with Kempt closed. Pick an entry and it is pasted. Same as <code>kempt clip</code>.', '<button type="button" class="kb-set" id="set-key-clip" data-w="clip" disabled>…</button><button type="button" class="flat kb-del" data-w="clip" title="Remove this shortcut">Remove</button>'),
+            '<p class="s-note" id="set-key-note" hidden></p>')}
+          <h4>Inside Kempt</h4><div class="s-keys-top"><small>Click a key, then press the new one. Esc cancels.</small><button type="button" id="set-keys-reset">Reset all</button></div>
+          <div class="hp-cols s-keys" id="set-keys"></div>
+        </section>
         <section data-p="startup" hidden>
           ${grp('Starting Kempt',
-            sw('set-autostart', 'Start in the background at login', 'Keeps reminders and the tray icon running.'),
+            sw('set-autostart', 'Start with the computer', 'Kempt starts in the background when you log in: the tray icon, reminders and the keys for every app.'),
+            rw('Stop Kempt in the background', 'Closes Kempt and its tray icon. The keys for every app start it again.', '<button type="button" id="set-stop">Stop</button>'),
             rw('Browser', 'Where Kempt opens. Not installed: the system default. <span id="set-bw-note"></span>', `<select id="set-browser" aria-label="Browser"><option value="">System default</option><option value="chrome">Google Chrome</option><option value="firefox">Firefox</option><option value="edge">Microsoft Edge</option><option value="brave">Brave</option><option value="chromium">Chromium</option><option value="vivaldi">Vivaldi</option><option value="safari">Safari (macOS)</option></select>`),
             sw('set-appwin', 'Open in its own window', 'Own window and taskbar icon. Needs Chrome, Edge, Brave or Chromium; otherwise a browser tab.'),
             sw('set-notify', 'Notify me when a file opens in the background', 'Click the notification to bring Kempt up. Notifications must be allowed.'),
             sw('set-stable', 'Keep the same address between runs', 'Bookmarks keep working after a restart. Off: a new address each time.'))}
-          ${grp('Desktop shortcuts',
-            rw('Screenshot', 'Capture and mark up. Same as <code>kempt shot</code>.', '<button type="button" class="kb-set" id="set-key-shot" data-w="shot" disabled>…</button><button type="button" class="flat kb-del" data-w="shot" title="Remove this shortcut">Remove</button>'),
-            rw('Clipboard history', 'Pick an entry and it is pasted. Same as <code>kempt clip</code>.', '<button type="button" class="kb-set" id="set-key-clip" data-w="clip" disabled>…</button><button type="button" class="flat kb-del" data-w="clip" title="Remove this shortcut">Remove</button>'),
-            '<p class="s-note" id="set-key-note" hidden></p>')}
           ${grp('Updates', sw('set-upd', 'Tell me when a new version is out', 'Asks github.com once at start (twice a day at most). Sends nothing about you or your files and installs nothing by itself. Off: Kempt never goes online.'))}
           ${grp('Backup & reset',
             rw('Backup', 'One file with your settings and notes. Import replaces them.', '<button id="set-export" type="button">Export…</button><button id="set-import" type="button">Import…</button><input type="file" id="set-impfile" accept=".json,application/json" hidden>'),
@@ -1783,6 +1817,8 @@ function openSettings() {
   { const sp = q('#set-spell'); sp.checked = prefs.get('spell', false) === true; sp.onchange = () => { prefs.set('spell', sp.checked); for (const t of Tabs.list) if (t.ce) t.ce.ta.spellcheck = sp.checked; };
     for (const [id, k] of [['#set-lk-mean', 'lkMean'], ['#set-lk-tr', 'lkTr']]) { const i = q(id); i.value = prefs.get(k, '') || ''; i.onchange = () => { const v = i.value.trim(); if (v && !/^https?:\/\/\S*%s/i.test(v)) { toast('Start with https:// and put %s where the words go.', 'err', 5000); return; } prefs.set(k, v); }; } }
   const sn = q('#set-sound'); sn.checked = prefs.get('sound', true) !== false; sn.onchange = () => prefs.set('sound', sn.checked); q('#set-snd-test').onclick = () => { if (!Sound.ring()) toast('This browser cannot play sounds.', 'info'); };
+  KEYS.drawList(q('#set-keys')); q('#set-keys-reset').onclick = () => { prefs.set('keys', {}); KEYS.drawList(q('#set-keys')); };
+  q('#set-stop').onclick = async () => { if (!(await confirmBox('Stop Kempt?', 'Kempt and its tray icon close. Unsaved files ask first. The keys for every app start it again.', 'Stop Kempt'))) return; if (typeof Tabs !== 'undefined' && Tabs.list.some(t => t.dirty)) { toast('Save or close the files with changes first.', 'info'); return; } await api('service/quit', {}).catch(() => 0); document.body.innerHTML = '<p style="padding:40px;font:15px sans-serif">Kempt has stopped. You can close this window.</p>'; };
   const au = q('#set-autostart'); api('service/autostart', {}).then(r => au.checked = !!r.on).catch(() => { au.disabled = true; });
   au.onchange = async () => { try { const r = await api('service/autostart', { on: au.checked }); au.checked = !!r.on; } catch (e) { au.checked = !au.checked; toast('Could not change start at login: ' + e.message, 'err', 6000); } };
   const ub = q('#set-upd'); ub.checked = prefs.get('updchk', null) === true;
@@ -5901,32 +5937,7 @@ const actions = {
     modal('Help', body, [{ label: 'Interactive guide', value: () => { setTimeout(() => Guide.open(), 50); return true; } }, { label: 'Introduction', value: () => { setTimeout(() => Tour.open(), 50); return true; } }, { label: 'Close', primary: true, value: true }]);
     const m = $('#modals .modal:last-child'); if (!m) return; m.classList.add('help2');
     api('tools/status').then(r => { const have = new Set(r.tools.filter(t => t.found).map(t => t.name)); m.querySelectorAll('.hp-fmt .tl').forEach(x => { const n = x.dataset.t; if (n === 'Built in' || have.has(n)) { x.textContent = '✓ ' + n; x.style.color = 'var(--ok)'; } else { x.style.color = 'var(--fg-dim)'; x.title = 'Not found on this computer'; const t = r.tools.find(q => q.name === n), c = x.nextElementSibling && x.nextElementSibling.nextElementSibling; if (t && c) c.textContent = t.install; } }); }).catch(() => { });
-    const draw = () => {
-      const host = $('.hp-cols', m), groups = [...new Set(KEYS.ACT.map(a => a[1]))]; host.innerHTML = '';
-      for (const g of groups) {
-        const d = el('div', 'hp-g'); d.innerHTML = `<h4>${esc(g)}</h4>`;
-        for (const [id, , label, def] of KEYS.ACT.filter(a => a[1] === g)) {
-          const r = el('div', 'hp-r'), cur = KEYS.eff(id); r.innerHTML = `<span>${esc(label)}</span><button type="button" class="hp-k${cur !== def ? ' chg' : ''}" title="Click, then press the new keys">${KEYS.pretty(cur)}</button>${cur !== def ? '<button type="button" class="hp-x" title="Back to ' + esc(def) + '" aria-label="Reset">↺</button>' : ''}`;
-          const kb = $('.hp-k', r), rx = $('.hp-x', r);
-          kb.onclick = () => {
-            if (KEYS.rec) return; KEYS.rec = true; kb.textContent = 'Press keys…'; kb.classList.add('rec');
-            const done = () => { KEYS.rec = false; window.removeEventListener('keydown', on, true); draw(); const rb = $('.hp-reset', m); if (rb) rb.focus(); };
-            const on = e => {
-              e.preventDefault(); e.stopPropagation(); if (e.key === 'Escape') return done();
-              const c = KEYS.combo(e); if (!c) return;
-              if (!(e.ctrlKey || e.metaKey || e.altKey || /^F\d+$/.test(e.key))) { toast('Use Ctrl, Alt or a function key.', 'info'); return; }
-              const clash = KEYS.ACT.find(a => a[0] !== id && KEYS.eff(a[0]) === c); if (clash) { toast(c + ' is already used for ' + clash[2], 'info'); return; }
-              const mp = Object.assign({}, KEYS.map()); if (c === def) delete mp[id]; else mp[id] = c; prefs.set('keys', mp); done();
-            };
-            window.addEventListener('keydown', on, true);
-          };
-          if (rx) rx.onclick = () => { const mp = Object.assign({}, KEYS.map()); delete mp[id]; prefs.set('keys', mp); draw(); const rb = $('.hp-reset', m); if (rb) rb.focus(); };
-          d.appendChild(r);
-        }
-        host.appendChild(d);
-      }
-    };
-    draw(); $('.hp-reset', m).onclick = () => { prefs.set('keys', {}); draw(); };
+    const draw = () => KEYS.drawList($('.hp-cols', m)); draw(); $('.hp-reset', m).onclick = () => { prefs.set('keys', {}); draw(); };
     const tabs = [...m.querySelectorAll('.hp-tabs button')]; tabs.forEach(t => t.onclick = () => { tabs.forEach(x => x.setAttribute('aria-selected', String(x === t))); m.querySelectorAll('.body > section').forEach(x => x.hidden = x.dataset.p !== t.dataset.p); });
   },
 };
@@ -6454,7 +6465,7 @@ const DeskKeys = {
     const note = q('#set-key-note');
     for (const w of ['shot', 'clip']) { const b = q('#set-key-' + w); b.textContent = r.gnome ? this.label(r[w]) : 'GNOME only'; b.disabled = !r.gnome; b.classList.toggle('on', !!r[w]); const d = q(`.kb-del[data-w="${w}"]`); d.hidden = !r.gnome || !r[w]; }
     if (!r.gnome) { note.hidden = false; note.innerHTML = `Kempt can set these keys for you on GNOME. Here, add them in your desktop's keyboard settings with the commands <code>${esc(r.exe)} shot</code> and <code>${esc(r.exe)} clip</code>.`; }
-    else { note.hidden = false; note.innerHTML = 'Click a button, then press the keys you want (for example <b>Print</b>, or <b>Ctrl+Alt+V</b>). Giving <b>Print</b> to Kempt takes it from GNOME\'s own screenshot tool; Remove gives it back.'; }
+    else { note.hidden = false; note.innerHTML = 'These work in every app, Kempt included, also with Kempt closed. Click one, then press the keys you want (Super is the Windows key). Giving <b>Print</b> to Kempt takes it from GNOME\'s own screenshot tool; Remove gives it back, and Kempt does not set it again.'; }
   },
   async wire(q) {
     let r; try { r = await api('desk/keys', {}); } catch (_) { return; }
@@ -6648,15 +6659,15 @@ function deskKeyTip() {
     if (!k.gnome || k.shot) return;
     prefs.set('deskTip', true);
     const t = el('div', 'toast info remind dk-tip');
-    t.innerHTML = '<span>Alt+Shift+S works only while Kempt is in front. Make it a desktop shortcut, and it works from any app, also with Kempt closed.</span><button class="primary dk-yes">Make it work everywhere</button><button class="dk-no">Not now</button>';
+    t.innerHTML = '<span>Take a screenshot from every app with ' + DeskKeys.label((k.def && k.def.shot) || '<Super><Shift>s') + ', also with Kempt closed.</span><button class="primary dk-yes">Make it work everywhere</button><button class="dk-no">Not now</button>';
     $('#toasts').appendChild(t);
     const bye = () => { t.classList.add('out'); setTimeout(() => t.remove(), 300); };
     const tm = setTimeout(bye, 30000);
-    $('.dk-no', t).onclick = () => { clearTimeout(tm); bye(); toast('You can set it any time: Settings → General → Desktop shortcuts.', 'info', 5000); };
+    $('.dk-no', t).onclick = () => { clearTimeout(tm); bye(); toast('You can set it any time: Settings → Keys.', 'info', 5000); };
     $('.dk-yes', t).onclick = guard(async () => {
       clearTimeout(tm); bye();
-      await api('desk/keys/set', { which: 'shot', binding: '<Alt><Shift>s' });
-      toast('Alt+Shift+S now takes a screenshot from any app, also with Kempt closed. Change it in Settings → General → Desktop shortcuts.', 'ok', 7000);
+      const b = (k.def && k.def.shot) || '<Super><Shift>s'; await api('desk/keys/set', { which: 'shot', binding: b });
+      toast(DeskKeys.label(b) + ' now takes a screenshot from any app, also with Kempt closed. Change it in Settings → Keys.', 'ok', 7000);
     });
   }).catch(() => { });
 }
@@ -6667,20 +6678,26 @@ function deskKeyTipClip() {
     if (!k.gnome || k.clip) return;
     prefs.set('deskTipClip', true);
     const t = el('div', 'toast info remind dk-tip');
-    t.innerHTML = '<span>Make Alt+Shift+H open the clipboard in every app, also when Kempt\'s window is closed. Pick an entry and it is pasted where you were.</span><button class="primary dk-yes">Make it work in every app</button><button class="dk-no">Not now</button>';
+    t.innerHTML = '<span>Open the clipboard from every app with ' + DeskKeys.label((k.def && k.def.clip) || '<Super><Shift>v') + ', also when Kempt\'s window is closed. Pick an entry and it is pasted where you were.</span><button class="primary dk-yes">Make it work in every app</button><button class="dk-no">Not now</button>';
     $('#toasts').appendChild(t);
     const bye = () => { t.classList.add('out'); setTimeout(() => t.remove(), 300); };
     const tm = setTimeout(bye, 40000);
-    $('.dk-no', t).onclick = () => { clearTimeout(tm); bye(); toast('You can set it any time: Settings → General → Desktop shortcuts.', 'info', 5000); };
+    $('.dk-no', t).onclick = () => { clearTimeout(tm); bye(); toast('You can set it any time: Settings → Keys.', 'info', 5000); };
     $('.dk-yes', t).onclick = guard(async () => {
       clearTimeout(tm); bye();
-      await api('desk/keys/set', { which: 'clip', binding: DeskKeys.gnome(KEYS.eff('clip')) });
-      toast(KEYS.eff('clip') + ' now opens the clipboard in every app. Change it in Settings → General → Desktop shortcuts.', 'ok', 7000);
+      const b = (k.def && k.def.clip) || '<Super><Shift>v'; await api('desk/keys/set', { which: 'clip', binding: b });
+      toast(DeskKeys.label(b) + ' now opens the clipboard in every app. Change it in Settings → Keys.', 'ok', 7000);
     });
   }).catch(() => { });
 }
 /** where this window is (size, place, maximized), so Kempt can open its own window there next time; the browser cannot, as
  * Kempt's address changes every run */
+if (POPUP === 'clip') {
+  let last = '';
+  const rec = () => { if (outerWidth < 260 || outerHeight < 200) return; const b = { x: screenX, y: screenY, w: outerWidth, h: outerHeight }, k = JSON.stringify(b); if (k !== last) { last = k; prefs.set('clipWin', b); } };
+  let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(rec, 400); });
+  setInterval(rec, 2000); addEventListener('pagehide', rec); addEventListener('beforeunload', rec);
+}
 if (!POPUP) {
   let last = '';
   const rec = () => {
@@ -7697,11 +7714,11 @@ const Welcome = {
       if (r[k]) {
         kb.textContent = DeskKeys.label(r[k]); kb.classList.add('dk-on'); kb.title = 'Works in every app, also with Kempt closed. Click to change it'; kb.setAttribute('role', 'button'); kb.tabIndex = 0;
         sm.textContent = 'in every app, also with Kempt closed'; box.hidden = true;
-        kb.onclick = kb.onkeydown = e => { if (e.type === 'keydown' && e.key !== 'Enter') return; openSettings(); const t = $('#settings button[data-p="startup"]'); if (t) t.click(); setTimeout(() => { const b = $('#set-key-' + k); if (b) { b.scrollIntoView({ block: 'center' }); b.focus(); } }, 150); };
+        kb.onclick = kb.onkeydown = e => { if (e.type === 'keydown' && e.key !== 'Enter') return; openSettings(); const t = $('#settings button[data-p="keys"]'); if (t) t.click(); setTimeout(() => { const b = $('#set-key-' + k); if (b) { b.scrollIntoView({ block: 'center' }); b.focus(); } }, 150); };
       } else {
         kb.textContent = mine; kb.classList.remove('dk-on'); kb.removeAttribute('role'); kb.onclick = kb.onkeydown = null; sm.textContent = 'in Kempt';
-        box.hidden = false; box.innerHTML = '<button class="dk-set" title="The same key, also in other apps and with Kempt closed">Make it work in every app</button>';
-        $('.dk-set', box).onclick = async () => { try { await api('desk/keys/set', { which: k, binding: DeskKeys.gnome(mine) }); toast(`${mine} now ${k === 'shot' ? 'takes a screenshot' : 'opens the clipboard'} in every app.`, 'ok'); this.deskKeys(w); } catch (e) { fail(e); } };
+        box.hidden = false; box.innerHTML = `<button class="dk-set" title="Also in other apps and with Kempt closed">Use ${esc(DeskKeys.label((r.def && r.def[k]) || DeskKeys.gnome(mine)))} in every app</button>`;
+        const want = (r.def && r.def[k]) || DeskKeys.gnome(mine); $('.dk-set', box).onclick = async () => { try { await api('desk/keys/set', { which: k, binding: want }); toast(`${DeskKeys.label(want)} now ${k === 'shot' ? 'takes a screenshot' : 'opens the clipboard'} in every app.`, 'ok'); this.deskKeys(w); } catch (e) { fail(e); } };
       }
     }
   },

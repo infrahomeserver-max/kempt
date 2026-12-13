@@ -40,7 +40,7 @@ Section: utils
 Priority: optional
 Architecture: $ARCH
 Depends: libc6 (>= 2.34)
-Recommends: wmctrl, xdotool
+Recommends: wmctrl, xdotool, xclip | xsel | wl-clipboard
 Suggests: shfmt, clang-format, nodejs, npm, pipx
 Installed-Size: $SIZE
 Maintainer: Kempt contributors <noreply@example.com>

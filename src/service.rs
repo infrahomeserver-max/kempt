@@ -866,14 +866,12 @@ pub fn start_tray(url: String, own_window: bool, clip: std::sync::Arc<crate::sta
         own: bool,
         clip: std::sync::Arc<crate::state::Store>,
         on: bool,
-        paused: bool,
         recent: Vec<(String, String)>,
     }
     impl Tray {
         fn refresh(&mut self) {
             let c = crate::clip::cfg_of(&self.clip.get());
             self.on = c.enabled;
-            self.paused = c.paused;
             self.recent = if c.enabled { crate::clip::recent(&self.clip, 10) } else { Vec::new() };
         }
     }
@@ -898,49 +896,38 @@ pub fn start_tray(url: String, own_window: bool, clip: std::sync::Arc<crate::sta
             let item = |label: &str, suffix: &'static str| -> ksni::MenuItem<Self> {
                 StandardItem { label: label.into(), activate: Box::new(move |t: &mut Self| tray_open(suffix, &t.url, t.own)), ..Default::default() }.into()
             };
-            let mut v = vec![item("Open Kempt", ""), item("Checklist & reminders", "&view=notes"), item("World clock", "&view=clock")];
-            // Kempt's own screenshot (see shot.rs) runs as `kempt shot` so the tray menu can close first
-            v.push(StandardItem { label: "Take screenshot".into(), activate: Box::new(|_| {
+            // the two things used most come first, with the key that opens them from any app (GNOME); no pause and no quit here:
+            // the clipboard window has its own on/off switch, and Kempt is stopped from Settings → General
+            let key = |w: &str| crate::desk::key_label(w).map(|k| format!("   ({k})")).unwrap_or_default();
+            let run_me = |arg: &'static str| -> bool {
                 if let Ok(me) = std::env::current_exe() {
-                    if let Ok(mut ch) = std::process::Command::new(me).arg("shot").stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).spawn() {
+                    if let Ok(mut ch) = std::process::Command::new(me).arg(arg).stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).spawn() {
                         std::thread::spawn(move || ch.wait());   // no zombie left behind
+                        return true;
                     }
                 }
-            }), ..Default::default() }.into());
-            v.push(MenuItem::Separator);
+                false
+            };
+            let mut v: Vec<ksni::MenuItem<Self>> = Vec::new();
             if self.on {
-                // one entry opens the small clipboard window at the mouse (the same as the keyboard shortcut): pick an entry and it is pasted where you were
-                v.push(StandardItem { label: "Clipboard history…".into(), activate: Box::new(|t: &mut Self| {
-                    if let Ok(me) = std::env::current_exe() {
-                        if let Ok(mut ch) = std::process::Command::new(me).arg("clip").stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).spawn() {
-                            std::thread::spawn(move || ch.wait());
-                            return;
-                        }
-                    }
-                    tray_open("&view=clip", &t.url, t.own);
-                }), ..Default::default() }.into());
-                v.push(CheckmarkItem { label: "Pause clipboard history".into(), checked: self.paused, activate: Box::new(|t: &mut Self| { crate::clip::set_paused(&t.clip, !t.paused); t.refresh(); }), ..Default::default() }.into());
+                // the small clipboard window at the mouse, the same as the key: pick an entry and it is pasted where you were
+                v.push(StandardItem { label: format!("Clipboard history{}", key("clip")), activate: Box::new(move |t: &mut Self| { if !run_me("clip") { tray_open("&view=clip", &t.url, t.own); } }), ..Default::default() }.into());
             } else {
-                v.push(item("Clipboard history…", "&view=clip"));
+                v.push(item(&format!("Clipboard history{}", key("clip")), "&view=clip"));
             }
+            // Kempt's own screenshot (see shot.rs) runs as `kempt shot` so the tray menu can close first
+            v.push(StandardItem { label: format!("Take screenshot{}", key("shot")), activate: Box::new(move |_| { run_me("shot"); }), ..Default::default() }.into());
             v.push(MenuItem::Separator);
-            v.push(
-                StandardItem {
-                    label: "Quit Kempt".into(),
-                    activate: Box::new(|_| {
-                        clear_instance();
-                        std::process::exit(0);
-                    }),
-                    ..Default::default()
-                }
-                .into(),
-            );
+            v.push(item("Checklist & reminders", "&view=notes"));
+            v.push(item("World clock", "&view=clock"));
+            v.push(MenuItem::Separator);
+            v.push(item("Open Kempt", ""));
             v
         }
     }
     std::thread::spawn(move || {
         // no tray host on this desktop (or no session bus)? then there is simply no icon
-        let mut t = Tray { url, own: own_window, clip, on: false, paused: false, recent: Vec::new() };
+        let mut t = Tray { url, own: own_window, clip, on: false, recent: Vec::new() };
         t.refresh();
         if let Ok(h) = t.spawn() {
             // keep the clipboard submenu current: refresh whenever the history or its settings change
