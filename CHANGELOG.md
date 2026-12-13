@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.57] - 2026-12-13
+
 ### Fixed
 - README.md and the Homebrew file are restored (an update emptied them) and carry the new slogan
 
