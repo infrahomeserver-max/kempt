@@ -5,6 +5,20 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Two screenshot keys on GNOME: Super+Shift+S copies the picture and offers Edit, Alt+Shift+S opens it in the editor at once (`kempt shot --edit`)
+- The tray offers Open Kempt, Bring Kempt to front or Close Kempt window, whichever fits where the window is
+- The guide window can be moved by its top line
+
+### Changed
+- Log level chips narrow what you typed instead of replacing it in the search box
+- Stop Kempt also closes Kempt's own window
+- The clipboard window has one close button
+- Shortcut texts in the guide, tips and tooltips show the keys that are set
+
+### Fixed
+- Notices are no longer hidden under the guide; the log overview no longer covers the first step of the next guide topic
+
 ## [0.2.53] - 2026-12-13
 
 ### Added

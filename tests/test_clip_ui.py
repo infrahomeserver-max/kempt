@@ -96,6 +96,7 @@ with sync_playwright() as pw:
     pp.goto(g.url + "&popup=clip"); pp.wait_for_timeout(800); pp.set_viewport_size({"width": 610, "height": 640}); pp.wait_for_timeout(900)
     b = pp.evaluate("prefs.get('clipWin')")
     check("the clipboard window saves its place and size", isinstance(b, dict) and all(k in b for k in ("x", "y", "w", "h")) and b["w"] >= 600, b)
+    pp.wait_for_selector(".cpop .cq"); check("the clipboard window has one close button (the window's own), not a second one inside", not pp.is_visible(".cpop-x"))
     pp.close()
     check("no page errors", not errs, errs)
     br.close(); g.stop()

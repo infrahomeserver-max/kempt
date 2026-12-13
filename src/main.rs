@@ -197,6 +197,9 @@ enum Cmd {
         /// list the connected screens and their numbers
         #[arg(long)]
         list_screens: bool,
+        /// open the picture in the editor at once (without this, it is copied and a notice offers Edit; see Settings, Keys)
+        #[arg(long)]
+        edit: bool,
     },
     /// Open the graphical interface in your browser (find/replace, Fix, side-by-side compare with copy buttons, themes).
     /// One file opens it; two files open a comparison.
@@ -331,7 +334,7 @@ fn real_main() -> anyhow::Result<i32> {
             }
             Ok(0)
         }
-        Cmd::Shot { out, screen, list_screens } => server::shot_command(out, screen, list_screens),
+        Cmd::Shot { out, screen, list_screens, edit } => server::shot_command(out, screen, list_screens, edit),
         Cmd::Clip { no_paste } => server::clip_command(no_paste),
         Cmd::Doctor => Ok(external::doctor()),
         Cmd::NotesExport => {

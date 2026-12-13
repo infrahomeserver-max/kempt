@@ -309,7 +309,7 @@ textarea.cell-edit:focus, textarea.cell-edit:focus-visible { outline:none; borde
 .pick-sort button { padding:3px 9px; }
 .row2 { display:flex; gap:6px; }
 .row2 input { flex:1; }
-#toasts { position:fixed; right:16px; bottom:34px; z-index:200; display:flex; flex-direction:column; gap:6px; align-items:flex-end; }
+#toasts { position:fixed; right:16px; bottom:34px; z-index:9100; display:flex; flex-direction:column; gap:6px; align-items:flex-end; }
 .toast { background:var(--bg3); border:1px solid var(--border); border-left:4px solid var(--link); border-radius:4px; padding:8px 12px; box-shadow:var(--shadow); max-width:520px; white-space:pre-line; transition:opacity .3s; }
 .toast.ok { border-left-color:var(--ok); } .toast.err { border-left-color:var(--danger); } .toast.out { opacity:0; }
 #statusbar { display:flex; gap:16px; padding:2px 12px; background:var(--accent); color:var(--accent-fg); font-size:12px; min-height:22px; align-items:center; }
@@ -609,7 +609,7 @@ button.danger:hover:not(:disabled) { background:var(--danger); border-color:var(
 .wl .tiphd { display:flex; align-items:center; justify-content:space-between; } .wl .tiphd h3 { margin:0; } .wl .tiphd .w-tipnext { height:24px; padding:0 8px; font-size:12px; color:var(--fg-dim); }
 .wl .tip .where { display:inline-block; font-size:11px; font-weight:600; letter-spacing:.02em; padding:1px 7px; margin:0 6px 4px 0; border-radius:999px; background:color-mix(in srgb, var(--accent) 18%, transparent); color:var(--accent); }
 .wl .tip .tt { margin-right:6px; } .wl .tip .w-show { white-space:nowrap; }
-.wl ul.keys li { display:flex; align-items:center; justify-content:space-between; gap:10px; } .wl ul.keys li span { display:grid; } .wl ul.keys li b { font-weight:500; } .wl ul.keys li small { color:var(--fg-dim); font-size:11.5px; } .wl ul.keys li.dkrow { flex-wrap:wrap; row-gap:2px; } .wl ul.keys li.dkrow > span:first-child { flex:1; min-width:0; } .wl ul.keys .dk { flex:1 1 100%; order:3; display:flex; justify-content:flex-start; margin-top:-2px; } .wl ul.keys .dk[hidden] { display:none; } .wl ul.keys kbd.dk-on { border-color:var(--accent); color:var(--accent); cursor:pointer; } .wl ul.keys .dk-set { border:0; background:transparent; color:var(--accent); padding:0; height:auto; min-height:0; font-size:12px; cursor:pointer; } .wl ul.keys .dk-set:hover { text-decoration:underline; } .wl ul.keys .dk-cmd { font-family:var(--mono); font-size:11px; color:var(--fg-dim); }
+.wl ul.keys li { display:flex; align-items:center; justify-content:space-between; gap:10px; } .wl ul.keys li span { display:grid; } .wl ul.keys li b { font-weight:500; } .wl ul.keys li small { color:var(--fg-dim); font-size:11.5px; } .wl ul.keys li.dkrow { flex-wrap:wrap; row-gap:2px; } .wl ul.keys li.dkrow > span:first-child { flex:1; min-width:0; } .wl ul.keys .dk { flex:1 1 100%; order:3; display:flex; justify-content:flex-start; margin-top:-2px; } .wl ul.keys .dk[hidden] { display:none; } .wl ul.keys kbd.dk-on { cursor:pointer; } .wl ul.keys .dk-set { border:0; background:transparent; color:var(--accent); padding:0; height:auto; min-height:0; font-size:12px; cursor:pointer; } .wl ul.keys .dk-set:hover { text-decoration:underline; } .wl ul.keys .dk-cmd { font-family:var(--mono); font-size:11px; color:var(--fg-dim); }
 .wl .feats { margin-top:16px; } .wl .fgrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:10px; }
 .wl .ft, .wl button.ft { display:grid; grid-template-columns:auto 1fr; grid-template-rows:auto auto auto; column-gap:10px; row-gap:2px; align-items:start; text-align:left; height:auto; padding:12px 12px 10px; border-radius:10px; border:1px solid var(--border); background:var(--bg); color:var(--fg); font:inherit; }
 .wl .ft svg { grid-row:1 / span 3; color:var(--accent); margin-top:1px; } .wl .ft b { font-size:13px; font-weight:600; } .wl .ft small { color:var(--fg-dim); font-size:12px; line-height:1.4; }
@@ -769,7 +769,7 @@ input[type=range]::-moz-range-thumb { width:12px; height:12px; border-radius:50%
 .guide-ring { position:fixed; z-index:9000; pointer-events:none; border:2px solid var(--accent); border-radius:9px; box-shadow:0 0 0 4px color-mix(in srgb, var(--accent) 28%, transparent), 0 0 0 9999px rgba(8,10,14,.34); transition:left .25s, top .25s, width .25s, height .25s; }
 .guide { position:fixed; z-index:9001; width:360px; max-height:calc(100vh - 90px); overflow:auto; max-width:calc(100vw - 16px); box-sizing:border-box; padding:12px 14px 14px; background:var(--bg); color:var(--fg); border:1px solid var(--border); border-radius:12px; box-shadow:0 14px 40px rgba(0,0,0,.38); outline:none; font-size:13px; }
 .guide[hidden], .guide-ring[hidden] { display:none; }
-.guide .g-head { display:flex; align-items:center; gap:6px; margin-bottom:6px; color:var(--fg-dim); font-size:11.5px; }
+.guide .g-head { cursor:grab; user-select:none; display:flex; align-items:center; gap:6px; margin-bottom:6px; color:var(--fg-dim); font-size:11.5px; }
 .guide .g-head b { color:var(--fg); font-size:13px; }
 .guide .sp { flex:1; }
 .guide .g-bar { height:3px; background:var(--border); border-radius:2px; margin-bottom:10px; overflow:hidden; }
@@ -1699,9 +1699,10 @@ function openSettings() {
         </section>
         <section data-p="keys" hidden>
           ${grp('In every app',
-            rw('Screenshot', 'Also with Kempt closed. Same as <code>kempt shot</code>.', '<button type="button" class="kb-set" id="set-key-shot" data-w="shot" disabled>…</button><button type="button" class="flat kb-del" data-w="shot" title="Remove this shortcut">Remove</button>'),
+            rw('Screenshot, then ask to edit', 'Copies the picture and shows a notice with an Edit button. Also with Kempt closed. Same as <code>kempt shot</code>.', '<button type="button" class="kb-set" id="set-key-shot" data-w="shot" disabled>…</button><button type="button" class="flat kb-del" data-w="shot" title="Remove this shortcut">Remove</button>'),
+            rw('Screenshot and edit', 'Takes the picture and opens it in the editor at once. Same as <code>kempt shot --edit</code>.', '<button type="button" class="kb-set" id="set-key-shotedit" data-w="shotedit" disabled>…</button><button type="button" class="flat kb-del" data-w="shotedit" title="Remove this shortcut">Remove</button>'),
             rw('Clipboard history', 'Also with Kempt closed. Pick an entry and it is pasted. Same as <code>kempt clip</code>.', '<button type="button" class="kb-set" id="set-key-clip" data-w="clip" disabled>…</button><button type="button" class="flat kb-del" data-w="clip" title="Remove this shortcut">Remove</button>'),
-            rw('After taking a screenshot', 'With the key or <code>kempt shot</code>. Copy or save needs no editor and no open window; the notice has an Edit button.', '<select id="set-shotafter" aria-label="After taking a screenshot"><option value="copy">Copy to the clipboard</option><option value="edit">Open the editor</option><option value="save">Save to a folder</option><option value="both">Copy and save</option></select>'),
+            rw('The copy key does', 'What Super+Shift+S (or <code>kempt shot</code>) does with the picture. It needs no editor and no open window.', '<select id="set-shotafter" aria-label="After taking a screenshot"><option value="copy">Copy to the clipboard</option><option value="save">Save to a folder</option><option value="both">Copy and save</option></select>'),
             '<div id="set-shotdir-row">' + rw('Screenshot folder', 'Empty: Pictures/Screenshots in your home folder.', '<input type="text" id="set-shotdir" placeholder="~/Pictures/Screenshots" aria-label="Screenshot folder" spellcheck="false">') + '</div>',
             '<p class="s-note" id="set-key-note" hidden></p>')}
           <h4>Inside Kempt</h4><div class="s-keys-top"><small>Click a key, then press the new one. Esc cancels.</small><button type="button" id="set-keys-reset">Reset all</button></div>
@@ -1832,7 +1833,7 @@ function openSettings() {
   q('#set-impfile').onchange = guard(async e => { const f = e.target.files[0]; e.target.value = ''; if (f) await Backup.import(f, close); });
   const sa = q('#set-shotafter'), sd = q('#set-shotdir'), sdr = q('#set-shotdir-row');
   const showDir = () => { sdr.hidden = !['save', 'both'].includes(sa.value); };
-  sa.value = prefs.get('shotAfter', 'copy'); sd.value = prefs.get('shotDir', ''); showDir();
+  sa.value = ['save', 'both'].includes(prefs.get('shotAfter', 'copy')) ? prefs.get('shotAfter') : 'copy'; sd.value = prefs.get('shotDir', ''); showDir();
   sa.onchange = () => { prefs.set('shotAfter', sa.value); showDir(); };
   sd.onchange = () => prefs.set('shotDir', sd.value.trim());
   const bw = q('#set-browser'); bw.value = prefs.get('browser', ''); bw.onchange = () => prefs.set('browser', bw.value);
@@ -2480,7 +2481,7 @@ class FindWidget {
     lv.innerHTML = ''; lv.scrollLeft = 0;
     for (const x of items) {
       const b = el('button', x.c + (on.has(x.l) ? ' on' : '')); b.dataset.l = x.l; b.textContent = x.n;
-      b.title = 'Search for ' + x.l.split('|').join(', ') + (x.mine ? '\nRight-click to remove' : '');
+      b.title = 'Only lines with ' + x.l.split('|').join(', ') + ' (together with what you typed)' + (x.mine ? '\nRight-click to remove' : '');
       b.onclick = () => { b.classList.toggle('on'); this.lvApply(); };
       if (x.mine) b.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); ctxMenu(e, [['Remove “' + x.n + '”', '', () => { prefs.set('lvlx', this.lvMine().filter(w => w !== x.n)); b.classList.remove('on'); this.lvApply(); this.lvRender(); }]]); });
       lv.appendChild(b);
@@ -2489,9 +2490,8 @@ class FindWidget {
   }
   lvApply() {
     const on = [...this.root.querySelectorAll('.lv button.on')].map(y => y.dataset.l);
-    this.q.value = on.length ? '\\b(' + on.join('|') + ')\\b' : ''; this.st.regex = true; this.st.case = true; this.st.phrase = false;
-    for (const [k, key] of [['re', 'regex'], ['case', 'case'], ['ph', 'phrase']]) this.root.querySelector('.' + k).classList.toggle('on', !!this.st[key]);
-    this.showX && this.showX(); this.lvCount(); this.changed(); this.q.focus();
+    this.lvl = on;   // a level narrows whatever is typed; it is not written into the box
+    this.lvCount(); this.changed(); this.q.focus();
   }
   lvCount() {
     const c = this.root.querySelector('.lvn'); if (!c) return;
@@ -2534,7 +2534,7 @@ class FindWidget {
     grip.addEventListener('dblclick', e => { if (!busy(e.target)) { prefs.set('findPos', null); apply(); } });
   }
   get active() { return !this.root.hidden && this.q.value.trim() !== ''; }
-  spec() { const q = this.q.value; if (!q.trim() || this.root.hidden) return null; const sp = { q, case: this.st.case, word: this.st.word, regex: this.st.regex, phrase: this.st.phrase, mode: this.mode.value }; if (this.side && this.side.value !== 'both') sp.side = this.side.value; return sp; }
+  spec() { const q = this.q.value, lv = this.lvl && this.lvl.length ? '\\b(' + this.lvl.join('|') + ')\\b' : ''; if ((!q.trim() && !lv) || this.root.hidden) return null; const sp = { q, case: this.st.case, word: this.st.word, regex: this.st.regex, phrase: this.st.phrase, mode: this.mode.value }; if (lv) sp.lvl = lv; if (this.side && this.side.value !== 'both') sp.side = this.side.value; return sp; }
   open(replaceMode, seed) {
     this.root.hidden = false; if (this.placeBar) this.placeBar(); this.logCheck();
     if (seed) {   // a selected phrase is searched as one phrase; a single word needs no phrase mode
@@ -6450,6 +6450,17 @@ class MediaTab {
  * clipboard and closes it, then you paste with Ctrl+V. Esc or a click outside closes it. */
 // desktop-wide shortcuts (GNOME): Kempt adds its own entries to GNOME's custom shortcuts; see desk.rs
 const DeskKeys = {
+  cur: null,
+  /** the key to show for an action: the one set for every app, else the one inside Kempt */
+  hint(w) { const c = this.cur && this.cur[w]; return c ? this.label(c) : KEYS.eff(w === 'clip' ? 'clip' : 'shot'); },
+  /** put the keys that are in force into the texts that name them (button titles, the guide, the tip) */
+  refresh() {
+    const a = $('#btn-clip'), b = $('#btn-shot');
+    if (a) a.title = `Clipboard history (${this.hint('clip')})`;
+    if (b) b.title = `Screenshot and markup (${this.hint('shotedit')})`;
+    if (typeof Welcome !== 'undefined' && Welcome.tipRefresh) Welcome.tipRefresh();
+  },
+  load() { api('desk/keys', {}).then(r => { this.cur = r; this.refresh(); }).catch(() => { }); },
   // a key press as GNOME writes it: <Control><Alt>v, Print, <Shift>Print, <Super>F9
   accel(e) {
     const mods = (e.ctrlKey ? '<Control>' : '') + (e.altKey ? '<Alt>' : '') + (e.shiftKey ? '<Shift>' : '') + (e.metaKey ? '<Super>' : '');
@@ -6470,7 +6481,8 @@ const DeskKeys = {
   label(a) { return !a ? 'Not set' : a.replace(/<Control>|<Ctrl>/g, 'Ctrl+').replace(/<Alt>/g, 'Alt+').replace(/<Shift>/g, 'Shift+').replace(/<Super>/g, 'Super+').replace(/<Primary>/g, 'Ctrl+').replace(/\+([a-z])$/, (m, c) => '+' + c.toUpperCase()).replace(/^([a-z])$/, c => c.toUpperCase()); },
   draw(q, r) {
     const note = q('#set-key-note');
-    for (const w of ['shot', 'clip']) { const b = q('#set-key-' + w); b.textContent = r.gnome ? this.label(r[w]) : 'GNOME only'; b.disabled = !r.gnome; b.classList.toggle('on', !!r[w]); const d = q(`.kb-del[data-w="${w}"]`); d.hidden = !r.gnome || !r[w]; }
+    this.cur = r; this.refresh();
+    for (const w of ['shot', 'shotedit', 'clip']) { const b = q('#set-key-' + w); b.textContent = r.gnome ? this.label(r[w]) : 'GNOME only'; b.disabled = !r.gnome; b.classList.toggle('on', !!r[w]); const d = q(`.kb-del[data-w="${w}"]`); d.hidden = !r.gnome || !r[w]; }
     if (!r.gnome) { note.hidden = false; note.innerHTML = `Kempt can set these keys for you on GNOME. Here, add them in your desktop's keyboard settings with the commands <code>${esc(r.exe)} shot</code> and <code>${esc(r.exe)} clip</code>.`; }
     else { note.hidden = false; note.innerHTML = 'These work in every app, Kempt included, also with Kempt closed. Click one, then press the keys you want (Super is the Windows key). Giving <b>Print</b> to Kempt takes it from GNOME\'s own screenshot tool; Remove gives it back, and Kempt does not set it again.'; }
   },
@@ -6487,7 +6499,7 @@ const DeskKeys = {
         if (e.key === 'Escape') { stop(); b.textContent = was; return; }
         const a = this.accel(e); if (!a) return;   // a modifier alone: wait for the key
         stop(); b.textContent = this.label(a);
-        try { r = await api('desk/keys/set', { which: b.dataset.w, binding: a }); this.draw(q, r); toast(`${this.label(a)} now ${b.dataset.w === 'shot' ? 'takes a screenshot' : 'opens the clipboard'}, everywhere.`, 'ok'); } catch (er) { fail(er); this.draw(q, r); }
+        try { r = await api('desk/keys/set', { which: b.dataset.w, binding: a }); this.draw(q, r); toast(`${this.label(a)} now ${{ shot: 'copies a screenshot', shotedit: 'takes a screenshot and opens the editor', clip: 'opens the clipboard' }[b.dataset.w]}, everywhere.`, 'ok'); } catch (er) { fail(er); this.draw(q, r); }
       };
       addEventListener('keydown', key, true); setTimeout(() => addEventListener('mousedown', out, true), 0);
     });
@@ -6507,6 +6519,7 @@ const ClipPop = {
         <div class="cpop-f"><b>Click</b> or <b>Enter</b> (or <b>1</b>–<b>9</b>) puts it on the clipboard, then press <b>Ctrl+V</b> where you want it. <b>Esc</b> closes. Also in the tray menu.</div>`;
       document.body.appendChild(b); this.box = b;
       $('.cpop-x', b).onclick = () => this.close();
+      if (POPUP) $('.cpop-x', b).style.display = 'none';   // the window has its own close button
       b.addEventListener('keydown', e => { if (e.key === 'Escape' && !(this.t && this.t.edit)) { e.preventDefault(); e.stopPropagation(); this.close(); } });
       this.off = e => { if (this.isOpen() && !b.contains(e.target) && !e.target.closest('#btn-clip, .modal-back, .toast')) this.close(); };
       addEventListener('mousedown', this.off, true);
@@ -7632,7 +7645,7 @@ const Welcome = {
     ['On a tab', 'Right-click a tab to compare it with another, rename it or close others.', 'screen'],
     ['In a JSON file', 'Fix repairs broken JSON in one click; in the tree, double-click a value to change it.', 'json'],
     ['In a log file', 'Log, then Overview: which errors repeat and where they come from.', 'logs'],
-    ['Anywhere in Kempt', 'Alt+Shift+H shows everything you copied, in other apps too.', 'clip'],
+    ['Anywhere in Kempt', () => `${DeskKeys.hint('clip')} shows everything you copied, in other apps too.`, 'clip'],
   ],
   FEATURES: [
     { ic: 'search', t: 'Open huge files', d: 'Logs, JSON, XML and CSV of many gigabytes, in seconds.', topic: 'search' },
@@ -7662,7 +7675,7 @@ const Welcome = {
     return out.map(x => ({ ...x, fresh: x.n === 0 }));
   },
   tipAt: new Date().getDate(),
-  tipHTML() { const [w, t, topic] = this.TIPS[this.tipAt % this.TIPS.length]; return `<span class="where">${esc(w)}</span><span class="tt">${esc(t)}</span>${topic ? `<a href="#" class="w-show" data-topic="${topic}">Show me</a>` : ''}`; },
+  tipHTML() { const [w, t0, topic] = this.TIPS[this.tipAt % this.TIPS.length], t = typeof t0 === 'function' ? t0() : t0; return `<span class="where">${esc(w)}</span><span class="tt">${esc(t)}</span>${topic ? `<a href="#" class="w-show" data-topic="${topic}">Show me</a>` : ''}`; },
   info: {},
   ago(ms) {
     if (!ms) return ''; const d = Date.now() - ms, m = 60000, h = 60 * m, day = 24 * h;
@@ -7725,7 +7738,7 @@ const Welcome = {
       } else {
         kb.textContent = mine; kb.classList.remove('dk-on'); kb.removeAttribute('role'); kb.onclick = kb.onkeydown = null; sm.textContent = 'in Kempt';
         box.hidden = false; box.innerHTML = `<button class="dk-set" title="Also in other apps and with Kempt closed">Use ${esc(DeskKeys.label((r.def && r.def[k]) || DeskKeys.gnome(mine)))} in every app</button>`;
-        const want = (r.def && r.def[k]) || DeskKeys.gnome(mine); $('.dk-set', box).onclick = async () => { try { await api('desk/keys/set', { which: k, binding: want }); toast(`${DeskKeys.label(want)} now ${k === 'shot' ? 'takes a screenshot' : 'opens the clipboard'} in every app.`, 'ok'); this.deskKeys(w); } catch (e) { fail(e); } };
+        const want = (r.def && r.def[k]) || DeskKeys.gnome(mine); $('.dk-set', box).onclick = async () => { try { await api('desk/keys/set', { which: k, binding: want }); DeskKeys.load(); toast(`${DeskKeys.label(want)} now ${k === 'shot' ? 'takes a screenshot' : 'opens the clipboard'} in every app.`, 'ok'); this.deskKeys(w); } catch (e) { fail(e); } };
       }
     }
   },
@@ -8079,7 +8092,7 @@ const Guide = {
     ] },
     { id: 'logs', ic: 'info', t: 'Log tools: levels, time, extract, overview', d: 'For log files: jump to a time, cut out a time range, see errors over time.', before: async () => { const t = await Guide.sample('log'); await t.openFind(false); }, steps: [
       { sel: () => Guide.Q('.find .ltools'), t: 'The log icons', p: 'In a log file the search bar has four more icons: <b>levels</b>, <b>go to a time</b>, <b>extract a range</b> and the <b>overview</b>. Each of the first three opens its own line under the box, one at a time; press it again or <kbd>Esc</kbd> to close it.', run: () => Guide.logRow('lv'), runLabel: 'Open the levels' },
-      { sel: () => Guide.Q('.find .lv'), t: 'Levels', p: '<b>Error</b>, <b>Warn</b>, <b>Info</b>, <b>Debug</b>, <b>Trace</b> search for those words. Press two to see both, press one again to drop it. This is a normal search, so Enter steps through the lines. The <b>+</b> adds a level word of your own, like NOTICE.', before: () => Guide.logRow('lv'), run: () => Guide.click('.find .lv-e', Guide.doc().panel), runLabel: 'Show errors' },
+      { sel: () => Guide.Q('.find .lv'), t: 'Levels', p: '<b>Error</b>, <b>Warn</b>, <b>Info</b>, <b>Debug</b>, <b>Trace</b> search for those words. Press two to see both, press one again to drop it. A level narrows what you typed: <code>retry ok</code> with <b>Info</b> shows only the INFO lines that have those words. With nothing typed, it shows every line of that level. The <b>+</b> adds a level word of your own, like NOTICE.', before: () => Guide.logRow('lv'), run: () => Guide.click('.find .lv-e', Guide.doc().panel), runLabel: 'Show errors' },
       { sel: () => Guide.Q('.find .gt'), t: 'Go to a time', p: 'Type a time like <code>09:03</code> or a full date and time, then <b>Go</b>. Kempt jumps to the first line at or after it, even in a file of many gigabytes. With the box empty the status bar shows the time the log covers.', before: () => Guide.logRow('gt'), run: async () => { const g = Guide.Q('.find .gt'); if (g) { g.value = '09:03'; Guide.click('.find .gtb', Guide.doc().panel); } }, runLabel: 'Go to 09:03' },
       { sel: () => Guide.Q('.find .rgb'), t: 'Extract a time range', p: 'Fill <b>From</b> and <b>To</b> (times or dates) and press the <b>new-tab</b> button. The lines in between open in a <b>new tab</b>, so you can search, save or share just that part. The original file is not changed.', before: () => Guide.logRow('rg'), run: async () => { const had = Tabs.list.slice(); Guide.Q('.find .rf').value = '09:01'; Guide.Q('.find .rt').value = '09:03'; Guide.click('.find .rgb', Guide.doc().panel); for (let k = 0; k < 30 && Tabs.list.length === had.length; k++) await sleep(100); for (const t of Tabs.list) if (!had.includes(t)) { t._gk = 'range'; Guide.samples.push(t); } }, runLabel: 'Extract 09:01 to 09:03' },
       { sel: () => Guide.Q('.find .lgo'), t: 'Overview versus search', p: '<b>Search</b> finds and marks single lines. <b>Overview</b> reads the whole log once and sums it up: how many errors and warnings came in each stretch of time, and which messages repeat the most (numbers and ids are ignored, so the same message counts once). Click a bar or a message there to jump to it.', before: async () => { const t = await Guide.sample('log'); await t.openFind(false); }, run: () => Guide.click('.find .lgo', Guide.doc().panel), runLabel: 'Open the overview' },
@@ -8109,14 +8122,14 @@ const Guide = {
       { sel: null, t: 'Edit and undo', p: 'Click a line to edit it. <kbd>Ctrl+Z</kbd> and <kbd>Ctrl+Y</kbd> undo and redo copies and edits. <b>Save</b> writes the right-hand file.' },
     ] },
     { id: 'shot', ic: 'camera', t: 'Screenshot and hide secrets', d: 'Capture the screen, draw on it, blur or black out private parts.', steps: [
-      { sel: () => $('#btn-tools'), t: 'Take a screenshot', p: 'Tools → <b>Screenshot</b> (or <kbd>Alt+Shift+S</kbd>, or the Screenshot button on the welcome screen). Your browser asks which screen or window to capture. The picture opens in its own tab. Any picture tab also has a <b>Mark up</b> button.', run: () => $('#btn-tools').click(), runLabel: 'Open the menu' },
+      { sel: () => $('#btn-tools'), t: 'Take a screenshot', p: () => `Tools → <b>Screenshot</b> (or <kbd>${esc(DeskKeys.hint('shotedit'))}</kbd>, or the Screenshot button on the welcome screen). Your browser asks which screen or window to capture. The picture opens in its own tab. Any picture tab also has a <b>Mark up</b> button.`, run: () => $('#btn-tools').click(), runLabel: 'Open the menu' },
       { sel: null, t: 'Try it on a sample picture', p: 'This sample has made-up private details (a password, an address, a serial number). It opens in a markup tab so you can practise.', run: () => Guide.shotSample(), runLabel: 'Open a sample picture' },
       { sel: () => Guide.Q('.sbar'), t: 'One letter per tool', p: '<kbd>V</kbd> select and move, <kbd>R</kbd> rectangle, <kbd>H</kbd> highlight box, <kbd>A</kbd> arrow, <kbd>L</kbd> line, <kbd>P</kbd> pencil, <kbd>T</kbd> text, <kbd>N</kbd> numbered step, <kbd>B</kbd> blur, <kbd>X</kbd> black box, <kbd>C</kbd> crop. Keys <kbd>1</kbd>–<kbd>7</kbd> change the colour, <kbd>[</kbd> and <kbd>]</kbd> the thickness.', before: () => Guide.shotSample(true) },
       { sel: () => Guide.Q('.st[data-t="hide"]'), t: 'Hide private parts', p: 'Drag a <b>Black box</b> (<kbd>X</kbd>) or <b>Blur</b> (<kbd>B</kbd>) over a password, address or name. The covered pixels are really replaced in the saved picture, so they cannot be uncovered. For passwords prefer the black box: strong blur can sometimes be guessed back.', before: () => Guide.shotSample(true) },
       { sel: () => Guide.Q('.s-save'), t: 'Copy, save, undo', p: '<kbd>Ctrl+C</kbd> copies the picture, <kbd>Ctrl+S</kbd> saves a PNG (you choose the folder), <kbd>Ctrl+Z</kbd> undoes any step. Handles on a selected box resize it; arrow keys nudge it. The saved picture carries no camera or location data.', before: () => Guide.shotSample(true) },
     ] },
     { id: 'clip', ic: 'clipb', t: 'Clipboard history', d: 'Find something you copied earlier and paste it again.', steps: [
-      { sel: () => $('#btn-tools'), t: 'Open it', p: 'Tools → <b>Clipboard</b>, <kbd>Alt+Shift+H</kbd>, or the Kempt icon in the top bar of your desktop (<b>Clipboard</b> in its menu). It is off until you tick <b>Keep history</b>; then Kempt keeps the text you copy, also with no window open.', run: () => actions.clip(), runLabel: 'Open the clipboard' },
+      { sel: () => $('#btn-tools'), t: 'Open it', p: () => `Tools → <b>Clipboard</b>, <kbd>${esc(DeskKeys.hint('clip'))}</kbd>, or the Kempt icon in the top bar of your desktop (<b>Clipboard</b> in its menu). It is off until you tick <b>Keep history</b>; then Kempt keeps the text you copy, also with no window open.`, run: () => actions.clip(), runLabel: 'Open the clipboard' },
       { sel: () => $('.cpop .cq'), t: 'Pick and paste', p: 'Type to filter. Click an entry, or press <kbd>Enter</kbd>, or its number <kbd>1</kbd>–<kbd>9</kbd>: it goes on the clipboard and the window closes. Then press <kbd>Ctrl+V</kbd> where you want it (<kbd>Ctrl+Shift+V</kbd> in a terminal). The tray menu works the same way.', before: () => { if (!ClipPop.isOpen()) actions.clip(); } },
       { sel: () => $('.cpop .clist'), t: 'Pin, edit, ignore', p: 'Hover an entry for <b>pin</b> (stays on top and is never dropped), <b>edit</b> and <b>delete</b>. <b>Settings</b> sets how many to keep and words to ignore, like <code>password</code>. Copies that a password manager marks as secret are never kept.', before: () => { if (!ClipPop.isOpen()) actions.clip(); } },
     ] },
@@ -8153,6 +8166,14 @@ const Guide = {
       if (b.classList.contains('g-show')) { b.disabled = true; try { await this.step().run(); } finally { b.disabled = false; } await sleep(350); this.place(); }
     }));
     addEventListener('resize', () => this.place());
+    // drag the guide by its top line, so it never has to cover what you are looking at
+    this.card.addEventListener('pointerdown', e => {
+      const h = e.target.closest('.g-head'); if (!h || e.target.closest('button') || e.button !== 0) return;
+      e.preventDefault(); const r = this.card.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+      const mv = ev => { this.moved = { x: Math.max(0, Math.min(ev.clientX - dx, innerWidth - 80)), y: Math.max(0, Math.min(ev.clientY - dy, innerHeight - 40)) }; this.place(); };
+      const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); };
+      addEventListener('pointermove', mv); addEventListener('pointerup', up);
+    });
   },
   step() { return this.topic.steps[this.i]; },
   menu() {
@@ -8170,7 +8191,11 @@ const Guide = {
     this.busy = true;
     try {
       this.menus();
-      if (n <= 0 || this.i < 0) { if (T.before) await T.before(); }
+      if (n <= 0 || this.i < 0) {
+        // a dialog left open by the last topic (the log overview) would sit on top of the first step
+        document.querySelectorAll('.modal-back').forEach(m => { const c = [...m.querySelectorAll('button')].find(x => x.textContent.trim() === 'Close'); if (c) c.click(); });
+        if (T.before) await T.before();
+      }
       this.i = Math.max(0, n); const s = this.step(); if (s.before) await s.before();
     } catch (e) { toast('The guide could not set up that step: ' + (e && e.message || e), 'error', 5000); }
     finally { this.busy = false; }
@@ -8180,7 +8205,7 @@ const Guide = {
     const T = this.topic, s = this.step(), last = this.i === T.steps.length - 1;
     this.card.innerHTML = `<div class="g-head"><span class="g-top">${esc(T.t)} · ${this.i + 1} / ${T.steps.length}</span><span class="sp"></span><button class="g-menu flat" title="All topics">Topics</button><button class="g-x flat" title="Close the guide (Esc)" aria-label="Close the guide">${ic('x')}</button></div>
       <div class="g-bar"><i style="width:${Math.round((this.i + 1) / T.steps.length * 100)}%"></i></div>
-      <h4>${esc(s.t)}</h4><p class="g-p">${s.p}</p>
+      <h4>${esc(s.t)}</h4><p class="g-p">${typeof s.p === 'function' ? s.p() : s.p}</p>
       <div class="g-foot">${s.run ? `<button class="g-show">${esc(s.runLabel || 'Show me')}</button>` : ''}<span class="sp"></span><button class="g-back" ${this.i ? '' : 'disabled'}>Back</button><button class="g-next primary">${last ? 'Finish' : 'Next'}</button></div>`;
     this.place(); clearInterval(this.timer); this.timer = setInterval(() => this.place(), 400);
   },
@@ -8196,6 +8221,7 @@ const Guide = {
     const spots = [[innerWidth - w - m, innerHeight - h - sb], [m, innerHeight - h - sb], [innerWidth - w - m, 70], [m, 70]];
     let pick = spots[0];
     if (ok) for (const p of spots) { const hit = !(p[0] + w < R.left - 10 || p[0] > R.right + 10 || p[1] + h < R.top - 10 || p[1] > R.bottom + 10); if (!hit) { pick = p; break; } }
+    if (this.moved) pick = [Math.min(this.moved.x, innerWidth - w - 8), Math.min(this.moved.y, innerHeight - 60)];   // the person moved it: it stays there
     this.card.style.left = Math.max(8, pick[0]) + 'px'; this.card.style.top = Math.max(8, pick[1]) + 'px';
   },
   done(next) {
@@ -8206,7 +8232,7 @@ const Guide = {
     this.topic = null; this.place();
   },
   async close() {
-    clearInterval(this.timer); this.menus(); if (this.ring) this.ring.hidden = true; if (this.card) this.card.hidden = true; this.topic = null; if (ClipPop.isOpen()) ClipPop.close();
+    clearInterval(this.timer); this.menus(); this.moved = null; if (this.ring) this.ring.hidden = true; if (this.card) this.card.hidden = true; this.topic = null; if (ClipPop.isOpen()) ClipPop.close();
     const s = this.samples.slice(); this.samples = [];
     for (const t of s) if (Tabs.list.includes(t)) await Tabs.close(t, true);
   },
@@ -8236,6 +8262,7 @@ const Popup = {
 Pick.start();
 (async () => {
   if (POPUP === 'clip') { Popup.run(); return; }
+  DeskKeys.load();
   Tabs.updateWelcome();
   setTimeout(() => Tour.maybe(), 600);
   inboxLoop();   // listen for double-clicked files straight away, so a freshly opened tab is found within a moment

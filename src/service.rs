@@ -510,13 +510,12 @@ fn popup_dirs() -> Vec<PathBuf> {
     v
 }
 
-/// Close the clipboard popup: its browser runs with a profile of its own, so ending that browser (a normal shutdown, SIGTERM)
-/// closes exactly that window and nothing else. Used when an entry is picked, on Escape and when you click elsewhere, in case the
-/// page could not close itself.
-pub fn close_popup() {
+/// End the browser that runs with one of these profile folders (a normal shutdown, SIGTERM): that closes exactly its window and nothing else.
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+fn close_profile(dirs: Vec<PathBuf>) {
     #[cfg(target_os = "linux")]
     {
-        let marks: Vec<String> = popup_dirs().iter().map(|d| format!("--user-data-dir={}", d.display())).collect();
+        let marks: Vec<String> = dirs.iter().map(|d| format!("--user-data-dir={}", d.display())).collect();
         let Ok(rd) = std::fs::read_dir("/proc") else { return };
         for e in rd.flatten() {
             let pid = e.file_name().to_string_lossy().to_string();
@@ -530,6 +529,42 @@ pub fn close_popup() {
             }
         }
     }
+}
+
+/// Close the clipboard popup: its browser runs with a profile of its own. Used when an entry is picked, on Escape and when you click
+/// elsewhere, in case the page could not close itself.
+pub fn close_popup() {
+    close_profile(popup_dirs());
+}
+
+/// Close Kempt's own window (the one opened with `--app`, which has a browser profile of its own). A window that is a tab of your
+/// everyday browser is not touched: only you can close that.
+pub fn close_app_window() {
+    let mut v = vec![crate::plat::config_dir().join("app-browser")];
+    if let Ok(rd) = std::fs::read_dir(crate::plat::home_dir().join("snap")) {
+        for e in rd.flatten() {
+            v.push(e.path().join("common").join("kempt-app"));
+        }
+    }
+    close_profile(v);
+}
+
+/// Where Kempt's window is now, for the tray menu: 0 none found (or nothing to ask the window manager with), 1 open but behind, 2 in front.
+pub fn window_state() -> u8 {
+    #[cfg(target_os = "linux")]
+    {
+        let run = |cmd: &str, args: &[&str]| -> Option<String> {
+            let o = Command::new(cmd).args(args).stdin(Stdio::null()).stderr(Stdio::null()).output().ok()?;
+            o.status.success().then(|| String::from_utf8_lossy(&o.stdout).trim().to_string())
+        };
+        let Some(list) = run("wmctrl", &["-lx"]) else { return 0 };
+        let Some(id) = pick_kempt_window(&list) else { return 0 };
+        let num = |h: &str| u64::from_str_radix(h.trim().trim_start_matches("0x"), 16).ok();
+        let front = run("xprop", &["-root", "_NET_ACTIVE_WINDOW"]).and_then(|o| o.rsplit("0x").next().and_then(num)) == num(&id);
+        if front { 2 } else { 1 }
+    }
+    #[cfg(not(target_os = "linux"))]
+    0
 }
 
 /// Open the interface the way the user prefers: own window if asked for (and a Chromium browser exists), else the browser chosen in
@@ -916,6 +951,7 @@ pub fn start_tray(url: String, own_window: bool, clip: std::sync::Arc<crate::sta
         clip: std::sync::Arc<crate::state::Store>,
         on: bool,
         recent: Vec<(String, String)>,
+        win: u8,
     }
     impl Tray {
         fn refresh(&mut self) {
@@ -948,9 +984,9 @@ pub fn start_tray(url: String, own_window: bool, clip: std::sync::Arc<crate::sta
             // the two things used most come first, with the key that opens them from any app (GNOME); no pause and no quit here:
             // the clipboard window has its own on/off switch, and Kempt is stopped from Settings → General
             let key = |w: &str| crate::desk::key_label(w).map(|k| format!("   ({k})")).unwrap_or_default();
-            let run_me = |arg: &'static str| -> bool {
+            let run_me = |args: &'static [&'static str]| -> bool {
                 if let Ok(me) = std::env::current_exe() {
-                    if let Ok(mut ch) = std::process::Command::new(me).arg(arg).stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).spawn() {
+                    if let Ok(mut ch) = std::process::Command::new(me).args(args).stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).spawn() {
                         std::thread::spawn(move || ch.wait());   // no zombie left behind
                         return true;
                     }
@@ -960,33 +996,58 @@ pub fn start_tray(url: String, own_window: bool, clip: std::sync::Arc<crate::sta
             let mut v: Vec<ksni::MenuItem<Self>> = Vec::new();
             if self.on {
                 // the small clipboard window at the mouse, the same as the key: pick an entry and it is pasted where you were
-                v.push(StandardItem { label: format!("Clipboard history{}", key("clip")), activate: Box::new(move |t: &mut Self| { if !run_me("clip") { tray_open("&view=clip", &t.url, t.own); } }), ..Default::default() }.into());
+                v.push(StandardItem { label: format!("Clipboard history{}", key("clip")), activate: Box::new(move |t: &mut Self| { if !run_me(&["clip"]) { tray_open("&view=clip", &t.url, t.own); } }), ..Default::default() }.into());
             } else {
                 v.push(item(&format!("Clipboard history{}", key("clip")), "&view=clip"));
             }
             // Kempt's own screenshot (see shot.rs) runs as `kempt shot` so the tray menu can close first
-            v.push(StandardItem { label: format!("Take screenshot{}", key("shot")), activate: Box::new(move |_| { run_me("shot"); }), ..Default::default() }.into());
+            v.push(StandardItem { label: format!("Take screenshot{}", key("shot")), activate: Box::new(move |_| { run_me(&["shot"]); }), ..Default::default() }.into());
+            v.push(StandardItem { label: format!("Screenshot and edit{}", key("shotedit")), activate: Box::new(move |_| { run_me(&["shot", "--edit"]); }), ..Default::default() }.into());
             v.push(MenuItem::Separator);
             v.push(item("Checklist & reminders", "&view=notes"));
             v.push(item("World clock", "&view=clock"));
             v.push(MenuItem::Separator);
-            v.push(item("Open Kempt", ""));
+            // what is offered follows where the window is now: nothing open, open behind other windows, or in front
+            match (self.win, self.own) {
+                (1, _) | (2, false) => v.push(StandardItem { label: "Bring Kempt to front".into(), activate: Box::new(|_| { std::thread::spawn(raise_window); }), ..Default::default() }.into()),
+                (2, true) => v.push(StandardItem {
+                    label: "Close Kempt window".into(),
+                    activate: Box::new(|_| {
+                        std::thread::spawn(|| {
+                            let Some(i) = running_instance() else { return };
+                            if !call(&i, "service/close_window", &serde_json::json!({})).is_ok_and(|v| v["ok"] == true) {
+                                notify("Kempt", "The window was not closed: some tab has changes you have not saved.");
+                            }
+                        });
+                    }),
+                    ..Default::default()
+                }.into()),
+                _ => v.push(item("Open Kempt", "")),
+            }
             v
         }
     }
     std::thread::spawn(move || {
         // no tray host on this desktop (or no session bus)? then there is simply no icon
-        let mut t = Tray { url, own: own_window, clip, on: false, recent: Vec::new() };
+        let mut t = Tray { url, own: own_window, clip, on: false, recent: Vec::new(), win: 0 };
         t.refresh();
         if let Ok(h) = t.spawn() {
             // keep the clipboard submenu current: refresh whenever the history or its settings change
             let mut seen = crate::clip::CHANGES.load(std::sync::atomic::Ordering::SeqCst);
+            let mut tick = 0u32;
             loop {
                 std::thread::sleep(std::time::Duration::from_millis(800));
                 let now = crate::clip::CHANGES.load(std::sync::atomic::Ordering::SeqCst);
                 if now != seen {
                     seen = now;
                     if h.update(|t: &mut Tray| t.refresh()).is_none() {
+                        break;
+                    }
+                }
+                tick += 1;
+                if tick % 2 == 0 {
+                    let w = window_state();
+                    if h.update(|t: &mut Tray| { let changed = t.win != w; t.win = w; changed }).is_none() {
                         break;
                     }
                 }

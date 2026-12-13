@@ -104,7 +104,7 @@ fn current(which: &str) -> Option<String> {
 /// Give `which` the key `binding` (GNOME's form, like `Print` or `<Control><Alt>v`); an empty binding removes Kempt's shortcut.
 pub fn bind(store: &crate::state::Store, which: &str, binding: &str) -> Result<(), String> {
     let _one_at_a_time = LOCK.lock().unwrap_or_else(|e| e.into_inner());
-    if !["shot", "clip"].contains(&which) {
+    if !["shot", "shotedit", "clip"].contains(&which) {
         return Err("unknown shortcut".into());
     }
     if binding.len() > 60 || binding.contains('\'') || binding.contains('\n') {
@@ -121,7 +121,11 @@ pub fn bind(store: &crate::state::Store, which: &str, binding: &str) -> Result<(
             let _ = gsettings().args(["reset", &one, k]).output();
         }
     } else {
-        let (name, cmd) = if which == "shot" { ("Kempt screenshot", format!("{} shot", quote(&exe()))) } else { ("Kempt clipboard", format!("{} clip", quote(&exe()))) };
+        let (name, cmd) = match which {
+            "shot" => ("Kempt screenshot", format!("{} shot", quote(&exe()))),
+            "shotedit" => ("Kempt screenshot and edit", format!("{} shot --edit", quote(&exe()))),
+            _ => ("Kempt clipboard", format!("{} clip", quote(&exe()))),
+        };
         set(&one, "name", &quote(name))?;
         set(&one, "command", &quote(&cmd))?;
         set(&one, "binding", &quote(binding))?;
@@ -161,14 +165,14 @@ pub fn bind(store: &crate::state::Store, which: &str, binding: &str) -> Result<(
     Ok(())
 }
 
-/// Kempt's keys on GNOME: Super+Shift+S for a screenshot, Super+Shift+V for the clipboard (Super is the Windows key).
-/// Alt+Shift is often the keyboard layout switch on Ubuntu, so it is not used here.
-pub const DEFAULTS: [(&str, &str); 2] = [("shot", "<Super><Shift>s"), ("clip", "<Super><Shift>v")];
+/// Kempt's keys on GNOME: Super+Shift+S copies a screenshot and offers Edit, Alt+Shift+S takes one and opens the editor,
+/// Super+Shift+V opens the clipboard (Super is the Windows key). On Ubuntu the left Alt+Shift can be the keyboard layout switch.
+pub const DEFAULTS: [(&str, &str); 3] = [("shot", "<Super><Shift>s"), ("clip", "<Super><Shift>v"), ("shotedit", "<Alt><Shift>s")];
 
 /// the program a Kempt key runs, from its command (`'/usr/bin/kempt' clip` or `/usr/bin/kempt clip`)
 fn program_of(cmd: &str) -> String {
     let c = cmd.trim();
-    let c = c.strip_suffix(" clip").or_else(|| c.strip_suffix(" shot")).unwrap_or(c).trim();
+    let c = c.strip_suffix(" clip").or_else(|| c.strip_suffix(" shot --edit")).or_else(|| c.strip_suffix(" shot")).unwrap_or(c).trim();
     if c.len() >= 2 && c.starts_with('\'') && c.ends_with('\'') { unquote(c) } else { c.to_string() }
 }
 
@@ -223,7 +227,7 @@ pub fn api(store: &crate::state::Store, name: &str, p: &Value) -> Result<Value, 
             if !available() {
                 return Ok(json!({"gnome": false, "x11": crate::clip::where_you_are().is_some(), "exe": exe()}));
             }
-            Ok(json!({"gnome": true, "shot": current("shot"), "clip": current("clip"), "exe": exe(), "def": {"shot": DEFAULTS[0].1, "clip": DEFAULTS[1].1}}))
+            Ok(json!({"gnome": true, "shot": current("shot"), "shotedit": current("shotedit"), "clip": current("clip"), "exe": exe(), "def": {"shot": DEFAULTS[0].1, "clip": DEFAULTS[1].1, "shotedit": DEFAULTS[2].1}}))
         }
         "desk/keys/set" => {
             if !available() {

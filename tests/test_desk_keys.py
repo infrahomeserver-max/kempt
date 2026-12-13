@@ -47,9 +47,12 @@ with sync_playwright() as pw:
     # on GNOME Kempt gives both their keys by itself at start: Super+Shift+S and Super+Shift+V (no click needed)
     shot1, clip1 = f"{MK}.custom-keybinding:{K}kempt-shot/", f"{MK}.custom-keybinding:{K}kempt-clip/"
     check("at start Kempt sets Super+Shift+S and Super+Shift+V by itself", until(lambda: gs().get(f"{shot1} binding") == "'<Super><Shift>s'" and gs().get(f"{clip1} binding") == "'<Super><Shift>v'", 20), {k: v for k, v in gs().items() if "kempt" in k})
+    se = f"{MK}.custom-keybinding:{K}kempt-shotedit/"
+    check("Alt+Shift+S takes a screenshot and opens the editor (kempt shot --edit)", until(lambda: gs().get(f"{se} binding") == "'<Alt><Shift>s'", 10) and gs().get(f"{se} command", "").endswith(" shot --edit'"), {k: v for k, v in gs().items() if "shotedit" in k})
     check("and keeps your own shortcut", "custom0" in gs()[f"{MK} custom-keybindings"])
     pg.click("#btn-settings"); pg.click(".s-nav [data-p=keys]"); pg.wait_for_selector("#set-key-shot:not([disabled])"); pg.wait_for_function("document.querySelector('#set-key-clip').textContent !== '…'")
     check("Settings → Keys shows them", pg.inner_text("#set-key-shot") == "Super+Shift+S" and pg.inner_text("#set-key-clip") == "Super+Shift+V", (pg.inner_text("#set-key-shot"), pg.inner_text("#set-key-clip")))
+    check("Settings → Keys shows Alt+Shift+S for screenshot and edit", pg.wait_for_function("() => document.querySelector('#set-key-shotedit').textContent === 'Alt+Shift+S'") is not None)
     check("Settings → Keys: after a screenshot, copy is the default; the folder shows only for save", pg.input_value("#set-shotafter") == "copy" and not pg.is_visible("#set-shotdir"))
     pg.select_option("#set-shotafter", "both"); pg.wait_for_function("() => !document.querySelector('#set-shotdir-row').hidden")
     pg.fill("#set-shotdir", "~/Shots"); pg.press("#set-shotdir", "Tab"); pg.wait_for_timeout(500)
@@ -84,7 +87,7 @@ with sync_playwright() as pw:
     # Remove gives Print back to GNOME
     with pg.expect_response(lambda r: "desk/keys/set" in r.url, timeout=30000): pg.click(".kb-del[data-w=shot]")
     until(lambda: pg.inner_text("#set-key-shot") == "Not set"); d = gs()
-    check("Remove takes Kempt's screenshot key away", "kempt-shot" not in d[f"{MK} custom-keybindings"] and "custom0" in d[f"{MK} custom-keybindings"], d[f"{MK} custom-keybindings"])
+    check("Remove takes Kempt's screenshot key away", "kempt-shot/" not in d[f"{MK} custom-keybindings"] and "custom0" in d[f"{MK} custom-keybindings"], d[f"{MK} custom-keybindings"])
     check("and gives Print back to GNOME", d["org.gnome.shell.keybindings show-screenshot-ui"] == "['Print']", d["org.gnome.shell.keybindings show-screenshot-ui"])
     check("shown as Not set again", pg.inner_text("#set-key-shot") == "Not set")
     # with no desktop key, Kempt's own Alt+Shift+S tells once where to get one that works everywhere
@@ -120,7 +123,7 @@ g.p.kill()
 d = json.load(open(db)); d[f"{clip1} command"] = "'\\'/gone/kempt\\' clip'"; json.dump(d, open(db, "w"))
 with sync_playwright() as pw:
     br = pw.chromium.launch(); g = Gui([]); pg = br.new_page(); pg.goto(g.url); pg.wait_for_timeout(1500)
-    check("after a restart a removed key stays removed", until(lambda: "kempt-shot" not in gs()[f"{MK} custom-keybindings"], 5) and "kempt-shot" not in gs()[f"{MK} custom-keybindings"], gs()[f"{MK} custom-keybindings"])
+    check("after a restart a removed key stays removed", until(lambda: "kempt-shot/" not in gs()[f"{MK} custom-keybindings"], 5) and "kempt-shot/" not in gs()[f"{MK} custom-keybindings"], gs()[f"{MK} custom-keybindings"])
     check("a key that names a program that is gone now runs this Kempt", until(lambda: "/gone/" not in gs().get(f"{clip1} command", "") and gs().get(f"{clip1} command", "").endswith(" clip'"), 15) and gs().get(f"{clip1} binding") == "'<Super><Shift>v'", gs().get(f"{clip1} command"))
     br.close()
 g.p.kill()

@@ -956,7 +956,16 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
             });
             Ok(json!({"ok": true}))
         }
+        "service/close_window" => {
+            // from the tray: close Kempt's own window, unless a tab has changes that were not saved
+            if app.docs.lock().unwrap().values().any(|d| d.info().dirty) {
+                return Ok(json!({"ok": false, "why": "unsaved"}));
+            }
+            crate::service::close_app_window();
+            Ok(json!({"ok": true}))
+        }
         "service/quit" => {
+            crate::service::close_app_window();
             crate::service::clear_instance();
             std::thread::spawn(|| {
                 std::thread::sleep(Duration::from_millis(150));
@@ -2716,15 +2725,15 @@ fn shortcut_problem(what: &str, msg: &str) {
     }
 }
 
-pub fn shot_command(out: Option<PathBuf>, screen: Option<String>, list: bool) -> Result<i32> {
-    let r = shot_inner(out, screen, list);
+pub fn shot_command(out: Option<PathBuf>, screen: Option<String>, list: bool, edit: bool) -> Result<i32> {
+    let r = shot_inner(out, screen, list, edit);
     if let Err(e) = &r {
         shortcut_problem("screenshot", &format!("{e:#}"));
     }
     r
 }
 
-fn shot_inner(out: Option<PathBuf>, screen: Option<String>, list: bool) -> Result<i32> {
+fn shot_inner(out: Option<PathBuf>, screen: Option<String>, list: bool, edit: bool) -> Result<i32> {
     if list {
         match crate::shot::screens() {
             Ok(v) => {
@@ -2751,7 +2760,7 @@ fn shot_inner(out: Option<PathBuf>, screen: Option<String>, list: bool) -> Resul
         crate::shot::Outcome::Taken(s) => s,
         crate::shot::Outcome::Cancelled => return Ok(0),
         crate::shot::Outcome::Unsupported(why) => {
-            shortcut_problem("screenshot", &format!("{why}\nOpen Kempt and press the camera button (Alt+Shift+S) to use the browser's screen picker instead."));
+            shortcut_problem("screenshot", &format!("{why}\nOpen Kempt and press the camera button to use the browser's screen picker instead."));
             return Ok(1);
         }
     };
@@ -2762,8 +2771,9 @@ fn shot_inner(out: Option<PathBuf>, screen: Option<String>, list: bool) -> Resul
         return Ok(0);
     }
     let prefs = crate::state::Store::new().get();
-    let mode = prefs["shotAfter"].as_str().unwrap_or("copy").to_string();
-    if mode != "edit" && !shot_finish_quietly(&sh.png, &mode, prefs["shotDir"].as_str().unwrap_or("")) {
+    // `kempt shot --edit` opens the editor at once; plain `kempt shot` copies and/or saves, and the notice offers Edit
+    let mode = match prefs["shotAfter"].as_str() { Some(m @ ("save" | "both")) => m.to_string(), _ => "copy".to_string() };
+    if !edit && !shot_finish_quietly(&sh.png, &mode, prefs["shotDir"].as_str().unwrap_or("")) {
         return Ok(0);
     }
     let i = ensure_running()?;

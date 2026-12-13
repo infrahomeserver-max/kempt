@@ -52,6 +52,17 @@ with sync_playwright() as pw:
     check("findbar Try it fills the box", "connection reset" in pg.evaluate("Tabs.active.find.q.value"))
     pg.evaluate("Guide.start('clip')"); pg.wait_for_selector("#guide h4"); pg.click("#guide .g-show"); pg.wait_for_timeout(600)
     check("clipboard topic opens the clipboard window", pg.evaluate("ClipPop.isOpen()"))
+    # the guide can be dragged by its top line, and a notice shows above it
+    pg.evaluate("ClipPop.close()"); pg.evaluate("Guide.start('findbar')"); pg.wait_for_selector("#guide h4"); pg.wait_for_timeout(500)
+    b0 = pg.locator("#guide .g-head").bounding_box(); pg.mouse.move(b0["x"] + 20, b0["y"] + 8); pg.mouse.down(); pg.mouse.move(b0["x"] - 300, b0["y"] - 200, steps=6); pg.mouse.up(); pg.wait_for_timeout(700)
+    b1 = pg.locator("#guide .g-head").bounding_box()
+    check("the guide moves when you drag its top line, and stays there", b1["x"] < b0["x"] - 200 and b1["y"] < b0["y"] - 100, (b0, b1))
+    pg.evaluate("toast('hello over the guide', 'info', 4000)")
+    check("a notice is drawn above the guide", pg.evaluate("() => +getComputedStyle(document.querySelector('#toasts')).zIndex > +getComputedStyle(document.querySelector('#guide')).zIndex"))
+    # a dialog left open by the previous topic does not cover the first step of the next one
+    pg.evaluate("Guide.start('logs')"); pg.wait_for_selector("#guide h4"); pg.evaluate("Guide.go(4)"); pg.wait_for_timeout(500)
+    pg.evaluate("Guide.start('findbar')"); pg.wait_for_selector("#guide h4"); pg.wait_for_timeout(900)
+    check("starting a topic closes the log overview left open", pg.locator(".modal-back").count() == 0, pg.locator(".modal-back").count())
     pg.evaluate("Guide.close()"); pg.wait_for_timeout(600)
     check("closing the guide closes the clipboard window", not pg.evaluate("ClipPop.isOpen()"))
     check("card hidden", pg.evaluate("document.querySelector('#guide').hidden"))

@@ -30,6 +30,8 @@ pub struct Matcher {
     any: Option<Regex>,
     #[allow(dead_code)]
     pub terms: Vec<String>,
+    /// log levels chosen with the level chips: a line must also match this (case-sensitive) pattern
+    level: Option<Regex>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -138,7 +140,11 @@ impl Matcher {
             _ => Mode::Or,
         };
         let phrase = spec.get("phrase").and_then(|v| v.as_bool()).unwrap_or(false);
-        Self::new_ex(q, case, word, regex, mode, phrase)
+        let mut m = Self::new_ex(q, case, word, regex, mode, phrase)?;
+        if let Some(l) = spec.get("lvl").and_then(|v| v.as_str()).filter(|l| !l.is_empty()) {
+            m.level = Some(build(l, true)?);
+        }
+        Ok(m)
     }
 
     #[cfg(test)]
@@ -149,12 +155,12 @@ impl Matcher {
     /// `phrase`: everything typed is ONE literal item (spaces, quotes and dashes included); nothing is split.
     pub fn new_ex(q: &str, case: bool, word: bool, regex: bool, mode: Mode, phrase: bool) -> Result<Matcher> {
         if q.trim().is_empty() {
-            return Ok(Matcher { includes: vec![], excludes: vec![], mode, any: None, terms: vec![] });
+            return Ok(Matcher { includes: vec![], excludes: vec![], mode, any: None, terms: vec![], level: None });
         }
         if regex {
             let p = if word { format!(r"\b(?:{q})\b") } else { q.to_string() };
             let re = build(&p, case)?;
-            return Ok(Matcher { any: Some(re.clone()), includes: vec![re], excludes: vec![], mode: Mode::Or, terms: vec![q.to_string()] });
+            return Ok(Matcher { any: Some(re.clone()), includes: vec![re], excludes: vec![], mode: Mode::Or, terms: vec![q.to_string()], level: None });
         }
         let toks = if phrase { vec![(q.to_string(), false)] } else { tokenize(q) };
         if toks.len() > MAX_TERMS {
@@ -178,16 +184,19 @@ impl Matcher {
             let alt: Vec<String> = terms.iter().map(|t| literal_pattern(t, word)).collect();
             Some(build(&alt.join("|"), case)?)
         };
-        Ok(Matcher { includes, excludes, mode, any, terms })
+        Ok(Matcher { includes, excludes, mode, any, terms, level: None })
     }
 
     /// no positive and no negative terms: nothing to search for
     pub fn is_empty(&self) -> bool {
-        self.includes.is_empty() && self.excludes.is_empty()
+        self.includes.is_empty() && self.excludes.is_empty() && self.level.is_none()
     }
 
     pub fn line_matches(&self, line: &[u8]) -> bool {
         if self.is_empty() {
+            return false;
+        }
+        if self.level.as_ref().is_some_and(|l| !l.is_match(line)) {
             return false;
         }
         if self.excludes.iter().any(|r| r.is_match(line)) {
@@ -205,8 +214,12 @@ impl Matcher {
     /// Highlight ranges for a line (byte offsets into `line`), non-overlapping, sorted.
     /// Empty if the line does not satisfy the query.
     pub fn ranges(&self, line: &[u8]) -> Vec<Range> {
-        if self.includes.is_empty() || !self.line_matches(line) {
+        if !self.line_matches(line) {
             return vec![];
+        }
+        if self.includes.is_empty() {
+            // only a level is chosen: mark the level word itself
+            return self.level.as_ref().map(|l| l.find_iter(line).take(500).filter(|m| m.end() > m.start()).map(|m| Range { start: m.start(), end: m.end(), term: 0 }).collect()).unwrap_or_default();
         }
         let mut all: Vec<Range> = Vec::new();
         for (ti, re) in self.includes.iter().enumerate() {
@@ -410,6 +423,17 @@ mod tests {
         assert_eq!(tokenize(r"C:\temp\x a-b"), vec![(r"C:\temp\x".into(), false), ("a-b".into(), false)]);
         assert_eq!(tokenize(r#""say \"hi\" now" x"#), vec![("say \"hi\" now".into(), false), ("x".into(), false)]);
         assert!(tokenize("   ").is_empty());
+    }
+
+    #[test]
+    fn level_combines_with_the_words() {
+        let m = Matcher::parse(&json!({"q": "retry ok", "mode": "and", "lvl": r"\b(INFO)\b"})).unwrap();
+        assert!(m.line_matches(b"2026 INFO retry ok"));
+        assert!(!m.line_matches(b"2026 ERROR retry ok"));
+        assert!(!m.line_matches(b"2026 INFO server started"));
+        let only = Matcher::parse(&json!({"q": "", "lvl": r"\b(INFO|WARN)\b"})).unwrap();
+        assert!(!only.is_empty() && only.line_matches(b"x WARN y") && !only.line_matches(b"x ERROR y"));
+        assert_eq!(only.ranges(b"x WARN y").len(), 1);
     }
 
     #[test]

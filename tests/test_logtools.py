@@ -38,6 +38,7 @@ with sync_playwright() as pw:
     pg.locator(".find .lv button:visible").nth(0).click()
     check("error chip searches errors", poll(lambda: "120" in pg.locator(".find .cnt:visible").first.inner_text()), pg.locator(".find .cnt:visible").first.inner_text())
     pg.locator(".find .lv button:visible").nth(1).click()
+    check("the level is not typed into the box", pg.locator(".find .q:visible").first.input_value() == "")
     check("error+warn together", poll(lambda: "240" in pg.locator(".find .cnt:visible").first.inner_text()), pg.locator(".find .cnt:visible").first.inner_text())
     pg.locator(".find .lv button:visible").nth(0).click(); pg.locator(".find .lv button:visible").nth(1).click(); pg.wait_for_timeout(400)
     check("chips off clears the search", pg.locator(".find .q:visible").first.input_value() == "")
