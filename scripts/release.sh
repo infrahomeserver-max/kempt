@@ -32,7 +32,6 @@ if [[ -z ${GH_REPO:-} ]]; then
   export GH_REPO
 fi
 
-ui_head "Kempt release" "checks, CI, build, tag, publish"
 CUR=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
 [[ $CUR =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]] || die "cannot read the version from Cargo.toml"
 IFS=. read -r MA MI PA <<<"$CUR"
@@ -57,8 +56,7 @@ elif (( RESUME )); then
   fi
 fi
 
-if (( RELONLY )); then ui_total 1; elif (( RESUME )); then ui_total 3; else ui_total 5; fi
-(( RESUME )) || ui_info "release $CUR -> $NEW ($TAG)"
+if (( RESUME )); then ui_head "Kempt release" "resuming ${C_M}$TAG${C_0}"; else ui_head "Kempt release" "$CUR → ${C_M}$NEW${C_0}"; fi
 (( RELONLY )) || ui_step "Checking this clone"
 # ---- checks: everything that has gone wrong by hand before ----
 [[ $(git rev-parse --abbrev-ref HEAD) == main ]] || die "you are on '$(git rev-parse --abbrev-ref HEAD)'; releases are made from main"
@@ -98,6 +96,7 @@ $(grep -E '^(Crate|Version|Title|Solution):' <<<"$AUD" | head -24)
 Usually: cargo update -p <crate>, then commit and push Cargo.lock, wait for CI, and run this again."
 fi
 
+(( RELONLY )) || ui_ok "on main · clean · in sync with GitHub"
 # the real share of finished jobs for a workflow on a commit: prints "PERCENT|done/total jobs", or nothing when GitHub cannot be asked
 gh_progress() { # $1 = commit; the rest = workflow names
   command -v gh >/dev/null 2>&1 || return 0
@@ -158,7 +157,7 @@ PY
 wait_ci() { # $1 = commit
   local st; st=$(ci_state "$1")
   case "$st" in
-    success) ui_ok "CI and Security audit are green on ${1:0:7}"; return 0 ;;
+    success) ui_ok "CI and Security audit are green on ${C_Y}${1:0:7}${C_0}"; return 0 ;;
     failure) if infra_rerun "$1"; then wait_ci "$1"; return; fi
              if (( RESUME && RERUNS < 2 )); then
                local ids; ids=$(gh run list --commit "$1" --json databaseId,workflowName,conclusion --limit 20 -q '.[]|select((.workflowName=="CI" or .workflowName=="Security audit") and .conclusion!="success")|.databaseId')
@@ -234,7 +233,7 @@ if (( RESUME )); then
   wait_ci "$LOCAL"
   ui_step "Tagging $TAG"
   git tag "$TAG" && git push -q origin "$TAG"
-  ui_ok "tagged $TAG"
+  ui_ok "tagged ${C_M}$TAG${C_0}"
   ui_step "Publishing $TAG"
   wait_release "$LOCAL"
   ui_done "$TAG is released"
@@ -257,11 +256,11 @@ OLDRE=${CUR//./\\.}
 sed -i "0,/^version = \"$OLDRE\"/s//version = \"$NEW\"/" Cargo.toml
 for f in install.sh install.ps1 README.md; do [[ -f $f ]] && sed -i "s/$OLDRE/$NEW/g" "$f"; done
 ui_step "Bumping the version and building"
-ui_run "Compiling (updates Cargo.lock)" release_build 60 cargo build --release || die "the build failed (output above)."
+ui_run "Built kempt $NEW|Build failed" release_build 60 cargo build --release || die "the build failed (output above)."
 BIN="${CARGO_TARGET_DIR:-target}/release/kempt"; [[ $("$BIN" --version) == "kempt $NEW" ]] || die "the built program reports '$("$BIN" --version)', expected 'kempt $NEW'"
 LEFT=$(grep -rn --include=*.toml --include=*.sh --include=*.ps1 --include=*.cmd --include=*.md "$OLDRE" . 2>/dev/null | grep -v 'CHANGELOG\|THIRD_PARTY\|target/\|Cargo.lock' || true)
 [[ -z $LEFT ]] || { echo "warning: the old version $CUR is still mentioned:"; echo "$LEFT"; }
-git --no-pager diff --stat | sed "s/^ */$IND/"
+git --no-pager diff --stat --color="$GIT_COLOR" | sed "s/^ */$IND/"
 ui_step "Pushing and tagging $TAG"
 # no question here: CI and Security audit were already checked green above, and --dry-run stops before this point
 
@@ -277,10 +276,10 @@ REL=$(git rev-parse HEAD)
 # for CI a second time on it adds a quarter of an hour and tests nothing new, so tag right away. If it touched anything else,
 # wait as before. CI still runs on it, and the Release workflow runs the unit tests on every platform before publishing.
 OTHER=$(git diff --name-only "$LOCAL" "$REL" | grep -vxE 'CHANGELOG\.md|Cargo\.toml|Cargo\.lock|install\.sh|install\.ps1|README\.md' || true)
-if [[ -z $OTHER ]]; then ui_ok "pushed ${REL:0:7} (version change only; ${LOCAL:0:7} was green)"
+if [[ -z $OTHER ]]; then ui_ok "pushed ${C_Y}${REL:0:7}${C_0} (version change only; ${LOCAL:0:7} was green)"
 else ui_warn "pushed ${REL:0:7}; it changes more than the version ($(tr '\n' ' ' <<<"$OTHER")), so waiting for CI on it"; wait_ci "$REL"; fi
 git tag "$TAG" && git push -q origin "$TAG"
-ui_ok "tagged $TAG"
+ui_ok "tagged ${C_M}$TAG${C_0}"
 ui_step "Publishing $TAG"
 wait_release "$REL"
 ui_done "$TAG is released"

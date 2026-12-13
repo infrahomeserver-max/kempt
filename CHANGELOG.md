@@ -5,6 +5,10 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- The update and release scripts print a timestamped log: one line per event with a coloured symbol, the message and how long it took, and a single live progress line
+- docs/CLI_STYLE.md describes the style
+
 ## [0.2.57] - 2026-12-13
 
 ### Fixed
