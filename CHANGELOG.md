@@ -5,6 +5,13 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- Find on a CSV or TSV table marks the matching cells and steps through them; on a JSON tree it uses the tree's search box, so the view no longer changes
+- Settings, Keys: changes wait for Save, which refuses a key given to two things
+- The tray offers Close Kempt window, and Bring Kempt to front only when Kempt is behind other windows; Screenshot and edit is only in Settings
+- Tabs keep a comfortable width when there is room
+- A screenshot opens one tab, not two
+
 ## [0.2.55] - 2026-12-13
 
 ### Fixed

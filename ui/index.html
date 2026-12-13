@@ -389,7 +389,7 @@ button.primary kbd { background:rgba(255,255,255,.18); border-color:rgba(255,255
 .tab .x { display:flex; width:24px; height:24px; margin-right:-4px; padding:0; border-radius:6px; align-items:center; justify-content:center; opacity:.75; flex:0 0 auto; } .tab .x svg { width:15px; height:15px; }
 .tab .x:hover { opacity:1; } .tab .dot { font-size:10px; }
 /* many tabs: they share the bar and get narrower, down to an icon and the x; the open tab keeps its whole name */
-.tab { flex:0 1 230px; min-width:54px; } .tab .tt { min-width:0; flex:1 1 auto; } .tab.active { flex:0 1 auto; min-width:120px; }
+.tab { flex:0 1 auto; width:210px; min-width:54px; } .tab .tt { min-width:0; flex:1 1 auto; } .tab.active { flex:0 .4 auto; min-width:120px; }   /* every tab keeps a comfortable width and only shrinks when the bar is full */
 .tab.nar { padding-left:8px; gap:4px; } .tab.nar .ico { display:none; }   /* a very narrow tab keeps just its x (and the dot when unsaved) */
 .topright { gap:4px; padding:0 10px 0 6px; }
 .vsep { width:1px; height:18px; background:var(--border); margin:0 4px; }
@@ -520,6 +520,7 @@ button.primary kbd { background:rgba(255,255,255,.18); border-color:rgba(255,255
 .s-head { display:flex; align-items:center; border-bottom:1px solid var(--border); } .s-head h3 { flex:1; } .s-head .icon { margin-right:12px; }
 .s-main { display:flex; flex:1; min-height:0; }
 .s-nav { display:flex; flex-direction:column; gap:2px; width:196px; flex:none; padding:12px 10px; border-right:1px solid var(--border); background:var(--bg); border-radius:0 0 0 12px; }
+.s-keys-bar { position:sticky; top:-1px; z-index:3; background:var(--bg); padding:6px 0; border-bottom:1px solid var(--border); margin:0 0 8px; } .s-keys-btns { display:flex; gap:6px; flex:0 0 auto; } #set-keys-msg.bad { color:var(--err, #d33); } .hp-r.dup .hp-k, .kb-set.dup { outline:2px solid var(--err, #d33); outline-offset:1px; }
 .s-keys-top { display:flex; align-items:center; justify-content:space-between; margin:4px 0 8px; } .s-keys-top small { color:var(--fg-dim); }
 .s-nav button { justify-content:flex-start; background:transparent; border-color:transparent; color:var(--fg-dim); height:34px; padding:0 12px; }
 .s-nav button[aria-selected=true] { background:var(--bg3); color:var(--fg); box-shadow:inset 2px 0 0 var(--accent); }
@@ -669,6 +670,7 @@ input[type=range]::-moz-range-thumb { width:12px; height:12px; border-radius:50%
 .s-head h3 { padding:14px 20px 12px; }
 
 /* ───────── table view ───────── */
+.td.fhit { background:color-mix(in srgb, var(--accent) 26%, transparent); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent); }
 .tv { flex:1; min-height:0; display:flex; flex-direction:column; position:relative; }
 .tstrip { display:flex; align-items:center; gap:10px; padding:5px 12px; background:var(--bg2); border-bottom:1px solid var(--border); font-size:12px; color:var(--fg-dim); flex-wrap:wrap; }
 .tstrip label { display:flex; align-items:center; gap:6px; }
@@ -1616,6 +1618,7 @@ const KEYS = {
     ['notes', 'Panels', 'Checklist', 'Alt+J'], ['cal', 'Panels', 'Calendar', 'Alt+L'], ['clock', 'Panels', 'World clock', 'Alt+K'], ['paste', 'Panels', 'Paste & compare', 'Alt+P'], ['shot', 'Panels', 'Screenshot', 'Alt+Shift+S'], ['clip', 'Panels', 'Clipboard history', 'Alt+Shift+H'], ['help', 'Panels', 'Help', 'F1'],
     ['wrap', 'View', 'Wrap current line', 'Alt+Z'], ['tabn', 'Tabs', 'Next tab', 'Ctrl+PageDown'], ['tabp', 'Tabs', 'Previous tab', 'Ctrl+PageUp'], ['tabx', 'Tabs', 'Close tab', 'Alt+W'], ['tabxa', 'Tabs', 'Close all tabs (asks once about unsaved changes)', 'Alt+Shift+W'], ['tabre', 'Tabs', 'Reopen the last closed file', 'Alt+Shift+T'],
   ],
+  draft: null,   // Settings → Keys: the changes waiting for Save
   def: id => (KEYS.ACT.find(a => a[0] === id) || [])[3],
   map() { const m = prefs.get('keys', {}); return m && typeof m === 'object' ? m : {}; },
   eff(id) { return this.map()[id] || this.def(id); },
@@ -1639,13 +1642,13 @@ const KEYS = {
   },
   pretty(c) { return c.split('+').map(x => `<kbd>${esc(x)}</kbd>`).join('+'); },
   /** every key inside Kempt, by group; click one and press the new keys (Settings → Keys and Help → Shortcuts) */
-  drawList(host) {
-    if (!host) return; const groups = [...new Set(this.ACT.map(a => a[1]))]; host.innerHTML = '';
-    const redraw = () => { this.drawList(host); const f = host.querySelector('.hp-k'); if (f) f.focus(); };
+  drawList(host, opts) {
+    if (!host) return; opts = opts || {}; const st = !!opts.staged, groups = [...new Set(this.ACT.map(a => a[1]))]; host.innerHTML = '';
+    const redraw = () => { this.drawList(host, opts); if (opts.change) opts.change(); const f = host.querySelector('.hp-k'); if (f) f.focus(); };
     for (const g of groups) {
       const d = el('div', 'hp-g'); d.innerHTML = `<h4>${esc(g)}</h4>`;
       for (const [id, , label, def] of this.ACT.filter(a => a[1] === g)) {
-        const r = el('div', 'hp-r'), cur = this.eff(id); r.innerHTML = `<span>${esc(label)}</span><button type="button" class="hp-k${cur !== def ? ' chg' : ''}" title="Click, then press the new keys">${this.pretty(cur)}</button>${cur !== def ? '<button type="button" class="hp-x" title="Back to ' + esc(def) + '" aria-label="Back to ' + esc(def) + '">↺</button>' : ''}`;
+        const r = el('div', 'hp-r'), cur = st ? ((this.draft || this.map())[id] || def) : this.eff(id); r.dataset.id = id; r.innerHTML = `<span>${esc(label)}</span><button type="button" class="hp-k${cur !== def ? ' chg' : ''}" title="Click, then press the new keys">${this.pretty(cur)}</button>${cur !== def ? '<button type="button" class="hp-x" title="Back to ' + esc(def) + '" aria-label="Back to ' + esc(def) + '">↺</button>' : ''}`;
         const kb = $('.hp-k', r), rx = $('.hp-x', r);
         kb.onclick = () => {
           if (this.rec) return; this.rec = true; kb.textContent = 'Press keys…'; kb.classList.add('rec');
@@ -1654,12 +1657,13 @@ const KEYS = {
             e.preventDefault(); e.stopPropagation(); if (e.key === 'Escape') return done();
             const c = this.combo(e); if (!c) return;
             if (!(e.ctrlKey || e.metaKey || e.altKey || /^F\d+$/.test(e.key))) { toast('Use Ctrl, Alt or a function key.', 'info'); return; }
+            if (st) { const mp = Object.assign({}, this.draft || this.map()); if (c === def) delete mp[id]; else mp[id] = c; this.draft = mp; done(); return; }   // Settings: kept until Save, which checks for keys used twice
             const clash = this.ACT.find(a => a[0] !== id && this.eff(a[0]) === c); if (clash) { toast(c + ' is already used for ' + clash[2], 'info'); return; }
             const mp = Object.assign({}, this.map()); if (c === def) delete mp[id]; else mp[id] = c; prefs.set('keys', mp); done();
           };
           window.addEventListener('keydown', on, true);
         };
-        if (rx) rx.onclick = () => { const mp = Object.assign({}, this.map()); delete mp[id]; prefs.set('keys', mp); redraw(); };
+        if (rx) rx.onclick = () => { const mp = Object.assign({}, st ? this.draft || this.map() : this.map()); delete mp[id]; if (st) this.draft = mp; else prefs.set('keys', mp); redraw(); };
         d.appendChild(r);
       }
       host.appendChild(d);
@@ -1698,6 +1702,7 @@ function openSettings() {
           ${grp('Colour', rw('Accent colour', '', '<div class="s-row swr" id="set-acc" role="radiogroup" aria-label="Accent colour"></div>'))}
         </section>
         <section data-p="keys" hidden>
+          <div class="s-keys-top s-keys-bar"><small id="set-keys-msg">Change the keys below, then press Save.</small><span class="s-keys-btns"><button type="button" id="set-keys-save" class="primary" disabled>Save</button><button type="button" id="set-keys-reset">Reset all</button></span></div>
           ${grp('In every app',
             rw('Screenshot, then ask to edit', 'Copies the picture and shows a notice with an Edit button. Also with Kempt closed. Same as <code>kempt shot</code>.', '<button type="button" class="kb-set" id="set-key-shot" data-w="shot" disabled>…</button><button type="button" class="flat kb-del" data-w="shot" title="Remove this shortcut">Remove</button>'),
             rw('Screenshot and edit', 'Takes the picture and opens it in the editor at once. Same as <code>kempt shot --edit</code>.', '<button type="button" class="kb-set" id="set-key-shotedit" data-w="shotedit" disabled>…</button><button type="button" class="flat kb-del" data-w="shotedit" title="Remove this shortcut">Remove</button>'),
@@ -1705,7 +1710,7 @@ function openSettings() {
             rw('The copy key does', 'What Super+Shift+S (or <code>kempt shot</code>) does with the picture. It needs no editor and no open window.', '<select id="set-shotafter" aria-label="After taking a screenshot"><option value="copy">Copy to the clipboard</option><option value="save">Save to a folder</option><option value="both">Copy and save</option></select>'),
             '<div id="set-shotdir-row">' + rw('Screenshot folder', 'Empty: Pictures/Screenshots in your home folder.', '<input type="text" id="set-shotdir" placeholder="~/Pictures/Screenshots" aria-label="Screenshot folder" spellcheck="false">') + '</div>',
             '<p class="s-note" id="set-key-note" hidden></p>')}
-          <h4>Inside Kempt</h4><div class="s-keys-top"><small>Click a key, then press the new one. Esc cancels.</small><button type="button" id="set-keys-reset">Reset all</button></div>
+          <h4>Inside Kempt</h4><div class="s-keys-top"><small>Click a key, then press the new one. Esc cancels.</small></div>
           <div class="hp-cols s-keys" id="set-keys"></div>
         </section>
         <section data-p="startup" hidden>
@@ -1820,7 +1825,36 @@ function openSettings() {
   { const sp = q('#set-spell'); sp.checked = prefs.get('spell', false) === true; sp.onchange = () => { prefs.set('spell', sp.checked); for (const t of Tabs.list) if (t.ce) t.ce.ta.spellcheck = sp.checked; };
     for (const [id, k] of [['#set-lk-mean', 'lkMean'], ['#set-lk-tr', 'lkTr']]) { const i = q(id); i.value = prefs.get(k, '') || ''; i.onchange = () => { const v = i.value.trim(); if (v && !/^https?:\/\/\S*%s/i.test(v)) { toast('Start with https:// and put %s where the words go.', 'err', 5000); return; } prefs.set(k, v); }; } }
   const sn = q('#set-sound'); sn.checked = prefs.get('sound', true) !== false; sn.onchange = () => prefs.set('sound', sn.checked); q('#set-snd-test').onclick = () => { if (!Sound.ring()) toast('This browser cannot play sounds.', 'info'); };
-  KEYS.drawList(q('#set-keys')); q('#set-keys-reset').onclick = () => { prefs.set('keys', {}); KEYS.drawList(q('#set-keys')); };
+  // Keys: nothing changes until Save, which first checks that no key is given to two things
+  KEYS.draft = null; const kst = { sys: null, gnome: false }, SYSN = { shot: 'Screenshot, then ask to edit (every app)', shotedit: 'Screenshot and edit (every app)', clip: 'Clipboard history (every app)' };
+  const keysMsg = (t, bad) => { const m = q('#set-keys-msg'); m.textContent = t; m.classList.toggle('bad', !!bad); };
+  const sysShown = () => Object.assign({}, DeskKeys.saved || DeskKeys.cur || {}, kst.sys || {});
+  const clashes = () => {
+    const used = new Map(), add = (k, who, sel, chg) => { if (!k) return; if (!used.has(k)) used.set(k, []); used.get(k).push({ who, sel, chg }); };   // only a key changed here counts: the built-in overlap of a system key with its in-Kempt fallback is on purpose
+    const mp = KEYS.draft || KEYS.map(); const was = KEYS.map(); for (const a of KEYS.ACT) add(mp[a[0]] || a[3], a[2] + ' (inside Kempt)', `#set-keys .hp-r[data-id="${a[0]}"]`, (mp[a[0]] || a[3]) !== (was[a[0]] || a[3]));
+    if (kst.gnome) { const sh = sysShown(); for (const w of ['shot', 'shotedit', 'clip']) add(sh[w] ? DeskKeys.label(sh[w]) : '', SYSN[w], '#set-key-' + w, !!(kst.sys && w in kst.sys)); }
+    return [...used].filter(([, v]) => v.length > 1 && v.some(x => x.chg));
+  };
+  const keysSync = () => {
+    if (DeskKeys.saved) DeskKeys.draw(q, DeskKeys.saved, sysShown());
+    const cl = clashes(); q('#set-keys').querySelectorAll('.hp-r.dup').forEach(x => x.classList.remove('dup')); q('#set-keys-save').closest('section').querySelectorAll('.kb-set.dup').forEach(x => x.classList.remove('dup'));
+    for (const [, v] of cl) for (const x of v) { const n = q(x.sel); if (n) n.classList.add('dup'); }
+    const dirty = !!KEYS.draft || !!kst.sys; q('#set-keys-save').disabled = !dirty;
+    keysMsg(cl.length ? `${cl[0][0]} is used for ${cl[0][1].map(x => x.who).join(' and ')}. Change one of them.` : dirty ? 'Changes are not saved yet. Press Save.' : 'Change the keys below, then press Save.', cl.length);
+  };
+  const keysDraw = () => { KEYS.drawList(q('#set-keys'), { staged: true, change: keysSync }); keysSync(); };
+  keysDraw();
+  q('#set-keys-reset').onclick = () => {
+    KEYS.draft = {}; kst.sys = null;
+    if (kst.gnome && DeskKeys.saved && DeskKeys.saved.def) { const d = DeskKeys.saved.def, o = {}; for (const w of ['shot', 'shotedit', 'clip']) if ((DeskKeys.saved[w] || '') !== (d[w] || '')) o[w] = d[w] || ''; kst.sys = Object.keys(o).length ? o : null; }
+    keysDraw();
+  };
+  q('#set-keys-save').onclick = guard(async () => {
+    const cl = clashes(); if (cl.length) { keysMsg(`${cl[0][0]} is used for ${cl[0][1].map(x => x.who).join(' and ')}. Change one of them, then Save.`, true); toast(`${cl[0][0]} is used twice. Nothing was saved.`, 'err', 5000); return; }
+    if (KEYS.draft) { prefs.set('keys', KEYS.draft); KEYS.draft = null; }
+    if (kst.sys) for (const [w, a] of Object.entries(kst.sys)) { const r = await api('desk/keys/set', { which: w, binding: a }); DeskKeys.saved = r; }
+    kst.sys = null; if (DeskKeys.saved) DeskKeys.draw(q, DeskKeys.saved); keysDraw(); keysMsg('Saved.'); toast('Keys saved', 'ok');
+  });
   q('#set-stop').onclick = async () => { if (!(await confirmBox('Stop Kempt?', 'Kempt and its tray icon close. Unsaved files ask first. The keys for every app start it again.', 'Stop Kempt'))) return; if (typeof Tabs !== 'undefined' && Tabs.list.some(t => t.dirty)) { toast('Save or close the files with changes first.', 'info'); return; } await api('service/quit', {}).catch(() => 0); document.body.innerHTML = '<p style="padding:40px;font:15px sans-serif">Kempt has stopped. You can close this window.</p>'; };
   const au = q('#set-autostart'); api('service/autostart', {}).then(r => au.checked = !!r.on).catch(() => { au.disabled = true; });
   au.onchange = async () => { try { const r = await api('service/autostart', { on: au.checked }); au.checked = !!r.on; } catch (e) { au.checked = !au.checked; toast('Could not change start at login: ' + e.message, 'err', 6000); } };
@@ -1847,7 +1881,7 @@ function openSettings() {
   const sb = q('#set-stable'); sb.checked = prefs.get('stableAddr', true) !== false; sb.onchange = () => prefs.set('stableAddr', sb.checked);
   q('#set-tour').onclick = () => { close(); Tour.open(); };
   q('#set-guide').onclick = () => { close(); Guide.open(); };
-  DeskKeys.wire(q);
+  DeskKeys.wire(q, { ready: r => { kst.gnome = !!r.gnome; keysSync(); }, stage: (w, a) => { const sv = (DeskKeys.saved || {})[w] || ''; const o = Object.assign({}, kst.sys || {}); if (a === sv) delete o[w]; else o[w] = a; kst.sys = Object.keys(o).length ? o : null; keysSync(); } });
   const aw = q('#set-appwin'); { const v = prefs.get('appwin', null); aw.checked = v === null ? !['firefox'].includes(prefs.get('browser', '')) : v !== false; } aw.onchange = () => prefs.set('appwin', aw.checked);
   const ro = q('#set-readonly'); ro.checked = !!prefs.get('readonly', false); ro.onchange = () => prefs.set('readonly', ro.checked);
   const exp = q('#set-expand'); exp.checked = !!prefs.get('expand', false); exp.onchange = () => prefs.set('expand', exp.checked);
@@ -3523,7 +3557,7 @@ class DocTab {
     if (e) this.mountEdit(et);
     if (e && this.live) this.updateLive();
     this.moveFind();
-    if (!this.find.root.hidden) { const sp = this.find.spec(); if (e) this.edSpec(sp).catch(fail); else { if (this.ce) this.ce.setFind(null); if (m === 'text') this._specP = this.setSpec(sp).catch(fail); } }
+    if (!this.find.root.hidden) { const sp = this.find.spec(); if (e) this.edSpec(sp).catch(fail); else if (t) this.tv.findRun(sp).catch(fail); else { this.tv.findRun(null); if (this.ce) this.ce.setFind(null); if (m === 'text') this._specP = this.setSpec(sp).catch(fail); } }
     this.wrapPane();
     this.refreshInfo(); this.updateStatus();
     if (t) { this.tv.relayout(); this.tv.focus(); } else if (v) this.focusMain(); else if (e) this.ce.ta.focus({ preventScroll: true }); else { this.scroller.render(); this.scroller.root.focus({ preventScroll: true }); }
@@ -4151,7 +4185,7 @@ class DocTab {
 
   // ---- find and replace inside the editor (the text stays editable; hits are painted in the editor itself)
   async toViewer() { if (this.mode === 'edit') { const ta = this.ce.ta; this._edPos = { top: this.ce.s.scrollTop, a: ta.selectionStart, b: ta.selectionEnd }; this._back = true; await this.setMode('viewer'); await this._specP; } }
-  moveFind() { const host = this.mode === 'edit' && this.cp ? this.cp : this.ed; if (this.find.root.parentNode !== host) host.appendChild(this.find.root); }
+  moveFind() { const host = this.mode === 'edit' && this.cp ? this.cp : this.mode === 'table' ? this.tv.root : this.ed; if (this.find.root.parentNode !== host) host.appendChild(this.find.root); }
   async edSpec(spec) {
     const ce = this.ce; this._typed = Date.now();
     if (!spec) { this.edM = null; this.edHits = []; this.edIdx = -1; ce.setFind(null); this.find.setCount(''); return; }
@@ -4222,6 +4256,8 @@ class DocTab {
     Stats.use('findbar');
     const ed = this.mode === 'edit' && !!this.ce;   // in the editor, Find works right there: the text stays editable
     let sel0 = ''; if (ed) { const t = this.ce.ta; sel0 = t.value.slice(t.selectionStart, t.selectionEnd); }
+    if (!ed && this.mode === 'table' && !replace && this.tv.meta) { await this.tableFind(add); return; }   // a table keeps its view: matches are marked in the cells
+    if (!ed && this.mode === 'view' && this.vkind === 'json' && !replace) { const q = $('.jt-q', this.rv); if (q) { q.focus(); q.select(); return; } }   // the tree has its own search box
     if (!ed && this.mode !== 'text') {
       // a table, tree or rendered view of a file that can be edited: Find goes to the editor, so typing keeps working; anything else (a PDF's text, a workbook, a huge file) uses the read-only text view
       const canEdit = this.info.size <= EDIT_MAX && ['table', 'view'].includes(this.mode) && !/\.(xlsx|xlsm|xltx|xltm|xlsb|ods)$/i.test(this.info.path || this.info.name || '');
@@ -4233,9 +4269,18 @@ class DocTab {
     this.find.open(replace, seed);
     if (ed && !seed && this.find.q.value.trim()) this.edSpec(this.find.spec()).catch(fail);   // reopened with the old words: show them again
   }
+  /** Find in the table view: the box opens over the table and matching cells are marked, with Enter / F3 stepping through them */
+  async tableFind(add) {
+    const sel = getSelection().toString(), seed = sel && !sel.includes('\n') && sel.length < 100 ? sel : '';
+    this.moveFind();
+    if (add) { if (!this.find.addWord(seed)) toast('Select a word first, then press ' + KEYS.eff('addsel') + ' to add it to Find.', 'info'); return; }
+    this.find.open(false, seed);
+    if (!seed && this.find.q.value.trim()) this.tv.findRun(this.find.spec()).catch(fail);
+  }
   fade() { const r = this.scroller.rows; r.classList.remove('vs-fade'); void r.offsetWidth; r.classList.add('vs-fade'); }
   async setSpec(spec) {
     if (this.mode === 'edit' && this.ce) return this.edSpec(spec);
+    if (this.mode === 'table') return this.tv.findRun(spec);
     this._typed = Date.now();
     this.spec = spec; this.cache.refresh(); this.scroller.render();
     if (!spec) { this.job = null; this.curMatch = -1; this.find.setCount(''); this.paintRuler(); this.scroller.render(); return; }
@@ -4271,6 +4316,7 @@ class DocTab {
   }
   async step(dir, silent, from, stay) {
     if (this.mode === 'edit' && this.ce) return this.edStep(dir);
+    if (this.mode === 'table') return this.tv.findStep(dir);
     if (!this.job) { if (this.find.root.hidden) this.openFind(false); return; }
     const r = await api('search/step', { job: this.job, from: from != null ? from : (this.curLine >= 0 ? this.curLine : this.scroller.topLine() - 1), dir });
     if (r.none) { this.find.setCount('No results', true); return; }
@@ -4652,16 +4698,57 @@ class TableView {
     const inRows = s && i >= s.r1 && i <= s.r2, full = s && s.c1 === 0 && s.c2 === m.ncols - 1;
     const cls = 'vs-row trow' + (i % 2 ? ' odd' : '') + grp + (row ? '' : ' loading') + (inRows && full ? ' rsel' : '');
     if (r._c !== cls) { r.className = cls; r._c = cls; }
-    const sig = [i, this.cache.gen, row ? 1 : 0, this.selVer, this.layVer, this.hoff, a, b].join(':');
+    const fh = this.fhits && this.fhits.get(i);
+    const sig = [i, this.cache.gen, row ? 1 : 0, this.selVer, this.layVer, this.hoff, a, b, this.fver || 0].join(':');
     if (r._s === sig) return; r._s = sig;
     let h = `<span class="gut${inRows && full ? ' rsel' : ''}" style="width:${this.gw}px">${row ? row.n : ''}${row && row.k ? `<em title="${row.k} rows share this value">×${row.k}</em>` : ''}</span><div class="cells" style="margin-left:${this.x[a] - this.hoff}px">`;
     for (let c = a; c < b; c++) {
       const sel = inRows && c >= s.c1 && c <= s.c2, act = this.cur && this.cur.r === i && this.cur.c === c;
       const t = row ? (row.c[c] || '') : '';
-      h += `<div class="td${sel ? ' sel' : ''}${act ? ' act' : ''}" data-c="${c}" style="width:${this.widths[c]}px">${row ? esc(t) : (c === a ? '…' : '')}</div>`;
+      h += `<div class="td${sel ? ' sel' : ''}${act ? ' act' : ''}${fh && fh.has(c) ? ' fhit' : ''}" data-c="${c}" style="width:${this.widths[c]}px">${row ? esc(t) : (c === a ? '…' : '')}</div>`;
     }
     r.innerHTML = h + '</div>';
     if (row && !this.fitted) setTimeout(() => this.fitAllOnce());
+  }
+
+  // ---- find: marks the cells that match and steps through them (the rows are read from the server in pages)
+  fmatcher(spec) {
+    if (!spec || !(spec.q || '').trim()) return null;
+    const fl = spec.case ? '' : 'i', esc2 = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), wrap = t => spec.word ? `\\b${t}\\b` : t;
+    if (spec.regex) { const r = new RegExp(spec.q, fl); return { any: [r], not: [], all: false }; }
+    const inc = [], not = [];
+    if (spec.phrase) inc.push(new RegExp(wrap(esc2(spec.q.trim()).replace(/\s+/g, '\\s+')), fl));
+    else for (const m of spec.q.matchAll(/(-?)(?:"([^"]+)"|(\S+))/g)) { const t = m[2] || m[3]; if (!t) continue; (m[1] ? not : inc).push(new RegExp(wrap(esc2(t)), fl)); }
+    if (!inc.length) return null;
+    return { any: inc, not, all: spec.mode === 'and' };
+  }
+  async findRun(spec) {
+    const my = this.fgen = (this.fgen || 0) + 1, f = this.tab.find; this.fhits = new Map(); this.flist = []; this.fi = -1; let m; try { m = this.fmatcher(spec); } catch (e) { m = null; this.fhits = new Map(); this.flist = []; this.fver = (this.fver || 0) + 1; this.sc.render(); f.setCount('Not a valid pattern', true); return; }
+    this.fhits = new Map(); this.flist = []; this.fi = -1; this.fver = (this.fver || 0) + 1; this.sc.render();
+    if (!m) { f.setCount(''); return; }
+    const total = this.meta.shown; let from = 0;
+    while (from < total && this.flist.length < 5000 && from < 300000) {
+      const rows = (await api('table/rows', { id: this.tab.info.id, from, count: 500, full: true })).rows;
+      if (my !== this.fgen) return;
+      rows.forEach((row, k) => {
+        const r = from + k, cells = row.c || [], text = cells.join('\t');
+        if (m.not.some(x => x.test(text))) return;
+        const ok = m.all ? m.any.every(x => x.test(text)) : m.any.some(x => x.test(text));
+        if (!ok) return;
+        const cs = new Set(); cells.forEach((t, c) => { if (m.any.some(x => x.test(t))) cs.add(c); });
+        if (!cs.size) cs.add(0);
+        this.fhits.set(r, cs); for (const c of [...cs].sort((a, b) => a - b)) this.flist.push([r, c]);
+      });
+      from += 500; this.fver++; this.sc.render();
+      const n = this.flist.length; f.setCount(n ? `${fmtNum(n)} cell${n === 1 ? '' : 's'}${from < total ? '+' : ''}` : (from < total ? '' : 'No results'), !n && from >= total);
+      if (this.fi < 0 && n) await this.findStep(1, true);
+    }
+  }
+  async findStep(dir, quiet) {
+    const L = this.flist || []; if (!L.length) { if (this.tab.find.root.hidden) this.tab.openFind(false); return; }
+    this.fi = this.fi < 0 ? (dir > 0 ? 0 : L.length - 1) : (this.fi + dir + L.length) % L.length;
+    const [r, c] = L[this.fi]; this.setSel({ r, c }, { r, c }, false); this.ensureColVisible(c); this.sc.scrollToRow(r, true); this.sc.render();
+    this.tab.find.setCount(`${this.fi + 1} of ${fmtNum(L.length)}`);
   }
 
   // ---- selection
@@ -6487,16 +6574,16 @@ const DeskKeys = {
   },
   gnome(k) { const p = String(k || '').split('+'), key = p.pop() || ''; return p.map(m => ({ Ctrl: '<Control>', Alt: '<Alt>', Shift: '<Shift>', Super: '<Super>', Meta: '<Super>' }[m] || '')).join('') + (key.length === 1 ? key.toLowerCase() : key); },
   label(a) { return !a ? 'Not set' : a.replace(/<Control>|<Ctrl>/g, 'Ctrl+').replace(/<Alt>/g, 'Alt+').replace(/<Shift>/g, 'Shift+').replace(/<Super>/g, 'Super+').replace(/<Primary>/g, 'Ctrl+').replace(/\+([a-z])$/, (m, c) => '+' + c.toUpperCase()).replace(/^([a-z])$/, c => c.toUpperCase()); },
-  draw(q, r) {
+  draw(q, r, shown) {
     const note = q('#set-key-note');
-    this.cur = r; this.refresh();
-    for (const w of ['shot', 'shotedit', 'clip']) { const b = q('#set-key-' + w); b.textContent = r.gnome ? this.label(r[w]) : 'GNOME only'; b.disabled = !r.gnome; b.classList.toggle('on', !!r[w]); const d = q(`.kb-del[data-w="${w}"]`); d.hidden = !r.gnome || !r[w]; }
+    if (!shown) { this.cur = r; this.refresh(); shown = r; }   // `shown` is what Settings displays while changes wait for Save
+    for (const w of ['shot', 'shotedit', 'clip']) { const b = q('#set-key-' + w); b.textContent = r.gnome ? this.label(shown[w]) : 'GNOME only'; b.disabled = !r.gnome; b.classList.toggle('on', !!shown[w]); const d = q(`.kb-del[data-w="${w}"]`); d.hidden = !r.gnome || !shown[w]; }
     if (!r.gnome) { note.hidden = false; note.innerHTML = `Kempt can set these keys for you on GNOME. Here, add them in your desktop's keyboard settings with the commands <code>${esc(r.exe)} shot</code> and <code>${esc(r.exe)} clip</code>.`; }
     else { note.hidden = false; note.innerHTML = 'These work in every app, Kempt included, also with Kempt closed. Click one, then press the keys you want (Super is the Windows key). Giving <b>Print</b> to Kempt takes it from GNOME\'s own screenshot tool; Remove gives it back, and Kempt does not set it again.'; }
   },
-  async wire(q) {
+  async wire(q, hooks) {
     let r; try { r = await api('desk/keys', {}); } catch (_) { return; }
-    this.draw(q, r);
+    this.draw(q, r); this.saved = r; if (hooks && hooks.ready) hooks.ready(r);
     q('#set-key-shot').closest('.s-grp, section').querySelectorAll('.kb-set').forEach(b => b.onclick = () => {
       if (b.classList.contains('rec')) return;
       const was = b.textContent; b.classList.add('rec'); b.textContent = 'Press the keys…';
@@ -6506,13 +6593,12 @@ const DeskKeys = {
         e.preventDefault(); e.stopPropagation();
         if (e.key === 'Escape') { stop(); b.textContent = was; return; }
         const a = this.accel(e); if (!a) return;   // a modifier alone: wait for the key
-        stop(); b.textContent = this.label(a);
-        try { r = await api('desk/keys/set', { which: b.dataset.w, binding: a }); this.draw(q, r); toast(`${this.label(a)} now ${{ shot: 'copies a screenshot', shotedit: 'takes a screenshot and opens the editor', clip: 'opens the clipboard' }[b.dataset.w]}, everywhere.`, 'ok'); } catch (er) { fail(er); this.draw(q, r); }
+        stop(); b.textContent = this.label(a); hooks.stage(b.dataset.w, a);
       };
       addEventListener('keydown', key, true); setTimeout(() => addEventListener('mousedown', out, true), 0);
     });
     q('#set-key-shot').closest('.s-grp, section').querySelectorAll('.kb-del').forEach(b => b.onclick = async () => {
-      try { r = await api('desk/keys/set', { which: b.dataset.w, binding: '' }); this.draw(q, r); } catch (er) { fail(er); }
+      hooks.stage(b.dataset.w, '');
     });
   },
 };
@@ -7850,7 +7936,8 @@ async function restoreWorkspace(n = 0) {
     else if (w.busy && n < 9 && !Tabs.list.length) setTimeout(() => restoreWorkspace(n + 1), 3000);
   } catch (_) { }
 }
-function openView(v) { if (v && v.startsWith('shot:')) { api('shot/get', { id: +v.slice(5) }).then(r => openShotPng(r.png)).then(() => flashTab && flashTab()).catch(fail); return; } if (v === 'notes') actions.notes(); else if (v === 'clock') actions.clock(); else if (v === 'calendar') actions.calendar(); else if (v === 'paste') actions.paste(); else if (v === 'clip') { if (Features.on('clip')) ClipPop.open(); } }
+const SHOTS_OPENED = new Set();   // a screenshot id opens one tab, even when the address and the hand-over both ask for it
+function openView(v) { if (v && v.startsWith('shot:')) { const sid = +v.slice(5); if (SHOTS_OPENED.has(sid)) { flashTab && flashTab(); return; } SHOTS_OPENED.add(sid); api('shot/get', { id: sid }).then(r => openShotPng(r.png)).then(() => flashTab && flashTab()).catch(e => { SHOTS_OPENED.delete(sid); fail(e); }); return; } if (v === 'notes') actions.notes(); else if (v === 'clock') actions.clock(); else if (v === 'calendar') actions.calendar(); else if (v === 'paste') actions.paste(); else if (v === 'clip') { if (Features.on('clip')) ClipPop.open(); } }
 
 /** a second `kempt gui <file>` (double-clicking another file) hands it to this window; the request waits on the server until something arrives */
 const CID = Math.random().toString(36).slice(2) + Date.now().toString(36);

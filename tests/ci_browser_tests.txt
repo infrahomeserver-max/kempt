@@ -19,6 +19,7 @@ tests/test_shot_edit.py
 tests/test_shot_screens.py
 tests/test_shot_after.py
 tests/test_open_kinds.py
+tests/test_table_find.py
 tests/test_decode_examples.py
 tests/test_html_preview.py
 tests/test_json_tree_edit.py

@@ -512,11 +512,12 @@ fn popup_dirs() -> Vec<PathBuf> {
 
 /// End the browser that runs with one of these profile folders (a normal shutdown, SIGTERM): that closes exactly its window and nothing else.
 #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
-fn close_profile(dirs: Vec<PathBuf>) {
+fn close_profile(dirs: Vec<PathBuf>) -> bool {
+    let mut closed = false;
     #[cfg(target_os = "linux")]
     {
         let marks: Vec<String> = dirs.iter().map(|d| format!("--user-data-dir={}", d.display())).collect();
-        let Ok(rd) = std::fs::read_dir("/proc") else { return };
+        let Ok(rd) = std::fs::read_dir("/proc") else { return false };
         for e in rd.flatten() {
             let pid = e.file_name().to_string_lossy().to_string();
             if !pid.chars().all(|c| c.is_ascii_digit()) {
@@ -526,15 +527,17 @@ fn close_profile(dirs: Vec<PathBuf>) {
             let args: Vec<String> = cmd.split(|b| *b == 0).map(|a| String::from_utf8_lossy(a).to_string()).collect();
             if args.iter().any(|a| marks.contains(a)) && args.iter().any(|a| a.starts_with("--app=")) {
                 let _ = Command::new("kill").args(["-TERM", &pid]).stdout(Stdio::null()).stderr(Stdio::null()).status();
+                closed = true;
             }
         }
     }
+    closed
 }
 
 /// Close the clipboard popup: its browser runs with a profile of its own. Used when an entry is picked, on Escape and when you click
 /// elsewhere, in case the page could not close itself.
 pub fn close_popup() {
-    close_profile(popup_dirs());
+    let _ = close_profile(popup_dirs());
 }
 
 /// Close Kempt's own window (the one opened with `--app`, which has a browser profile of its own). A window that is a tab of your
@@ -546,16 +549,41 @@ pub fn close_app_window() {
             v.push(e.path().join("common").join("kempt-app"));
         }
     }
-    close_profile(v);
+    if !close_profile(v) {
+        // not our own browser profile (another browser, a snap or flatpak path): ask the window manager to close the window
+        #[cfg(target_os = "linux")]
+        if let Some(list) = Command::new("wmctrl").arg("-lx").stdin(Stdio::null()).stderr(Stdio::null()).output().ok().filter(|o| o.status.success()) {
+            if let Some(id) = pick_kempt_window(&String::from_utf8_lossy(&list.stdout)) {
+                let _ = Command::new("wmctrl").args(["-i", "-c", &id]).stdin(Stdio::null()).stderr(Stdio::null()).status();
+            }
+        }
+    }
 }
 
-/// Is a Kempt window open, for the tray menu: 1 yes, 0 no (or nothing to ask the window manager with).
-/// Whether it is in front is not asked: while the tray menu is open the window manager reports the menu, not the window.
+/// Where Kempt's window is, for the tray menu: 0 none (or nothing to ask the window manager with), 1 open but behind, 2 open and in front.
+/// While the tray menu is open the desktop may report the menu as the active window; such a reading (a menu, a popup, a tooltip) is
+/// ignored and the last real answer kept, so opening the menu does not change what it offers.
 pub fn window_state() -> u8 {
     #[cfg(target_os = "linux")]
     {
+        use std::sync::atomic::{AtomicU8, Ordering};
+        static LAST: AtomicU8 = AtomicU8::new(1);
         let Some(o) = Command::new("wmctrl").arg("-lx").stdin(Stdio::null()).stderr(Stdio::null()).output().ok().filter(|o| o.status.success()) else { return 0 };
-        u8::from(pick_kempt_window(&String::from_utf8_lossy(&o.stdout)).is_some())
+        let Some(id) = pick_kempt_window(&String::from_utf8_lossy(&o.stdout)) else { return 0 };
+        let want = u64::from_str_radix(id.trim_start_matches("0x"), 16).unwrap_or(0);
+        let out = |a: &[&str]| Command::new("xprop").args(a).stdin(Stdio::null()).stderr(Stdio::null()).output().ok().filter(|o| o.status.success()).map(|o| String::from_utf8_lossy(&o.stdout).to_string());
+        let Some(act) = out(&["-root", "_NET_ACTIVE_WINDOW"]).and_then(|t| u64::from_str_radix(t.rsplit("0x").next()?.trim(), 16).ok()) else { return LAST.load(Ordering::Relaxed).max(1) };
+        let v = if act == want {
+            2
+        } else if act == 0 {
+            LAST.load(Ordering::Relaxed).max(1)
+        } else {
+            // a menu or popup taking the focus is not "Kempt went behind"
+            let kind = out(&["-id", &format!("0x{act:x}"), "_NET_WM_WINDOW_TYPE"]).unwrap_or_default();
+            if kind.contains("_MENU") || kind.contains("POPUP") || kind.contains("TOOLTIP") || kind.contains("NOTIFICATION") || kind.contains("DOCK") { LAST.load(Ordering::Relaxed).max(1) } else { 1 }
+        };
+        LAST.store(v, Ordering::Relaxed);
+        v
     }
     #[cfg(not(target_os = "linux"))]
     0
@@ -996,29 +1024,31 @@ pub fn start_tray(url: String, own_window: bool, clip: std::sync::Arc<crate::sta
             }
             // Kempt's own screenshot (see shot.rs) runs as `kempt shot` so the tray menu can close first
             v.push(StandardItem { label: format!("Take screenshot{}", key("shot")), activate: Box::new(move |_| { run_me(&["shot"]); }), ..Default::default() }.into());
-            v.push(StandardItem { label: format!("Screenshot and edit{}", key("shotedit")), activate: Box::new(move |_| { run_me(&["shot", "--edit"]); }), ..Default::default() }.into());
             v.push(MenuItem::Separator);
             v.push(item("Checklist & reminders", "&view=notes"));
             v.push(item("World clock", "&view=clock"));
             v.push(MenuItem::Separator);
             // what is offered follows where the window is now: nothing open, open behind other windows, or in front
+            let close = StandardItem {
+                label: "Close Kempt window".into(),
+                activate: Box::new(|_| {
+                    std::thread::spawn(|| {
+                        let Some(i) = running_instance() else { return };
+                        match call(&i, "service/close_window", &serde_json::json!({})) {
+                            Ok(v) if v["ok"] == true => log_launch("tray: closed the Kempt window"),
+                            Ok(_) => { notify("Kempt", "The window was not closed: some tab has changes you have not saved."); }
+                            Err(e) => { log_launch(&format!("tray: close window failed: {e}")); let _ = notify("Kempt", "The window could not be closed."); }
+                        }
+                    });
+                }),
+                ..Default::default()
+            };
+            let front = StandardItem { label: "Bring Kempt to front".into(), activate: Box::new(|_| { std::thread::spawn(raise_window); }), ..Default::default() };
             match (self.win, self.own) {
-                (1, false) => v.push(StandardItem { label: "Bring Kempt to front".into(), activate: Box::new(|_| { std::thread::spawn(raise_window); }), ..Default::default() }.into()),
-                (1, true) => {
-                    v.push(StandardItem { label: "Bring Kempt to front".into(), activate: Box::new(|_| { std::thread::spawn(raise_window); }), ..Default::default() }.into());
-                    v.push(StandardItem {
-                    label: "Close Kempt window".into(),
-                    activate: Box::new(|_| {
-                        std::thread::spawn(|| {
-                            let Some(i) = running_instance() else { return };
-                            if !call(&i, "service/close_window", &serde_json::json!({})).is_ok_and(|v| v["ok"] == true) {
-                                notify("Kempt", "The window was not closed: some tab has changes you have not saved.");
-                            }
-                        });
-                    }),
-                    ..Default::default()
-                    }.into());
-                }
+                (1, false) => v.push(front.into()),
+                (2, false) => {}
+                (1, true) => { v.push(front.into()); v.push(close.into()); }
+                (2, true) => v.push(close.into()),
                 _ => v.push(item("Open Kempt", "")),
             }
             v

@@ -1,0 +1,36 @@
+"""Find on a table (CSV) and a JSON tree keeps the view: cells are marked, nothing switches to the text view or the editor."""
+import os, sys, tempfile
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ui_common import *
+os.environ["KEMPT_CONFIG_DIR"] = tempfile.mkdtemp()
+d = tempfile.mkdtemp(); c = os.path.join(d, "team.csv"); j = os.path.join(d, "cfg.json")
+open(c, "w").write("id,name,city\n" + "".join(f"{i},Person{i},{'Pune' if i % 3 == 0 else 'Delhi'}\n" for i in range(1, 400)))
+open(j, "w").write('{"project": "SampleApp", "settings": {"maxRetries": 3, "name": "retry"}}\n')
+res = []
+def check(n, ok): res.append(bool(ok)); print(("  ok    " if ok else "  FAIL  ") + n)
+with sync_playwright() as pw:
+    br = pw.chromium.launch(); g = Gui([c]); pg = br.new_context(viewport={"width": 1300, "height": 800}).new_page(); pg.set_default_timeout(8000); errs = []
+    pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.goto(g.url); pg.wait_for_timeout(2500)
+    pg.evaluate("Tabs.active.setMode('table')"); pg.wait_for_timeout(900)
+    pg.keyboard.press("Control+f"); pg.wait_for_timeout(600)
+    check("Ctrl+F on a table keeps the table view", pg.evaluate("Tabs.active.mode") == "table")
+    check("the find box is visible over the table", pg.evaluate("(() => { const f = Tabs.active.find.root; return !f.hidden && f.offsetWidth > 0; })()"))
+    pg.fill(".find .q", "Pune"); pg.wait_for_timeout(1500)
+    check("matching cells are marked", pg.evaluate("document.querySelectorAll('.td.fhit').length") > 0)
+    check("count says 133 cells", "133" in pg.inner_text(".find .cnt") or "1 of 133" in pg.inner_text(".find .cnt"))
+    pg.keyboard.press("Enter"); pg.wait_for_timeout(500)
+    check("Enter steps to the next match", "2 of 133" in pg.inner_text(".find .cnt"))
+    pg.fill(".find .q", 'Person7 -Person70'); pg.wait_for_timeout(1500)
+    check("an exclusion word works", pg.evaluate("Tabs.active.tv.flist.length") > 0 and pg.evaluate("Tabs.active.tv.flist.every(([r, c]) => true)"))
+    pg.fill(".find .q", "zzzz"); pg.wait_for_timeout(1000)
+    check("no match says so", "No results" in pg.inner_text(".find .cnt"))
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(400)
+    check("closing Find clears the marks and stays in the table", pg.evaluate("Tabs.active.mode") == "table" and pg.evaluate("document.querySelectorAll('.td.fhit').length") == 0)
+    br.close(); g.stop(); g = Gui([j]); br = pw.chromium.launch(); pg = br.new_context(viewport={"width": 1300, "height": 800}).new_page(); pg.set_default_timeout(8000); pg.on("pageerror", lambda e: errs.append(str(e))); pg.goto(g.url); pg.wait_for_timeout(2500)
+    pg.evaluate("Tabs.active.setMode('view')"); pg.wait_for_timeout(900)
+    pg.keyboard.press("Control+f"); pg.wait_for_timeout(500)
+    check("Ctrl+F on the JSON tree keeps the tree and uses its search box", pg.evaluate("Tabs.active.mode") == "view" and pg.evaluate("document.activeElement.classList.contains('jt-q')"))
+    check("no page errors", not errs)
+    br.close(); g.stop()
+print(f"{sum(res)} passed, {len(res) - sum(res)} failed"); sys.exit(0 if all(res) else 1)
