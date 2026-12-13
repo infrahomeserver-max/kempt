@@ -2480,7 +2480,15 @@ fn build_tabs(app: &Arc<App>, files: &[PathBuf], as_tabs: bool) -> std::result::
     let mut tabs = Vec::new();
     let any_book = files.iter().any(|f| is_book(f));
     for f in files {
-        if is_book(f) {
+        let lower = f.display().to_string().to_ascii_lowercase();
+        if crate::office::is_office(&lower) {
+            // Word, OpenDocument and PowerPoint files: their text, as the Open dialog shows it (not the raw zip bytes)
+            let r = app.open_office(&f.display().to_string())?;
+            tabs.push(json!({"kind": "doc", "info": r["info"], "minified": false}));
+        } else if [".pdf", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".ico", ".svg", ".avif"].iter().any(|e| lower.ends_with(e)) {
+            // pictures and PDFs have their own viewer tab
+            tabs.push(json!({"kind": "media", "path": f.display().to_string()}));
+        } else if is_book(f) {
             let r = app.open_book(&f.display().to_string())?;
             tabs.push(json!({"kind": "doc", "info": r["info"], "minified": false}));
             for i in r["also"].as_array().cloned().unwrap_or_default() {
@@ -2496,7 +2504,7 @@ fn build_tabs(app: &Arc<App>, files: &[PathBuf], as_tabs: bool) -> std::result::
             }
         }
     }
-    if opened.len() == 2 && !as_tabs && !any_book {
+    if opened.len() == 2 && !as_tabs && !any_book && tabs.is_empty() {
         let (sid, state) = app.new_diff(opened[0].clone(), opened[1].clone());
         tabs.push(json!({"kind": "diff", "sid": sid, "state": state}));
     } else {

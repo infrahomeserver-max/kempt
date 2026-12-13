@@ -5,6 +5,13 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- The tray offers Close Kempt window whenever the window is open
+- The clipboard window no longer repeats a heading under its title
+- Log level chips also narrow the lines while you edit the file
+- Word, PowerPoint and PDF files opened from a file manager or the command line no longer show raw bytes
+- Find on a table or tree view opens the editor instead of the read-only text view
+
 ## [0.2.54] - 2026-12-13
 
 ### Added

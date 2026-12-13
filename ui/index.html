@@ -2086,18 +2086,21 @@ const EdFind = {
       for (const [t, neg] of toks) { const r = this.re(this.lit(t, word), cs); if (neg) exc.push(r); else { inc.push(r); terms.push(t); } }
       if (inc.length) any = this.re(terms.map(t => this.lit(t, word)).join('|'), cs);
     }
+    const lvl = spec.lvl ? this.re(spec.lvl, true) : null;   // the level chips: a line must also have one of these levels
     const test = (r, l) => { r.lastIndex = 0; return r.test(l); };
     const m = {
-      any, terms, empty: !inc.length && !exc.length, onlyExclude: !inc.length && exc.length > 0, regex: !!spec.regex,
+      any, terms, empty: !inc.length && !exc.length && !lvl, onlyExclude: !inc.length && exc.length > 0, regex: !!spec.regex,
       lineMatches(l) {
         if (this.empty) return false;
+        if (lvl && !test(lvl, l)) return false;
         if (exc.some(r => test(r, l))) return false;
         if (!inc.length) return true;
         return all ? inc.every(r => test(r, l)) : inc.some(r => test(r, l));
       },
       /** [start, end, term] of every hit on a line that satisfies the query (non-overlapping, sorted) */
       ranges(l) {
-        if (!inc.length || !this.lineMatches(l)) return [];
+        if (!this.lineMatches(l)) return [];
+        if (!inc.length) { if (!lvl) return []; const o = []; lvl.lastIndex = 0; let y, n = 0; while ((y = lvl.exec(l)) && n++ < 500) { if (y[0].length) o.push([y.index, y.index + y[0].length, 0]); else lvl.lastIndex++; } return o; }
         const a = [];
         inc.forEach((r, ti) => { r.lastIndex = 0; let x, n = 0; while ((x = r.exec(l)) && n++ < 500) { if (x[0].length) a.push([x.index, x.index + x[0].length, ti]); else r.lastIndex++; } });
         a.sort((x, y) => x[0] - y[0] || y[1] - x[1]);
@@ -4219,7 +4222,12 @@ class DocTab {
     Stats.use('findbar');
     const ed = this.mode === 'edit' && !!this.ce;   // in the editor, Find works right there: the text stays editable
     let sel0 = ''; if (ed) { const t = this.ce.ta; sel0 = t.value.slice(t.selectionStart, t.selectionEnd); }
-    if (!ed && this.mode !== 'text') await this.setMode('viewer');   // other views: find / replace work in the read-only text view
+    if (!ed && this.mode !== 'text') {
+      // a table, tree or rendered view of a file that can be edited: Find goes to the editor, so typing keeps working; anything else (a PDF's text, a workbook, a huge file) uses the read-only text view
+      const canEdit = this.info.size <= EDIT_MAX && ['table', 'view'].includes(this.mode) && !/\.(xlsx|xlsm|xltx|xltm|xlsb|ods)$/i.test(this.info.path || this.info.name || '');
+      if (canEdit) { try { await this.setMode('edit'); } catch (_) { } }
+      if (this.mode !== 'edit') await this.setMode('viewer');
+    }
     const sel = sel0 || (ed ? '' : getSelection().toString()); const seed = sel && !sel.includes('\n') && sel.length < 100 ? sel : '';
     if (add) { if (!this.find.addWord(seed)) toast('Select a word first, then press ' + KEYS.eff('addsel') + ' to add it to Find.', 'info'); return; }
     this.find.open(replace, seed);
@@ -6519,7 +6527,7 @@ const ClipPop = {
         <div class="cpop-f"><b>Click</b> or <b>Enter</b> (or <b>1</b>–<b>9</b>) puts it on the clipboard, then press <b>Ctrl+V</b> where you want it. <b>Esc</b> closes. Also in the tray menu.</div>`;
       document.body.appendChild(b); this.box = b;
       $('.cpop-x', b).onclick = () => this.close();
-      if (POPUP) $('.cpop-x', b).style.display = 'none';   // the window has its own close button
+      if (POPUP) $('.cpop-h', b).style.display = 'none';   // the window has its own title and close button
       b.addEventListener('keydown', e => { if (e.key === 'Escape' && !(this.t && this.t.edit)) { e.preventDefault(); e.stopPropagation(); this.close(); } });
       this.off = e => { if (this.isOpen() && !b.contains(e.target) && !e.target.closest('#btn-clip, .modal-back, .toast')) this.close(); };
       addEventListener('mousedown', this.off, true);
@@ -7828,6 +7836,7 @@ function applyTabs(list) {
     if (t.kind === 'doc') { if (Tabs.list.some(x => x.kind === 'doc' && x.info && (x.info.id === t.info.id || (t.info.path && !t.info.dropped && !x.info.dropped && x.info.path === t.info.path && !(x.dirty && x.dirty()))))) continue;   // never two tabs for one document (the startup list, a restore and a hand-over can all name it)
       Tabs.add(new DocTab(t.info, !!t.minified)); if (!t.info.dropped) rememberRecent(t.info.path, false); }
     else if (t.kind === 'diff') Tabs.add(new DiffTab(t.sid, t.state));
+    else if (t.kind === 'media') { if (!Tabs.list.some(x => x.kind === 'media' && x.path === t.path)) { Tabs.add(new MediaTab(t.path)); rememberRecent(t.path); } }
   }
 }
 async function restoreWorkspace(n = 0) {

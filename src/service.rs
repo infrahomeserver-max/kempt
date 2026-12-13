@@ -549,19 +549,13 @@ pub fn close_app_window() {
     close_profile(v);
 }
 
-/// Where Kempt's window is now, for the tray menu: 0 none found (or nothing to ask the window manager with), 1 open but behind, 2 in front.
+/// Is a Kempt window open, for the tray menu: 1 yes, 0 no (or nothing to ask the window manager with).
+/// Whether it is in front is not asked: while the tray menu is open the window manager reports the menu, not the window.
 pub fn window_state() -> u8 {
     #[cfg(target_os = "linux")]
     {
-        let run = |cmd: &str, args: &[&str]| -> Option<String> {
-            let o = Command::new(cmd).args(args).stdin(Stdio::null()).stderr(Stdio::null()).output().ok()?;
-            o.status.success().then(|| String::from_utf8_lossy(&o.stdout).trim().to_string())
-        };
-        let Some(list) = run("wmctrl", &["-lx"]) else { return 0 };
-        let Some(id) = pick_kempt_window(&list) else { return 0 };
-        let num = |h: &str| u64::from_str_radix(h.trim().trim_start_matches("0x"), 16).ok();
-        let front = run("xprop", &["-root", "_NET_ACTIVE_WINDOW"]).and_then(|o| o.rsplit("0x").next().and_then(num)) == num(&id);
-        if front { 2 } else { 1 }
+        let Some(o) = Command::new("wmctrl").arg("-lx").stdin(Stdio::null()).stderr(Stdio::null()).output().ok().filter(|o| o.status.success()) else { return 0 };
+        u8::from(pick_kempt_window(&String::from_utf8_lossy(&o.stdout)).is_some())
     }
     #[cfg(not(target_os = "linux"))]
     0
@@ -1009,8 +1003,10 @@ pub fn start_tray(url: String, own_window: bool, clip: std::sync::Arc<crate::sta
             v.push(MenuItem::Separator);
             // what is offered follows where the window is now: nothing open, open behind other windows, or in front
             match (self.win, self.own) {
-                (1, _) | (2, false) => v.push(StandardItem { label: "Bring Kempt to front".into(), activate: Box::new(|_| { std::thread::spawn(raise_window); }), ..Default::default() }.into()),
-                (2, true) => v.push(StandardItem {
+                (1, false) => v.push(StandardItem { label: "Bring Kempt to front".into(), activate: Box::new(|_| { std::thread::spawn(raise_window); }), ..Default::default() }.into()),
+                (1, true) => {
+                    v.push(StandardItem { label: "Bring Kempt to front".into(), activate: Box::new(|_| { std::thread::spawn(raise_window); }), ..Default::default() }.into());
+                    v.push(StandardItem {
                     label: "Close Kempt window".into(),
                     activate: Box::new(|_| {
                         std::thread::spawn(|| {
@@ -1021,7 +1017,8 @@ pub fn start_tray(url: String, own_window: bool, clip: std::sync::Arc<crate::sta
                         });
                     }),
                     ..Default::default()
-                }.into()),
+                    }.into());
+                }
                 _ => v.push(item("Open Kempt", "")),
             }
             v
