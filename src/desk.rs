@@ -5,6 +5,10 @@
 //! when you give Print to Kempt that one binding is taken from GNOME and remembered; removing Kempt's shortcut gives it back.
 use serde_json::{json, Value};
 use std::process::Command;
+use std::sync::Mutex;
+
+/// one change to the desktop's shortcut list at a time (the start-up setup and a click can overlap)
+static LOCK: Mutex<()> = Mutex::new(());
 
 const MK: &str = "org.gnome.settings-daemon.plugins.media-keys";
 const ONE: &str = "org.gnome.settings-daemon.plugins.media-keys.custom-keybinding";
@@ -99,6 +103,7 @@ fn current(which: &str) -> Option<String> {
 
 /// Give `which` the key `binding` (GNOME's form, like `Print` or `<Control><Alt>v`); an empty binding removes Kempt's shortcut.
 pub fn bind(store: &crate::state::Store, which: &str, binding: &str) -> Result<(), String> {
+    let _one_at_a_time = LOCK.lock().unwrap_or_else(|e| e.into_inner());
     if !["shot", "clip"].contains(&which) {
         return Err("unknown shortcut".into());
     }

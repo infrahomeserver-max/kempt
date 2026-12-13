@@ -12,8 +12,9 @@ json.dump({f"{MK} custom-keybindings": "['/org/gnome/settings-daemon/plugins/med
            "org.gnome.shell.keybindings show-screenshot-ui": "['Print']"}, open(db, "w"))
 fake = os.path.join(tmp, "gsettings")
 open(fake, "w").write(f"""#!/usr/bin/env python3
-import json, sys
-db = {db!r}; d = json.load(open(db)); a = sys.argv[1:]
+import json, sys, fcntl
+db = {db!r}; lk = open(db + ".lock", "w"); fcntl.flock(lk, fcntl.LOCK_EX)
+d = json.load(open(db)); a = sys.argv[1:]
 if a[0] == "get":
     k = a[1] + " " + a[2]
     if k in d: print(d[k])
@@ -22,7 +23,8 @@ if a[0] == "get":
     else: sys.exit(1)
 elif a[0] == "set": d[a[1] + " " + a[2]] = a[3]
 elif a[0] == "reset": d.pop(a[1] + " " + a[2], None)
-json.dump(d, open(db, "w"))
+if a[0] in ("set", "reset"):
+    json.dump(d, open(db + ".tmp", "w")); import os; os.replace(db + ".tmp", db)
 """)
 os.chmod(fake, os.stat(fake).st_mode | stat.S_IEXEC)
 os.environ.update(KEMPT_GSETTINGS=fake, XDG_CURRENT_DESKTOP="ubuntu:GNOME", KEMPT_CONFIG_DIR=tempfile.mkdtemp())
