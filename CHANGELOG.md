@@ -5,6 +5,12 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- README.md and the Homebrew file are restored (an update emptied them) and carry the new slogan
+
+### Changed
+- The update and release scripts show a thin pip-style progress line
+
 ### Changed
 - The update and release scripts show aligned steps with a real progress bar (crates compiled, CI jobs finished)
 - New slogan: A fast, private workbench for large JSON, XML, CSV and log files

@@ -9,14 +9,14 @@ IND="         "   # results sit under the step title: "  [2/5]  Title"
 UI_TOTAL=1; UI_N=0; UI_T0=$SECONDS; UI_LOG=""
 TIMES_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/kempt-scripts"; mkdir -p "$TIMES_DIR" 2>/dev/null || true
 
-ui_bar() { # ui_bar PERCENT [WIDTH] [COLOUR]: two-tone, the filled part bright, the rest grey
-  local p=$1 w=${2:-28} col=${3:-$C_C} f i a="" b=""; (( p > 100 )) && p=100; f=$(( p * w / 100 ))
-  for (( i = 0; i < f; i++ )); do a+="█"; done; for (( ; i < w; i++ )); do b+="░"; done
+ui_bar() { # ui_bar PERCENT [WIDTH] [COLOUR]: a thin pip-style line, the finished part bright
+  local p=$1 w=${2:-20} col=${3:-$C_C} f i a="" b=""; (( p > 100 )) && p=100; f=$(( p * w / 100 ))
+  for (( i = 0; i < f; i++ )); do a+="━"; done; if (( f < w )); then a+="╸"; i=$(( f + 1 )); fi; for (( ; i < w; i++ )); do b+="━"; done
   printf '%s%s%s%s%s%s' "$col" "$a" "$C_0" "$C_E" "$b" "$C_0"
 }
-ui_marquee() { # ui_marquee TICK [WIDTH]: a block moving along the bar, for work whose size is not known
-  local t=$1 w=${2:-28} k=6 i pre="" blk="" post="" pos; pos=$(( t % (2 * (w - k)) )); (( pos > w - k )) && pos=$(( 2 * (w - k) - pos ))
-  for (( i = 0; i < w; i++ )); do if (( i < pos )); then pre+="░"; elif (( i < pos + k )); then blk+="█"; else post+="░"; fi; done
+ui_marquee() { # ui_marquee TICK [WIDTH]: a short bright piece moving along the line, for work whose size is not known
+  local t=$1 w=${2:-20} k=4 i pre="" blk="" post="" pos; pos=$(( t % (2 * (w - k)) )); (( pos > w - k )) && pos=$(( 2 * (w - k) - pos ))
+  for (( i = 0; i < w; i++ )); do if (( i < pos )); then pre+="━"; elif (( i < pos + k )); then blk+="━"; else post+="━"; fi; done
   printf '%s%s%s%s%s%s%s%s%s' "$C_E" "$pre" "$C_0" "$C_C" "$blk" "$C_0" "$C_E" "$post" "$C_0"
 }
 ui_dur() { local s=$1; if (( s >= 3600 )); then printf '%dh %02dm' $(( s / 3600 )) $(( s % 3600 / 60 )); elif (( s >= 60 )); then printf '%dm %02ds' $(( s / 60 )) $(( s % 60 )); else printf '%ds' "$s"; fi; }
@@ -31,19 +31,19 @@ ui_ok() { printf '%s%s✔%s %s\n' "$IND" "$C_G" "$C_0" "$*"; }
 ui_info() { printf '%s%s•%s %s\n' "$IND" "$C_E" "$C_0" "$*"; }
 ui_warn() { printf '%s%s!%s %s\n' "$IND" "$C_Y" "$C_0" "$*"; }
 ui_line() { printf '%s%s\n' "$IND" "$*"; }
-ui_done() { # the last line: a full bar, what happened, how long it all took
-  printf '\n%s%s  %s100%%%s  %s✔ %s%s  %s(%s)%s\n' "$IND" "$(ui_bar 100 28 "$C_G")" "$C_B" "$C_0" "$C_G" "$*" "$C_0" "$C_E" "$(ui_dur $(( SECONDS - UI_T0 )))" "$C_0"
+ui_done() { # the last line: what happened and how long it all took
+  printf '\n%s%s✔ %s%s  %s(%s)%s\n' "$IND" "$C_G$C_B" "$*" "$C_0" "$C_E" "$(ui_dur $(( SECONDS - UI_T0 )))" "$C_0"
 }
 say() { ui_info "$*"; }
 die() { printf '\n%s%s✖ %s%s\n' "$IND" "$C_R" "$*" "$C_0" >&2; exit 1; }
 
 # ui_live LABEL PERCENT DETAIL ELAPSED_SECONDS TICK   one progress line. PERCENT empty: the size is not known, so no percentage is made up.
 ui_live() {
-  local label=$1 p=$2 detail=$3 e=$4 t=${5:-0}
+  local label=${1:0:34} p=$2 detail=$3 e=$4 t=${5:-0}
   if (( TTY )); then
-    if [[ -n $p ]]; then printf '\r\e[K%s%s  %s%3d%%%s  %s %s%s%s  %s%s%s' "$IND" "$(ui_bar "$p")" "$C_B" "$p" "$C_0" "$label" "$C_E" "$detail" "$C_0" "$C_E" "$(ui_dur "$e")" "$C_0"
-    else printf '\r\e[K%s%s   %s…%s   %s %s%s%s  %s%s%s' "$IND" "$(ui_marquee "$t")" "$C_E" "$C_0" "$label" "$C_E" "$detail" "$C_0" "$C_E" "$(ui_dur "$e")" "$C_0"; fi
-  elif (( e % 60 < 2 )); then printf '%s%s: %s%s elapsed\n' "$IND" "$label" "${p:+$p% · }" "$(ui_dur "$e")"; fi
+    if [[ -n $p ]]; then printf '\r\e[K%s%-34s %s %s%3d%%%s %s%s%s  %s%s%s' "$IND" "$label" "$(ui_bar "$p")" "$C_B" "$p" "$C_0" "$C_E" "$detail" "$C_0" "$C_E" "$(ui_dur "$e")" "$C_0"
+    else printf '\r\e[K%s%-34s %s      %s%s%s  %s%s%s' "$IND" "$label" "$(ui_marquee "$t")" "$C_E" "$detail" "$C_0" "$C_E" "$(ui_dur "$e")" "$C_0"; fi
+  elif (( e % 60 < 2 )); then printf '%s%s: %s%s elapsed\n' "$IND" "$1" "${p:+$p% · }" "$(ui_dur "$e")"; fi
 }
 ui_live_end() { (( TTY )) && printf '\r\e[K'; return 0; }
 # ui_wait SECONDS LABEL PERCENT DETAIL T0: sleep while redrawing every second so the clock and the bar keep moving
