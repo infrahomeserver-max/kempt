@@ -50,6 +50,11 @@ with sync_playwright() as pw:
     check("and keeps your own shortcut", "custom0" in gs()[f"{MK} custom-keybindings"])
     pg.click("#btn-settings"); pg.click(".s-nav [data-p=keys]"); pg.wait_for_selector("#set-key-shot:not([disabled])"); pg.wait_for_function("document.querySelector('#set-key-clip').textContent !== '…'")
     check("Settings → Keys shows them", pg.inner_text("#set-key-shot") == "Super+Shift+S" and pg.inner_text("#set-key-clip") == "Super+Shift+V", (pg.inner_text("#set-key-shot"), pg.inner_text("#set-key-clip")))
+    check("Settings → Keys: after a screenshot, copy is the default; the folder shows only for save", pg.input_value("#set-shotafter") == "copy" and not pg.is_visible("#set-shotdir"))
+    pg.select_option("#set-shotafter", "both"); pg.wait_for_function("() => !document.querySelector('#set-shotdir-row').hidden")
+    pg.fill("#set-shotdir", "~/Shots"); pg.press("#set-shotdir", "Tab"); pg.wait_for_timeout(500)
+    check("the choice is kept", pg.evaluate("() => prefs.get('shotAfter') + '|' + prefs.get('shotDir')") == "both|~/Shots")
+    pg.select_option("#set-shotafter", "copy")
     check("Settings → Keys also lists every key inside Kempt", pg.locator("#set-keys .hp-k").count() > 20)
     for w in ("shot", "clip"):
         with pg.expect_response(lambda r: "desk/keys/set" in r.url, timeout=30000): pg.click(f".kb-del[data-w={w}]")

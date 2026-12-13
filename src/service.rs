@@ -689,6 +689,55 @@ pub fn notify(title: &str, body: &str) -> bool {
     spawn_quiet(c)
 }
 
+/// A notice with an "Edit" button that lasts about six seconds. True when Edit was clicked.
+/// Needs notify-send with --action (libnotify 0.8); an older one just shows the plain notice.
+pub fn notify_edit(title: &str, body: &str) -> bool {
+    use std::io::Read;
+    use std::process::Stdio;
+    use std::time::{Duration, Instant};
+    let mut c = if let Some(cmd) = override_cmd("KEMPT_NOTIFY_CMD") {
+        let mut c = Command::new(cmd);
+        c.arg(title).arg(body).arg("edit");
+        c
+    } else if cfg!(windows) || cfg!(target_os = "macos") {
+        notify(title, body);
+        return false;
+    } else {
+        let Some(bin) = crate::external::find_bin("notify-send") else { return false };
+        let mut c = Command::new(bin);
+        c.args(["--app-name=Kempt", "--icon=kempt", "--expire-time=6000", "--action=edit=Edit", "--wait", title, body]);
+        c
+    };
+    let Ok(mut ch) = c.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn() else { return false };
+    let end = Instant::now() + Duration::from_secs(8);
+    let status = loop {
+        match ch.try_wait() {
+            Ok(Some(s)) => break Some(s),
+            Ok(None) if Instant::now() < end => std::thread::sleep(Duration::from_millis(50)),
+            _ => {
+                let _ = ch.kill();
+                let _ = ch.wait();
+                break None;
+            }
+        }
+    };
+    match status {
+        Some(s) if s.success() => {
+            let mut out = String::new();
+            if let Some(mut o) = ch.stdout.take() {
+                let _ = o.read_to_string(&mut out);
+            }
+            out.trim() == "edit"
+        }
+        Some(_) => {
+            // an older notify-send does not know --action: show the plain notice instead
+            notify(title, body);
+            false
+        }
+        None => false,
+    }
+}
+
 /// Three short tones as a 16-bit mono WAV (no sound file ships with Kempt).
 fn alert_wav() -> Vec<u8> {
     let rate = 22050u32;

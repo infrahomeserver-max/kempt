@@ -1701,6 +1701,8 @@ function openSettings() {
           ${grp('In every app',
             rw('Screenshot', 'Also with Kempt closed. Same as <code>kempt shot</code>.', '<button type="button" class="kb-set" id="set-key-shot" data-w="shot" disabled>…</button><button type="button" class="flat kb-del" data-w="shot" title="Remove this shortcut">Remove</button>'),
             rw('Clipboard history', 'Also with Kempt closed. Pick an entry and it is pasted. Same as <code>kempt clip</code>.', '<button type="button" class="kb-set" id="set-key-clip" data-w="clip" disabled>…</button><button type="button" class="flat kb-del" data-w="clip" title="Remove this shortcut">Remove</button>'),
+            rw('After taking a screenshot', 'With the key or <code>kempt shot</code>. Copy or save needs no editor and no open window; the notice has an Edit button.', '<select id="set-shotafter" aria-label="After taking a screenshot"><option value="copy">Copy to the clipboard</option><option value="edit">Open the editor</option><option value="save">Save to a folder</option><option value="both">Copy and save</option></select>'),
+            '<div id="set-shotdir-row">' + rw('Screenshot folder', 'Empty: Pictures/Screenshots in your home folder.', '<input type="text" id="set-shotdir" placeholder="~/Pictures/Screenshots" aria-label="Screenshot folder" spellcheck="false">') + '</div>',
             '<p class="s-note" id="set-key-note" hidden></p>')}
           <h4>Inside Kempt</h4><div class="s-keys-top"><small>Click a key, then press the new one. Esc cancels.</small><button type="button" id="set-keys-reset">Reset all</button></div>
           <div class="hp-cols s-keys" id="set-keys"></div>
@@ -1828,6 +1830,11 @@ function openSettings() {
   q('#set-export').onclick = guard(() => Backup.export());
   q('#set-import').onclick = () => q('#set-impfile').click();
   q('#set-impfile').onchange = guard(async e => { const f = e.target.files[0]; e.target.value = ''; if (f) await Backup.import(f, close); });
+  const sa = q('#set-shotafter'), sd = q('#set-shotdir'), sdr = q('#set-shotdir-row');
+  const showDir = () => { sdr.hidden = !['save', 'both'].includes(sa.value); };
+  sa.value = prefs.get('shotAfter', 'copy'); sd.value = prefs.get('shotDir', ''); showDir();
+  sa.onchange = () => { prefs.set('shotAfter', sa.value); showDir(); };
+  sd.onchange = () => prefs.set('shotDir', sd.value.trim());
   const bw = q('#set-browser'); bw.value = prefs.get('browser', ''); bw.onchange = () => prefs.set('browser', bw.value);
   api('service/browsers').then(j => {   // only offer what is installed on this computer (the saved choice stays visible if it was removed)
     const have = new Set(j.installed || []), cur = prefs.get('browser', '');

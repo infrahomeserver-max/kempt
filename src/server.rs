@@ -2761,12 +2761,71 @@ fn shot_inner(out: Option<PathBuf>, screen: Option<String>, list: bool) -> Resul
         println!("saved {} ({} x {})", f.display(), sh.width, sh.height);
         return Ok(0);
     }
+    let prefs = crate::state::Store::new().get();
+    let mode = prefs["shotAfter"].as_str().unwrap_or("copy").to_string();
+    if mode != "edit" && !shot_finish_quietly(&sh.png, &mode, prefs["shotDir"].as_str().unwrap_or("")) {
+        return Ok(0);
+    }
     let i = ensure_running()?;
     crate::service::log_launch(&format!("kempt shot: handing the picture to Kempt on port {}", i.port));
     let id = crate::service::call(&i, "shot/put", &json!({"png": crate::shot::b64(&sh.png)}))?["id"]
         .as_u64().ok_or_else(|| anyhow::anyhow!("the running Kempt did not take the screenshot (an older version? quit it with: pkill -x kempt)"))?;
     run(GuiOpts { files: vec![], port: 0, no_open: false, as_tabs: false, background: false, app_window: false, view: Some(format!("shot:{id}")) })?;
     Ok(0)
+}
+
+/// Copy and/or save the screenshot without opening Kempt. Returns true when the editor should open after all:
+/// the person clicked Edit on the notice, or neither the copy nor the save worked (so the picture is not lost).
+fn shot_finish_quietly(png: &[u8], mode: &str, dir: &str) -> bool {
+    let (copy, save) = (matches!(mode, "copy" | "both"), matches!(mode, "save" | "both"));
+    let mut done: Vec<String> = vec![];
+    let mut why: Vec<String> = vec![];
+    if copy {
+        match crate::clip::write_image(png) {
+            Ok(()) => done.push("copied".into()),
+            Err(e) => why.push(e),
+        }
+    }
+    let mut at = String::new();
+    if save {
+        match shot_save(png, dir) {
+            Ok(p) => {
+                at = p;
+                done.push("saved".into());
+            }
+            Err(e) => why.push(e),
+        }
+    }
+    if done.is_empty() {
+        shortcut_problem("screenshot", &format!("{} Opening the editor instead.", why.join(" ")));
+        return true;
+    }
+    if !why.is_empty() {
+        crate::service::log_launch(&format!("kempt shot: {}", why.join(" ")));
+    }
+    let title = format!("Screenshot {}", done.join(" and "));
+    let body = if at.is_empty() { "Click Edit to change it.".to_string() } else { at };
+    crate::service::notify_edit(&title, &body)
+}
+
+fn shot_save(png: &[u8], dir: &str) -> Result<String, String> {
+    let d = if dir.trim().is_empty() {
+        crate::plat::home_dir().join("Pictures").join("Screenshots")
+    } else if let Some(rest) = dir.trim().strip_prefix("~/") {
+        crate::plat::home_dir().join(rest)
+    } else {
+        PathBuf::from(dir.trim())
+    };
+    std::fs::create_dir_all(&d).map_err(|e| format!("Could not make the folder {}: {e}.", d.display()))?;
+    let stamp = std::process::Command::new("date").arg("+%Y-%m-%d_%H-%M-%S").output().ok().and_then(|o| String::from_utf8(o.stdout).ok()).map(|s| s.trim().to_string()).filter(|s| s.len() == 19).unwrap_or_else(|| std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|t| t.as_secs().to_string()).unwrap_or_default());
+    let mut f = d.join(format!("kempt-{stamp}.png"));
+    let mut n = 2;
+    while f.exists() {
+        f = d.join(format!("kempt-{stamp}-{n}.png"));
+        n += 1;
+    }
+    std::fs::write(&f, png).map_err(|e| format!("Could not save to {}: {e}.", f.display()))?;
+    Ok(f.display().to_string())
 }
 
 /// the running Kempt, started in the background first if needed

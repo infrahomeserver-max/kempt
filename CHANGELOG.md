@@ -5,6 +5,9 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Settings, Keys: "After taking a screenshot": copy to the clipboard (default), open the editor, save to a folder, or copy and save. Copy or save needs no open window; the notice has an Edit button that opens the editor
+
 ## [0.2.52] - 2026-12-13
 
 ### Fixed
