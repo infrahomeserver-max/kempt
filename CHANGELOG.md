@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.52] - 2026-12-13
+
 ### Fixed
 - Setting the desktop shortcuts at start and clicking one at the same moment can no longer clash
 
