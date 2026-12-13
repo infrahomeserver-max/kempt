@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.55] - 2026-12-13
+
 ### Fixed
 - The tray offers Close Kempt window whenever the window is open
 - The clipboard window no longer repeats a heading under its title
