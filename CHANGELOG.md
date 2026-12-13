@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.56] - 2026-12-13
+
 ### Changed
 - The update and release scripts show numbered steps with a progress bar and percentage, and a clear last line
 
