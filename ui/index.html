@@ -520,7 +520,7 @@ button.primary kbd { background:rgba(255,255,255,.18); border-color:rgba(255,255
 .s-head { display:flex; align-items:center; border-bottom:1px solid var(--border); } .s-head h3 { flex:1; } .s-head .icon { margin-right:12px; }
 .s-main { display:flex; flex:1; min-height:0; }
 .s-nav { display:flex; flex-direction:column; gap:2px; width:196px; flex:none; padding:12px 10px; border-right:1px solid var(--border); background:var(--bg); border-radius:0 0 0 12px; }
-.s-keys-bar { position:sticky; top:-1px; z-index:3; background:var(--bg); padding:6px 0; border-bottom:1px solid var(--border); margin:0 0 8px; } .s-keys-btns { display:flex; gap:6px; flex:0 0 auto; } #set-keys-msg.bad { color:var(--err, #d33); } .hp-r.dup .hp-k, .kb-set.dup { outline:2px solid var(--err, #d33); outline-offset:1px; }
+.s-keys-bar { position:sticky; top:-1px; z-index:3; background:var(--bg); padding:6px 0; border-bottom:1px solid var(--border); margin:0 0 8px; } .s-keys-btns { display:flex; gap:6px; flex:0 0 auto; } #set-keys-save:not(:disabled) { background:var(--accent); color:var(--accent-fg, #fff); border-color:transparent; } #set-keys-msg.bad { color:var(--err, #d33); } .hp-r.dup .hp-k, .kb-set.dup { outline:2px solid var(--err, #d33); outline-offset:1px; }
 .s-keys-top { display:flex; align-items:center; justify-content:space-between; margin:4px 0 8px; } .s-keys-top small { color:var(--fg-dim); }
 .s-nav button { justify-content:flex-start; background:transparent; border-color:transparent; color:var(--fg-dim); height:34px; padding:0 12px; }
 .s-nav button[aria-selected=true] { background:var(--bg3); color:var(--fg); box-shadow:inset 2px 0 0 var(--accent); }
@@ -1702,7 +1702,7 @@ function openSettings() {
           ${grp('Colour', rw('Accent colour', '', '<div class="s-row swr" id="set-acc" role="radiogroup" aria-label="Accent colour"></div>'))}
         </section>
         <section data-p="keys" hidden>
-          <div class="s-keys-top s-keys-bar"><small id="set-keys-msg">Change the keys below, then press Save.</small><span class="s-keys-btns"><button type="button" id="set-keys-save" class="primary" disabled>Save</button><button type="button" id="set-keys-reset">Reset all</button></span></div>
+          <div class="s-keys-top s-keys-bar"><small id="set-keys-msg">Change the keys below, then press Save.</small><span class="s-keys-btns"><button type="button" id="set-keys-save" disabled>Save</button><button type="button" id="set-keys-reset">Reset all</button></span></div>
           ${grp('In every app',
             rw('Screenshot, then ask to edit', 'Copies the picture and shows a notice with an Edit button. Also with Kempt closed. Same as <code>kempt shot</code>.', '<button type="button" class="kb-set" id="set-key-shot" data-w="shot" disabled>…</button><button type="button" class="flat kb-del" data-w="shot" title="Remove this shortcut">Remove</button>'),
             rw('Screenshot and edit', 'Takes the picture and opens it in the editor at once. Same as <code>kempt shot --edit</code>.', '<button type="button" class="kb-set" id="set-key-shotedit" data-w="shotedit" disabled>…</button><button type="button" class="flat kb-del" data-w="shotedit" title="Remove this shortcut">Remove</button>'),

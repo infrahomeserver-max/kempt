@@ -24,8 +24,7 @@ for a in "$@"; do
   esac
 done
 cd "$(git rev-parse --show-toplevel)"
-die() { echo "error: $*" >&2; exit 1; }
-say() { echo "==> $*"; }
+source "$(dirname "${BASH_SOURCE[0]}")/ui.sh"
 # gh finds the repository from the git remote, but not through an SSH host alias (git@github-infra:owner/repo): tell it directly
 if [[ -z ${GH_REPO:-} ]]; then
   GH_REPO=$(git remote get-url origin 2>/dev/null | sed -E 's#\.git$##; s#^.*[:/]([^/:]+/[^/:]+)$#\1#')
@@ -33,6 +32,7 @@ if [[ -z ${GH_REPO:-} ]]; then
   export GH_REPO
 fi
 
+ui_head "Kempt release" "checks, CI, build, tag, publish"
 CUR=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
 [[ $CUR =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]] || die "cannot read the version from Cargo.toml"
 IFS=. read -r MA MI PA <<<"$CUR"
@@ -57,8 +57,9 @@ elif (( RESUME )); then
   fi
 fi
 
-(( RESUME )) || say "release $CUR -> $NEW ($TAG)"
-
+if (( RELONLY )); then ui_total 1; elif (( RESUME )); then ui_total 3; else ui_total 5; fi
+(( RESUME )) || ui_info "release $CUR -> $NEW ($TAG)"
+(( RELONLY )) || ui_step "Checking this clone"
 # ---- checks: everything that has gone wrong by hand before ----
 [[ $(git rev-parse --abbrev-ref HEAD) == main ]] || die "you are on '$(git rev-parse --abbrev-ref HEAD)'; releases are made from main"
 git diff --quiet && git diff --cached --quiet || die "you have uncommitted changes. Commit them first (git add -A && git commit -m ...), push, wait for CI, then run this again.
@@ -135,7 +136,7 @@ PY
 wait_ci() { # $1 = commit
   local st; st=$(ci_state "$1")
   case "$st" in
-    success) say "CI and Security audit are green on ${1:0:7}"; return 0 ;;
+    success) ui_ok "CI and Security audit are green on ${1:0:7}"; return 0 ;;
     failure) if infra_rerun "$1"; then wait_ci "$1"; return; fi
              if (( RESUME && RERUNS < 2 )); then
                local ids; ids=$(gh run list --commit "$1" --json databaseId,workflowName,conclusion --limit 20 -q '.[]|select((.workflowName=="CI" or .workflowName=="Security audit") and .conclusion!="success")|.databaseId')
@@ -146,7 +147,8 @@ wait_ci() { # $1 = commit
              die "CI failed on ${1:0:7} (failed jobs above). See: gh run list --commit $1" ;;
     unknown) if [[ ${CI_OK:-} == 1 ]]; then return 0; fi
              read -r -p "==> Cannot check CI from here. Is CI AND Security audit green on ${1:0:7} on GitHub? Type yes: " r; [[ $r == yes ]] || die "stopped: wait for CI to go green." ;;
-    pending) say "waiting for CI on ${1:0:7} ..."; while [[ $(ci_state "$1") == pending ]]; do sleep 20; done; wait_ci "$1" ;;
+    pending) local t0=$SECONDS est; est=$(cat "$TIMES_DIR/ci" 2>/dev/null || echo 900); ui_info "waiting for CI and Security audit on ${1:0:7}"
+             while [[ $(ci_state "$1") == pending ]]; do ui_tick "CI running" $(( SECONDS - t0 )) "$est"; sleep 20; done; ui_tick_end; echo $(( SECONDS - t0 )) >"$TIMES_DIR/ci" 2>/dev/null || true; wait_ci "$1" ;;
   esac
 }
 # After the tag: the Release workflow builds the packages on GitHub's machines and publishes them. A job that failed because GitHub
@@ -167,15 +169,15 @@ PY
 }
 RELRERUNS=0
 wait_release() { # $1 = commit
-  local st waited=0
-  say "waiting for the Release workflow to build and publish $TAG (10 to 20 minutes; Ctrl+C is safe, then: scripts/release.sh --resume)"
+  local st waited=0 t0=$SECONDS est; est=$(cat "$TIMES_DIR/release" 2>/dev/null || echo 900)
+  ui_info "the Release workflow builds and publishes $TAG on all platforms (10 to 20 minutes; Ctrl+C is safe, then: scripts/release.sh --resume)"
   while :; do
     st=$(rel_state "$1")
     case "$st" in
-      success) say "released: $TAG is published"; return 0 ;;
+      success) ui_tick_end; echo $(( SECONDS - t0 )) >"$TIMES_DIR/release" 2>/dev/null || true; ui_ok "$TAG is published"; return 0 ;;
       unknown) say "cannot check GitHub from here; see the Actions page"; return 0 ;;
-      none) (( waited > 300 )) && die "no Release workflow started for $TAG after 5 minutes. See the Actions page."; sleep 20; waited=$((waited + 20)) ;;
-      running) sleep 30 ;;
+      none) (( waited > 300 )) && die "no Release workflow started for $TAG after 5 minutes. See the Actions page."; ui_tick "starting" $(( SECONDS - t0 )) "$est"; sleep 20; waited=$((waited + 20)) ;;
+      running) ui_tick "building packages" $(( SECONDS - t0 )) "$est"; sleep 30 ;;
       failure*)
         local id=${st#failure }
         local j; j=$(gh run view "$id" --json jobs 2>/dev/null) || die "the Release workflow failed (run $id): gh run view $id"
@@ -199,16 +201,23 @@ PY
   done
 }
 if (( RELONLY )); then
+  ui_step "Publishing $TAG"
   wait_release "$(git rev-list -n 1 "$TAG")"
+  ui_done "$TAG is released"
   exit 0
 fi
 if (( RESUME )); then
+  ui_step "Waiting for CI"
   wait_ci "$LOCAL"
+  ui_step "Tagging $TAG"
   git tag "$TAG" && git push -q origin "$TAG"
-  say "tagged $TAG."
+  ui_ok "tagged $TAG"
+  ui_step "Publishing $TAG"
   wait_release "$LOCAL"
+  ui_done "$TAG is released"
   exit 0
 fi
+ui_step "Waiting for CI on your last commit"
 wait_ci "$LOCAL"
 
 # ---- changes ----
@@ -224,11 +233,13 @@ PY
 OLDRE=${CUR//./\\.}
 sed -i "0,/^version = \"$OLDRE\"/s//version = \"$NEW\"/" Cargo.toml
 for f in install.sh install.ps1 README.md; do [[ -f $f ]] && sed -i "s/$OLDRE/$NEW/g" "$f"; done
-say "building (this also updates Cargo.lock)"; cargo build --release 2>&1 | tail -2
+ui_step "Bumping the version and building"
+ui_run "cargo build --release (also updates Cargo.lock)" release_build 60 cargo build --release || die "the build failed (output above)."
 BIN="${CARGO_TARGET_DIR:-target}/release/kempt"; [[ $("$BIN" --version) == "kempt $NEW" ]] || die "the built program reports '$("$BIN" --version)', expected 'kempt $NEW'"
 LEFT=$(grep -rn --include=*.toml --include=*.sh --include=*.ps1 --include=*.cmd --include=*.md "$OLDRE" . 2>/dev/null | grep -v 'CHANGELOG\|THIRD_PARTY\|target/\|Cargo.lock' || true)
 [[ -z $LEFT ]] || { echo "warning: the old version $CUR is still mentioned:"; echo "$LEFT"; }
-git --no-pager diff --stat
+git --no-pager diff --stat | sed "s/^/  /"
+ui_step "Pushing and tagging $TAG"
 # no question here: CI and Security audit were already checked green above, and --dry-run stops before this point
 
 # last look before publishing: if origin/main moved while this ran (a merge on GitHub, another laptop), undo the version bump and say so,
@@ -243,10 +254,12 @@ REL=$(git rev-parse HEAD)
 # for CI a second time on it adds a quarter of an hour and tests nothing new, so tag right away. If it touched anything else,
 # wait as before. CI still runs on it, and the Release workflow runs the unit tests on every platform before publishing.
 OTHER=$(git diff --name-only "$LOCAL" "$REL" | grep -vxE 'CHANGELOG\.md|Cargo\.toml|Cargo\.lock|install\.sh|install\.ps1|README\.md' || true)
-if [[ -z $OTHER ]]; then say "pushed ${REL:0:7} (version change only; ${LOCAL:0:7} was green): tagging now"
-else say "pushed ${REL:0:7}; it changes more than the version ($(tr '\n' ' ' <<<"$OTHER")), so waiting for CI on it"; wait_ci "$REL"; fi
+if [[ -z $OTHER ]]; then ui_ok "pushed ${REL:0:7} (version change only; ${LOCAL:0:7} was green)"
+else ui_warn "pushed ${REL:0:7}; it changes more than the version ($(tr '\n' ' ' <<<"$OTHER")), so waiting for CI on it"; wait_ci "$REL"; fi
 git tag "$TAG" && git push -q origin "$TAG"
-say "tagged $TAG."
+ui_ok "tagged $TAG"
+ui_step "Publishing $TAG"
 wait_release "$REL"
-echo "    Linux:   curl -fsSL https://github.com/infrahomeserver-max/kempt/releases/latest/download/install.sh | bash"
-echo "    Windows: irm https://github.com/infrahomeserver-max/kempt/releases/latest/download/install.ps1 | iex"
+ui_done "$TAG is released"
+echo "  Linux:   curl -fsSL https://github.com/infrahomeserver-max/kempt/releases/latest/download/install.sh | bash"
+echo "  Windows: irm https://github.com/infrahomeserver-max/kempt/releases/latest/download/install.ps1 | iex"

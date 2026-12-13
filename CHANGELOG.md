@@ -5,6 +5,12 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- The update and release scripts show numbered steps with a progress bar and percentage, and a clear last line
+
+### Fixed
+- The Keys Save button no longer shares a class with the dialogs' main button
+
 ### Fixed
 - Find on a CSV or TSV table marks the matching cells and steps through them; on a JSON tree it uses the tree's search box, so the view no longer changes
 - Settings, Keys: changes wait for Save, which refuses a key given to two things

@@ -18,10 +18,12 @@ for a in "$@"; do
   esac
 done
 cd "$(git rev-parse --show-toplevel)"
-die() { echo "error: $*" >&2; exit 1; }
-say() { echo "==> $*"; }
+source "$(dirname "${BASH_SOURCE[0]}")/ui.sh"
 G=$(git rev-parse --git-dir)
 
+ui_head "Kempt update" "check, apply, build, test, commit, push"
+ui_total 6
+ui_step "Checking this clone"
 # ---- the state must be clean before anything is touched ----
 [[ -d $G/rebase-merge || -d $G/rebase-apply ]] && die "a rebase is still in progress. Finish it (git status says how) or undo it: git rebase --abort"
 [[ -f $G/MERGE_HEAD ]] && die "a merge is still in progress. Finish it or undo it: git merge --abort"
@@ -44,7 +46,7 @@ TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 tar -xzf "$PKG" -C "$TMP" || die "cannot unpack $PKG (is the download complete?)"
 AP=$(find "$TMP" -maxdepth 2 -name apply.py | head -1); [[ -n $AP ]] || die "$PKG has no apply.py"
 NAME=$(basename "$(dirname "$AP")")
-say "package: $NAME  ($PKG, $(date -r "$PKG" '+%d %b %H:%M'))"
+ui_ok "package $NAME  ($(date -r "$PKG" '+%d %b %H:%M'))"
 if git log --format=%B -n 200 | grep -q "^Applied: $NAME\$"; then die "$NAME was already applied (see git log). Nothing was changed."; fi
 
 # ---- up to date with GitHub first, so the push cannot be refused later ----
@@ -59,20 +61,26 @@ START=$(git rev-parse HEAD)
 undo() { git reset -q --hard "$START"; git clean -qfd; die "$1 Everything was put back as it was (nothing committed)."; }
 
 # ---- apply, build, test ----
+ui_step "Applying the update"
 python3 "$AP" || undo "apply.py stopped."
-python3 scripts/check-changelog.py || undo "CHANGELOG.md is out of order after applying (see above)."
-say "building"; if ! cargo build --release 2>&1 | tail -3; then undo "the build failed (output above)."; fi
-say "testing"; LOG=$(mktemp); if ! cargo test --release >"$LOG" 2>&1; then grep -E "FAILED|panicked|error" "$LOG" | head -20; undo "tests failed."; fi
-grep -E "^test result" "$LOG" | tail -1
+python3 scripts/check-changelog.py >/dev/null || undo "CHANGELOG.md is out of order after applying (see above)."
+ui_ok "files and CHANGELOG.md updated"
+ui_step "Building"
+ui_run "cargo build --release" build 60 cargo build --release || undo "the build failed (output above)."
+ui_step "Running the tests"
+LOG=$(mktemp); ui_run "cargo test --release" test 30 cargo test --release || { grep -E "FAILED|panicked|error" "$UI_LOG" | head -20; undo "tests failed."; }
+R_=$(grep -E "^test result" "$UI_LOG" | tail -1); [[ -n $R_ ]] && ui_info "$R_"
+ui_step "Checking dependencies"
 if command -v cargo-audit >/dev/null; then
-  say "checking dependencies (cargo audit)"
   if ! cargo audit -q >"$LOG" 2>&1; then grep -E "^(Crate|Version|Title|Solution):" "$LOG" | head -24
     echo "    The Security audit on GitHub will fail the same way. Usually: cargo update -p <crate>, then commit Cargo.lock."
     read -r -p "==> Commit anyway? [y/N] " r; [[ $r == y || $r == Y ]] || undo "stopped at the audit."
   fi
-else echo "    (tip: cargo install cargo-audit --locked   finds Security-audit problems here, before GitHub does)"; fi
+else ui_info "cargo-audit is not installed (cargo install cargo-audit --locked finds Security-audit problems here, before GitHub does)"; fi
+ui_ok "dependencies checked"
 
 # ---- commit and push ----
+ui_step "Committing and pushing"
 MSG=$(python3 - "$AP" <<'PY'
 import ast, sys
 doc = ast.get_docstring(ast.parse(open(sys.argv[1]).read())) or ""
@@ -103,8 +111,8 @@ if block not in out[j:k if k >= 0 else len(out)]: sys.exit(1)
 open("CHANGELOG.md", "w", encoding="utf-8").write(out)
 PY
 }
-say "committed $(git rev-parse --short HEAD): $MSG"
-(( PUSH )) || { say "not pushed (--no-push). Push with: git push"; exit 0; }
+ui_ok "committed $(git rev-parse --short HEAD): $MSG"
+(( PUSH )) || { ui_done "committed, not pushed (--no-push). Push with: git push"; exit 0; }
 if ! git push -q origin main; then
   say "GitHub refused the push; putting this commit on top of GitHub's"
   git fetch --quiet origin
@@ -125,7 +133,8 @@ if ! git push -q origin main; then
   fi
   git push -q origin main || die "the push failed again. Your commit is safe on main. Run: git push"
 fi
-H=$(git rev-parse HEAD); say "pushed ${H:0:7}"
+H=$(git rev-parse HEAD); ui_ok "pushed ${H:0:7}"
 R=$(git remote get-url origin 2>/dev/null | sed -E 's#\.git$##; s#^.*[:/]([^/:]+/[^/:]+)$#\1#')
-echo "    CI status:  gh run list -R $R --commit $H"
-echo "    when green: scripts/release.sh"
+ui_done "update applied and pushed"
+echo "  CI status:   gh run list -R $R --commit $H"
+echo "  when green:  scripts/release.sh"
