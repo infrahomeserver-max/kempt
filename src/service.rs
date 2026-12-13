@@ -1352,12 +1352,20 @@ fn curl_to(url: &str, proto: &str, dest: &std::path::Path, max: &str, span: Opti
         std::thread::spawn(move || {
             use std::io::Read;
             let mut buf = [0u8; 512];
+            let mut line = String::new();
             while let Ok(n) = err.read(&mut buf) {
                 if n == 0 { break; }
-                let t = String::from_utf8_lossy(&buf[..n]).to_string();
-                if let Some(i) = t.rfind('%') {
-                    let num: String = t[..i].chars().rev().take_while(|c| c.is_ascii_digit() || *c == '.').collect::<Vec<_>>().into_iter().rev().collect();
-                    if let Ok(v) = num.parse::<f64>() { set_pct(from + (((to - from) as f64) * v.clamp(0.0, 100.0) / 100.0) as i32); }
+                line.push_str(&String::from_utf8_lossy(&buf[..n]));
+                // curl redraws its meter with a carriage return; only a finished segment is read, so a number is never cut in half
+                while let Some(i) = line.find(|c| c == '\r' || c == '\n') {
+                    let seg: String = line.drain(..=i).collect();
+                    if let Some(j) = seg.rfind('%') {
+                        let num: String = seg[..j].chars().rev().take_while(|c| c.is_ascii_digit() || *c == '.').collect::<Vec<_>>().into_iter().rev().collect();
+                        if let Ok(v) = num.parse::<f64>() {
+                            let p = from + (((to - from) as f64) * v.clamp(0.0, 100.0) / 100.0) as i32;
+                            if p > PCT.load(std::sync::atomic::Ordering::Relaxed) { set_pct(p); }
+                        }
+                    }
                 }
             }
         });

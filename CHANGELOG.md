@@ -5,6 +5,9 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- Update now: the progress bar no longer jumps back during the download
+
 ## [0.2.59] - 2026-12-13
 
 ### Fixed
