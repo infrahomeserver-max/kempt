@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.62] - 2026-12-14
+
 ### Fixed
 - Scrolling while a line is being edited in Compare, or a cell in a table, keeps what you typed and closes the edit box; it no longer stays on the screen while the lines move
 
