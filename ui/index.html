@@ -2197,7 +2197,8 @@ class VScroll {
   shown(l) { if (this.isHidden(l)) return false; const v = this.visOf(l), f = Math.floor(this.top); return v >= f && v < f + this.vis(); }
   rowOf(l) { return this.pool.find(r => r._ln === l && r.style.display !== 'none') || null; }
   scrollBy(n) { this.setTop(this.top + n); }
-  setTop(t) { t = Math.min(Math.max(0, t), this.maxTop()); if (Math.floor(t) === Math.floor(this.top) && t === this.top) return; this.top = t; this.render(); }
+  /** the rows are drawn by hand, so the browser sends no scroll event: 'vscroll' says the view moved (an open edit box must not stay behind) */
+  setTop(t) { t = Math.min(Math.max(0, t), this.maxTop()); if (Math.floor(t) === Math.floor(this.top) && t === this.top) return; this.top = t; this.render(); this.root.dispatchEvent(new Event('vscroll')); }
   scrollToRow(i, center) {
     i = this.visOf(i);
     const v = this.vis(), f = Math.floor(this.top);
@@ -4831,7 +4832,8 @@ class TableView {
     inp.style.cssText = `left:${rc.left}px;top:${rc.top}px;width:${Math.max(rc.width, 160)}px;height:${rc.height}px`;
     document.body.appendChild(inp); this.editing = inp; inp.focus(); inp.select(); inp.scrollLeft = 0;
     let done = false;
-    const close = () => { if (done) return false; done = true; this.editing = null; inp.remove(); return true; };
+    const onScroll = () => inp.blur(); this.sc.root.addEventListener('vscroll', onScroll, { once: true });
+    const close = () => { if (done) return false; done = true; this.editing = null; this.sc.root.removeEventListener('vscroll', onScroll); inp.remove(); return true; };
     const commit = async (dr, dc) => {
       const v = inp.value; if (!close()) return;
       if (v !== old) {
@@ -5443,10 +5445,10 @@ class DiffTab {
     }
     // Enter adds a line (paste may hold several); Ctrl+Enter, or clicking elsewhere, saves
     inp.oninput = () => fit();
-    const onScroll = () => inp.blur(); this.scroller.root.addEventListener('scroll', onScroll, { once: true });
+    const onScroll = () => inp.blur(); this.scroller.root.addEventListener('vscroll', onScroll, { once: true });
     let done = false;
     const finish = async save => {
-      if (done) return; done = true; inp.remove(); if ($('#sb-msg').textContent === hintText) sbMsg(''); this.scroller.root.removeEventListener('scroll', onScroll);
+      if (done) return; done = true; inp.remove(); if ($('#sb-msg').textContent === hintText) sbMsg(''); this.scroller.root.removeEventListener('vscroll', onScroll);
       try {
         if (save && inp.value !== text) { const s = await api('diff/edit', { sid: this.sid, side, line, text: inp.value }); this.cur = -1; this.curRowOfChange = null; this.applyState(s, false); }
         else { rowEl._s = null; this.scroller.render(); }

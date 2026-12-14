@@ -128,6 +128,20 @@ with sync_playwright() as pw:
     names = [x for x in pg.evaluate("Tabs.list.filter(t => t.kind === 'doc').map(t => t.info.name)") if x.startswith("untitled")]
     check("three new JSON files get three different names", len(set(names)) == 3 and all(x.endswith(".json") for x in names), names)
     pg.close(); g6.stop()
+    # an open line box in Compare closes (and keeps what was typed) when the view scrolls: it must not stay behind on the screen
+    cl = "[\n" + "".join('  {"id": %d, "name": "item %d"},\n' % (i, i) for i in range(400)) + "  {}\n]\n"
+    ca = os.path.join(d, "scroll_a.json"); cb = os.path.join(d, "scroll_b.json"); open(ca, "w").write(cl); rr = cl
+    for i in range(0, 400, 3): rr = rr.replace('"id": %d,' % i, '"id": %d,' % (i + 9000))
+    open(cb, "w").write(rr)
+    g7 = Gui([ca, cb]); pg = br.new_context(viewport={"width": 1500, "height": 700}).new_page(); pg.set_default_timeout(15000); pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.goto(g7.url); pg.wait_for_selector(".panel.show .drow .cell"); pg.wait_for_timeout(600)
+    pg.locator(".panel.show .drow").nth(10).locator(".cell").first.click(position={"x": 80, "y": 8}); pg.wait_for_selector("textarea.cell-edit")
+    pg.keyboard.type("ZZ"); pg.mouse.move(700, 450); pg.mouse.wheel(0, 400)
+    pg.wait_for_selector("textarea.cell-edit", state="detached", timeout=5000)
+    check("scrolling closes the open line box", pg.locator("textarea.cell-edit").count() == 0)
+    pg.mouse.wheel(0, -2000); pg.wait_for_timeout(600)
+    check("what was typed before scrolling is kept", "ZZ" in pg.inner_text(".panel.show .vs-rows"), pg.inner_text(".panel.show .vs-rows")[:200])
+    pg.close(); g7.stop()
     # closing the last tab forgets the old session; Decode takes the selection
     g4 = Gui([a])
     pg = br.new_context(viewport={"width": 1200, "height": 700}).new_page(); pg.set_default_timeout(15000); pg.on("pageerror", lambda e: errs.append(str(e)))

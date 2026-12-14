@@ -6,6 +6,9 @@ versioning: [SemVer](https://semver.org/).
 ## [Unreleased]
 
 ### Fixed
+- Scrolling while a line is being edited in Compare, or a cell in a table, keeps what you typed and closes the edit box; it no longer stays on the screen while the lines move
+
+### Fixed
 - Every new file was called untitled.json once it was recognised as JSON; new files are now numbered (untitled.json, untitled-2.json, untitled-3.json)
 
 ### Changed
