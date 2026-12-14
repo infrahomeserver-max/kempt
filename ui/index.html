@@ -5986,8 +5986,10 @@ const actions = {
   },
   async newFile2() {
     // no questions: an empty untitled file opens at once; the folder and name are asked when you save it
-    const used = new Set(Tabs.list.filter(t => t.kind === 'doc').map(t => t.info.name));
-    let name = 'untitled.txt'; for (let i = 2; used.has(name); i++) name = `untitled-${i}.txt`;
+    // numbered by name without the ending: a new file that turned into untitled.json still holds the name "untitled", so the next one is untitled-2
+    const stem = n => String(n || '').replace(/\.[^.]*$/, '');
+    const used = new Set(Tabs.list.filter(t => t.kind === 'doc').map(t => stem(t.info.name)));
+    let name = 'untitled'; for (let i = 2; used.has(name); i++) name = `untitled-${i}`; name += '.txt';
     const r = await api('file/new', { dir: '', name, memory: true }).catch(e => { fail(e); return null; }); if (!r) return;
     Tabs.add(new DocTab(r.info, false, { edit: true }));
   },

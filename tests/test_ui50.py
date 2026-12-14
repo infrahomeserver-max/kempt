@@ -119,6 +119,15 @@ with sync_playwright() as pw:
     pg.goto(g3.url + "&restoreask=1"); pg.wait_for_timeout(3500)
     check("and it is not asked again for the same improper end", pg.locator("#rs-ask").count() == 0)
     pg.close(); g3.stop()
+    # new files that turn into JSON keep their own numbers (they all used to be called untitled.json)
+    g6 = Gui([a]); pg = br.new_context(viewport={"width": 1200, "height": 700}).new_page(); pg.set_default_timeout(15000); pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.goto(g6.url); wait(pg, "Tabs.list.length === 1 && Tabs.active.info")
+    for n in range(3):
+        pg.evaluate("actions.newFile()"); wait(pg, f"Tabs.list.filter(t => t.kind === 'doc').length === {n + 2}")
+        pg.click(".panel.show .ce-ta"); pg.keyboard.type('{"a": 1}'); pg.wait_for_timeout(1200)
+    names = [x for x in pg.evaluate("Tabs.list.filter(t => t.kind === 'doc').map(t => t.info.name)") if x.startswith("untitled")]
+    check("three new JSON files get three different names", len(set(names)) == 3 and all(x.endswith(".json") for x in names), names)
+    pg.close(); g6.stop()
     # closing the last tab forgets the old session; Decode takes the selection
     g4 = Gui([a])
     pg = br.new_context(viewport={"width": 1200, "height": 700}).new_page(); pg.set_default_timeout(15000); pg.on("pageerror", lambda e: errs.append(str(e)))
