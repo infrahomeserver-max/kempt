@@ -89,6 +89,22 @@ pub fn clear_instance() {
     let _ = std::fs::remove_file(instance_path());
 }
 
+static UNCLEAN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Called once at start, before this copy writes its own address. A leftover address file that nobody answers at means the last copy
+/// did not end properly (killed, crashed, power loss, log-out): a normal quit removes the file. Then the start page may offer the old tabs.
+pub fn note_previous_exit() {
+    let Ok(text) = std::fs::read_to_string(instance_path()) else { return };
+    let port = serde_json::from_str::<serde_json::Value>(&text).ok().and_then(|v| v["port"].as_u64()).map(|p| p as u16);
+    let unclean = match port { Some(p) => !alive(p), None => true };
+    UNCLEAN.store(unclean, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// True once per improper end; `take` forgets it (the question was answered or timed out).
+pub fn previous_exit_unclean(take: bool) -> bool {
+    if take { UNCLEAN.swap(false, std::sync::atomic::Ordering::Relaxed) } else { UNCLEAN.load(std::sync::atomic::Ordering::Relaxed) }
+}
+
 fn alive(port: u16) -> bool {
     let addr = SocketAddr::from(([127, 0, 0, 1], port));
     let Ok(mut s) = TcpStream::connect_timeout(&addr, Duration::from_millis(400)) else { return false };

@@ -5,6 +5,10 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- "Reopen your last tabs?" is asked only after Kempt did not close properly (killed, crashed, power loss); a normal quit no longer asks
+- The question closes by itself after 10 seconds when nobody answers
+
 ## [0.2.61] - 2026-12-13
 
 ### Added

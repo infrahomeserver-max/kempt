@@ -2662,15 +2662,22 @@ async function restoreSession() {
     if (!ok) toast(`Could not reopen ${Welcome.base(p)}`, 'err');
   }
 }
-// on start with nothing open: ask once whether to bring last time's tabs back
-function askRestore() {
-  if (navigator.webdriver && !new URLSearchParams(location.search).has('restoreask')) return;
+// on start with nothing open, after Kempt did not end properly (killed, crashed, power loss): ask whether to bring the last tabs back.
+// The question goes away by itself after 10 seconds when nobody answers (it waits while the mouse or keyboard is on it).
+async function askRestore() {
+  const q = new URLSearchParams(location.search);
+  if (navigator.webdriver && !q.has('restoreask')) return;
   const ps = prefs.get('session', []) || []; if (!ps.length || Tabs.list.length || prefs.get('restoreAsk', true) === false || $('#rs-ask')) return;
+  let unclean = false; try { unclean = !!(await api('service/unclean', {})).unclean; } catch (_) { }
+  if (!unclean || Tabs.list.length || $('#rs-ask')) return;
   const box = el('div', 'toast remind'); box.id = 'rs-ask';
-  box.innerHTML = `<span>${ic('refresh', 14)} <b></b></span>`; $('b', box).textContent = 'Reopen your last tabs?';
+  box.innerHTML = `<span>${ic('refresh', 14)} <b></b></span>`; $('b', box).textContent = 'Kempt did not close properly. Reopen your last tabs?';
   box.firstChild.title = ps.join('\n');
-  const yes = el('button'); yes.textContent = 'Yes'; yes.onclick = () => { box.remove(); restoreSession(); };
-  const no = el('button'); no.textContent = 'No'; no.onclick = () => box.remove();
+  let left = Number(q.get('rsms')) || 10000, last = Date.now();
+  const done = () => { clearInterval(iv); box.remove(); api('service/unclean', { ack: true }).catch(() => { }); };
+  const iv = setInterval(() => { const n = Date.now(); if (!box.matches(':hover') && !box.contains(document.activeElement)) left -= n - last; last = n; if (Tabs.list.length || left <= 0 || !box.isConnected) done(); }, 250);
+  const yes = el('button'); yes.textContent = 'Yes'; yes.onclick = () => { done(); restoreSession(); };
+  const no = el('button'); no.textContent = 'No'; no.onclick = done;
   box.appendChild(yes); box.appendChild(no); $('#toasts').appendChild(box);
 }
 const Closed = {

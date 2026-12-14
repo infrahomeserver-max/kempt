@@ -946,6 +946,7 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
         "update/install" => crate::service::update_install().map_err(|msg| ApiError { status: 409, msg }),
         "update/status" => Ok(crate::service::update_status()),
         "service/browsers" => Ok(json!({"installed": crate::service::installed_browsers()})),
+        "service/unclean" => Ok(json!({"unclean": crate::service::previous_exit_unclean(p.get("ack").and_then(Value::as_bool).unwrap_or(false))})),
         "service/stale" => Ok(json!({"version": crate::service::updated_version()})),
         "service/restart" => {
             std::thread::spawn(|| {
@@ -2060,6 +2061,7 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
             Ok(json!({"ok": true}))
         }
         "quit" => {
+            crate::service::clear_instance();
             std::thread::spawn(|| {
                 std::thread::sleep(Duration::from_millis(200));
                 std::process::exit(0);
@@ -2664,6 +2666,7 @@ pub fn run(o: GuiOpts) -> Result<()> {
     *app.startup.lock().unwrap() = tabs;
 
     let url = format!("http://127.0.0.1:{port}/?t={}", app.token);
+    crate::service::note_previous_exit();
     crate::service::write_instance(port, &app.token);
     if !o.background {
         println!("kempt GUI is running:\n\n    {url}\n");

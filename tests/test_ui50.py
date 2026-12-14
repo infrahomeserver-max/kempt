@@ -85,15 +85,39 @@ with sync_playwright() as pw:
     check("the hint is in the status bar", "Ctrl+Enter" in pg.inner_text("#sb-msg"), pg.inner_text("#sb-msg"))
     pg.keyboard.press("Escape"); pg.wait_for_selector("textarea.cell-edit", state="detached")
     check("the hint goes away", "Ctrl+Enter" not in pg.inner_text("#sb-msg"))
-    pg.close(); g2.stop(); g3 = Gui([])
-    pg = br.new_context(viewport={"width": 1200, "height": 700}).new_page(); pg.set_default_timeout(15000); pg.on("pageerror", lambda e: errs.append(str(e)))
-    pg.goto(g3.url); pg.wait_for_function("() => typeof Tabs !== 'undefined' && typeof prefs !== 'undefined'")
-    pg.evaluate("p => prefs.set('session', [p])", a); pg.wait_for_timeout(500)
-    pg.goto(g3.url + "&restoreask=1" if "?" in g3.url else g3.url + "?restoreask=1"); pg.wait_for_selector("#rs-ask", timeout=20000)
-    check("on start it asks a short question", "Reopen your last tabs" in pg.inner_text("#rs-ask"), pg.inner_text("#rs-ask"))
+    pg.close(); g2.stop()
+    # the question to reopen the last tabs: only after Kempt did not end properly (a leftover address file nobody answers at)
+    def cfg_with(stale):
+        c = tempfile.mkdtemp(); open(os.path.join(c, "state.json"), "w").write('{"readonly": true}')
+        if stale: open(os.path.join(c, "instance.json"), "w").write('{"port": 1, "token": "x", "pid": 1}')
+        return c
+    def start_gui(stale):
+        old = os.environ.get("KEMPT_CONFIG_DIR"); os.environ["KEMPT_CONFIG_DIR"] = cfg_with(stale)
+        try: return Gui([])
+        finally:
+            if old is None: os.environ.pop("KEMPT_CONFIG_DIR")
+            else: os.environ["KEMPT_CONFIG_DIR"] = old
+    def ask_page(g, extra=""):
+        pg = br.new_context(viewport={"width": 1200, "height": 700}).new_page(); pg.set_default_timeout(15000); pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.goto(g.url); pg.wait_for_function("() => typeof Tabs !== 'undefined' && typeof prefs !== 'undefined'")
+        pg.evaluate("p => prefs.set('session', [p])", a); pg.wait_for_timeout(500)
+        pg.goto(g.url + ("&" if "?" in g.url else "?") + "restoreask=1" + extra); return pg
+    g3 = start_gui(True); pg = ask_page(g3); pg.wait_for_selector("#rs-ask", timeout=20000)
+    check("after an improper end it asks a short question", "Reopen your last tabs" in pg.inner_text("#rs-ask") and "did not close properly" in pg.inner_text("#rs-ask"), pg.inner_text("#rs-ask"))
     pg.click("#rs-ask button:has-text('Yes')"); wait(pg, "Tabs.list.some(t => t.info && /a\\.json$/.test(t.info.path))", 40)
     check("Open them brings the tab back", pg.evaluate("Tabs.list.some(t => t.info && /a\\.json$/.test(t.info.path))"))
     check("the question goes away", pg.locator("#rs-ask").count() == 0)
+    pg.close(); g3.stop()
+    g3 = start_gui(False); pg = ask_page(g3); pg.wait_for_timeout(3500)
+    check("after a normal end it does not ask", pg.locator("#rs-ask").count() == 0)
+    pg.close(); g3.stop()
+    g3 = start_gui(True); pg = ask_page(g3, "&rsms=1500"); pg.wait_for_selector("#rs-ask", timeout=20000)
+    pg.hover("#rs-ask"); pg.wait_for_timeout(2500)
+    check("it waits while the mouse is on it", pg.locator("#rs-ask").count() == 1)
+    pg.mouse.move(600, 300); pg.wait_for_selector("#rs-ask", state="detached", timeout=6000)
+    check("it closes by itself when nobody answers", pg.locator("#rs-ask").count() == 0)
+    pg.goto(g3.url + "&restoreask=1"); pg.wait_for_timeout(3500)
+    check("and it is not asked again for the same improper end", pg.locator("#rs-ask").count() == 0)
     pg.close(); g3.stop()
     # closing the last tab forgets the old session; Decode takes the selection
     g4 = Gui([a])
