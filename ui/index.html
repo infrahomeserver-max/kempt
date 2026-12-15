@@ -6383,7 +6383,7 @@ const Stale = {
     sbMsg('Restarting Kempt…', 'busy', 0);
     for (let i = 0; i < 60; i++) {   // the same address comes back after a moment; then load the new page
       await new Promise(r => setTimeout(r, 600));
-      try { await api('startup'); if (i > 3) { location.reload(); return; } } catch (_) { }
+      try { await api('startup'); if (i > 3) { window.__quitting = true; location.reload(); return; } } catch (_) { }   // already agreed to discard: no second "Reload app?" question
     }
     sbMsg('Kempt did not come back by itself. Start it again from your menu or with: kempt gui', 'err', 0);
   },

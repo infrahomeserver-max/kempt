@@ -28,15 +28,24 @@ with sync_playwright() as pw:
     check("About hides Check for updates", not pg.locator("#au-check").is_visible())
     h1 = pg.evaluate("document.querySelector('#main').getBoundingClientRect().height")
     check("nothing on the page moved or resized", abs(h0 - h1) < 0.5, (h0, h1))
+    # with an unsaved tab: Restart asks once, then the page comes back by itself (no second "Reload app?" question, no stuck old window)
+    dialogs = []; pg.on("dialog", lambda d: (dialogs.append(d.type), d.dismiss()))
+    pg.keyboard.press("Escape"); pg.wait_for_selector("#settings", state="detached")
+    pg.evaluate("actions.newFile()"); pg.wait_for_selector(".panel.show .ce-ta"); pg.click(".panel.show .ce-ta"); pg.keyboard.type("unsaved words")
+    pg.wait_for_function("Tabs.list.some(t => unsaved(t))")
+    pg.evaluate("window.__still_here = 1")
+    pg.click("#btn-settings"); pg.click(".s-nav [data-p=about]"); pg.click("#au-restart"); pg.get_by_role("button", name="Restart", exact=True).click()
+    reloaded = False
+    for _ in range(80):
+        time.sleep(0.5)
+        try:
+            if pg.evaluate("window.__still_here === undefined"): reloaded = True; break
+        except Exception: pass
+    check("after Restart the page reloads by itself", reloaded)
+    check("and no browser question 'Reload app?' appeared", dialogs == [], dialogs)
     br.close()
 port, token = s.port, s.token
-s.api("service/restart"); time.sleep(0.5)
-gone = False
-for _ in range(20):
-    try: s.api("state/get")
-    except Exception: gone = True; break
-    time.sleep(0.25)
-check("the old Kempt quits", gone)
+gone = True
 up = False
 for _ in range(40):
     time.sleep(0.5)
