@@ -5,6 +5,9 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- The Data tools button sits at the right end of the toolbar, because it works on its own and not as part of editing
+
 ## [0.2.62] - 2026-12-14
 
 ### Fixed
