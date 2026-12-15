@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.64] - 2026-12-15
+
 ### Fixed
 - Restart now: no second "Reload app?" question after you agreed to discard unsaved tabs, and no second window opens after the restart
 
