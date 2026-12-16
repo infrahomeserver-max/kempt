@@ -138,7 +138,7 @@ with sync_playwright() as pw:
 
     print("== remembers settings and last folder (no database)")
     g = Gui([]); pg = new_page(g.url); pg.wait_for_selector("#welcome")
-    pg.click("#btn-settings"); pg.click(".theme-card[data-v=light]"); pg.keyboard.press("Escape"); pg.wait_for_timeout(700)
+    pg.click("#btn-settings"); pg.click(".s-nav [data-p=appearance]"); pg.click(".theme-card[data-v=light]"); pg.keyboard.press("Escape"); pg.wait_for_timeout(700)
     pg.keyboard.press("Control+o"); pg.wait_for_selector(".pick-list")
     home_dir = pg.input_value(".pp")
     check("first Open starts in the home folder", home_dir == os.path.realpath(os.path.expanduser("~")) or home_dir == os.path.expanduser("~"), home_dir)

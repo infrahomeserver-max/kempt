@@ -1364,6 +1364,45 @@ button:active:not(:disabled) { transform:translateY(1px); }
 .sc-row code { color:var(--accent); white-space:nowrap; max-width:38%; overflow:hidden; text-overflow:ellipsis; } .sc-row span { flex:1; min-width:0; }
 .sc-note { margin-top:6px; font-size:11.5px; color:var(--fg-dim); }
 .cv-o { display:block; padding:4px 0; font-size:13px; cursor:pointer; } .cv-x { margin-top:10px; display:flex; flex-direction:column; gap:6px; font-size:12.5px; }
+
+/* Settings: opens on About; Appearance as previews and cards; About holds the update (no pop-ups) */
+.s-nav button[aria-selected=true] { background:linear-gradient(90deg, color-mix(in srgb, var(--accent) 20%, transparent), transparent 90%); }
+.ap-head h2 { margin:6px 0 0; font-size:21px; font-weight:650; } .ap-head p { margin:3px 0 0; color:var(--fg-dim); font-size:13px; }
+.theme-grid { grid-template-columns:repeat(auto-fill, minmax(118px, 1fr)); gap:10px; }
+.theme-card { position:relative; padding:8px 8px 10px; gap:1px; transition:box-shadow .15s, border-color .15s, transform .15s; }
+.theme-card:hover:not([aria-checked=true]) { border-color:var(--fg-dim); transform:translateY(-1px); }
+.theme-card[aria-checked=true] { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent), 0 0 18px color-mix(in srgb, var(--accent) 38%, transparent); }
+.theme-card b { display:flex; width:100%; justify-content:space-between; align-items:center; font-size:13px; }
+.theme-card[aria-checked=true] b::after { content:'✓'; color:var(--accent); font-weight:700; }
+.tp { display:block; width:100%; height:62px; border-radius:6px; overflow:hidden; margin-bottom:7px; border:1px solid var(--border); background:var(--pb); }
+.tp .tb { display:flex; gap:3px; padding:4px 5px; background:var(--pt); } .tp .tb i { width:5px; height:5px; border-radius:50%; background:var(--pd); }
+.tp .tl { display:block; padding:7px 8px 0; } .tp u { display:block; height:4px; border-radius:2px; margin:0 0 6px; background:var(--pl); text-decoration:none; }
+.tp u.a { width:62%; } .tp u.b { width:80%; margin-left:9px; } .tp u.c { width:44%; margin-left:9px; background:var(--pa); }
+.tp-dark { --pb:#0f1824; --pt:#1b2a3e; --pd:#3a4c66; --pl:#3b4d68; --pa:#22c4ea; }
+.tp-graphite { --pb:#1e1e1e; --pt:#2d2d2d; --pd:#555; --pl:#4a4a4a; --pa:#2f7fe0; }
+.tp-light { --pb:#ffffff; --pt:#e4e9f1; --pd:#b9c1cf; --pl:#c9d0dc; --pa:#1b6fd8; }
+.tp-colorblind { --pb:#1e1e1e; --pt:#2d2d2d; --pd:#555; --pl:#4a4a4a; --pa:#f0a030; }
+.tp-system { --pb:linear-gradient(90deg,#0f1824 50%,#ffffff 50%); --pt:linear-gradient(90deg,#1b2a3e 50%,#e4e9f1 50%); --pd:#8a94a6; --pl:#8a94a6; --pa:#22c4ea; }
+.ap-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:18px; align-items:start; } @media (max-width:860px) { .ap-grid { grid-template-columns:1fr; } }
+.ap-card { padding:0; } .ap-ct { padding:12px 14px 0; font-size:11px; letter-spacing:.9px; text-transform:uppercase; color:var(--fg-dim); font-weight:650; }
+.ap-r { padding:10px 14px 14px; } .ap-r .ap-ct { padding:0 0 8px; }
+.ap-lbl { display:flex; flex-direction:column; gap:1px; margin-bottom:8px; } .ap-lbl b { font-weight:600; font-size:13.5px; } .ap-lbl small { color:var(--fg-dim); font-size:12px; }
+.ap-line { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; } .ap-line .ap-lbl { margin-bottom:6px; }
+.ap-val { display:flex; align-items:center; gap:8px; } .ap-val output { min-width:58px; text-align:center; padding:3px 8px; border:1px solid var(--border); border-radius:6px; background:var(--bg); font:12.5px var(--mono); }
+.ap-r input[type=range] { width:100%; accent-color:var(--accent); } .ap-r select { width:100%; }
+.ap-sample { margin:10px 0 0; padding:10px 12px; border-radius:8px; border:1px solid var(--border); background:var(--bg); line-height:1.6; white-space:pre; overflow:hidden; }
+.ap-sample .k { color:var(--link); } .ap-sample .v { color:color-mix(in srgb, #2da44e 80%, var(--fg)); } .ap-sample .n { color:#e8a13a; }
+.ap-r .swr { gap:10px; } .ap-r .sw1 { width:30px; height:30px; transition:transform .12s, box-shadow .12s; } .ap-r .sw1:hover { transform:scale(1.12); } .ap-r .sw1.on { box-shadow:0 0 0 2px var(--bg2), 0 0 0 4px var(--fg), 0 0 14px color-mix(in srgb, var(--accent) 50%, transparent); }
+.ap-pv { display:flex; gap:10px; align-items:center; } .apb { padding:6px 14px; border-radius:7px; border:1px solid var(--border); background:var(--bg3); font-size:13px; } .apb.p { background:var(--accent); border-color:var(--accent); color:var(--accent-fg); font-weight:600; } .apl { color:var(--link); font-size:13px; }
+.ab-hero { display:flex; gap:16px; align-items:center; margin:10px 0 4px; } .ab-hero .logo { width:64px; height:64px; flex:none; }
+.ab-name { font-size:23px; font-weight:700; line-height:1.2; } .ab-ver { font-size:12px; font-weight:500; color:var(--fg-dim); background:var(--bg3); border:1px solid var(--border); border-radius:999px; padding:2px 9px; margin-left:8px; vertical-align:middle; }
+.ab-tag { margin-top:4px; font-size:13.5px; } .ab-priv { margin-top:2px; color:var(--fg-dim); font-size:12px; }
+.about-upd { margin:0; padding:14px 16px; border-radius:12px; background:var(--bg2); border:1px solid var(--border); }
+.about-upd .au-line { justify-content:flex-start; gap:12px; min-height:44px; }
+.au-ic { flex:none; width:34px; height:34px; border-radius:50%; display:grid; place-items:center; font-weight:700; font-size:15px; color:var(--fg-dim); background:var(--bg3); }
+.au-ic.ok { color:#3fb950; background:color-mix(in srgb, #3fb950 16%, transparent); } .au-ic.new { color:var(--accent); background:color-mix(in srgb, var(--accent) 16%, transparent); } .au-ic.err { color:var(--danger); background:color-mix(in srgb, var(--danger) 16%, transparent); }
+.au-txt { flex:1; min-width:0; display:flex; flex-direction:column; } .au-txt b { font-weight:600; font-size:14px; } .au-txt small { color:var(--fg-dim); font-size:12px; min-height:15px; }
+.au-ask { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:12px; padding-top:12px; border-top:1px solid var(--border); font-size:13px; } .au-ask > span { flex:1 1 240px; color:var(--fg-dim); }
 </style>
 </head>
 <body>
@@ -1693,13 +1732,28 @@ function openSettings() {
         <button role="tab" data-p="about" aria-selected="false">${ic('info')}About</button>
       </nav>
       <div class="s-body">
-        <section data-p="appearance">
+        <section data-p="appearance" hidden>
+          <div class="ap-head"><h2>Appearance</h2><p>How Kempt looks. Changes apply at once.</p></div>
           <h4>Theme</h4>
           <div class="theme-grid" role="radiogroup" aria-label="Theme">${themes.map(([v, n, d]) => `
             <button class="theme-card" role="radio" data-v="${v}" aria-checked="${prefs.theme === v}">
-              <span class="swatch sw-${v}"><i></i><i></i><i></i></span><b>${n}</b><small>${d}</small></button>`).join('')}</div>
-          ${grp('Text', rw('Code font size', 'File view and Compare.', `<input type="range" id="set-fs" min="11" max="16" step="0.5" value="${prefs.fontSize}" aria-label="Code font size"><output id="set-fs-out">${prefs.fontSize} px</output><button id="set-fs-reset" class="flat">Reset</button>`), rw('Code font', '', `<select id="set-mono" aria-label="Code font"><option value="">JetBrains Mono (built in)</option><option value="sys">Your system's monospace font</option></select>`))}
-          ${grp('Colour', rw('Accent colour', '', '<div class="s-row swr" id="set-acc" role="radiogroup" aria-label="Accent colour"></div>'))}
+              <span class="tp tp-${v}" aria-hidden="true"><span class="tb"><i></i><i></i><i></i></span><span class="tl"><u class="a"></u><u class="b"></u><u class="c"></u><u class="a"></u></span></span><b>${n}</b><small>${d}</small></button>`).join('')}</div>
+          <div class="ap-grid">
+            <div class="s-fgrp ap-card">
+              <div class="ap-ct">Text</div>
+              <div class="ap-r"><div class="ap-line"><span class="ap-lbl"><b>Code font size</b><small>File view and Compare</small></span><span class="ap-val"><output id="set-fs-out">${prefs.fontSize} px</output><button id="set-fs-reset" type="button" class="flat">Reset</button></span></div>
+                <input type="range" id="set-fs" min="11" max="16" step="0.5" value="${prefs.fontSize}" aria-label="Code font size"></div>
+              <div class="ap-r"><span class="ap-lbl"><b>Code font</b></span>
+                <select id="set-mono" aria-label="Code font"><option value="">JetBrains Mono (built in)</option><option value="sys">Your system's monospace font</option></select>
+                <pre class="ap-sample mono" aria-hidden="true"><span class="k">"name"</span>: <span class="v">"Kempt"</span>,\n<span class="k">"lines"</span>: <span class="n">1687</span></pre></div>
+            </div>
+            <div class="s-fgrp ap-card">
+              <div class="ap-ct">Accent colour</div>
+              <div class="ap-r"><span class="ap-lbl"><b>Buttons, selection and focus</b><small>Pick the colour you like</small></span>
+                <div class="s-row swr" id="set-acc" role="radiogroup" aria-label="Accent colour"></div></div>
+              <div class="ap-r"><div class="ap-ct">Preview</div><div class="ap-pv" aria-hidden="true"><span class="apb p">Open a file</span><span class="apb">Compare</span><span class="apl">Link</span></div></div>
+            </div>
+          </div>
         </section>
         <section data-p="keys" hidden>
           <div class="s-keys-top s-keys-bar"><small id="set-keys-msg">Change the keys below, then press Save.</small><span class="s-keys-btns"><button type="button" id="set-keys-save" disabled>Save</button><button type="button" id="set-keys-reset">Reset all</button></span></div>
@@ -1760,10 +1814,13 @@ function openSettings() {
           <div id="set-features" class="s-feats"></div>
         </section>
         <section data-p="about" hidden>
-          <div class="about"><img class="logo logo-d" src="/logo-dark.png" width="48" height="48" alt=""><img class="logo logo-l" src="/logo-light.png" width="48" height="48" alt="">
-            <div><b>Kempt</b> <span class="s-note" id="s-ver">version @VERSION@</span><br><span class="s-note">A fast, private workbench for large JSON, XML, CSV and log files.</span></div></div>
-          <div id="about-upd" class="about-upd"><div class="au-line"><span id="au-msg"></span><span class="au-slot" id="au-slot"><button id="au-check" type="button">Check for updates</button></span></div><div id="au-how" hidden></div><label class="au-snd"><input type="checkbox" id="au-sound"> Play a short tone when a new version is found</label></div>
-          <p class="s-note">Runs on this computer only. Nothing is uploaded.</p>
+          <div class="ab-hero"><img class="logo logo-d" src="/logo-dark.png" width="64" height="64" alt=""><img class="logo logo-l" src="/logo-light.png" width="64" height="64" alt="">
+            <div><div class="ab-name">Kempt <span class="ab-ver" id="s-ver">version @VERSION@</span></div>
+              <div class="ab-tag">A fast, private workbench for large JSON, XML, CSV and log files.</div>
+              <div class="ab-priv">Runs on this computer only. Nothing is uploaded.</div></div></div>
+          <h4>Updates</h4>
+          <div id="about-upd" class="about-upd"><div class="au-line"><span class="au-ic" id="au-ic" aria-hidden="true"></span><span class="au-txt"><b id="au-msg"></b><small id="au-sub"></small></span><span class="au-slot" id="au-slot"><button id="au-check" type="button">Check for updates</button></span></div><div id="au-how" hidden></div><label class="au-snd"><input type="checkbox" id="au-sound"> Play a short tone when a new version is found</label></div>
+          <h4>Help</h4>
           <p class="s-actions"><button id="set-guide">Interactive guide</button><button id="set-tour">Show the introduction</button><button id="set-help">Help &amp; shortcuts</button><button id="set-quit" class="danger" title="Stop the Kempt server on this computer">Quit Kempt</button></p>
         </section>
       </div></div></div>`;
@@ -1896,7 +1953,7 @@ function openSettings() {
     try { await api('quit'); } catch (e) { /* the server closes the connection while exiting */ }
     document.body.innerHTML = '<div style="display:flex;height:100%;align-items:center;justify-content:center;flex-direction:column;gap:8px;font:15px var(--ui);color:var(--fg-dim)"><b style="color:var(--fg);font-size:18px">Kempt has stopped</b>You can close this tab. Run <code>kempt gui</code> to start it again.</div>';
   });
-  (q('.theme-card[aria-checked=true]') || q('.s-close')).focus();
+  Update.askRestart = 0; Update.render(); show('about'); q('.s-nav [data-p=about]').focus();   // Settings opens on About
 }
 
 /* ───────────── tooltips: replaces the browser's plain title bubble ───────────── */
@@ -2707,7 +2764,8 @@ function saveBox(tabs, closing = 'close') {
   if (canSave) btns.push({ label: one ? 'Save' : 'Save all', value: 'save', primary: true });
   return modal('', body, btns, { cls: 'compact' });
 }
-const confirmBox = (title, msg, ok = 'OK') => modal(title, `<p style="white-space:pre-line">${esc(msg)}</p>`, [{ label: 'Cancel', value: false }, { label: ok, value: true, primary: true }]);
+const confirmBox = (title, msg, ok = 'OK') => modal('', `<div class="sv-box"><span class="sv-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 22 20.5H2z"/><path d="M12 10v4.5M12 17.5v.5"/></svg></span>
+  <div><div class="sv-t">${esc(title)}</div><div class="sv-d" style="white-space:pre-line">${esc(msg)}</div></div></div>`, [{ label: 'Cancel', value: false }, { label: ok, value: true, primary: true }], { cls: 'compact' });
 /** a slim input that drops from the top edge (a quick input): Enter accepts, Esc or clicking away cancels. Nothing in the page moves. */
 function quickBox(placeholder, hint) {
   return new Promise(res => {
@@ -2739,11 +2797,11 @@ async function promptBox(title, label, val = '') {
 }
 
 /** the "Save" dialog: folder + file name + extension chips. Returns the full path, or null. */
-async function saveDialog(name, dir) {
+async function saveDialog(name, dir, title = 'Save file') {
   const exts = ['txt', 'md', 'json', 'xml', 'csv', 'html', 'js', 'py', 'sh', 'log', 'yaml', 'sql'];
   let d = dir || '', n = name || 'untitled.txt';
   for (;;) {
-    const res = await modal('Save file', `
+    const res = await modal(title, `
       <label>Folder</label><div style="display:flex;gap:6px"><input type="text" id="nf-dir" style="flex:1" value="${esc(d)}" placeholder="folder to save it in (empty = home)" spellcheck="false"><button class="flat" id="nf-browse" title="Choose a folder">${ic('folder')}<span class="lbl">Browse…</span></button></div>
       <label>File name with extension</label><input type="text" id="nf-name" value="${esc(n)}" spellcheck="false" autocomplete="off">
       <div class="chips" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px">${exts.map(x => `<button class="flat nf-ext" data-x="${x}" title="Use .${x}">.${x}</button>`).join('')}</div>
@@ -2753,10 +2811,18 @@ async function saveDialog(name, dir) {
     [d, n] = res;
     if (!n || n === '.' || n === '..' || /[\/\\\0]/.test(n) || n.length > 200) { toast('Type a file name such as notes.txt (no slashes).', 'err'); continue; }
     let list = null; try { list = await api('fs', { path: d }); } catch (e) { toast('That folder does not exist: ' + (d || '~'), 'err'); continue; }
-    if (list.entries.some(x => x.n === n)) { const ok = await confirmBox('Replace file', `${n} already exists in that folder.\nReplace it?`, 'Replace'); if (!ok) continue; }
+    if (list.entries.some(x => x.n === n)) { const ok = await confirmBox(`Replace “${n}”?`, 'A file with this name is already in that folder.\nIts contents will be overwritten.', 'Replace'); if (!ok) continue; }
     prefs.set('dir', list.path);
     return (list.path.endsWith('/') || list.path.endsWith('\\') ? list.path : list.path + (list.path.includes('\\') && !list.path.includes('/') ? '\\' : '/')) + n;
   }
+}
+
+/** Save as starts from a name that is not taken yet: notes.txt becomes notes-2.txt, then notes-3.txt */
+async function freeName(dir, name) {
+  let taken = []; try { taken = (await api('fs', { path: dir })).entries.map(x => x.n); } catch (_) { return name; }
+  const dot = name.lastIndexOf('.'), stem = (dot > 0 ? name.slice(0, dot) : name).replace(/-\d+$/, ''), ext = dot > 0 ? name.slice(dot) : '';
+  for (let i = 2; i < 1000; i++) if (!taken.includes(stem + '-' + i + ext)) return stem + '-' + i + ext;
+  return name;
 }
 
 /** file picker. mode: 'open' | 'save'. returns a path or null */
@@ -4093,7 +4159,7 @@ class DocTab {
     const hidden = t._ovHide || (t._ovHide = new Set());
     const T = r.totals, B = r.buckets, sum = b => (hidden.has('o') ? 0 : b.o) + (hidden.has('e') ? 0 : b.e) + (hidden.has('w') ? 0 : b.w) + (hidden.has('i') ? 0 : b.i) + (hidden.has('d') ? 0 : b.d);
     // a message without the time in front, so rows read as messages (the whole line is in the tooltip)
-    const msgOf = x => x.replace(/^.{0,40}?\d{1,2}:\d{2}(?::\d{2})?(?:[.,]\d+)?(?:Z|[+-]\d{2}:?\d{2})?\]?\s*[:|\-]?\s*/, '') || x;
+    const msgOf = x => x.replace(/^.{0,40}?\d{1,2}:\d{2}(?::\d{2})?(?:[.,]\d+)?(?:Z|[+-]\d{2}:?\d{2})?\]?\s*[:|\-]?\s*/, '').replace(/^(?:ERROR|ERR|FATAL|CRITICAL|WARN(?:ING)?|INFO|DEBUG|TRACE)\b[:\s|\-]*/i, '') || x;   // the level has its own column: not twice
     const reOf = x => msgOf(x).slice(0, 160).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\b(?=[0-9a-fA-F]*\d)[0-9a-fA-F]{4,}\b/g, '\u0001').replace(/\d+/g, '\\d+').replace(/\u0001/g, '[0-9a-fA-F]+');
     const dur = s => s >= 86400 ? `${Math.floor(s / 86400)} d ${Math.floor(s % 86400 / 3600)} h` : s >= 3600 ? `${Math.floor(s / 3600)} h ${Math.floor(s % 3600 / 60)} min` : s >= 60 ? `${Math.floor(s / 60)} min ${s % 60 ? s % 60 + ' s' : ''}` : `${s} s`;
     const lnk = (l, txt) => `<a class="lnk" data-l="${l}">${txt}</a>`;
@@ -4417,7 +4483,8 @@ class DocTab {
   async saveAs() {
     await this.ready();
     const cur = this.info.dropped ? '' : (this.info.path || ''), cut = Math.max(cur.lastIndexOf('/'), cur.lastIndexOf('\\'));
-    const p = await saveDialog(this.info.name, cur ? cur.slice(0, cut) : prefs.get('dir', ''));
+    const dir = cur ? cur.slice(0, cut) : prefs.get('dir', '');
+    const p = await saveDialog(cur ? await freeName(dir, this.info.name) : this.info.name, dir, 'Save as');
     if (!p) return;
     const r = await api('doc/save', { id: this.info.id, path: p }); this.info = r.info; toast('Saved ' + r.path, 'ok'); rememberRecent(r.path); this.nameChanged(); this.refreshInfo(); Tabs.renderBar();
   }
@@ -4426,12 +4493,21 @@ class DocTab {
     if (this.ce) this.ce.setLang(Syn.lang(this.info.name, this.info.kind));
     if (this.cache) this.cache.refresh();
     if (this.scroller && this.scroller.render) this.scroller.render();
+    // the new extension may bring a preview (Markdown, HTML): the eye button follows the name
+    const e = (this.info.name.match(/\.([^.]+)$/) || [, ''])[1].toLowerCase(), vk = ['md', 'markdown', 'mdown', 'mkd'].includes(e) ? 'md' : ['html', 'htm', 'xhtml'].includes(e) ? 'html' : this.info.kind === 'json' ? 'json' : '';
+    if (vk !== this.vkind && this.panel) {
+      this.vkind = vk; const bv = this.panel.querySelector('.b-view'), bl = this.panel.querySelector('.b-live');
+      if (bv) { bv.hidden = !vk; const sv = bv.querySelector('svg'); if (sv) sv.outerHTML = ic(vk === 'json' ? 'tree' : 'eye'); bv.title = { md: 'Markdown preview (Alt+V toggles the source)', html: 'HTML preview in a safe sandbox (Alt+V toggles the source)', json: 'JSON tree: collapse, expand, search (Alt+V toggles the text)' }[vk] || ''; }
+      if (bl) bl.hidden = !['md', 'html'].includes(vk);
+    }
   }
   /** an unsaved untitled.txt that is clearly JSON or XML becomes untitled.json / .xml, so it is coloured and Format works */
   async autoKind() {
     if (this.info.path || !this.ce || !/^untitled(-\d+)?\.txt$/.test(this.info.name)) return;
     const t = this.ce.value.trim(); let ext = null;
-    if (/^[\[{]/.test(t)) { try { JSON.parse(t); ext = 'json'; } catch (e) { /* still typing */ } }
+    const mdScore = (/^#{1,6} \S/m.test(t) ? 1 : 0) + ((t.match(/^#{2,6} \S/gm) || []).length >= 1 ? 1 : 0) + ((t.match(/^\s*[-*] \S/gm) || []).length >= 2 ? 1 : 0) + (/^```/m.test(t) ? 1 : 0) + (/\[[^\]\n]+\]\(https?:\/\/[^)\s]+\)/.test(t) ? 1 : 0);
+    if (/^#{1,6} \S/m.test(t) && mdScore >= 3 && !/^[\[{<]/.test(t)) ext = 'md';
+    else if (/^[\[{]/.test(t)) { try { JSON.parse(t); ext = 'json'; } catch (e) { /* still typing */ } }
     else if (/^<\?xml|^<[a-zA-Z][\w:.-]*[\s>/]/.test(t) && />$/.test(t) && /<\/|\/>/.test(t)) ext = 'xml';
     if (!ext) return;
     await this.rename(this.info.name.replace(/\.txt$/, '.' + ext), true);
@@ -4441,7 +4517,7 @@ class DocTab {
     await this.ready();
     const r = await api('doc/rename', { id: this.info.id, name }); this.info = r.info; if (r.path) rememberRecent(r.path, false);
     this.nameChanged(); this.refreshInfo(); Tabs.renderBar(); if (Tabs.active === this) { document.title = this.title() + ' — Kempt'; this.updateStatus(); }
-    toast(auto ? `Looks like ${r.info.kind.toUpperCase()}: named it ${r.info.name}` : 'Renamed to ' + r.info.name, auto ? 'info' : 'ok');
+    toast(auto ? `Looks like ${/\.md$/.test(r.info.name) ? 'Markdown' : r.info.kind.toUpperCase()}: named it ${r.info.name}` : 'Renamed to ' + r.info.name, auto ? 'info' : 'ok');
   }
   // global shortcuts routed here
   shortcut(e) {
@@ -5868,6 +5944,7 @@ const actions = {
       try {
         const r = await api('redact', { id: t.info.id, rules, custom, keys, out: to === 'file' ? $('#rd-out', m).value.trim() : '' });
         const by = (r.by || []).map(x => `  ${fmtNum(x.count)}  ${x.rule}`).join('\n');
+        if (!r.total) { res.hidden = false; res.textContent = 'Nothing to mask: none of the chosen patterns were found in this file, so no copy was made.'; return; }
         if (r.info) { Tabs.add(new DocTab(r.info, false)); toast(`Masked ${fmtNum(r.total)} item${r.total === 1 ? '' : 's'} in a new tab. Use Save As to keep it.`, 'ok'); $('.foot button', m).click(); return; }
         res.hidden = false; res.textContent = `Masked ${fmtNum(r.total)} item${r.total === 1 ? '' : 's'} in ${fmtNum(r.lines)} lines.\n${by}\nSaved to ${r.saved}`;
         const b = el('button'); b.textContent = 'Open it'; b.style.marginTop = '8px'; b.onclick = guard(async () => { await actions.openPath(r.saved); $('.foot button', m).click(); }); res.appendChild(el('div')).appendChild(b);
@@ -6310,19 +6387,39 @@ const Update = {
     const nav = document.querySelector('.s-nav [data-p=about]'); if (nav) nav.classList.toggle('has-upd', newer);
     if (g) g.classList.toggle('has-upd', newer || !!this.installed);
     const msg = $('#au-msg'), how = $('#au-how'), btn = $('#au-check'); if (!msg) return;
-    const on = prefs.get('updchk', null) === true;
+    const chk = prefs.get('updchk', null), on = chk === true, aic = $('#au-ic'), asub = $('#au-sub'), su = $('#set-upd'); if (su) su.checked = on;
+    const setIc = (k, ch) => { aic.className = 'au-ic ' + k; aic.textContent = ch; };
     how.replaceChildren(); const slot = $('#au-slot'); if (slot) for (const b of [...slot.children]) if (b.id !== 'au-check') b.remove();
     // installed: the box shows only that, and one button
     if (this.installed) {
-      btn.hidden = true; msg.textContent = `Kempt ${this.installed} is installed. Restart to use it.`; msg.classList.remove('err');
+      btn.hidden = true; msg.textContent = `Kempt ${this.installed} is installed. Restart to use it.`; msg.classList.remove('err'); setIc('ok', '✓'); asub.textContent = '';
       const rb = el('button'); rb.type = 'button'; rb.id = 'au-restart'; rb.className = 'primary'; rb.textContent = 'Restart now'; rb.title = 'Quit Kempt and start the new version'; rb.onclick = () => Stale.restart();
-      how.hidden = true; slot.appendChild(rb);
+      slot.appendChild(rb); how.hidden = true;
+      const nd = this.askRestart | 0;
+      if (nd) {   // unsaved tabs: the question is asked here, right under the button
+        rb.disabled = true; how.hidden = false;
+        const row = el('div', 'au-ask'), t = el('span'); t.textContent = `${nd} tab${nd > 1 ? 's have' : ' has'} unsaved changes. Restarting discards ${nd > 1 ? 'them' : 'it'}.`;
+        const y = el('button'); y.type = 'button'; y.id = 'au-restart-yes'; y.className = 'danger-ghost'; y.textContent = 'Discard and restart'; y.onclick = () => Stale.restart(true);
+        const n = el('button'); n.type = 'button'; n.id = 'au-restart-no'; n.textContent = 'Cancel'; n.onclick = () => { this.askRestart = 0; this.render(); };
+        row.append(t, y, n); how.appendChild(row); y.focus();
+      }
       return;
     }
     btn.hidden = false; btn.disabled = this.busy; btn.textContent = this.busy ? 'Checking…' : 'Check for updates';
-    msg.textContent = this.busy ? 'Checking…' : this.err ? this.err : newer ? `Version ${r.latest} is available.` : r ? 'You have the latest version.' : on ? 'Updates are checked when Kempt starts.' : 'Not checked. Press the button, or turn on automatic checks below.';
+    msg.textContent = this.busy ? 'Checking…' : this.err ? this.err : newer ? `Version ${r.latest} is available.` : r ? 'You have the latest version.' : on ? 'Updates are checked when Kempt starts.' : chk === false ? 'Not checked. Press the button, or switch on automatic checks in General.' : 'Not checked yet.';
+    const st = this.busy ? 'busy' : this.err ? 'err' : newer ? 'new' : r ? 'ok' : 'idle'; setIc(st, { busy: '…', err: '!', new: '↑', ok: '✓', idle: 'i' }[st]);
+    const lt = +prefs.get('updlast', 0) || 0, ld = new Date(lt), today = lt && ld.toDateString() === new Date().toDateString();
+    asub.textContent = this.busy || this.err || !r || !lt ? '' : 'Last checked ' + (today ? 'today at ' + ld.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ld.toLocaleDateString());
     how.hidden = !newer;
-    if (!newer) return;
+    if (!newer) {
+      if (chk === null || chk === undefined) {   // never answered: the one question is asked here, not in a pop-up
+        how.hidden = false; const row = el('div', 'au-ask'), t = el('span'); t.textContent = 'Check for a new version each time Kempt starts? It asks github.com only and sends nothing about you or your files.';
+        const y = el('button'); y.type = 'button'; y.id = 'au-yes'; y.className = 'primary'; y.textContent = 'Yes, check'; y.onclick = () => { prefs.set('updchk', true); this.run(false); };
+        const n = el('button'); n.type = 'button'; n.id = 'au-no'; n.textContent = 'No, stay offline'; n.onclick = () => { prefs.set('updchk', false); this.render(); };
+        row.append(t, y, n); how.appendChild(row);
+      }
+      return;
+    }
     const m = /^https:\/\/github\.com\/([A-Za-z0-9._-]+\/[A-Za-z0-9._-]+)\/releases\//.exec(r.url || '');
     if (m) {
       const win = /Win/i.test(navigator.platform || ''), base = `https://github.com/${m[1]}/releases/latest/download/`;
@@ -6350,19 +6447,9 @@ const Update = {
       }
     }
   },
-  // never asked before: one question, once. Yes = check at start; No = never online. Tests and automated browsers are not asked.
-  ask() {
-    if (navigator.webdriver && !new URLSearchParams(location.search).has('updask')) return;
-    const box = el('div', 'toast remind'); box.id = 'upd-ask';
-    box.innerHTML = `<span>${ic('info', 14)} <b></b></span>`; $('b', box).textContent = 'Tell you when a new Kempt version is out?';
-    const note = el('small'); note.textContent = ' Asks github.com once at start. Sends nothing about you or your files.'; box.firstChild.appendChild(note);
-    const yes = el('button'); yes.textContent = 'Yes, check'; yes.onclick = () => { prefs.set('updchk', true); box.remove(); this.run(false); };
-    const no = el('button'); no.textContent = 'No, stay offline'; no.onclick = () => { prefs.set('updchk', false); box.remove(); };
-    box.appendChild(yes); box.appendChild(no); $('#toasts').appendChild(box);
-  },
   auto() {
     const c = prefs.get('updchk', null);
-    if (c === null || c === undefined) { if ((prefs.get('tourDone', false) || (prefs.get('recent', []) || []).length) && !Tour.should()) this.ask(); return; }
+    if (c === null || c === undefined) return;   // not answered yet: About asks, there is no pop-up
     if (c === true && Date.now() - (+prefs.get('updlast', 0) || 0) > 43200000) this.run(false);
   },
 };
@@ -6376,9 +6463,10 @@ const Stale = {
   },
   // no pop-up: the Settings button gets its dot and About shows the Restart button
   note(v) { Update.installed = v; Update.render(); },
-  async restart() {
+  async restart(force) {
     const dirty = Tabs.list.filter(unsaved);
-    if (dirty.length && !await confirmBox('Restart Kempt', `${dirty.length} tab${dirty.length > 1 ? 's have' : ' has'} unsaved changes.\nRestart and discard them?`, 'Restart')) return;
+    if (dirty.length && !force) { Update.askRestart = dirty.length; Update.render(); return; }   // asked inside About, not in a pop-up
+    Update.askRestart = 0;
     try { await api('service/restart'); } catch (_) { }
     sbMsg('Restarting Kempt…', 'busy', 0);
     for (let i = 0; i < 60; i++) {   // the same address comes back after a moment; then load the new page

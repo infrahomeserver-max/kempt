@@ -52,10 +52,10 @@ with sync_playwright() as pw:
     check("marker count differs from the button colour", col[0] != col[1] and col[2] != '', col)
     # the interface names no other programs
     html = pg.content(); bad = re.findall("|".join(["Copy" + "Q", "Flame" + "shot", "VS " + "Code", "Ex" + "cel"]), html); check("no other programs are named in the page", not bad, bad)
-    # the gear opens About only when an update is waiting
+    # the gear opens on About
     pg.click("#btn-settings"); pg.wait_for_selector("#modals .settings"); pg.wait_for_timeout(200)
     ab = lambda: pg.evaluate("!document.querySelector('.settings .s-body section[data-p=about]').hidden")
-    check("normally the gear opens the first page", not ab())
+    check("the gear opens on About (the first page) whether or not an update is waiting", ab())
     pg.click("#settings .s-close"); pg.wait_for_selector("#settings", state="detached")
     pg.evaluate("document.querySelector('#btn-settings').classList.add('has-upd')"); pg.click("#btn-settings"); pg.wait_for_selector("#modals .settings"); pg.wait_for_timeout(200)
     check("with an update waiting the gear opens About", ab())

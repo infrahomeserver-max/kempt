@@ -1517,19 +1517,29 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
                 if target.exists() && gb(p, "overwrite") != Some(true) {
                     return bad(format!("{} already exists.", target.display()));
                 }
-                let f = std::fs::File::create(&target).map_err(|e| ApiError { status: 400, msg: format!("cannot write {}: {e}", target.display()) })?;
+                // written beside the target first: when nothing was found there is no copy, and a file that was there stays as it was
+                let part = target.with_file_name(format!(".{}.kempt-part", target.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()));
+                let f = std::fs::File::create(&part).map_err(|e| ApiError { status: 400, msg: format!("cannot write {}: {e}", target.display()) })?;
                 let mut w = std::io::BufWriter::with_capacity(1 << 20, f);
-                counts = crate::redact::stream(n, |i| c.raw(i), &red, &mut w).map_err(|e| ApiError { status: 400, msg: format!("write failed: {e}") })?;
-                std::io::Write::flush(&mut w).map_err(|e| ApiError { status: 400, msg: format!("write failed: {e}") })?;
-                saved_to = Some(target.display().to_string());
+                let done = crate::redact::stream(n, |i| c.raw(i), &red, &mut w).and_then(|c| std::io::Write::flush(&mut w).map(|_| c));
+                drop(w);
+                counts = match done {
+                    Ok(c) => c,
+                    Err(e) => { let _ = std::fs::remove_file(&part); return Err(ApiError { status: 400, msg: format!("write failed: {e}") }); }
+                };
+                if counts.iter().sum::<u64>() == 0 { let _ = std::fs::remove_file(&part); }
+                else if let Err(e) = std::fs::rename(&part, &target) { let _ = std::fs::remove_file(&part); return Err(ApiError { status: 400, msg: format!("cannot write {}: {e}", target.display()) }); }
+                else { saved_to = Some(target.display().to_string()); }
             } else {
                 let f = tempfile::tempfile().map_err(|e| ApiError { status: 500, msg: e.to_string() })?;
                 let mut w = std::io::BufWriter::with_capacity(1 << 20, f);
                 counts = crate::redact::stream(n, |i| c.raw(i), &red, &mut w).map_err(|e| ApiError { status: 400, msg: format!("write failed: {e}") })?;
-                let f = w.into_inner().map_err(|e| ApiError { status: 500, msg: e.to_string() })?;
-                let doc = Arc::new(Doc::untitled_file(app.id(), &label, f).map_err(|e| ApiError { status: 500, msg: e.to_string() })?);
-                app.docs.lock().unwrap().insert(doc.id, doc.clone());
-                opened = Some(info_json(&doc.info()));
+                if counts.iter().sum::<u64>() > 0 {   // nothing found: no copy is made
+                    let f = w.into_inner().map_err(|e| ApiError { status: 500, msg: e.to_string() })?;
+                    let doc = Arc::new(Doc::untitled_file(app.id(), &label, f).map_err(|e| ApiError { status: 500, msg: e.to_string() })?);
+                    app.docs.lock().unwrap().insert(doc.id, doc.clone());
+                    opened = Some(info_json(&doc.info()));
+                }
             }
             let names = red.names();
             let by: Vec<Value> = names.iter().zip(&counts).filter(|(_, c)| **c > 0).map(|(n, c)| json!({"rule": n, "count": c})).collect();

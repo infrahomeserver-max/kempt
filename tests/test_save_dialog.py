@@ -46,9 +46,23 @@ with sync_playwright() as pw:
     pg.evaluate("actions.newFile ? actions.newFile() : null"); pg.wait_for_timeout(600)
     if pg.evaluate("Tabs.list.length") == 1 and pg.evaluate("!!(Tabs.active && Tabs.active.ce)"):
         pg.evaluate("(() => { const c = Tabs.active.ce; c.ta.focus(); })()"); pg.keyboard.type("draft"); pg.wait_for_timeout(300)
-        pg.evaluate("window.saveDialog = async () => null; 0")
+        pg.evaluate("window.__sd = window.saveDialog; window.saveDialog = async () => null; 0")
         pg.evaluate("Tabs.close(Tabs.active); 0"); pg.wait_for_selector("#modals .modal.compact"); pg.keyboard.press("Enter"); pg.wait_for_timeout(800)
         check("never saved: cancelling Save as keeps the tab", pg.evaluate("Tabs.list.length") == 1 and pg.locator("#modals .modal").count() == 0)
+    # Save as starts from a free name with its own title; Replace is a compact alert
+    pg.evaluate("if (window.__sd) window.saveDialog = window.__sd; 0")   # the stub above is gone
+    pg.evaluate(f"actions.openPath({f!r})"); pg.wait_for_function("() => Tabs.active && Tabs.active.info && Tabs.active.info.path", timeout=20000); pg.wait_for_timeout(400)
+    pg.evaluate("void Tabs.active.saveAs(); 0"); pg.wait_for_selector("#nf-name")
+    check("Save as has its own title and suggests a new name", pg.inner_text("#modals .modal h3") == "Save as" and pg.input_value("#nf-name") == "notes-2.txt", (pg.inner_text("#modals .modal h3"), pg.input_value("#nf-name")))
+    pg.fill("#nf-name", "notes.txt"); pg.keyboard.press("Enter"); pg.wait_for_selector("#modals .modal.compact")
+    mb = pg.locator("#modals .modal.compact"); bb = mb.bounding_box()
+    check("Replace is a compact alert with the file name", "Replace “notes.txt”?" in mb.inner_text() and bb["height"] < 190, (mb.inner_text(), bb))
+    mb.locator(".foot button", has_text="Cancel").click(); pg.wait_for_selector("#nf-name"); pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
+    # pasted Markdown in an unsaved text file becomes untitled.md and gets the preview button
+    pg.evaluate("actions.newFile()"); pg.wait_for_function("() => Tabs.active && Tabs.active.ce && !Tabs.active.info.path"); pg.wait_for_timeout(300)
+    pg.evaluate("(() => { const c = Tabs.active.ce; c.ta.focus(); })()")
+    pg.evaluate("document.execCommand('insertText', false, '# Title\\n\\n## Part\\n\\n- one\\n- two\\n')"); pg.wait_for_timeout(1200)
+    check("Markdown text is named .md and shows the preview button", pg.evaluate("Tabs.active.info.name").endswith(".md") and pg.evaluate("!document.querySelector('.panel.show .b-view').hidden"), pg.evaluate("Tabs.active.info.name"))
     check("no page errors", not errs, errs)
     br.close()
 g.p.kill()

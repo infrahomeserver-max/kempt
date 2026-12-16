@@ -55,6 +55,17 @@ try:
     check("never overwrites the source", st6 == 400 and open(src).read() == "\n".join(rows), j6)
     st7, j7 = s.api("redact", {"id": doc, "out": "/nonexistent-dir/x.log"}, ok=False)
     check("unwritable path is an error, server alive", st7 == 400 and s.api("startup") is not None, j7)
+    # nothing to mask: no copy, no file, an existing file is left alone
+    clean = P("clean.log"); open(clean, "w").write("hello\nworld\n")
+    cd = s.api("open", {"path": clean})["info"]["id"]
+    nd = len(s.api("startup")["tabs"])
+    rc = s.api("redact", {"id": cd})
+    check("nothing found: no copy is made", rc["info"] is None and rc["total"] == 0 and len(s.api("startup")["tabs"]) == nd, rc)
+    outc = P("clean.redacted.log"); rc2 = s.api("redact", {"id": cd, "out": outc})
+    check("nothing found: no file is written", rc2["saved"] is None and rc2["total"] == 0 and not os.path.exists(outc) and not any(".kempt-part" in x for x in os.listdir(d)), (rc2, os.listdir(d)))
+    keep = P("keep.log"); open(keep, "w").write("keep me\n")
+    rc3 = s.api("redact", {"id": cd, "out": keep, "overwrite": True})
+    check("nothing found: a file that was there stays as it was", rc3["saved"] is None and open(keep).read() == "keep me\n", rc3)
     # big file: parallel, in order, memory stays small
     big = P("big.log")
     with open(big, "w") as f:

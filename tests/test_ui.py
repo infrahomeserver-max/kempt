@@ -40,7 +40,7 @@ open(TB, "w").write("alpha\nBETA\ngamma\ndelta\nX\nY\nzeta\neta\ntheta\n")
 
 
 def set_theme(pg, v):
-    pg.click("#btn-settings"); pg.click(f".theme-card[data-v={v}]"); pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
+    pg.click("#btn-settings"); pg.click(".s-nav [data-p=appearance]"); pg.click(f".theme-card[data-v={v}]"); pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
 
 def set_indent(pg, v):
     pg.click("#btn-settings"); pg.click(".s-nav [data-p=editor]"); pg.select_option("#set-indent", v); pg.keyboard.press("Escape")

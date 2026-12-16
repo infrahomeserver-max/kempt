@@ -34,7 +34,10 @@ with sync_playwright() as pw:
     pg.evaluate("actions.newFile()"); pg.wait_for_selector(".panel.show .ce-ta"); pg.click(".panel.show .ce-ta"); pg.keyboard.type("unsaved words")
     pg.wait_for_function("Tabs.list.some(t => unsaved(t))")
     pg.evaluate("window.__still_here = 1")
-    pg.click("#btn-settings"); pg.click(".s-nav [data-p=about]"); pg.click("#au-restart"); pg.get_by_role("button", name="Restart", exact=True).click()
+    pg.click("#btn-settings"); pg.click(".s-nav [data-p=about]"); pg.click("#au-restart")
+    pg.wait_for_selector("#au-restart-yes")
+    check("with unsaved tabs the question is asked inside About, not in a pop-up", pg.locator("#modals .modal").count() == 1 and "unsaved changes" in pg.inner_text("#au-how"), pg.inner_text("#au-how"))
+    pg.click("#au-restart-yes")
     reloaded = False
     for _ in range(80):
         time.sleep(0.5)

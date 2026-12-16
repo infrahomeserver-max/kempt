@@ -5,6 +5,16 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- Settings opens on About. About now holds the update check, "Restart now" and the one question about checking for updates, so there are no pop-ups for them; if tabs have unsaved changes the restart question appears right there
+- Appearance page redone: theme previews, text and accent cards with a live sample
+- Save as starts from a free name (notes-2.txt) and says "Save as"; Replace and other confirmations are compact
+
+### Fixed
+- Redact a copy no longer makes a copy (or a file) when nothing was found; it says so
+- Pasted Markdown in an unsaved text file is named .md and gets the preview button
+- Log overview no longer shows the level twice (ERROR ERROR)
+
 ## [0.2.64] - 2026-12-15
 
 ### Fixed
