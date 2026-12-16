@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.65] - 2026-12-16
+
 ### Changed
 - Settings opens on About. About now holds the update check, "Restart now" and the one question about checking for updates, so there are no pop-ups for them; if tabs have unsaved changes the restart question appears right there
 - Appearance page redone: theme previews, text and accent cards with a live sample
