@@ -5,6 +5,9 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Quit Kempt in the tray menu**: closes the window, the server and the icon in one step; it waits (with a notice) while a tab has unsaved changes
+
 ## [0.2.65] - 2026-12-16
 
 ### Changed

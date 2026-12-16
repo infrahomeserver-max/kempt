@@ -84,6 +84,11 @@ try:
     check("memory stayed small (%d -> %d MB)" % (rss0, s.rss_mb()), s.rss_mb() - rss0 < 400, (rss0, s.rss_mb()))
     r7 = s.api("redact", {"id": bd})
     check("big redacted copy opens as a tab too", r7["info"]["lines"] == 1_500_000 if "lines" in r7["info"] else True, r7["info"])
+    # Quit Kempt in the tray: refused while a tab has unsaved changes, and the server keeps running
+    qd = s.api("open", {"path": keep})["info"]["id"]
+    s.api("doc/replace", {"id": qd, "spec": {"q": "keep"}, "replacement": "KEEP"})
+    rq = s.api("service/quit", {"check": True})
+    check("tray quit is refused while a tab has unsaved changes", rq["ok"] is False and s.api("startup") is not None, rq)
 finally:
     s.stop()
 print(f"\n{st['p']} passed, {st['f']} failed"); sys.exit(1 if st["f"] else 0)

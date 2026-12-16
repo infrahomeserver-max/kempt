@@ -966,6 +966,10 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
             Ok(json!({"ok": true}))
         }
         "service/quit" => {
+            // from the tray ("check"): do nothing while a tab has changes that were not saved
+            if gb(p, "check") == Some(true) && app.docs.lock().unwrap().values().any(|d| d.info().dirty) {
+                return Ok(json!({"ok": false, "why": "unsaved"}));
+            }
             crate::service::close_app_window();
             crate::service::clear_instance();
             std::thread::spawn(|| {

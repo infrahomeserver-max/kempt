@@ -55,7 +55,7 @@ async def main():
         rev, layout = await dm.call_get_layout(0, -1, [])
         labels = [c.value[1].get("label", Variant("s", "—")).value for c in layout[2]]
         print("menu:", labels)
-        ok &= labels == ["Clipboard history", "Take screenshot", "—", "Checklist & reminders", "World clock", "—", "Open Kempt"]   # no pause, no quit (Settings → General stops Kempt)
+        ok &= labels == ["Clipboard history", "Take screenshot", "—", "Checklist & reminders", "World clock", "—", "Open Kempt", "—", "Quit Kempt"]   # no pause; Quit Kempt ends everything
         ids = [c.value[0] for c in layout[2]]
         await dm.call_event(ids[3], "clicked", Variant("i", 0), 0)
         await asyncio.sleep(1.0)

@@ -1019,8 +1019,8 @@ pub fn start_tray(url: String, own_window: bool, clip: std::sync::Arc<crate::sta
             let item = |label: &str, suffix: &'static str| -> ksni::MenuItem<Self> {
                 StandardItem { label: label.into(), activate: Box::new(move |t: &mut Self| tray_open(suffix, &t.url, t.own)), ..Default::default() }.into()
             };
-            // the two things used most come first, with the key that opens them from any app (GNOME); no pause and no quit here:
-            // the clipboard window has its own on/off switch, and Kempt is stopped from Settings → General
+            // the two things used most come first, with the key that opens them from any app (GNOME); no pause here:
+            // the clipboard window has its own on/off switch; Quit Kempt is the last item
             let key = |w: &str| crate::desk::key_label(w).map(|k| format!("   ({k})")).unwrap_or_default();
             let run_me = |args: &'static [&'static str]| -> bool {
                 if let Ok(me) = std::env::current_exe() {
@@ -1067,6 +1067,22 @@ pub fn start_tray(url: String, own_window: bool, clip: std::sync::Arc<crate::sta
                 (2, true) => v.push(close.into()),
                 _ => v.push(item("Open Kempt", "")),
             }
+            // the one way to end everything from the tray: the window, the server and this icon. Refused (with a note) while a tab has unsaved changes.
+            v.push(MenuItem::Separator);
+            v.push(StandardItem {
+                label: "Quit Kempt".into(),
+                activate: Box::new(|_| {
+                    std::thread::spawn(|| {
+                        let Some(i) = running_instance() else { std::process::exit(0) };
+                        match call(&i, "service/quit", &serde_json::json!({"check": true})) {
+                            Ok(v) if v["ok"] == true => log_launch("tray: quit"),
+                            Ok(_) => { notify("Kempt", "Kempt was not closed: some tab has changes you have not saved. Save them or close them first."); }
+                            Err(e) => { log_launch(&format!("tray: quit failed: {e}")); let _ = notify("Kempt", "Kempt could not be closed."); }
+                        }
+                    });
+                }),
+                ..Default::default()
+            }.into());
             v
         }
     }
