@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.68] - 2026-12-18
+
 ### Fixed
 - **Quit Kempt in the tray** now also closes Kempt's tabs in your browser (only those; the browser and its other tabs stay open). Before, the tab stayed open with "Cannot reach the kempt server".
 
