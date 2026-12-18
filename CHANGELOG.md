@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.67] - 2026-12-18
+
 ### Added
 - **World clock: a week-long "Find a time"**: one strip per city for seven days, with a frame you drag (or move with the arrow keys, 15 minutes at a time), zoom, Day buttons, a minimap of the week and green windows where most of your zones are working
 - **World clock: three cards** for the shown time (copy, calendar file), the next saved time (counting down, Show it, Remind me) and the best times
