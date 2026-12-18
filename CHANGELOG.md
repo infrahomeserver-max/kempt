@@ -5,6 +5,27 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **World clock: a week-long "Find a time"**: one strip per city for seven days, with a frame you drag (or move with the arrow keys, 15 minutes at a time), zoom, Day buttons, a minimap of the week and green windows where most of your zones are working
+- **World clock: three cards** for the shown time (copy, calendar file), the next saved time (counting down, Show it, Remind me) and the best times
+- **World clock: fourteen tools** that grow open in place: Daylight saving, Alerts, Holidays, Best times, Week, People, Recurring, Working hours, Teams, Convert, Heads-up, Copy as, Remind me and Saved times. Each has Previous, Next and Close, and Esc closes it
+- **World clock: saved times** that can repeat (daily, weekdays, weekly), shown as flags on the timeline, and **working hours for each city**
+- **World clock: best times, share and convert**: the best meeting times for your zones, Copy as message, a calendar file (.ics) for the shown time, and Quick convert (type 10:00 Tokyo)
+- **World clock: a card per city** with the time, date, a bar of the working hours with a mark for now, and whether people there are working, after hours or asleep
+- **Checklist in plain words**: type "call Ana tomorrow 5pm 30m !high every week"; a line under the box shows what was understood
+- **Checklist: today at a glance**: meetings and tasks on one plan with free gaps, the next meeting, Top 3, items carried over from earlier days, standup text to copy, and a note for each meeting whose "[ ]" lines become tasks
+- **Checklist: Undo** after deleting, clearing done items, or dropping a carried-over item (button or Ctrl+Z)
+- **About: Install on another computer** with Linux, macOS and Windows tabs and a Copy button
+
+### Changed
+- **World clock layout**: the sections and their folds are gone; the page is the clocks, the timeline, three cards and a grid of tools
+- **Checklist layout**: a sidebar with search, lists (Today, Upcoming, All, Starred, Repeating, Done), categories and view, a week strip, and tasks as cards
+- **World clock colours** are flat by default; the seasonal colours are still in Settings
+- **The update tone switch** is now in Settings → General, under "Tell me when a new version is out" (it was in About)
+
+### Fixed
+- **Tray: Close Kempt tab** closed the whole browser window, with the other tabs in it, when Kempt was not set to open in its own window. It now closes only Kempt's own tab. If the browser refuses to let a page close itself, Kempt says to press Ctrl+W. The menu follows the "Open in its own window" setting without a restart.
+
 ## [0.2.66] - 2026-12-16
 
 ### Added

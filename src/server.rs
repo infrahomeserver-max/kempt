@@ -962,7 +962,19 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
             if app.docs.lock().unwrap().values().any(|d| d.info().dirty) {
                 return Ok(json!({"ok": false, "why": "unsaved"}));
             }
-            crate::service::close_app_window();
+            if !crate::service::close_app_window() {
+                // Kempt is a tab of your everyday browser: only that tab may close, so the page itself is asked to (the frontmost
+                // Kempt page, else any); the rest of the browser is never touched
+                let target: Option<String> = {
+                    let g = app.pages.lock().unwrap();
+                    g.iter().filter(|(_, t)| t.0 > Instant::now()).max_by_key(|(_, t)| (t.1, t.2, t.0)).map(|(k, _)| k.clone())
+                };
+                if let Some(to) = target {
+                    let (m, cv) = &app.inbox;
+                    m.lock().unwrap().push(json!({"closetab": true, "to": to}));
+                    cv.notify_all();
+                }
+            }
             Ok(json!({"ok": true}))
         }
         "service/quit" => {
@@ -970,7 +982,7 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
             if gb(p, "check") == Some(true) && app.docs.lock().unwrap().values().any(|d| d.info().dirty) {
                 return Ok(json!({"ok": false, "why": "unsaved"}));
             }
-            crate::service::close_app_window();
+            let _ = crate::service::close_app_window();
             crate::service::clear_instance();
             std::thread::spawn(|| {
                 std::thread::sleep(Duration::from_millis(150));

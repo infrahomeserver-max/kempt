@@ -17,7 +17,7 @@
 /* ───────────── themes: plain, conventional colours (neutral greys, standard blue accent, green = added, red = removed) ───────────── */
 :root, [data-theme="dark"] {
   --bg:#0f1824; --bg2:#142030; --bg3:#1b2a3e; --bg-hover:#243650; --fg:#d9e4f2; --fg-dim:#8394ad; --border:#25364d;
-  --accent:#22c4ea; --accent-fg:#04212b; --link:#5ad6f5; --sel:#15486a; --curline:#122032; --curmatch:#1f3b57;
+  --accent:#22c4ea; --accent-fg:#04212b; --link:#5ad6f5; --sel:#15486a; --curline:color-mix(in srgb, var(--accent) 14%, var(--bg)); --curmatch:#1f3b57;
   --gutter:#5d708a; --danger:#f85149; --ok:#3fb950; --warn:#d29922;
   --t0:rgba(250,204,21,.48); --t1:rgba(56,189,248,.45); --t2:rgba(74,222,128,.42); --t3:rgba(232,121,249,.45); --t4:rgba(251,146,60,.50); --t5:rgba(148,163,184,.50);
   --add-bg:rgba(46,160,67,.20); --add-strong:rgba(46,160,67,.50); --del-bg:rgba(248,81,73,.18); --del-strong:rgba(248,81,73,.50);
@@ -29,7 +29,7 @@
 }
 [data-theme="graphite"] {
   --bg:#1e1e1e; --bg2:#252526; --bg3:#2d2d2d; --bg-hover:#3a3a3a; --fg:#d4d4d4; --fg-dim:#8b8b8b; --border:#3c3c3c;
-  --accent:#2f7fe0; --accent-fg:#ffffff; --link:#6cb6ff; --sel:#264466; --curline:#282828; --curmatch:#3a3a3a;
+  --accent:#2f7fe0; --accent-fg:#ffffff; --link:#6cb6ff; --sel:#264466; --curline:color-mix(in srgb, var(--accent) 12%, var(--bg)); --curmatch:#3a3a3a;
   --gutter:#6e6e6e; --danger:#f85149; --ok:#3fb950; --warn:#d29922;
   --t0:rgba(250,204,21,.48); --t1:rgba(56,189,248,.45); --t2:rgba(74,222,128,.42); --t3:rgba(232,121,249,.45); --t4:rgba(251,146,60,.50); --t5:rgba(148,163,184,.50);
   --add-bg:rgba(46,160,67,.20); --add-strong:rgba(46,160,67,.50); --del-bg:rgba(248,81,73,.18); --del-strong:rgba(248,81,73,.50);
@@ -41,7 +41,7 @@
 }
 [data-theme="light"] {
   --bg:#fbfcfe; --bg2:#f0f3f8; --bg3:#e4e9f1; --bg-hover:#d9e0ec; --fg:#1b2430; --fg-dim:#5a6678; --border:#cbd3df;
-  --accent:#1b6fd8; --accent-fg:#ffffff; --link:#1b6fd8; --sel:#c9defa; --curline:#eef3fb; --curmatch:#d2e3fa;
+  --accent:#1b6fd8; --accent-fg:#ffffff; --link:#1b6fd8; --sel:#c9defa; --curline:color-mix(in srgb, var(--accent) 10%, var(--bg)); --curmatch:#d2e3fa;
   --gutter:#8c959f; --danger:#cf222e; --ok:#1a7f37; --warn:#9a6700;
   --t0:rgba(250,204,21,.60); --t1:rgba(14,165,233,.30); --t2:rgba(34,197,94,.32); --t3:rgba(217,70,239,.28); --t4:rgba(249,115,22,.34); --t5:rgba(100,116,139,.32);
   --add-bg:rgba(46,160,67,.15); --add-strong:rgba(46,160,67,.38); --del-bg:rgba(248,81,73,.13); --del-strong:rgba(248,81,73,.34);
@@ -54,7 +54,7 @@
 /* blue / orange diff colours: distinguishable with red-green colour blindness */
 [data-theme="colorblind"] {
   --bg:#1e1e1e; --bg2:#252526; --bg3:#2d2d2d; --bg-hover:#3a3a3a; --fg:#d4d4d4; --fg-dim:#8b8b8b; --border:#3c3c3c;
-  --accent:#2f7fe0; --accent-fg:#ffffff; --link:#6cb6ff; --sel:#264466; --curline:#282828; --curmatch:#3a3a3a;
+  --accent:#2f7fe0; --accent-fg:#ffffff; --link:#6cb6ff; --sel:#264466; --curline:color-mix(in srgb, var(--accent) 12%, var(--bg)); --curmatch:#3a3a3a;
   --gutter:#6e6e6e; --danger:#f0a030; --ok:#56b4e9; --warn:#f0e442;
   --t0:rgba(240,228,66,.45); --t1:rgba(86,180,233,.50); --t2:rgba(0,158,115,.50); --t3:rgba(204,121,167,.55); --t4:rgba(230,159,0,.50); --t5:rgba(0,114,178,.55);
   --add-bg:rgba(59,155,239,.20); --add-strong:rgba(59,155,239,.50); --del-bg:rgba(240,160,48,.22); --del-strong:rgba(240,160,48,.55);
@@ -164,7 +164,7 @@ mark.cm { background:#ff9f1c; color:#111; outline:2px solid #ff9f1c; border-radi
 .ce-gi { position:absolute; top:0; right:10px; text-align:right; color:var(--gutter); line-height:20px; white-space:pre; }
 .ce-s { flex:1; overflow:auto; position:relative; }
 .ce-in { position:relative; min-width:100%; }
-.ce-cur { position:absolute; left:0; right:0; height:20px; background:var(--curline); pointer-events:none; }
+.ce-cur { position:absolute; left:0; right:0; height:20px; background:var(--curline); box-shadow:inset 2px 0 0 var(--accent); pointer-events:none; }
 .ce-hl, .ce-ta { position:absolute; left:10px; top:0; margin:0; padding:0; border:0; font:inherit; line-height:20px; white-space:pre; tab-size:4; letter-spacing:0; }
 .ce-hl { right:0; pointer-events:none; color:var(--fg); }
 .ce-ta { background:transparent; color:transparent; caret-color:var(--fg); resize:none; outline:none; overflow:hidden; top:8px; width:calc(100% - 10px); height:calc(100% - 8px); }
@@ -269,6 +269,7 @@ textarea.cell-edit:focus, textarea.cell-edit:focus-visible { outline:none; borde
 .vs-row:hover .fo, .vs-root:hover .fo.c, .fo.c { opacity:.85; } .vs-row .fo:hover { background:var(--hover, rgba(128,128,128,.25)); opacity:1; }
 .vs-row .fdot { margin:0 4px; padding:0 6px; border-radius:4px; background:rgba(128,128,128,.22); color:var(--fg-dim); cursor:pointer; font-size:.9em; } .vs-row .fdot:hover { color:var(--fg); }
 .ce-i { display:inline-block; } .ig { background-image:repeating-linear-gradient(90deg, var(--guide, rgba(128,128,128,.30)) 0 1px, transparent 1px calc(var(--u) * 1ch)); background-size:calc(var(--n) * 1ch) 100%; background-repeat:no-repeat; }
+.ig.ga, .ga .ig { background-image:linear-gradient(90deg, transparent calc(var(--ak) * var(--u) * 1ch), color-mix(in srgb, var(--fg) 62%, transparent) 0 calc(var(--ak) * var(--u) * 1ch + 1.5px), transparent 0), repeating-linear-gradient(90deg, var(--guide, rgba(128,128,128,.30)) 0 1px, transparent 1px calc(var(--u) * 1ch)); background-size:calc(var(--n) * 1ch) 100%, calc(var(--n) * 1ch) 100%; }
 .tmenu.fmenu button:disabled { opacity:.45; } .tmenu.fmenu { min-width:250px; padding:4px; } .tmenu.fmenu button { display:flex !important; align-items:center; justify-content:flex-start !important; gap:14px; width:100%; height:30px; padding:0 10px !important; border:0 !important; background:transparent; color:var(--fg); text-align:left; border-radius:6px !important; } .tmenu.fmenu button:hover { background:var(--bg-hover) !important; } .tmenu.fmenu .tl { flex:1; } .tmenu.fmenu .tk { font:11px ui-monospace,monospace; color:var(--fg-dim); min-width:12px; text-align:right; } .tmenu .sepl { height:1px; background:var(--border); margin:3px 0; } .tmenu .kb { float:right; margin-left:18px; color:var(--fg-dim); font-size:11px; } .vs-row.line.bm .ln::before { content:'●'; color:#e5484d; font-size:9px; margin-right:4px; vertical-align:1px; }
 .b-mk .mkn { margin-left:4px; font-size:11px; color:var(--accent); } .b-mk.on .mkn { color:inherit; font-weight:700; } .b-mk .mkn:empty { display:none; }
 .drow .cell { overflow:hidden; padding-left:4px; user-select:text; min-width:0; }
@@ -530,7 +531,6 @@ button.primary kbd { background:rgba(255,255,255,.18); border-color:rgba(255,255
 button.danger:hover:not(:disabled) { background:var(--danger); border-color:var(--danger); color:#fff; }
 .s-inf { display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; margin-left:8px; padding:0; border-radius:50%; border:1px solid var(--border); background:transparent; color:var(--fg-dim); font:italic 700 11px/1 serif; cursor:pointer; vertical-align:middle; } .s-inf:hover, .s-inf[aria-expanded=true] { color:var(--fg); border-color:var(--fg-dim); }
 .has-upd { position:relative; }
-.about-upd .au-snd { display:flex; align-items:center; gap:7px; margin-top:8px; font-size:12.5px; color:var(--fg-dim); cursor:pointer; }
 .has-upd::after { content:''; position:absolute; top:4px; right:4px; width:7px; height:7px; border-radius:50%; background:var(--accent); }
 .about-upd { margin:10px 0; padding:10px 12px; border:1px solid var(--border); border-radius:8px; }
 .about-upd .au-line { display:flex; gap:10px; align-items:center; justify-content:space-between; font-size:13px; min-height:32px; }
@@ -1063,6 +1063,22 @@ textarea.jt-edit { height:auto; white-space:pre-wrap; resize:vertical; width:min
 .nt .it .cs { border-left:3px solid var(--border); padding:0 4px; } .nt .it .cs.w { border-left-color:var(--cat-w); color:var(--fg); } .nt .it .cs.p { border-left-color:var(--cat-p); color:var(--fg); }
 .nt .it .when button.clrr { border:1px solid var(--border); border-radius:6px; background:transparent; color:var(--fg-dim); } .nt .it .when button.clrr:hover { color:var(--fg); }
 .nt .it .x { border-radius:6px; display:inline-flex; align-items:center; justify-content:center; } .nt .it .x:hover { color:var(--danger); background:color-mix(in srgb, var(--danger) 14%, transparent); }
+.wc .wld { display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; margin:10px 0; color:var(--fg-dim); } .wc .wld .wlc { display:inline-flex; flex-wrap:wrap; gap:6px 16px; color:var(--fg); } .wc .wld .wlc label { display:inline-flex; align-items:center; gap:6px; }
+/* world clock: city cards (flat) */
+.wc .ccards { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:12px; margin:14px 0 6px; } .wc .ccards[hidden] { display:none; }
+.wc .cc { border:1px solid var(--border); border-radius:10px; background:var(--bg2); padding:12px 14px; min-width:0; } .wc .cc.home { border-color:var(--accent); }
+.wc .cc .cn { display:flex; align-items:center; gap:8px; } .wc .cc .cn b { font-size:15px; font-weight:600; } .wc .cc .cn i { font-style:normal; font-size:11px; color:var(--accent); border:1px solid var(--border); border-radius:6px; padding:0 6px; } .wc .cc .cn i:empty { display:none; }
+.wc .cc .cz, .wc .cc .cd { display:block; color:var(--fg-dim); font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .wc .cc .ct { font-size:34px; font-weight:300; letter-spacing:-1.2px; line-height:1.15; margin:4px 0 0; font-variant-numeric:tabular-nums; }
+.wc .cc .cb { position:relative; height:4px; border-radius:2px; background:var(--bg3, var(--border)); margin:12px 0 0; } .wc .cc .cb i { position:absolute; top:0; bottom:0; background:var(--wk); border-radius:2px; } .wc .cc .cb u { position:absolute; top:-3px; width:2px; height:10px; margin-left:-1px; background:var(--fg); text-decoration:none; }
+.wc .cc .cs { display:flex; align-items:center; gap:7px; margin-top:9px; font-size:12px; } .wc .cc .cs .dot { width:8px; height:8px; border-radius:50%; background:currentColor; flex:none; } .wc .cc .cs.w { color:var(--ok); } .wc .cc .cs.a { color:var(--warn); } .wc .cc .cs.s { color:var(--fg-dim); }
+/* world clock: best times, share, convert (flat) */
+.wc .shr .shrow { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; margin-bottom:10px; color:var(--fg-dim); } .wc .shr .shrow label { display:inline-flex; align-items:center; gap:6px; } .wc .shr select, .wc .shr .cvi { height:var(--h,28px); color:var(--fg); } .wc .shr .cvi { flex:1 1 280px; max-width:420px; }
+.wc .shr .sp { flex:1; } .wc .shr .sw { color:var(--fg); font-variant-numeric:tabular-nums; }
+.wc .sbest { margin-bottom:10px; } .wc .sh1 { margin-bottom:6px; color:var(--fg-dim); } .wc .sh1 b { color:var(--fg); font-weight:600; }
+.wc .sb { display:grid; grid-template-columns:200px minmax(0,1fr) auto; gap:4px 14px; align-items:baseline; width:100%; height:auto; min-height:34px; padding:6px 10px; margin-top:6px; text-align:left; font-weight:400; border:1px solid var(--border); border-radius:8px; background:var(--bg2); color:var(--fg); }
+.wc .sb:hover { border-color:var(--fg-dim); } .wc .sb.on { border-color:var(--accent); box-shadow:inset 3px 0 0 var(--accent); } .wc .sb b { font-weight:600; font-variant-numeric:tabular-nums; } .wc .sb .sx { color:var(--fg-dim); font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .wc .sb em { font-style:normal; font-size:12px; color:var(--fg-dim); }
+.wc .cvh { margin:16px 0 6px; font-size:12px; letter-spacing:.05em; text-transform:uppercase; color:var(--fg-dim); font-weight:600; }
+.wc .cvr { border:1px solid var(--border); border-radius:8px; background:var(--bg); } .wc .cvr:empty { display:none; } .wc .cvr .cr { display:grid; grid-template-columns:minmax(110px,1fr) 80px minmax(0,2fr); gap:12px; padding:6px 10px; border-top:1px solid var(--border); align-items:baseline; } .wc .cvr .cr:first-child { border-top:0; } .wc .cvr .cr b { font-variant-numeric:tabular-nums; } .wc .cvr .cr em { font-style:normal; color:var(--fg-dim); font-size:12px; } .wc .cvr .cr.src { background:var(--bg2); } .wc .cvr .none { padding:8px 10px; color:var(--fg-dim); }
 /* world clock: use the whole page, big live clock, draggable sections, month calendar, holiday tables */
 .wc { padding:18px 32px 36px; } .wc .wrap { max-width:none; }
 .wc .zrow { grid-template-columns:18px minmax(130px,200px) 250px minmax(0,1fr) 26px; }
@@ -1115,6 +1131,57 @@ textarea.jt-edit { height:auto; white-space:pre-wrap; resize:vertical; width:min
 @media (max-width:1250px) { .nt .addcard .addrow { flex-wrap:wrap; } }
 .nt input[type=search] { background:var(--bg); color:var(--fg); border:1px solid var(--border); border-radius:6px; padding:0 8px; }
 
+
+/* checklist: sidebar, week strip, cards (matches the design) */
+.nt .wrap { grid-template-columns:224px minmax(0,1fr) minmax(300px,360px); gap:22px; max-width:1700px; }
+.nt .nts { position:sticky; top:0; align-self:start; min-width:0; } .nt .nts h5 { margin:18px 6px 6px; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--fg-dim); font-weight:600; } .nt .nts h5:first-of-type { margin-top:14px; }
+.nt .sbs { display:flex; align-items:center; gap:8px; padding:0 10px; height:32px; border:1px solid var(--border); border-radius:8px; background:var(--bg2); color:var(--fg-dim); } .nt .sbs .fq { flex:1 1 auto; min-width:0; height:28px; border:0; background:transparent; color:var(--fg); outline:none; padding:0; } .nt .sbs kbd { margin:0; }
+.nt .sbl, .nt .nts .seg { display:flex; flex-direction:column; gap:2px; border:0; border-radius:0; margin:0; overflow:visible; }
+.nt .sbl button, .nt .nts .seg button { display:flex; align-items:center; gap:9px; width:100%; height:32px; padding:0 10px; border:0; border-radius:8px; background:transparent; color:var(--fg); text-align:left; font-weight:400; }
+.nt .sbl button:hover, .nt .nts .seg button:hover { background:var(--bg-hover); } .nt .sbl button .lt { flex:1; } .nt .sbl button small, .nt .nts .seg button small { margin-left:auto; color:var(--fg-dim); font-size:12px; }
+.nt .sbl button[aria-pressed=true], .nt .nts .seg button[aria-pressed=true] { background:color-mix(in srgb, var(--accent) 16%, transparent); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent); }
+.nt .nts .seg button[data-f=w]::before, .nt .nts .seg button[data-f=p]::before { content:""; width:9px; height:9px; border-radius:50%; background:var(--cat-w); flex:none; } .nt .nts .seg button[data-f=p]::before { background:var(--cat-p); } .nt .nts .seg button[data-f=""] { padding-left:28px; }
+.nt .sbv { display:flex; flex-direction:column; gap:6px; } .nt .sbv select, .nt .sbv .sd { width:100%; height:30px; }
+.nt .wk { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:8px; margin-bottom:12px; }
+.nt .wk .wd { display:flex; flex-direction:column; align-items:center; gap:1px; height:auto; padding:8px 4px 7px; border:1px solid var(--border); border-radius:10px; background:var(--bg2); color:var(--fg); font-weight:400; } .nt .wk .wd small { font-size:10.5px; letter-spacing:.08em; color:var(--fg-dim); } .nt .wk .wd b { font-size:17px; font-weight:600; font-variant-numeric:tabular-nums; }
+.nt .wk .wd .dots { display:flex; gap:3px; height:6px; margin-top:3px; } .nt .wk .wd .dots i { width:6px; height:6px; border-radius:50%; background:var(--accent); } .nt .wk .wd .dots i.r { background:var(--danger); } .nt .wk .wd.past { opacity:.65; }
+.nt .wk .wd.today { border-color:var(--accent); } .nt .wk .wd.today small { color:var(--accent); font-weight:700; } .nt .wk .wd[aria-pressed=true] { background:color-mix(in srgb, var(--accent) 16%, transparent); border-color:var(--accent); }
+.nt .list { border:0; background:transparent; overflow:visible; }
+.nt .it, .nt .it:first-child { border:1px solid var(--border); border-radius:10px; background:var(--bg2); margin-bottom:6px; padding:8px 10px; } .nt .it.done { opacity:.7; } .nt .it.due { background:color-mix(in srgb, var(--danger) 10%, var(--bg2)); border-color:color-mix(in srgb, var(--danger) 45%, var(--border)); }
+.nt .it:has(.star.on) { box-shadow:inset 3px 0 0 #d9a441; }
+.nt .gh { background:transparent; border:0; padding:16px 2px 7px; } .nt .gh small { background:var(--bg3, var(--bg2)); border-radius:8px; padding:0 7px; color:var(--fg); }
+.nt .rcol { display:flex; flex-direction:column; gap:18px; min-width:0; }
+@media (max-width:1280px) { .nt .wrap { grid-template-columns:200px minmax(0,1fr); } .nt .rcol { grid-column:1 / -1; display:grid; grid-template-columns:1fr 1fr; align-items:start; } }
+@media (max-width:820px) { .nt .wrap { grid-template-columns:minmax(0,1fr); } .nt .nts { position:static; } .nt .rcol { grid-template-columns:1fr; } }
+/* about: install on another computer */
+.s-row.ie { display:grid; grid-template-columns:150px minmax(0,1fr); gap:14px; align-items:start; padding:12px 0; } .ie .s-lab { color:var(--fg-dim); padding-top:4px; }
+.ie-tabs { display:inline-flex; gap:6px; margin-bottom:10px; } .ie-tabs button { height:26px; padding:0 14px; border:1px solid var(--border); border-radius:8px; background:var(--bg2); color:var(--fg); } .ie-tabs button[aria-selected=true] { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+.ie-cmdrow { display:flex; gap:10px; align-items:flex-start; } .ie-cmd { flex:1; min-width:0; font:12.5px/1.5 var(--mono); word-break:break-all; user-select:all; color:var(--fg); } .ie-cmdrow button { flex:none; display:inline-flex; align-items:center; gap:6px; }
+.ie-note { margin:8px 0 0; color:var(--fg-dim); font-size:12px; }
+/* checklist: today at a glance, plan, top 3, quick-add chips, carried over, standup */
+.nt .it { grid-template-columns:22px minmax(0,1fr) auto 24px 24px 24px; }
+.nt .sum { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border:1px solid var(--border); border-radius:10px; background:var(--bg2); margin-bottom:12px; overflow:hidden; } .nt .sum > div { padding:8px 12px; border-left:1px solid var(--border); min-width:0; } .nt .sum > div:first-child { border-left:0; } .nt .sum b { display:block; font-size:16px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .nt .sum span { font-size:11.5px; color:var(--fg-dim); display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+@media (max-width:1100px) { .nt .sum { grid-template-columns:repeat(2,minmax(0,1fr)); } .nt .sum > div:nth-child(3) { border-left:0; } .nt .sum > div:nth-child(n+3) { border-top:1px solid var(--border); } }
+.nt .parsed { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:0 0 8px; } .nt .parsed .chip { display:inline-flex; align-items:center; padding:1px 8px; border:1px solid var(--border); border-radius:6px; font-size:12px; color:var(--fg); } .nt .sm { color:var(--fg-dim); font-size:12px; text-transform:none; letter-spacing:0; font-weight:400; }
+.nt .top3 { margin-bottom:12px; } .nt .t3g { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; } .nt .t3 { display:grid; grid-template-columns:auto 18px minmax(0,1fr) 22px; gap:8px; align-items:center; padding:8px 10px; border:1px solid var(--border); border-radius:10px; background:var(--bg2); } .nt .t3 small { color:var(--accent); font-weight:700; font-size:11px; } .nt .t3 .tt { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .nt .t3 .un { height:22px; width:22px; min-width:22px; padding:0; border:0; background:transparent; color:var(--fg-dim); } .nt .t3 input { width:16px; height:16px; margin:0; accent-color:var(--accent); }
+@media (max-width:1100px) { .nt .t3g { grid-template-columns:1fr; } }
+.nt .plan { margin-bottom:12px; } .nt .tlw { border:1px solid var(--border); border-radius:10px; background:var(--bg2); overflow:hidden; }
+.nt .pr { display:grid; grid-template-columns:84px minmax(0,1fr); border-top:1px solid var(--border); } .nt .pr:first-child, .nt .nowl:first-child, .nt .free:first-child { border-top:0; }
+.nt .pr .tm { padding:8px 0 0 12px; white-space:nowrap; line-height:1.25; font-variant-numeric:tabular-nums; } .nt .pr .tm b { display:block; font-weight:600; font-size:13px; } .nt .pr .tm small { color:var(--fg-dim); font-size:11px; }
+.nt .pr .bd { display:flex; align-items:center; gap:10px; padding:7px 10px 7px 12px; border-left:3px solid var(--border); min-width:0; } .nt .pr.ev .bd { border-left-color:var(--kc-meet,#9b6bff); } .nt .pr.tk .bd { border-left-color:var(--cat-w); }
+.nt .pr .bd input { width:16px; height:16px; margin:0; accent-color:var(--accent); } .nt .pr .tt { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .nt .pr.done .tt { text-decoration:line-through; color:var(--fg-dim); }
+.nt .pr .mn { height:22px; font-size:11.5px; padding:0 8px; }
+.nt .free { padding:5px 12px 5px 96px; font-size:12px; color:var(--fg-dim); border-top:1px solid var(--border); background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb, var(--fg) 4%, transparent) 6px 12px); } .nt .free b { color:var(--cat-p); font-weight:600; }
+.nt .nowl { position:relative; height:0; border-top:2px solid var(--accent); margin:9px 0 11px; } .nt .nowl span { position:absolute; left:8px; top:-10px; background:var(--accent); color:var(--accent-fg,#fff); font-size:11px; padding:0 6px; border-radius:5px; }
+.nt .it .est { height:22px; min-width:22px; padding:0 6px; font-size:11.5px; border:1px solid transparent; border-radius:6px; background:transparent; color:var(--fg-dim); opacity:.55; display:inline-flex; align-items:center; } .nt .it .est:hover { opacity:1; background:var(--bg-hover); } .nt .it .est.on { opacity:1; border-color:var(--border); color:var(--fg); }
+.nt .pn { width:24px; min-width:24px; height:24px; padding:0; border:0; background:transparent; color:var(--fg-dim); opacity:.5; border-radius:6px; display:inline-flex; align-items:center; justify-content:center; } .nt .pn:hover { opacity:1; background:var(--bg-hover); } .nt .pn.on { opacity:1; color:var(--accent); }
+.nt .nxm, .nt .carry { border:1px solid var(--border); border-radius:10px; background:var(--bg2); padding:10px 12px; margin-bottom:12px; } .nt .nxm { border-color:var(--accent); } .nt .nxm h2, .nt .carry h2 { margin-bottom:6px; }
+.nt .nbig { font-size:24px; font-weight:300; letter-spacing:-.5px; } .nt .nti { font-weight:600; margin-top:2px; } .nt .nact { margin-top:8px; } .nt .nact button { height:26px; padding:0 12px; font-size:12px; }
+.nt .co { display:flex; align-items:center; gap:8px; padding:5px 0; border-top:1px solid var(--border); } .nt .co:first-child { border-top:0; } .nt .co .tt { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .nt .co .mv { display:flex; gap:4px; } .nt .co .mv button { height:22px; font-size:11.5px; padding:0 8px; }
+.nt .stand { margin-top:14px; } .nt .stand pre { margin:0; padding:9px 11px; border:1px solid var(--border); border-radius:8px; background:var(--bg); font:12px/1.5 var(--mono); white-space:pre-wrap; color:var(--fg); }
+.nt .keys { margin-top:6px; font-size:12px; color:var(--fg-dim); } .nt .keys kbd { margin:0 4px 0 10px; } .nt .keys kbd:first-child { margin-left:0; }
+.nt .nfoot .nmk { height:22px; font-size:11.5px; padding:0 8px; }
+
 /* find a time */
 .kc-find .ff { position:relative; display:flex; flex-wrap:wrap; gap:4px; align-items:center; margin-bottom:8px; } .kc-find .fz { display:flex; flex-wrap:wrap; gap:4px; } .kc-find .zc { display:inline-flex; align-items:center; gap:5px; height:24px; padding:0 9px; border:1px solid var(--kc-line); border-radius:12px; background:var(--kc-bg2); font-size:12px; cursor:pointer; } .kc-find .zc small { color:var(--kc-dim); font-size:10.5px; } .kc-find .zc.off { opacity:.45; text-decoration:line-through; } .kc-find .zx { border:0; background:transparent; color:var(--kc-dim); padding:0 2px; cursor:pointer; height:24px; margin-left:-6px; }
 .kc-find .fa { position:relative; flex:1 1 130px; } .kc-find .fa input { width:100%; height:24px; padding:0 8px; border:1px solid var(--kc-line); border-radius:12px; background:var(--kc-bg); color:var(--kc-fg); font-size:12px; } .kc-find .fsg { position:absolute; z-index:5; left:0; right:0; top:26px; background:var(--kc-bg); border:1px solid var(--kc-line); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,.35); } .kc-find .fsg div { display:flex; justify-content:space-between; gap:8px; padding:5px 10px; cursor:pointer; font-size:12px; } .kc-find .fsg div:hover { background:var(--kc-bg3); } .kc-find .fsg small { color:var(--kc-dim); }
@@ -1153,6 +1220,67 @@ input.pk { min-width:0; } input[type=text].pk { width:var(--pkw, 150px); }
 
 /* tools menu */
 .wc .dsnone { padding:10px 2px; color:var(--fg-dim); font-size:12px; } .tools { position:relative; } #btn-tools { position:relative; display:inline-flex; align-items:center; gap:5px; } #btn-tools::after { content:'▾'; font-size:10px; opacity:.7; margin-left:1px; } #btn-tools .nb { position:absolute; top:-5px; right:-3px; min-width:16px; height:16px; padding:0 4px; border-radius:8px; background:var(--danger,#d94b4b); color:#fff; font:600 10px/16px system-ui; text-align:center; font-style:normal; }
+/* world clock: long scrolling timeline, summary cards and tool tiles that open */
+.wc .card { border:1px solid var(--border); border-radius:12px; background:var(--bg2); padding:14px 16px; box-sizing:border-box; }
+.wc .fnd { margin-top:12px; padding:14px 0 12px; } .wc .fnd .fh, .wc .fnd .mini, .wc .fnd .legend { margin-left:16px; margin-right:16px; }
+.wc .fh { display:flex; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap; } .wc .fh .ft { font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--fg-dim); } .wc .fh .fsub { color:var(--fg-dim); font-size:12px; } .wc .fh .sp { flex:1; } .wc .fh button { height:var(--h,28px); }
+.wc .grid { position:relative; border:0; border-top:1px solid var(--border); border-bottom:1px solid var(--border); border-radius:0; background:var(--bg); overflow:hidden; }
+.wc .rows { overflow-x:auto; overflow-y:hidden; position:relative; --lw:200px; scrollbar-width:thin; }
+.wc .rin { position:relative; width:calc(var(--lw) + 168 * var(--cw,26px)); padding-top:24px; }
+.wc .rows .ruler, .wc .rows .zrow { display:flex; align-items:stretch; padding:0; column-gap:0; }
+.wc .rows .lab { position:sticky; left:0; z-index:5; width:var(--lw); flex:none; background:var(--bg); box-sizing:border-box; }
+.wc .rows .ruler { height:34px; border-bottom:1px solid var(--border); } .wc .rows .ruler .rul { position:relative; flex:none; width:calc(168 * var(--cw,26px)); }
+.wc .rul span { position:absolute; white-space:nowrap; font-size:10.5px; color:var(--fg-dim); font-variant-numeric:tabular-nums; } .wc .rul .rh { top:17px; transform:translateX(-50%); } .wc .rul .rd { top:0; height:34px; font-weight:600; color:var(--fg); padding:2px 0 0 5px; border-left:1px solid var(--border); font-size:11.5px; } .wc .rl .rd.td { color:var(--accent); }
+.wc .rows .zrow { min-height:50px; border-top:1px solid var(--border); } .wc .rows .ruler + .zrow { border-top:0; }
+.wc .rows .zrow .lab { display:grid; grid-template-columns:16px minmax(0,1fr) 22px; grid-template-rows:auto auto; column-gap:6px; align-items:center; padding:5px 2px 5px 8px; }
+.wc .rows .zrow .grip { grid-row:1 / 3; grid-column:1; } .wc .rows .zrow .nm { grid-column:2; grid-row:1; } .wc .rows .zrow .tm { grid-column:2; grid-row:2; text-align:left; display:flex; gap:7px; align-items:baseline; min-width:0; } .wc .rows .zrow .x { grid-column:3; grid-row:1 / 3; }
+.wc .rows .zrow .nm span { display:none; } .wc .rows .zrow .tm b { font-size:14px; display:inline; flex:none; } .wc .rows .zrow .tm span { display:inline; min-width:0; }
+.wc .rows .zrow .hd2 { display:none; }
+.wc .rows .strip { display:grid; grid-template-columns:repeat(168,var(--cw,26px)); width:calc(168 * var(--cw,26px)); flex:none; height:34px; align-self:center; border-radius:0; cursor:ew-resize; user-select:none; touch-action:none; overflow:hidden; }
+.wc .rows .strip span { font-size:0; line-height:34px; border-left:1px solid rgba(255,255,255,.06); } .wc .rows .strip span:first-child { border-left:0; }
+.wc .rows .strip .m { box-shadow:inset 2px 0 0 rgba(255,255,255,.4); }
+.wc .ov2 { position:absolute; left:var(--lw); top:24px; bottom:0; right:0; pointer-events:none; z-index:3; }
+.wc .lay .gb2 { position:absolute; top:34px; bottom:0; background:color-mix(in srgb, #3fb950 26%, transparent); border-left:1px solid #3fb950; border-right:1px solid #3fb950; pointer-events:none; }
+.wc .lay .flg { position:absolute; top:35px; font-size:10px; line-height:12px; color:var(--accent); font-weight:600; white-space:nowrap; border-left:2px solid var(--accent); padding-left:3px; pointer-events:auto; max-width:140px; overflow:hidden; text-overflow:ellipsis; }
+.wc .nowl { position:absolute; top:0; bottom:0; width:2px; margin-left:-1px; background:var(--accent); pointer-events:none; } .wc .nowl[hidden] { display:none; }
+.wc .frm { position:absolute; top:0; bottom:0; box-sizing:border-box; border:2px solid var(--fg); border-radius:3px; background:color-mix(in srgb, var(--accent) 16%, transparent); cursor:grab; pointer-events:auto; touch-action:none; outline:none; }
+.wc .frm:focus-visible { box-shadow:0 0 0 2px var(--accent); } .wc .frm:active { cursor:grabbing; }
+.wc .frm .ftag { position:absolute; left:50%; bottom:100%; transform:translateX(-50%); margin-bottom:3px; font-style:normal; font-size:11px; font-weight:600; padding:1px 8px; border-radius:8px; background:var(--fg); color:var(--bg); white-space:nowrap; }
+.wc .mini { position:relative; height:30px; margin-top:12px; border:1px solid var(--border); border-radius:8px; background:var(--bg); cursor:pointer; overflow:hidden; }
+.wc .mbar { position:absolute; inset:0; } .wc .mbar b { position:absolute; top:0; bottom:0; font-size:10px; font-weight:400; color:var(--fg-dim); padding:2px 0 0 5px; border-left:1px solid var(--border); } .wc .mbar b:first-child { border-left:0; }
+.wc .mbar .mg { position:absolute; bottom:3px; width:6px; height:6px; margin-left:-1px; background:#3fb950; border-radius:2px; }
+.wc .mvw { position:absolute; top:1px; bottom:1px; border:2px solid var(--accent); border-radius:6px; pointer-events:none; }
+.wc .legend .hat { background:var(--dy) repeating-linear-gradient(135deg,rgba(128,128,128,.4) 0 2px,transparent 2px 5px); outline:1px solid var(--border); } .wc .legend .gb { background:color-mix(in srgb, #3fb950 45%, transparent); outline:1px solid #3fb950; } .wc .legend .nw { background:var(--accent); width:3px; border-radius:1px; }
+.wc .trio { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:12px; align-items:stretch; } @media (max-width:1000px) { .wc .trio { grid-template-columns:1fr; } }
+.wc .tc { display:flex; flex-direction:column; } .wc .tc h3 { margin:0 0 8px; font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--fg-dim); font-weight:600; } .wc .tc h3 small { text-transform:none; letter-spacing:0; font-weight:400; }
+.wc .tc .sact, .wc .tc > .shrow:last-child { margin-top:auto; margin-bottom:0; padding-top:10px; }
+.wc .tshown .sw { font-size:20px; font-weight:600; font-variant-numeric:tabular-nums; } .wc .tshown .sxl { color:var(--fg-dim); font-size:13px; margin-top:4px; }
+.wc .tnext .nxt { font-size:19px; font-weight:600; } .wc .tnext .nxs { color:var(--fg-dim); font-size:12.5px; margin-top:4px; }
+.wc .tbest .sb { grid-template-columns:minmax(0,1fr) auto; margin-top:6px; } .wc .tbest .sb .sx { display:none; } .wc .tbest .sh1 { display:none; }
+.wc .rows .zrow .nm i:not(.ab):not(.dst) { display:none; } .wc .tc .shrow { gap:8px; } .wc .tz.relm { padding:0; border:0; background:transparent; } .wc .tz { position:relative; margin-top:12px; } .wc .tg { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; transition:opacity .25s; }
+.wc .tt { display:block; text-align:left; height:auto; min-height:74px; padding:13px 14px; border:1px solid var(--border); border-radius:12px; background:var(--bg); color:var(--fg); cursor:pointer; min-width:0; }
+.wc .tt b { display:block; font-size:14px; font-weight:600; margin-bottom:4px; } .wc .tt span { display:block; font-size:12px; color:var(--fg-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .wc .tt:hover { border-color:var(--fg-dim); } .wc .tt.on { border-color:var(--accent); }
+.wc .tz.op .tg { opacity:0; pointer-events:none; } .wc .tz.relm .tg { display:none; }
+.wc .ov { position:absolute; border:1px solid var(--accent); border-radius:12px; overflow:hidden; background:var(--bg2); z-index:2; transition:left .42s cubic-bezier(.2,.8,.2,1), top .42s cubic-bezier(.2,.8,.2,1), width .42s cubic-bezier(.2,.8,.2,1), height .42s cubic-bezier(.2,.8,.2,1); } .wc .ov[hidden] { display:none; }
+.wc .ov.rel { position:relative; left:auto; top:auto; width:auto; height:auto; }
+.wc .ovi { padding:18px 22px 22px; opacity:0; transition:opacity .25s .18s; box-sizing:border-box; } .wc .ov.full .ovi { opacity:1; }
+.wc .ovh { display:flex; align-items:center; gap:8px; margin-bottom:16px; flex-wrap:wrap; } .wc .ovh .sp { flex:1; } .wc .ovh button { height:var(--h,28px); } .wc .ovt { font-size:20px; font-weight:600; } .wc .ovd { color:var(--fg-dim); font-size:13px; margin-left:6px; }
+.wc .tb[hidden] { display:none; } .wc .tb.dal, .wc .tb.hol { margin:0; border:0; padding:0; }
+.wc .tb .shrow { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; margin-bottom:12px; color:var(--fg-dim); } .wc .tb .shrow label { display:inline-flex; align-items:center; gap:6px; } .wc .tb .shrow select, .wc .tb .shrow input[type=text] { height:var(--h,28px); color:var(--fg); } .wc .tb .shrow input[type=text] { flex:1 1 200px; min-width:0; } .wc .tb .shrow button { height:var(--h,28px); }
+.wc .tb .pzx { flex:1 1 220px; position:relative; margin:0; } .wc .tb .pzx input { width:100%; } .wc .tb .none { color:var(--fg-dim); padding:10px 0; } .wc .tb .hint { margin-top:12px; }
+.wc .wkr { display:grid; grid-template-columns:96px minmax(0,1fr) 230px; gap:14px; align-items:center; width:100%; height:auto; padding:7px 4px; border:0; border-top:1px solid var(--border); border-radius:0; background:transparent; color:var(--fg); text-align:left; cursor:pointer; } .wc .wkr:first-child { border-top:0; } .wc .wkr:hover:not(:disabled) { background:var(--bg-hover); } .wc .wkr:disabled { opacity:.6; cursor:default; } .wc .wkr b { font-variant-numeric:tabular-nums; }
+.wc .wkb { position:relative; height:12px; background:var(--dy); border-radius:3px; } .wc .wkb i { position:absolute; top:0; bottom:0; background:#3fb950; border-radius:3px; min-width:5px; } .wc .wkr span { color:var(--fg-dim); font-size:12.5px; text-align:right; }
+.wc .pr { display:grid; grid-template-columns:34px minmax(0,1fr) auto 26px; gap:12px; align-items:center; padding:8px 0; border-top:1px solid var(--border); } .wc .pr .av { width:30px; height:30px; border-radius:50%; background:var(--bg3,var(--border)); display:flex; align-items:center; justify-content:center; font-weight:600; } .wc .pr small { display:block; color:var(--fg-dim); }
+.wc .wchip { padding:2px 10px; border-radius:999px; border:1px solid var(--border); font-size:12px; } .wc .wchip.good { color:var(--ok); border-color:var(--ok); } .wc .wchip.ok { color:var(--warn); border-color:var(--warn); } .wc .wchip.avoid { color:var(--fg-dim); }
+.wc .px, .wc .sx2, .wc .tx3 { width:24px; min-width:24px; height:24px; padding:0; border:0; background:transparent; color:var(--fg-dim); border-radius:6px; } .wc .px:hover, .wc .sx2:hover, .wc .tx3:hover { color:var(--danger); background:var(--bg-hover); }
+.wc .rcs { margin-bottom:16px; } .wc .rct { display:flex; gap:10px; align-items:baseline; margin-bottom:4px; flex-wrap:wrap; } .wc .rct span { color:var(--fg-dim); } .wc .rcr { display:grid; grid-template-columns:140px 80px minmax(0,1fr); gap:12px; padding:5px 0; border-top:1px solid var(--border); } .wc .rcr em { font-style:normal; color:var(--fg-dim); } .wc .rcr b { font-variant-numeric:tabular-nums; }
+.wc .whr2 { display:grid; grid-template-columns:160px 130px auto; gap:12px; align-items:center; padding:6px 0; border-top:1px solid var(--border); } .wc .whr2:first-child { border-top:0; } .wc .whr2 select { height:var(--h,28px); color:var(--fg); } .wc .whr2 .whs[hidden] { display:none; }
+.wc .tmr { display:grid; grid-template-columns:minmax(0,1fr) auto 26px; gap:12px; align-items:center; padding:8px 0; border-top:1px solid var(--border); } .wc .tmr small { display:block; color:var(--fg-dim); }
+.wc .hdr { display:grid; grid-template-columns:24px 120px minmax(0,1fr) 100px; gap:10px; padding:6px 0; border-top:1px solid var(--border); } .wc .hdr em { font-style:normal; color:var(--fg-dim); } .wc .hdr i { font-style:normal; color:var(--fg-dim); }
+.wc .cpr { display:grid; grid-template-columns:170px minmax(0,1fr) auto; gap:12px; align-items:center; padding:8px 0; border-top:1px solid var(--border); } .wc .cpr:first-child { border-top:0; } .wc .cpr code { font:12.5px var(--mono); color:var(--fg-dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .wc .cpr button { height:var(--h,28px); }
+.wc .svr2 { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) 120px auto 26px; gap:12px; align-items:center; padding:7px 0; border-top:1px solid var(--border); } .wc .svr2 span { color:var(--fg-dim); } .wc .svr2 em { font-style:normal; color:var(--fg-dim); } .wc .svr2 button.sshow { height:var(--h,28px); } .wc .rms { color:var(--fg-dim); margin:8px 0; }
+.wc .ppl, .wc .wkl, .wc .svl, .wc .tml, .wc .hdsl, .wc .cpl, .wc .rcl, .wc .whl { min-width:0; }
+@media (max-width:820px) { .wc .wkr, .wc .svr2, .wc .rcr, .wc .cpr, .wc .hdr, .wc .whr2 { grid-template-columns:1fr; } }
 .tmenu { position:absolute; right:0; top:calc(100% + 6px); z-index:1000; min-width:230px; background:var(--bg2); border:1px solid var(--border); border-radius:10px; box-shadow:0 12px 32px rgba(0,0,0,.4); padding:4px; } .tmenu[hidden] { display:none; }
 .tmenu button[hidden] { display:none !important; }
 .tmenu button { display:flex !important; align-items:center; gap:10px; width:100%; height:32px; padding:0 10px !important; border:0 !important; border-radius:6px !important; background:transparent; color:var(--fg); text-align:left; box-shadow:none !important; } .tmenu button:hover { background:var(--bg-hover) !important; } .tmenu .tl { flex:1; } .tmenu .tk { font:11px ui-monospace,monospace; color:var(--fg-dim); background:transparent; border:0; box-shadow:none; } .tmenu button.on { background:color-mix(in srgb, var(--accent) 22%, transparent) !important; } .tmenu button.open::after { content:''; width:6px; height:6px; border-radius:50%; background:var(--accent); } .tmenu .nb { position:static !important; margin-left:2px; }
@@ -1516,6 +1644,7 @@ const IC = {
   trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   palette: '<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.8 1.7-1.7 0-.5-.2-.8-.4-1.2-.2-.3-.4-.7-.4-1.1 0-.9.7-1.5 1.6-1.5H16a5 5 0 0 0 5-5c0-4-4-7.5-9-7.5z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>',
+  datatools: '<path d="M8 4c-2 0-3 1-3 3v2c0 1-1 2-2 3 1 1 2 2 2 3v2c0 2 1 3 3 3"/><path d="M17 7l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z"/>',
   braces: '<path d="M8 4c-2 0-3 1-3 3v2c0 1.5-.8 3-2 3 1.200 0 2 1.500 2 3v2c0 2 1 3 3 3M16 4c2 0 3 1 3 3v2c0 1.500.8 3 2 3-1.200 0-2 1.500-2 3v2c0 2-1 3-3 3"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".6" fill="currentColor"/>',
   table: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16"/>',
@@ -1775,7 +1904,7 @@ function openSettings() {
             sw('set-appwin', 'Open in its own window', 'Own window and taskbar icon. Needs Chrome, Edge, Brave or Chromium; otherwise a browser tab.'),
             sw('set-notify', 'Notify me when a file opens in the background', 'Click the notification to bring Kempt up. Notifications must be allowed.'),
             sw('set-stable', 'Keep the same address between runs', 'Bookmarks keep working after a restart. Off: a new address each time.'))}
-          ${grp('Updates', sw('set-upd', 'Tell me when a new version is out', 'Asks github.com once at start (twice a day at most). Sends nothing about you or your files and installs nothing by itself. Off: Kempt never goes online.'))}
+          ${grp('Updates', sw('set-upd', 'Tell me when a new version is out', 'Asks github.com once at start (twice a day at most). Sends nothing about you or your files and installs nothing by itself. Off: Kempt never goes online.') + sw('set-updsnd', 'Play a short tone when a new version is found', 'Plays once for each new version. The dot on Settings shows either way.'))}
           ${grp('Backup & reset',
             rw('Backup', 'One file with your settings and notes. Import replaces them.', '<button id="set-export" type="button">Export…</button><button id="set-import" type="button">Import…</button><input type="file" id="set-impfile" accept=".json,application/json" hidden>'),
             rw('Reset preferences', 'Back to defaults. Files, notes and the calendar are kept.', '<button id="set-reset" type="button" class="danger">Reset preferences…</button>'))}
@@ -1801,7 +1930,7 @@ function openSettings() {
             rw('Working hours', '', '<span class="wh2"><select id="set-hf" aria-label="Working day starts"></select> to <select id="set-ht" aria-label="Working day ends"></select></span>'))}
           ${grp('World clock',
             rw('Clock', '', `<select id="set-c12" aria-label="Clock format"><option value="0">24-hour</option><option value="1">12-hour (AM/PM)</option></select>`),
-            rw('Season colours', '', `<select id="set-season" aria-label="World clock season colours"><option value="auto">Auto (follows the date)</option>${Object.entries(WC.SEASONS).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('')}</select>`))}
+            rw('Season colours', '', `<select id="set-season" aria-label="World clock season colours"><option value="auto">Seasons (follow the date)</option>${Object.entries(WC.SEASONS).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('')}</select>`))}
           ${grp('Reminders', `<label class="s-feat"><span><b>Play a sound for reminders</b></span><button id="set-snd-test" type="button">Test</button><input type="checkbox" id="set-sound" aria-label="Play a sound for reminders"></label>`)}
           ${grp('Checklist',
             rw('Sort by', '', `<select id="set-nsort" aria-label="Checklist sort"><option value="date">Date</option><option value="imp">Important first</option><option value="new">Newest first</option><option value="az">A to Z</option></select>`),
@@ -1819,7 +1948,12 @@ function openSettings() {
               <div class="ab-tag">A fast, private workbench for large JSON, XML, CSV and log files.</div>
               <div class="ab-priv">Runs on this computer only. Nothing is uploaded.</div></div></div>
           <h4>Updates</h4>
-          <div id="about-upd" class="about-upd"><div class="au-line"><span class="au-ic" id="au-ic" aria-hidden="true"></span><span class="au-txt"><b id="au-msg"></b><small id="au-sub"></small></span><span class="au-slot" id="au-slot"><button id="au-check" type="button">Check for updates</button></span></div><div id="au-how" hidden></div><label class="au-snd"><input type="checkbox" id="au-sound"> Play a short tone when a new version is found</label></div>
+          <div id="about-upd" class="about-upd"><div class="au-line"><span class="au-ic" id="au-ic" aria-hidden="true"></span><span class="au-txt"><b id="au-msg"></b><small id="au-sub"></small></span><span class="au-slot" id="au-slot"><button id="au-check" type="button">Check for updates</button></span></div><div id="au-how" hidden></div></div>
+          <h4>Install on another computer</h4>
+          <div class="s-row ie"><div class="s-lab">Install elsewhere</div><div class="ie-body">
+            <div class="ie-tabs" role="tablist" aria-label="Operating system"><button type="button" role="tab" data-os="linux" aria-selected="true">Linux</button><button type="button" role="tab" data-os="mac" aria-selected="false">macOS</button><button type="button" role="tab" data-os="win" aria-selected="false">Windows</button></div>
+            <div class="ie-cmdrow"><code id="ie-cmd" class="ie-cmd"></code><button type="button" id="ie-copy" title="Copy the command">${ic('copy', 13)} Copy</button></div>
+            <p id="ie-note" class="ie-note"></p></div></div>
           <h4>Help</h4>
           <p class="s-actions"><button id="set-guide">Interactive guide</button><button id="set-tour">Show the introduction</button><button id="set-help">Help &amp; shortcuts</button><button id="set-quit" class="danger" title="Stop the Kempt server on this computer">Quit Kempt</button></p>
         </section>
@@ -1828,6 +1962,13 @@ function openSettings() {
   const q = s => $(s, back);
   const close = () => { back.remove(); restoreFocus(prev); };
   q('.s-close').onclick = close;
+  { const U = 'https://github.com/infrahomeserver-max/kempt/releases/latest/download/', OS = {
+      linux: ['curl -fsSL ' + U + 'install.sh | bash', 'Debian and Ubuntu get the .deb package. Other Linux installs under ~/.local without sudo.'],
+      mac: ['curl -fsSL ' + U + 'install.sh | bash', 'Installs under ~/.local without sudo.'],
+      win: ['irm ' + U + 'install.ps1 | iex', 'Paste into PowerShell and close Kempt first. It installs under your user folder and adds "Open with Kempt" to the right-click menu.'] }, bt = [...back.querySelectorAll('.ie-tabs button')];
+    const pick = o => { bt.forEach(b => b.setAttribute('aria-selected', String(b.dataset.os === o))); q('#ie-cmd').textContent = OS[o][0]; q('#ie-note').textContent = OS[o][1]; };
+    bt.forEach(b => b.onclick = () => pick(b.dataset.os)); pick(/Win/i.test(navigator.platform) ? 'win' : /Mac/i.test(navigator.platform) ? 'mac' : 'linux');
+    q('#ie-copy').onclick = async () => { try { await navigator.clipboard.writeText(q('#ie-cmd').textContent); toast('Copied: paste it into a terminal on the other computer.', 'ok', 3500); } catch (_) { toast('Could not copy. Select the command and copy it.', 'err'); } }; }
   back.addEventListener('mousedown', e => { if (e.target === back) close(); });
   back.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
   const tabs = [...back.querySelectorAll('.s-nav [role=tab]')];
@@ -1873,7 +2014,7 @@ function openSettings() {
     const patch = {}; for (const k of ['theme', 'fs', 'indent', 'ws', 'dfmt', 'season', 'sound', 'expand', 'readonly', 'astext', 'wrap', 'accent', 'mono', 'clock12', 'nsort', 'ndone', 'keys', 'meet', 'showhid', 'updchk', 'browser', 'appwin', 'notify']) patch[k] = null;
     await api('state/set', { patch }); location.reload();
   });
-  const se = q('#set-season'); se.value = prefs.get('season', 'auto'); se.onchange = () => { prefs.set('season', se.value); const t = Tabs.list.find(x => x.kind === 'clock'); if (t) t.paint(); };
+  const se = q('#set-season'); se.value = prefs.get('season', 'flat'); se.onchange = () => { prefs.set('season', se.value); const t = Tabs.list.find(x => x.kind === 'clock'); if (t) t.paint(); };
   const fs = q('#set-fs');
   fs.oninput = () => { prefs.set('fs', fs.value); q('#set-fs-out').textContent = fs.value + ' px'; applyFont(); };
   q('#set-fs-reset').onclick = () => { fs.value = 12.5; fs.oninput(); };
@@ -1917,6 +2058,7 @@ function openSettings() {
   au.onchange = async () => { try { const r = await api('service/autostart', { on: au.checked }); au.checked = !!r.on; } catch (e) { au.checked = !au.checked; toast('Could not change start at login: ' + e.message, 'err', 6000); } };
   const ub = q('#set-upd'); ub.checked = prefs.get('updchk', null) === true;
   ub.onchange = () => { prefs.set('updchk', ub.checked); if (ub.checked) Update.run(true); Update.render(); };
+  const usn = q('#set-updsnd'); usn.checked = prefs.get('updSound', true) !== false; usn.onchange = () => { prefs.set('updSound', usn.checked); if (usn.checked) Sound.chime(); };
   q('#au-check').onclick = () => Update.run(true);
   Update.render();
   q('#set-export').onclick = guard(() => Backup.export());
@@ -1963,8 +2105,8 @@ function openSettings() {
   const place = () => { if (!cur) return; const r = cur.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, vw = innerWidth, vh = innerHeight;
     let x = Math.min(Math.max(6, r.left + r.width / 2 - w / 2), vw - w - 6), below = r.bottom + h + 12 < vh || r.top - h - 12 < 0, y = below ? r.bottom + 6 : r.top - h - 6;
     tip.className = 'on ' + (below ? 'below' : 'above'); tip.style.left = x + 'px'; tip.style.top = Math.max(4, y) + 'px'; };
-  document.addEventListener('mouseover', e => { const t = e.target.closest && e.target.closest('[title]'); if (t === cur) return; if (cur) hide(); if (!t || !t.getAttribute('title') || t.tagName === 'IFRAME' || t.tagName === 'OPTION') return;
-    cur = t; tm = setTimeout(() => { if (!cur || !cur.isConnected) return hide(); const v = cur.getAttribute('title'); if (!v) return hide(); cur.dataset.kt = v; cur.removeAttribute('title'); tip.textContent = v; tip.className = ''; place(); }, 400); }, true);
+  document.addEventListener('mouseover', e => { const t = e.target.closest && e.target.closest('[title]'); if (t === cur) return; if (cur) hide(); if (document.querySelector('.tmenu:not([hidden])')) return; if (!t || !t.getAttribute('title') || t.tagName === 'IFRAME' || t.tagName === 'OPTION') return;
+    cur = t; tm = setTimeout(() => { if (!cur || !cur.isConnected || document.querySelector('.tmenu:not([hidden])')) return hide(); const v = cur.getAttribute('title'); if (!v) return hide(); cur.dataset.kt = v; cur.removeAttribute('title'); tip.textContent = v; tip.className = ''; place(); }, 400); }, true);
   document.addEventListener('mouseout', e => { if (cur && !cur.contains(e.relatedTarget)) hide(); }, true);
   for (const ev of ['mousedown', 'keydown', 'wheel', 'scroll', 'blur']) addEventListener(ev, () => { if (cur) hide(); }, true);
 }
@@ -3426,7 +3568,7 @@ class CodeEditor {
       if (t.length > 4000) out.push(esc(t)); else { const r = Syn.line(this.lang, t, st); st = r.state; out.push(decorate(t, this.fnd ? r.marks.concat(this.fmarks(i, t)) : r.marks)); }
     }
     if (this._iu == null) { const u = IG.unit(k => this.lines[k], 0, 120, 4); if (u) this._iu = u; }
-    this.hl.innerHTML = out.map((h, i) => `<div class="ce-l${IG.attr(this.lines[i], this._iu, 4)}">${h}</div>`).join('');
+    const ag = this.ag; this.hl.innerHTML = out.map((h, i) => `<div class="ce-l${IG.attr(this.lines[i], this._iu, 4, ag && i >= ag.a && i <= ag.b ? ag.k : null)}">${h}</div>`).join('');
     const kids = this.hl.children, hs = [], tops = []; let y = 0;
     for (let i = 0; i < n; i++) { const h = kids[i] ? kids[i].offsetHeight || this.RH : this.RH; tops.push(y); hs.push(h); y += h; }
     this.lt = tops; this.lh = hs;
@@ -3462,7 +3604,7 @@ class CodeEditor {
     for (let i = first; i < last; i++) {
       const t = this.lines[i];
       if (t.length > 4000) { out.push(esc(t)); } else { const r = Syn.line(this.lang, t, st); st = r.state; out.push(decorate(t, this.fnd ? r.marks.concat(this.fmarks(i, t)) : r.marks)); }
-      out[out.length - 1] = `<span class="ce-i${IG.attr(t, this._iu, 4)}">${out[out.length - 1]}</span>`;
+      out[out.length - 1] = `<span class="ce-i${IG.attr(t, this._iu, 4, this.ag && i >= this.ag.a && i <= this.ag.b ? this.ag.k : null)}">${out[out.length - 1]}</span>`;
       nums.push(i + 1);
     }
     this.hl.style.transform = `translateY(${first * this.RH + this.PAD}px)`; this.hl.innerHTML = out.join('\n') + '\n';
@@ -3478,6 +3620,7 @@ class CodeEditor {
   caret(reveal) {
     const p = this.ta.selectionEnd, ln = this.lineOf(p), v = this.ta.value, col = p - (ln ? v.lastIndexOf('\n', p - 1) + 1 : 0);
     this.ln = ln; this.col = col; this.placeCur();
+    { const ag = this._iu ? IG.active(k => this.lines[k], ln, this._iu, 4) : null, a = this.ag, same = (!ag && !a) || (ag && a && ag.k === a.k && ag.a === a.a && ag.b === a.b); this.ag = ag; if (!same) this.paint(); }
     if (reveal !== false && this.wrap && this.lt) {
       const t = (this.lt[ln] || 0), h = Math.min(this.lh[ln] || this.RH, this.RH * 3), s = this.s;
       if (t < s.scrollTop) s.scrollTop = t; else if (t + h + this.PAD * 2 + 20 > s.scrollTop + s.clientHeight - 14) s.scrollTop = t + h + this.PAD * 2 + 20 - s.clientHeight + 14;
@@ -3550,7 +3693,8 @@ class DocTab {
         <button class="b-fold" title="Fold: collapse or expand { } [ ] blocks and indented blocks (Ctrl+Shift+[ folds, Ctrl+Shift+] unfolds)" aria-haspopup="menu">${ic('fold')}<span class="lbl">Fold</span></button>
         <button class="b-view tgl" title="Rendered view (Alt+V)">${ic('eye')}<span class="lbl">View</span></button><button class="b-live tgl" title="Edit with a live preview beside it (Alt+Shift+V)" hidden>${ic('livet')}<span class="lbl">Live</span></button>
         <button class="b-tbl tgl" title="Table view">${ic('table')}<span class="lbl">Table</span></button>
-        <span class="sp"></span><button class="b-data" title="Data tools: query, schema, convert, redact">${ic('braces')}<span class="lbl">Data</span></button><span class="sep"></span><span class="info"></span>
+        <span class="sep"></span><button class="b-data" title="Data tools: query, schema, convert, redact">${ic('datatools')}<span class="lbl">Data</span></button>
+        <span class="sp"></span><span class="info"></span>
       </div>
       <div class="banner info b-banner" hidden></div>
       <div class="editor"><div class="vsroot"></div></div>
@@ -3886,8 +4030,10 @@ class DocTab {
     // a matching-lines tab shows each line's number in the file it came from ("⋯" between groups)
     const num = l && this.opt.grep ? (l.o === null || l.o === undefined ? '⋯' : l.o + 1) : i + 1;
     // class-only changes (current line) never rewrite the DOM, so text selection survives clicks
-    const cls = 'vs-row line' + (i === this.curLine ? ' cur' : '') + (this.bms && this.bms.has(i) ? ' bm' : '') + (l ? '' : ' loading');
+    const ag = this.guideNow(), gon = !!(ag && i >= ag.a && i <= ag.b);
+    const cls = 'vs-row line' + (i === this.curLine ? ' cur' : '') + (this.bms && this.bms.has(i) ? ' bm' : '') + (gon ? ' ga' : '') + (l ? '' : ' loading');
     if (r._c !== cls) { r.className = cls; r._c = cls; }
+    if (gon && r._ak !== ag.k) { r.style.setProperty('--ak', ag.k); r._ak = ag.k; }
     const isCm = i === this.curMatch, sl = this.selSpan(i, l ? l.t.length : 0);
     const sig = i + ':' + this.cache.gen + ':' + (l ? (this.cache.fresh(i) ? 2 : 1) : 0) + ':' + this.word + ':' + t + ':' + (isCm ? 1 : 0) + ':' + (sl ? sl.join('-') : '') + ':' + this.fv + ':' + (IG.on() ? this._iu || 2 : 0);
     if (r._s === sig) return; r._s = sig;
@@ -3901,6 +4047,12 @@ class DocTab {
     const fo = fk >= 0 ? `<i class="fo${fcl ? ' c' : ''}" data-l="${i}" title="${fcl ? 'Click to expand' : 'Click to collapse'}"></i>` : '';
     const out = `<span class="ln" style="width:${w * 8 + 22 + fw}px${fw ? ';padding-right:26px' : ''}">${num}${fo}</span><span class="tx"><span class="in${IG.attr(text, this._iu)}">${html || ' '}</span></span>`;
     if (r._h !== out) { r.innerHTML = out; r._h = out; }   // same markup: leave the DOM alone (no flash, selection kept)
+  }
+  // the block around the cursor line (for the stronger indent guide); recomputed when the line or the loaded text changes
+  guideNow() {
+    const key = this.curLine + ':' + this.cache.gen + ':' + (this._iu || 0) + ':' + (IG.on() ? 1 : 0);
+    if (this._agk !== key) { this._agk = key; this._agv = this.curLine >= 0 && this._iu ? IG.active(k => { if (k < 0 || k >= this.info.lines) return ''; const x = this.cache.get(k); return x ? x.t : undefined; }, this.curLine, this._iu) : null; }
+    return this._agv;
   }
   onRender(first, n) { this.cache.want(Math.max(0, first - 20), Math.min(this.info.lines - 1, first + n + 40)); this.applyH(false); }
   applyH(render = true) {
@@ -4570,7 +4722,22 @@ const IG = {
   // the indentation step of a file: the smallest indent (2 to 8 spaces) among the nearby lines; tab-indented files step by 8
   unit(text, from, n, tw = 8) { let m = 0; for (let k = from; k < from + n; k++) { const t = text(k); if (!t) continue; if (t.charCodeAt(0) === 9) return tw; let c = 0; while (t.charCodeAt(c) === 32) c++; if (c >= 2 && c <= 8 && (!m || c < m)) m = c; } return m; },
   // class and style for the text box of a line: columns of leading white space, and the step
-  attr(t, u, tw = 8) { if (!t || !IG.on()) return ''; let c = 0; for (let k = 0; k < t.length; k++) { const ch = t.charCodeAt(k); if (ch === 32) c++; else if (ch === 9) c = (Math.floor(c / tw) + 1) * tw; else break; } return c > 0 ? ` ig" style="--n:${c};--u:${u || 2}` : ''; },
+  attr(t, u, tw = 8, ak) { if (!t || !IG.on()) return ''; let c = 0; for (let k = 0; k < t.length; k++) { const ch = t.charCodeAt(k); if (ch === 32) c++; else if (ch === 9) c = (Math.floor(c / tw) + 1) * tw; else break; } return c > 0 ? (ak != null && c > ak * (u || 2) ? ` ig ga" style="--n:${c};--u:${u || 2};--ak:${ak}` : ` ig" style="--n:${c};--u:${u || 2}`) : ''; },
+  // the block the cursor is in: the guide of that block is drawn stronger (rows a..b, guide number k). textAt(k) gives a line or undefined (not loaded)
+  active(textAt, cur, u, tw = 8) {
+    if (!IG.on() || cur == null || cur < 0 || !u) return null;
+    const ind = t => { let c = 0; for (let k = 0; k < t.length; k++) { const ch = t.charCodeAt(k); if (ch === 32) c++; else if (ch === 9) c = (Math.floor(c / tw) + 1) * tw; else break; } return c; };
+    const blank = t => !t.trim(), c = textAt(cur); if (c === undefined) return null;
+    const ci = ind(c), closer = /^\s*[}\])]/.test(c); let par = -1, pi = 0;
+    if (!blank(c)) {
+      let nx = -1; for (let k = cur + 1; k < cur + 200; k++) { const t = textAt(k); if (t === undefined) break; if (!blank(t)) { nx = ind(t); break; } }
+      if (!closer && nx > ci) { par = cur; pi = ci; }
+      else for (let k = cur - 1; k >= Math.max(0, cur - 4000); k--) { const t = textAt(k); if (t === undefined) break; if (blank(t)) continue; const x = ind(t); if (closer ? x <= ci : x < ci) { par = k; pi = x; break; } }
+    }
+    if (par < 0) return null;
+    let b = par; for (let k = par + 1; k < par + 20000; k++) { const t = textAt(k); if (t === undefined) { b = k - 1; break; } if (blank(t)) continue; if (ind(t) <= pi) break; b = k; }
+    return b > par ? { k: Math.round(pi / u), a: par + 1, b } : null;
+  },
   toggle() { prefs.set('iguides', !IG.on()); for (const t of Tabs.list) { if (t.fv != null && t.scroller) { t.fv++; t.scroller.render(); } if (t.ce) t.ce.paint(); } toast(IG.on() ? 'Indent guides on.' : 'Indent guides off.', 'info'); },
 };
 document.addEventListener('contextmenu', e => { if (e.defaultPrevented) return; const t = e.target; if (t && t.closest && t.closest('input, textarea, select, [contenteditable=true]')) return; e.preventDefault(); });
@@ -6109,9 +6276,9 @@ const actions = {
       ['Compare', 'Side by side. <b>›</b> <b>‹</b> copy a line, <b>»</b> <b>«</b> a block, <kbd>F7</kbd> next change.'],
       ['Tables', 'CSV, TSV, spreadsheet and delimited text open as tables: double-click a cell to edit it, filter (and / or), sort, find duplicates, column stats.'],
       ['Viewers', 'Markdown and HTML open rendered. JSON has a collapsible tree; search a word, or a path such as address.street.'],
-      ['Clock', 'Add any city, drag strips to set a time, daylight-saving chart and clock-change alerts, company holidays.'],
+      ['Clock', 'Add any city, drag strips to set a time, best meeting times with copy-as-message and a calendar file, quick convert (10:00 Tokyo), daylight-saving chart and clock-change alerts, company holidays.'],
       ['Calendar', 'Day, Week, Month, Year and Schedule. Events and meetings have their own colours; in an event use <b>Find a time</b> to pick a slot that suits every zone.'],
-      ['Checklist', 'Tasks with reminders and repeats, grouped by day, plus many notes. Notes are stored encrypted.'],
+      ['Checklist', 'Type tasks in plain words (call Ana tomorrow 5pm 30m !high). Today at a glance with free gaps, Top 3, carried-over items, standup text, a note for each meeting, and Undo. Notes are stored encrypted.'],
     ];
     const body_fmt = null;
     // one row per tool: what it formats and how to get it. SQL, CSS, HTML, YAML, TOML and Markdown are built in.
@@ -6305,6 +6472,7 @@ const WC = {
   LEGACY: { 'Asia/Calcutta': 'Asia/Kolkata', 'Asia/Saigon': 'Asia/Ho_Chi_Minh', 'Asia/Rangoon': 'Asia/Yangon', 'Asia/Katmandu': 'Asia/Kathmandu', 'Europe/Kiev': 'Europe/Kyiv', 'Asia/Dacca': 'Asia/Dhaka', 'Atlantic/Faeroe': 'Atlantic/Faroe' },
   // day/night colours by season: [night, day, working hours, night text, day text]
   SEASONS: {
+    flat: { name: 'Flat (no colour)', light: ['#dde1e8', '#eceff3', '#9db8e6', '#6b7585', '#3a4350'], dark: ['#222830', '#2d343d', '#3a5f9f', '#6b7585', '#c9d1dc'] },
     spring: { name: 'Spring', light: ['#a9c0b6', '#f1f7ea', '#a5d49a', '#2d4a40', '#31503a'], dark: ['#2f4a43', '#3a5042', '#5d9a63', '#cfe3d9', '#e4f2e0'] },
     summer: { name: 'Summer', light: ['#a9bbd8', '#fff6d6', '#ffc552', '#1f3a62', '#5a4a12'], dark: ['#223d66', '#5a5230', '#c99a2e', '#c9d8ee', '#fbf0c8'] },
     autumn: { name: 'Autumn', light: ['#c9aab9', '#f9ecd7', '#eaa862', '#4a2a3a', '#5b3a1d'], dark: ['#41293a', '#5a4330', '#b9692d', '#e9d2d9', '#f6e4c8'] },
@@ -6383,7 +6551,6 @@ const Update = {
     const g = $('#btn-settings');
     // a tone, once for each new version found (Settings → About can switch it off)
     if (newer && r.latest && prefs.get('updChimed', '') !== r.latest && prefs.get('updSound', true) !== false) { prefs.set('updChimed', r.latest); Sound.chime(); }   // the tone and the dot on Settings; no pop-up (by design)
-    const snd = $('#au-sound'); if (snd && !snd._w) { snd._w = true; snd.checked = prefs.get('updSound', true) !== false; snd.onchange = () => { prefs.set('updSound', snd.checked); if (snd.checked) Sound.chime(); }; }
     const nav = document.querySelector('.s-nav [data-p=about]'); if (nav) nav.classList.toggle('has-upd', newer);
     if (g) g.classList.toggle('has-upd', newer || !!this.installed);
     const msg = $('#au-msg'), how = $('#au-how'), btn = $('#au-check'); if (!msg) return;
@@ -7300,52 +7467,69 @@ class ClockTab {
     this.kind = 'clock'; this.icon = ic('clock', 14); this.ref = null; this.timer = 0;
     let z = prefs.get('zones', null); if (!Array.isArray(z) || !z.length) z = [WC.local(), 'UTC'];
     this.zones = z.filter(x => typeof x === 'string' && WC.ok(x));
-    this.h12 = !!prefs.get('clock12', false);
+    this.h12 = !!prefs.get('clock12', false); this.open = null; this.t0 = null;
     this.panel = el('div', 'panel');
     this.panel.innerHTML = `<div class="wc"><div class="wrap">
       <div class="hero"><b class="hc1" aria-live="off"></b><span class="hc2"></span></div>
       <div class="bar"><input type="text" class="add" placeholder="Add a city or time zone, e.g. Tokyo, PST, Europe/Paris…" spellcheck="false" aria-label="Add a time zone"><input type="datetime-local" class="dt" title="Type or pick a date and time" aria-label="Date and time"><label class="dzl" title="Which zone the date and time above is in">in <select class="dz" aria-label="Time zone of the date and time"></select></label><button class="h12" title="Switch between 12-hour and 24-hour time"></button><button class="now primary" title="Back to the live time">Now</button><div class="sug" hidden></div></div>
-      <div class="grid"><div class="rows"></div><div class="cur" hidden><b></b></div></div>
-      <div class="legend"><span><i style="background:var(--nt)"></i>night</span><span><i style="background:var(--dy)"></i>day</span><span><i style="background:var(--wk)"></i>working hours (9–17)</span><span><i style="background:var(--dy) repeating-linear-gradient(135deg,rgba(128,128,128,.4) 0 2px,transparent 2px 5px)"></i>weekend or holiday (not working)</span></div>
-      <section class="dstc" data-f="dst"><button class="fold" aria-expanded="true"><span class="car"></span>Daylight saving</button><div class="fb"><div class="dsx"><input type="text" class="dsa" placeholder="Compare another zone here without adding it to the clock, e.g. Sydney, London…" spellcheck="false" aria-label="Add a zone to the DST comparison"><div class="dsug" hidden></div></div><div class="dsth"></div><div class="dstb"></div>
+      <div class="ccards" aria-label="Your cities"></div>
+      <div class="card fnd">
+        <div class="fh"><b class="ft">Find a time</b><span class="fsub">Scroll sideways through the week · drag the frame · green = most cities working</span><span class="sp"></span><button type="button" class="tpv" title="Back one day">◂ Day</button><button type="button" class="tto" title="Go to the shown day">Today</button><button type="button" class="tnx" title="Forward one day">Day ▸</button><button type="button" class="tzo" aria-label="Zoom out" title="Narrower hours">−</button><button type="button" class="tzi" aria-label="Zoom in" title="Wider hours">+</button></div>
+        <div class="grid"><div class="rows"></div></div>
+        <div class="mini" title="The whole week: click to jump"><div class="mbar"></div><div class="mvw"></div></div>
+        <div class="legend"><span><i style="background:var(--nt)"></i>night</span><span><i style="background:var(--dy)"></i>day</span><span><i style="background:var(--wk)"></i>working hours (<span class="whr">9–17</span>)</span><span><i class="hat"></i>weekend or holiday (not working)</span><span><i class="gb"></i>best window</span><span><i class="nw"></i>now</span></div>
+      </div>
+      <div class="trio">
+        <div class="card tc tshown"><h3>Shown time</h3><div class="sw"></div><div class="sxl"></div><div class="shrow sact"><button type="button" class="scopy" title="Copy the time in every zone as plain text">Copy as message</button><button type="button" class="sics" title="Save a calendar file you can open in any calendar app">Download calendar file</button></div></div>
+        <div class="card tc tnext"><h3>Next saved time</h3><div class="nxt"></div><div class="nxs"></div><div class="shrow"><button type="button" class="nshow">Show it</button><button type="button" class="nrem">Remind me</button></div></div>
+        <div class="card tc tbest"><h3>Best times <small>found for you</small></h3><div class="sbest"></div></div>
+      </div>
+      <div class="card tz" id="wctz"><div class="tg" role="group" aria-label="Clock tools"></div>
+        <div class="ov" hidden><div class="ovi"><div class="ovh"><b class="ovt"></b><span class="ovd"></span><span class="sp"></span><button type="button" class="ovp">‹ Previous</button><button type="button" class="ovn">Next ›</button><button type="button" class="ovx">Close ✕</button></div>
+          <div class="tb" data-t="dst"><div class="dsx"><input type="text" class="dsa" placeholder="Compare another zone here without adding it to the clock, e.g. Sydney, London…" spellcheck="false" aria-label="Add a zone to the DST comparison"><div class="dsug" hidden></div></div><div class="dsth"></div><div class="dstb"></div>
         <div class="legend"><span><i style="background:var(--wk)"></i>daylight saving time in effect</span><span><i style="background:var(--dy);outline:1px solid var(--border)"></i>standard time</span><span><i style="background:var(--accent)"></i>the date being shown</span></div>
-        <p class="hint">Shaded = daylight saving in effect. Order follows your zone list above.</p></div></section>
-      <section class="dal" data-f="dal"><button class="fold" aria-expanded="true"><span class="car"></span>Clock-change alerts</button><div class="fb">
-        <div class="dsx"><input type="text" class="wa" placeholder="Get an alert before any zone changes its clocks, e.g. London, Sydney, New York…" spellcheck="false" aria-label="Zone to watch"><div class="dsug wsug" hidden></div></div>
+        <p class="hint">Shaded = daylight saving in effect. Order follows your zone list above.</p></div>
+          <div class="tb dal" data-t="alerts">        <div class="dsx"><input type="text" class="wa" placeholder="Get an alert before any zone changes its clocks, e.g. London, Sydney, New York…" spellcheck="false" aria-label="Zone to watch"><div class="dsug wsug" hidden></div></div>
         <div class="wch"></div>
-        <div class="wld"><span>Alert me</span><span class="wl"></span><span>before</span><button class="wmine" title="Watch every zone on your clock that uses daylight saving">Watch my clock zones</button></div>
+        <div class="wld"><span>Alert me</span><span class="wlc"></span><span>before</span><button class="wmine" title="Watch every zone on your clock that uses daylight saving">Watch my clock zones</button></div>
         <div class="wup"></div>
-        <p class="hint">Alerts use the same desktop notification and sound as reminders. Kempt schedules the next 12 months each time it is opened; keep it running in the background (Settings → General) so alerts arrive with no browser open.</p></div></section>
-      <section class="hol" data-f="hol"><button class="fold" aria-expanded="true"><span class="car"></span>Holidays &amp; working days</button><div class="fb">
-        <div class="hsel"><label>Built-in list for <select class="hc"></select></label><span class="hwe"><span>Weekend days</span></span></div>
+        <p class="hint">Alerts use the same desktop notification and sound as reminders. Kempt schedules the next 12 months each time it is opened; keep it running in the background (Settings → General) so alerts arrive with no browser open.</p></div>
+          <div class="tb hol" data-t="hol">        <div class="hsel"><label>Built-in list for <select class="hc"></select></label><span class="hwe"><span>Weekend days</span></span></div>
         <div class="hcols"><div><h4>Built-in <small class="hhid"></small></h4><div class="hl"></div></div>
         <div><h4>Your company holidays <small class="hcnt"></small></h4>        <div class="hadd"><input type="date" class="hd" aria-label="Date"><input type="text" class="hn" placeholder="Name, e.g. Diwali, Founders' day" spellcheck="false" aria-label="Name"><select class="hs" aria-label="Applies to"></select><label><input type="checkbox" class="hy"> every year</label><button class="hgo">Add</button></div>
         <div class="hadd"><button class="hbulk" type="button">Paste a list…</button><button class="hexp" type="button">Copy list</button><button class="hclr" type="button">Remove all</button></div>
         <div class="hpaste" hidden><textarea class="hta" rows="5" spellcheck="false" placeholder="One per line, for example:&#10;2027-01-26 Republic Day&#10;15/08/2027, Independence Day&#10;2027-11-01 Company offsite day"></textarea><div class="hadd"><label><input type="checkbox" class="hpy"> these repeat every year</label><button class="hdo" type="button">Import</button></div></div><div class="hl hl2"></div></div></div>
-        <p class="hint">Hide built-in days you do not observe. Moon-based holidays (Diwali, Eid…) change yearly, so add them as company holidays. Weekends and holidays are skipped when finding meeting times.</p></div></section>
-      <p class="hint">Drag an hour strip to move the time; arrow keys step 15 minutes. Drag ⋮⋮ to reorder sections.</p></div></div>`;
-    const q = s => $(s, this.panel); this.rows = q('.rows'); this.sug = q('.sug'); this.add = q('.add'); this.cur = q('.cur'); this.grid = q('.grid');
-    q('.now').onclick = () => { this.ref = null; this.dt.value = ''; this.update(); this.schedule(); };
+        <p class="hint">Hide built-in days you do not observe. Moon-based holidays (Diwali, Eid…) change yearly, so add them as company holidays. Weekends and holidays are skipped when finding meeting times.</p></div>
+          <div class="tb" data-t="best"><div class="shrow"><label>Meeting length <select class="sl" aria-label="Meeting length"><option value="30">30 min</option><option value="45">45 min</option><option value="60">1 hour</option><option value="90">1 h 30 min</option><option value="120">2 hours</option></select></label><label>Working hours <select class="wa2" aria-label="Working hours start"></select> to <select class="wb2" aria-label="Working hours end"></select></label></div><div class="sbest sbest2"></div><p class="hint">Weekends and holidays are skipped. Changing the working hours here changes them for every city that has no hours of its own (see Working hours).</p></div>
+          <div class="tb" data-t="week"><div class="wkl"></div><p class="hint">The best time to meet on each day, from the meeting length and working hours. Click a day to show it.</p></div>
+          <div class="tb" data-t="people"><div class="shrow"><input type="text" class="pn" placeholder="Name, e.g. Ana" maxlength="40" spellcheck="false" aria-label="Name"><div class="dsx pzx"><input type="text" class="pz" placeholder="Where they are, e.g. London, PST" spellcheck="false" aria-label="Where they are"><div class="dsug psug" hidden></div></div><button type="button" class="pa">Add person</button></div><div class="ppl"></div><p class="hint">Good = they are in working hours at the shown time. OK = awake but outside work. Avoid = their night.</p></div>
+          <div class="tb" data-t="recur"><div class="rcl"></div><p class="hint">Saved times that repeat. When a country changes its clocks, a meeting that stays fixed in one place moves for everyone else: this shows when and by how much.</p></div>
+          <div class="tb" data-t="hours"><div class="whl"></div><p class="hint">Give a city its own working hours. Cities left on "default" use the hours in Best times.</p></div>
+          <div class="tb" data-t="teams"><div class="tml"></div><div class="shrow"><input type="text" class="tn" placeholder="Team name, e.g. Support rota" maxlength="40" spellcheck="false" aria-label="Team name"><button type="button" class="ta">Save these cities as a team</button></div><p class="hint">A team is only a saved list of cities. Using one swaps the cities shown above.</p></div>
+          <div class="tb" data-t="conv"><div class="shrow"><input type="text" class="cvi" placeholder="Type a time and a place, e.g. 10:00 Tokyo, 3pm PST" spellcheck="false" aria-label="Time and place to convert"></div><div class="cvr"></div></div>
+          <div class="tb" data-t="heads"><div class="hdsl"></div><p class="hint">Clock changes in your zones and holidays in the next 60 days.</p></div>
+          <div class="tb" data-t="copy"><div class="cpl"></div></div>
+          <div class="tb" data-t="remind"><div class="shrow"><input type="text" class="rn" placeholder="What for, e.g. Sprint demo" maxlength="80" spellcheck="false" aria-label="Reminder text"><select class="rl" aria-label="How long before"><option value="0">At that time</option><option value="10">10 minutes before</option><option value="60">1 hour before</option><option value="1440">1 day before</option></select><button type="button" class="rg">Remind me</button></div><div class="rms"></div><p class="hint">The reminder goes into Checklist &amp; notes and uses the same notification and sound.</p></div>
+          <div class="tb" data-t="saved"><div class="shrow"><input type="text" class="svn" placeholder="Name, e.g. Daily standup" maxlength="60" spellcheck="false" aria-label="Name for this time"><select class="svr" aria-label="Repeat"><option value="">Once</option><option value="daily">Every day</option><option value="weekdays">Weekdays</option><option value="weekly">Every week</option></select><button type="button" class="svg">Save shown time</button></div><div class="svl"></div><p class="hint">Saved times keep the place they were made in: "Daily standup 15:00 Kolkata" stays at 15:00 there.</p></div>
+        </div></div></div>
+      
+<p class="hint">Drag the frame (or any strip) to move the time; arrow keys step 15 minutes. Drag ⋮⋮ to reorder cities. Click a tool to open it.</p></div></div>`;
+    const q = s => $(s, this.panel); this.rows = q('.rows'); this.sug = q('.sug'); this.add = q('.add'); this.grid = q('.grid');
+    q('.now').onclick = () => { this.ref = null; this.dt.value = ''; this._center = true; this.update(); this.schedule(); };
     this.dt = q('.dt'); this.dz = q('.dz'); this.dz.value = '';
-    this.dt.onchange = () => { const t = WC.fromLocal(this.zone(), this.dt.value); if (t == null) return; this.ref = t; this.update(); this.schedule(); };
+    this.dt.onchange = () => { const t = WC.fromLocal(this.zone(), this.dt.value); if (t == null) return; this.ref = t; this._center = true; this.update(); this.schedule(); };
     this.dz.onchange = () => { this.dt.blur(); this.update(); };
     this.hb = q('.h12'); this.hb.onclick = () => { this.h12 = !this.h12; prefs.set('clock12', this.h12); this.update(); };
     this.add.oninput = () => this.suggest(); this.add.onfocus = () => this.suggest();
     this.add.onkeydown = e => { if (e.key === 'Escape') { this.sug.hidden = true; } else if (e.key === 'Enter') { const f = this.sug.querySelector('div[data-z]'); if (f) this.addZone(f.dataset.z); } };
     this.panel.addEventListener('mousedown', e => { if (!e.target.closest('.sug') && e.target !== this.add) this.sug.hidden = true; });
-    const fold = prefs.get('fold', {}) || {};
-    this.panel.querySelectorAll('section[data-f]').forEach(sec => {   // collapsible sections; closed ones are not drawn at all
-      const k = sec.dataset.f, b = $('.fold', sec), set = shut => { sec.classList.toggle('shut', shut); b.setAttribute('aria-expanded', String(!shut)); };
-      set(!!fold[k]);
-      b.onclick = () => { const shut = !sec.classList.contains('shut'); set(shut); prefs.set('fold', { ...(prefs.get('fold', {}) || {}), [k]: shut }); if (!shut) { this._dk = null; this._hd = null; this._wk = null; this._mk = null; this.update(); } };
-    });
     { const i = q('.dsa'); i.oninput = i.onfocus = () => this.dsSuggest(); i.onblur = () => { q('.dsug').hidden = true; };
       i.onkeydown = e => { if (e.key === 'Escape') q('.dsug').hidden = true; else if (e.key === 'Enter') { const f = q('.dsug div[data-z]'); if (f) this.dsAdd(f.dataset.z); } }; }
     { const i = q('.wa'), sg = q('.wsug');
       const have = () => new Set(DSTA.cfg().zones), pick = z => { const c = DSTA.cfg(); c.zones.push(z); i.value = ''; sg.hidden = true; DSTA.set(c); this._wk = null; this.alerts(); };
       i.oninput = i.onfocus = () => this.zsug(i, sg, have(), pick); i.onblur = () => { sg.hidden = true; };
       i.onkeydown = e => { if (e.key === 'Escape') sg.hidden = true; else if (e.key === 'Enter') { const f = $('div[data-z]', sg); if (f) pick(f.dataset.z); } };
-      const wl = q('.wl'); for (const [n, lb] of DSTA.LEADS) { const l = el('label'); l.innerHTML = `<input type="checkbox" data-l="${n}"> ${lb}`; wl.appendChild(l); }
+      const wl = q('.wlc'); for (const [n, lb] of DSTA.LEADS) { const l = el('label'); l.innerHTML = `<input type="checkbox" data-l="${n}"> ${lb}`; wl.appendChild(l); }
       wl.onchange = () => { const c = DSTA.cfg(); c.lead = [...wl.querySelectorAll('input:checked')].map(x => +x.dataset.l); DSTA.set(c); this._wk = null; this.alerts(); };
       q('.wmine').onclick = () => { const c = DSTA.cfg(); for (const z of this.zones) if (WC.dst(z, new Date().getUTCFullYear()).uses && !c.zones.includes(z)) c.zones.push(z); DSTA.set(c); this._wk = null; this.alerts(); }; }
     this.hc = q('.hc'); this.hc.innerHTML = '<option value="">None</option>' + Object.entries(HOL.NAMES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
@@ -7356,6 +7540,15 @@ class ClockTab {
       days.forEach((n, d) => { const l = el('label'); l.innerHTML = `<input type="checkbox" data-d="${d}"> ${n}`; we.appendChild(l); });
       const paint = () => { const w = HOL.weekend(); we.querySelectorAll('input').forEach(c => { c.checked = w.includes(+c.dataset.d); }); }; paint();
       we.onchange = () => { const w = [...we.querySelectorAll('input:checked')].map(c => +c.dataset.d); prefs.set('wkend', w); this.update(); this.holidays(); }; }
+    { const sl = q('.sl'), wa = q('.wa2'), wb = q('.wb2'), c0 = FIND.cfg();
+      sl.value = String((prefs.get('meet', null) || {}).len || 60); if (!sl.value) sl.value = '60';
+      for (let h = 0; h <= 23; h++) wa.add(new Option(h + ':00', h)); for (let h = 1; h <= 24; h++) wb.add(new Option(h + ':00', h)); wa.value = c0.from; wb.value = c0.to;
+      sl.onchange = () => { FIND.save({ len: +sl.value }); this._sk = null; this.update(); };
+      wa.onchange = () => { let a = +wa.value, b = +wb.value; if (a >= b) { b = Math.min(24, a + 1); if (a >= b) a = b - 1; wa.value = a; wb.value = b; } FIND.save({ hf: a, ht: b }); this._sk = null; this.update(); };
+      wb.onchange = wa.onchange;
+      q('.scopy').onclick = async () => { try { await navigator.clipboard.writeText(this.message()); toast('Copied: paste it into a message.', 'ok', 3000); } catch (_) { toast('Could not copy. Allow clipboard access and try again.', 'err'); } };
+      q('.sics').onclick = () => this.ics();
+      q('.cvi').oninput = () => this.convert(); }
     const own = () => HOL.custom();
     q('.hgo').onclick = () => { const n = this.hn.value.trim(); if (!/^\d{4}-\d\d-\d\d$/.test(this.hd.value) || !n) { toast('Pick a date and give it a name.', 'info'); return; } const a = own(); const e = { d: this.hd.value, n: n.slice(0, 80), y: this.hy.checked }; if (this.hs.value) e.c = this.hs.value; a.push(e); prefs.set('hols', a); this.hn.value = ''; this.hy.checked = false; q('.hgo').textContent = 'Add'; this.holidays(); this.update(); };
     q('.hbulk').onclick = () => { const p = q('.hpaste'); p.hidden = !p.hidden; if (!p.hidden) q('.hta').focus(); };
@@ -7368,21 +7561,322 @@ class ClockTab {
       toast(`${ok} holiday${ok === 1 ? '' : 's'} added` + (bad.length ? `; ${bad.length} line${bad.length === 1 ? '' : 's'} not understood (left in the box)` : ''), bad.length ? 'info' : 'ok', 5000); this.holidays(); this.update(); };
     q('.hexp').onclick = async () => { const t = own().sort((a, b) => a.d < b.d ? -1 : 1).map(h => `${h.d}\t${h.n}`).join('\n'); if (!t) { toast('No company holidays to copy yet.', 'info'); return; } try { await navigator.clipboard.writeText(t); toast('List copied: paste it into a file or into another Kempt.', 'ok', 4000); } catch (_) { q('.hpaste').hidden = false; q('.hta').value = t; q('.hta').select(); toast('Copy it from the box.', 'info'); } };
     q('.hclr').onclick = () => { if (!own().length) return; if (!confirm('Remove all your company holidays?')) return; prefs.set('hols', []); this.holidays(); this.update(); };
-    // sections can be dragged into any order
-    { const wrap = q('.wrap'), secs = [...wrap.querySelectorAll(':scope > section')], box = el('div', 'secs'); secs[0].before(box); secs.forEach(x => box.appendChild(x));
-      const saved = prefs.get('wcsec', []); if (Array.isArray(saved)) for (const k of saved) { const x = box.querySelector(`:scope > section[data-f="${k}"]`); if (x) box.appendChild(x); }
-      const save = () => prefs.set('wcsec', [...box.children].map(x => x.dataset.f));
-      for (const sec of secs) {
-        const g = el('span', 'sgrip'); g.innerHTML = ic('grip', 14); g.draggable = true; g.tabIndex = 0; g.setAttribute('role', 'button'); g.setAttribute('aria-label', 'Move this section (drag, or press Alt+Up / Alt+Down)'); g.title = 'Drag to reorder (or Alt+↑ / Alt+↓)'; sec.prepend(g);
-        g.ondragstart = e => { this._dsec = sec; e.dataTransfer.setData('text/plain', sec.dataset.f); e.dataTransfer.effectAllowed = 'move'; sec.classList.add('sdrag'); try { e.dataTransfer.setDragImage($('.fold', sec), 20, 16); } catch (_) { } };
-        g.ondragend = () => { this._dsec = null; sec.classList.remove('sdrag'); save(); };
-        g.onkeydown = e => { if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return; e.preventDefault(); if (e.key === 'ArrowUp' && sec.previousElementSibling) box.insertBefore(sec, sec.previousElementSibling); else if (e.key === 'ArrowDown' && sec.nextElementSibling) box.insertBefore(sec.nextElementSibling, sec); g.focus(); save(); };
-      }
-      box.ondragover = e => { if (!this._dsec) return; e.preventDefault(); const t = [...box.children].filter(x => x !== this._dsec).find(x => { const r = x.getBoundingClientRect(); return e.clientY < r.top + r.height / 2; }); if (t !== this._dsec.nextElementSibling) box.insertBefore(this._dsec, t || null); };
-      box.ondrop = e => { if (this._dsec) e.preventDefault(); };
-    }
+    // timeline controls
+    q('.tpv').onclick = () => this.nudgeDay(-1); q('.tnx').onclick = () => this.nudgeDay(1);
+    q('.tto').onclick = () => { const n = Date.now(); if (n >= this.t0 + 3 * 3600000 && n <= this.t0 + 165 * 3600000) { this.rows.scrollTo({ left: Math.max(0, this.px(n) - (this.rows.clientWidth - 200) / 2), behavior: 'smooth' }); } else { this.ref = null; this.dt.value = ''; this._center = true; this.update(); this.schedule(); } };
+    const zoom = d => { const i = Math.min(ClockTab.ZOOM.length - 1, Math.max(0, (+prefs.get('wcz', 2) || 0) + d)); prefs.set('wcz', i); this._tk = null; this._bk = null; this.update(); this.reveal(true); };
+    q('.tzo').onclick = () => zoom(-1); q('.tzi').onclick = () => zoom(1);
+    this.rows.addEventListener('scroll', () => this.place());
+    { const mini = q('.mini'); let down = false; const go = e => { const r = mini.getBoundingClientRect(), f = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); this.rows.scrollLeft = f * 168 * this.cw() - (this.rows.clientWidth - 200) / 2; };
+      mini.onpointerdown = e => { down = true; mini.setPointerCapture(e.pointerId); go(e); }; mini.onpointermove = e => { if (down) go(e); }; mini.onpointerup = mini.onpointercancel = () => { down = false; }; }
+    // tools
+    q('.ovx').onclick = () => this.closeTool(); q('.ovp').onclick = () => this.stepTool(-1); q('.ovn').onclick = () => this.stepTool(1);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && this.open && this.panel.offsetParent && !e.defaultPrevented && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) { this.closeTool(); } });
+    q('.nshow').onclick = () => { const n = this._nx; if (!n) return; this.ref = n.t; this._center = true; this.update(); this.schedule(); };
+    q('.nrem').onclick = () => { const n = this._nx; if (n) this.remind(n.s.n, n.t); };
+    q('.svg').onclick = () => this.saveShown(); q('.svn').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); this.saveShown(); } };
+    q('.rg').onclick = () => { const txt = q('.rn').value.trim() || 'Meeting', lead = +q('.rl').value || 0; if (this.remind(txt, this.at() - lead * 60000)) q('.rn').value = ''; }; q('.rl').onchange = () => this.remindView();
+    q('.ta').onclick = () => { const n = q('.tn').value.trim(); if (!n) { toast('Give the team a name.', 'info'); return; } const a = this.teams(), t = { n: n.slice(0, 40), zs: this.zones.slice() }, i = a.findIndex(x => x.n === t.n); if (i >= 0) a[i] = t; else a.push(t); prefs.set('wctm', a); q('.tn').value = ''; this.teamsView(); this.tiles(); };
+    { const pn = q('.pn'), pz = q('.pz'), sg = q('.psug'); let pick = null; const choose = z => { pick = z; pz.value = WC.city(z); sg.hidden = true; };
+      pz.oninput = pz.onfocus = () => { pick = null; this.zsug(pz, sg, new Set(), choose); }; pz.onblur = () => setTimeout(() => { sg.hidden = true; }, 150);
+      q('.pa').onclick = () => { const n = pn.value.trim(), z = pick || ZP.list(pz.value, new Set())[0]; if (!n || !z) { toast('Give a name and pick a place.', 'info'); return; } const a = this.people(); a.push({ n: n.slice(0, 40), z }); prefs.set('wcpe', a); pn.value = ''; pz.value = ''; pick = null; this.peopleView(); this.tiles(); };
+      pn.onkeydown = pz.onkeydown = e => { if (e.key === 'Escape') { sg.hidden = true; } else if (e.key === 'Enter') { e.preventDefault(); if (e.target === pz && !pick) { const f = $('div[data-z]', sg); if (f) { choose(f.dataset.z); return; } } q('.pa').click(); } }; }
     this.build();
   }
+  /* ───── new layout: long timeline, tool tiles that open ───── */
+  static TOOLS = [['dst', 'Daylight saving'], ['alerts', 'Alerts'], ['hol', 'Holidays'], ['best', 'Best times'], ['week', 'Week'], ['people', 'People'], ['recur', 'Recurring'], ['hours', 'Working hours'], ['teams', 'Teams'], ['conv', 'Convert'], ['heads', 'Heads-up'], ['copy', 'Copy as'], ['remind', 'Remind me'], ['saved', 'Saved times']];
+  static ZOOM = [16, 22, 26, 34, 44];
+  cw() { const i = +prefs.get('wcz', 2); return ClockTab.ZOOM[Number.isInteger(i) && i >= 0 && i < ClockTab.ZOOM.length ? i : 2]; }
+  whc(z) { const o = (prefs.get('wcwh', null) || {})[z], g = FIND.cfg(); return Array.isArray(o) && o[0] < o[1] ? { from: o[0], to: o[1], own: true } : { from: g.from, to: g.to }; }
+  span(t0) { return 168; }   // hours on the timeline: a week
+  ensureRange() {   // the week on the timeline stays put while you drag; it moves only when the shown time leaves it
+    const ms = this.at(), H = 3600000;
+    if (this.t0 == null || ms < this.t0 + 3 * H || ms > this.t0 + 165 * H) { this.t0 = this.day0() - 86400000; this._center = true; }
+    return this.t0;
+  }
+  px(t) { return (t - this.t0) / 3600000 * this.cw(); }
+  dayName(ms, z) { return WC.f(z, 'd', this.h12).format(ms); }
+  tag(z, ms) { const a = WC.abbr(z, ms); return a || WC.city(z); }
+  tiles() {   // one tile per tool, each with a live line
+    const host = $('.tg', this.panel), now = Date.now(), loc = WC.local();
+    if (!host.children.length) {
+      for (const [k, n] of ClockTab.TOOLS) { const b = el('button', 'tt'); b.type = 'button'; b.dataset.t = k; b.innerHTML = '<b></b><span></span>'; $('b', b).textContent = n; b.onclick = () => this.openTool(k); host.appendChild(b); }
+    }
+    const L = {};
+    { let best = null; for (const z of this.zones) { const c = WC.nextChange(z, now); if (c && (!best || c.t < best.c.t)) best = { z, c }; }
+      L.dst = best ? 'Next: ' + WC.city(best.z) + ', ' + new Date(best.c.t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', timeZone: best.z }) : 'No clock changes ahead'; }
+    { const n = DSTA.cfg().zones.length; L.alerts = n ? n + (n === 1 ? ' zone watched' : ' zones watched') : 'Nothing watched yet'; }
+    { const cc = this.hc ? this.hc.value : '', n = HOL.custom().length; L.hol = (cc ? HOL.NAMES[cc] || cc : 'No list') + ', ' + n + ' company day' + (n === 1 ? '' : 's'); }
+    { const w = this.bestList(); L.best = w.length ? w.length + ' found this week' : 'None this week'; const days = new Set(this.scanDays().filter(d => d.best).map(d => d.i)); L.week = days.size + ' good day' + (days.size === 1 ? '' : 's'); }
+    { const n = this.people().length; L.people = n + (n === 1 ? ' person' : ' people'); }
+    { const n = this.savedList().filter(s => s.rep).length; L.recur = n + ' repeating'; }
+    { const n = Object.keys(prefs.get('wcwh', null) || {}).filter(z => this.zones.includes(z)).length, g = FIND.cfg(); L.hours = n ? n + ' with their own hours' : g.from + ' to ' + g.to + ' everywhere'; }
+    { const n = this.teams().length; L.teams = n + ' saved team' + (n === 1 ? '' : 's'); }
+    L.conv = 'Type a time and a place';
+    L.heads = this.heads().length + ' coming up';
+    L.copy = 'Message, ISO, UTC, Unix';
+    L.remind = 'At the shown time';
+    { const n = this.savedList().length; L.saved = n + ' saved'; }
+    for (const b of host.children) { const s = $('span', b), t = L[b.dataset.t] || ''; if (s.textContent !== t) s.textContent = t; b.classList.toggle('on', this.open === b.dataset.t); }
+  }
+  openTool(k) {
+    const tz = $('#wctz', this.panel), ov = $('.ov', tz), tg = $('.tg', tz), tile = [...tg.children].find(b => b.dataset.t === k); if (!tile) return;
+    const first = !this.open; this.open = k; this._dk = this._wk = this._hd = this._mk = this._sk = null;
+    const meta = ClockTab.TOOLS.find(x => x[0] === k);
+    $('.ovt', ov).textContent = meta[1]; $('.ovd', ov).textContent = tile.querySelector('span').textContent;
+    for (const b of ov.querySelectorAll('.tb')) b.hidden = b.dataset.t !== k;
+    for (const b of tg.children) b.classList.toggle('on', b.dataset.t === k);
+    this.fillTool(k, true);
+    if (!first) { this.sizeOv(false); return; }
+    const z = tz.getBoundingClientRect(), r = tile.getBoundingClientRect(); this._tgH = z.height;
+    ov.hidden = false; ov.classList.remove('full', 'rel'); ov.style.transition = 'none';
+    ov.style.left = (r.left - z.left) + 'px'; ov.style.top = (r.top - z.top) + 'px'; ov.style.width = r.width + 'px'; ov.style.height = r.height + 'px'; void ov.offsetWidth;
+    ov.style.transition = ''; tz.classList.add('op');
+    const oi = $('.ovi', ov); oi.style.width = (z.width - 2) + 'px';
+    const H = Math.ceil(oi.getBoundingClientRect().height) + 2;
+    tz.style.minHeight = z.height + 'px'; void tz.offsetWidth; tz.style.minHeight = H + 'px';
+    ov.style.left = '0px'; ov.style.top = '0px'; ov.style.width = (z.width - 2) + 'px'; ov.style.height = (H - 2) + 'px'; ov.classList.add('full');
+    clearTimeout(this._ot); this._ot = setTimeout(() => { if (this.open) { tz.classList.add('relm'); ov.classList.add('rel'); ov.style.cssText = ''; oi.style.width = ''; tz.style.minHeight = ''; } }, 460);
+  }
+  sizeOv() { /* switching tools while open: the panel simply takes the new content's height */ }
+  closeTool() {
+    const tz = $('#wctz', this.panel), ov = $('.ov', tz), tg = $('.tg', tz); if (!this.open) return;
+    const k = this.open, tile = [...tg.children].find(b => b.dataset.t === k), oh = ov.getBoundingClientRect().height, zw = ov.getBoundingClientRect().width;
+    this.open = null; clearTimeout(this._ot); tz.classList.remove('relm');
+    ov.classList.remove('rel'); ov.style.transition = 'none'; ov.style.left = '0px'; ov.style.top = '0px'; ov.style.width = zw + 'px'; ov.style.height = oh + 'px'; tz.style.minHeight = (oh + 2) + 'px'; void ov.offsetWidth;
+    tz.classList.remove('op'); const r = tile.getBoundingClientRect(), z2 = tz.getBoundingClientRect();
+    ov.style.transition = ''; ov.classList.remove('full'); tz.style.minHeight = (this._tgH || 160) + 'px';
+    ov.style.left = (r.left - z2.left) + 'px'; ov.style.top = (r.top - z2.top) + 'px'; ov.style.width = r.width + 'px'; ov.style.height = r.height + 'px';
+    for (const b of tg.children) b.classList.remove('on');
+    this._ot = setTimeout(() => { ov.hidden = true; ov.style.cssText = ''; tz.style.minHeight = ''; }, 430);
+  }
+  stepTool(d) { const a = ClockTab.TOOLS.map(x => x[0]), i = a.indexOf(this.open); if (i < 0) return; this.openTool(a[(i + d + a.length) % a.length]); }
+  fillTool(k, force) {   // fill the open tool's content
+    if (k === 'dst') this.dstChart(); else if (k === 'alerts') this.alerts(); else if (k === 'hol') { this._hd = null; this.holidays(); }
+    else if (k === 'best') this.share(); else if (k === 'week') this.weekView(); else if (k === 'people') this.peopleView(); else if (k === 'recur') this.recurView();
+    else if (k === 'hours') this.hoursView(); else if (k === 'teams') this.teamsView(); else if (k === 'conv') this.convert(); else if (k === 'heads') this.headsView();
+    else if (k === 'copy') this.copyView(); else if (k === 'remind') this.remindView(); else if (k === 'saved') this.savedView();
+  }
+  /* best windows over the week on the timeline, and the best time of each day */
+  scan() {
+    const zs = this.zones, len = this.len(), t0 = this.t0, step = 1800000, key = JSON.stringify([zs, len, t0, prefs.get('wcwh', null), FIND.cfg(), prefs.get('hols', null), prefs.get('holc', ''), prefs.get('holx', null), prefs.get('wkend', null)]);
+    if (this._scK === key) return this._sc; this._scK = key; const out = [];
+    for (let t = t0; t < t0 + 168 * 3600000; t += step) {
+      let ok = 0, night = 0; for (const z of zs) { if (FIND.ok([z], this.whc(z), t, len)) ok++; const m = WC.mins(z, t); if (m < 420 || m >= 1320) night++; }
+      out.push({ t, ok, night });
+    }
+    this._sc = out; return out;
+  }
+  bands() {   // green: the most cities the week allows are in working hours for the whole meeting
+    const sc = this.scan(), n = this.zones.length, len = this.len() * 60000, out = []; if (n < 2) return out;
+    const mx = sc.reduce((m, x) => Math.max(m, x.ok), 0); if (mx < 2) return out;
+    for (const s of sc) { if (s.ok !== mx) continue; const r = out[out.length - 1]; if (r && r.last + 1800000 === s.t) r.last = s.t; else out.push({ a: s.t, last: s.t }); }
+    return out.map(r => ({ a: r.a, b: r.last + len }));
+  }
+  scanDays() {   // for each day of the week: the best half-hour (most cities working, then fewest at night)
+    const sc = this.scan(), n = this.zones.length, out = [], len = this.len() * 60000, base = this.zone();
+    for (let d = 0; d < 7; d++) {
+      const a = this.t0 + d * 86400000, b = a + 86400000, day = sc.filter(s => s.t >= a && s.t < b);
+      let best = null; for (const s of day) if (s.ok > 0 && (!best || s.ok > best.ok || (s.ok === best.ok && s.night < best.night))) best = s;
+      out.push({ i: d, a, best: best && n >= 1 ? best : null, n, len });
+    }
+    return out;
+  }
+  bestList() {   // the three best times from the shown time on (the Best times card and tool)
+    const zs = this.zones, len = this.len(), step = 1800000, t0 = Math.ceil(Math.max(this.at(), Date.now()) / step) * step, cand = [], bk = JSON.stringify([zs, len, t0, FIND.cfg(), prefs.get('wcwh', null), prefs.get('hols', null), prefs.get('wkend', null), prefs.get('holc', ''), prefs.get('holx', null)]);
+    if (this._blK === bk) return this._bl; if (zs.length < 2) return [];
+    for (let t = t0; t < t0 + 7 * 86400000; t += step) {
+      const ok = zs.filter(z => FIND.ok([z], this.whc(z), t, len)).length; if (!ok) continue;
+      let night = 0; for (const z of zs) { const m = WC.mins(z, t); if (m < 420 || m >= 1320) night++; }
+      cand.push({ t, ok, night });
+    }
+    cand.sort((a, b) => b.ok - a.ok || a.night - b.night || a.t - b.t); const pick = [];
+    for (const x of cand) { if (pick.length >= 3) break; if (pick.every(p => Math.abs(p.t - x.t) >= 4 * 3600000)) pick.push(x); }
+    this._blK = bk; this._bl = pick; return pick;
+  }
+  weekView() {
+    const host = $('.wkl', this.panel), days = this.scanDays(), base = this.zone(), h = this.h12, len = this.len() * 60000; host.innerHTML = '';
+    for (const d of days) {
+      const r = el('button', 'wkr'); r.type = 'button'; const lab = WC.f(base, 'd', h).format(d.a + 43200000);
+      r.innerHTML = '<b></b><div class="wkb"><i></i></div><span></span>'; $('b', r).textContent = lab;
+      if (d.best) { const s = $('i', r), p = WC.parts(base, d.best.t), m = (p.hour % 24) * 60 + p.minute; s.style.left = (m / 1440 * 100) + '%'; s.style.width = Math.max(1.2, this.len() / 1440 * 100) + '%'; $('span', r).textContent = WC.f(base, 't', h).format(d.best.t) + '–' + WC.f(base, 't', h).format(d.best.t + len) + ' · ' + d.best.ok + ' of ' + d.n + ' working'; r.onclick = () => { this.ref = d.best.t; this._center = true; this.update(); this.schedule(); }; }
+      else { $('i', r).remove(); $('span', r).textContent = 'nobody is working'; r.disabled = true; }
+      host.appendChild(r);
+    }
+  }
+  /* people */
+  people() { const a = prefs.get('wcpe', []); return (Array.isArray(a) ? a : []).filter(p => p && typeof p.n === 'string' && typeof p.z === 'string' && WC.ok(p.z)).slice(0, 60); }
+  peopleView() {
+    const host = $('.ppl', this.panel), ms = this.at(), h = this.h12, list = this.people(); host.innerHTML = '';
+    if (!list.length) host.innerHTML = '<div class="none">No one yet. Add a name and where they are.</div>';
+    list.forEach((p, i) => {
+      const m = WC.mins(p.z, ms), hr = m / 60, wh = this.whc(p.z), off = this.off(p.z, ms);
+      const st = !off && hr >= wh.from && hr < wh.to ? ['good', 'Good time'] : hr >= 7 && hr < 22 ? ['ok', 'OK'] : ['avoid', 'Avoid'];
+      const r = el('div', 'pr'); r.innerHTML = '<span class="av"></span><div><b></b><small></small></div><span class="wchip"></span><button type="button" class="px" aria-label="Remove">' + ic('x', 12) + '</button>';
+      $('.av', r).textContent = p.n.slice(0, 1).toUpperCase(); $('b', r).textContent = p.n; $('small', r).textContent = WC.city(p.z) + ' · ' + WC.f(p.z, 't', h).format(ms) + (off ? ' · day off' : '');
+      const c = $('.wchip', r); c.className = 'wchip ' + st[0]; c.textContent = st[1];
+      $('.px', r).onclick = () => { const a = this.people(); a.splice(i, 1); prefs.set('wcpe', a); this.peopleView(); this.tiles(); };
+      host.appendChild(r);
+    });
+  }
+  /* saved times */
+  savedList() { const a = prefs.get('wcsv', []); return (Array.isArray(a) ? a : []).filter(s => s && typeof s.n === 'string' && typeof s.z === 'string' && WC.ok(s.z) && Number.isFinite(s.t) && ['', 'daily', 'weekdays', 'weekly'].includes(s.rep || '')).slice(0, 60); }
+  nextOf(sv, from) {
+    if (!sv.rep) return sv.t > from ? sv.t : null;
+    const p0 = WC.parts(sv.z, sv.t), n2 = x => String(x).padStart(2, '0'), hm = `${n2(p0.hour % 24)}:${n2(p0.minute)}`, wd0 = new Date(Date.UTC(p0.year, p0.month - 1, p0.day)).getUTCDay(), p = WC.parts(sv.z, from);
+    for (let k = 0; k < 400; k++) {
+      const d = new Date(Date.UTC(p.year, p.month - 1, p.day + k)), wd = d.getUTCDay(), t = WC.fromLocal(sv.z, `${d.getUTCFullYear()}-${n2(d.getUTCMonth() + 1)}-${n2(d.getUTCDate())}T${hm}`);
+      if (t == null || t <= from || t < sv.t - 86400000) continue; if (sv.rep === 'weekdays' && (wd === 0 || wd === 6)) continue; if (sv.rep === 'weekly' && wd !== wd0) continue; return t;
+    }
+    return null;
+  }
+  nextSaved() { const now = Date.now(); let best = null; for (const s of this.savedList()) { const t = this.nextOf(s, now); if (t != null && (!best || t < best.t)) best = { s, t }; } return best; }
+  inWords(ms) { const m = Math.max(0, Math.round(ms / 60000)); if (m < 1) return 'now'; if (m < 60) return m + ' min'; if (m < 1440) return Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : ''); const d = Math.floor(m / 1440); return d + (d === 1 ? ' day' : ' days') + (m % 1440 >= 60 ? ' ' + Math.floor((m % 1440) / 60) + ' h' : ''); }
+  nextCard() {
+    const nx = this.nextSaved(), a = $('.nxt', this.panel), b = $('.nxs', this.panel), h = this.h12, has = !!nx;
+    $('.nshow', this.panel).disabled = !has; $('.nrem', this.panel).disabled = !has;
+    if (!nx) { a.textContent = this.savedList().length ? 'Nothing coming up' : 'No saved times yet'; b.textContent = this.savedList().length ? 'All your saved times have passed.' : 'Save the shown time in the Saved times tool.'; this._nx = null; return; }
+    this._nx = nx; a.textContent = nx.s.n + ' · in ' + this.inWords(nx.t - Date.now());
+    b.textContent = [nx.s.z, ...this.zones.filter(z => z !== nx.s.z)].slice(0, 3).map(z => (z === nx.s.z ? WC.f(z, 't', h).format(nx.t) + ' ' + this.tag(z, nx.t) : WC.city(z) + ' ' + WC.f(z, 't', h).format(nx.t))).join(' · ');
+  }
+  savedView() {
+    const host = $('.svl', this.panel), now = Date.now(), h = this.h12, list = this.savedList(); host.innerHTML = '';
+    if (!list.length) host.innerHTML = '<div class="none">Nothing saved yet. Move the frame to a time, give it a name and press Save shown time.</div>';
+    const REP = { '': '', daily: ' · every day', weekdays: ' · weekdays', weekly: ' · every week' };
+    list.forEach((s, i) => {
+      const t = this.nextOf(s, now), r = el('div', 'svr2'); r.innerHTML = '<b></b><span></span><em></em><button type="button" class="sshow">Show</button><button type="button" class="sx2" aria-label="Remove">' + ic('x', 12) + '</button>';
+      $('b', r).textContent = s.n; $('span', r).textContent = (t != null ? WC.f(s.z, 'd', h).format(t) + ' ' : '') + WC.f(s.z, 't', h).format(t != null ? t : s.t) + ' ' + this.tag(s.z, t != null ? t : s.t) + REP[s.rep || ''];
+      $('em', r).textContent = t != null ? 'in ' + this.inWords(t - now) : 'passed'; const sh = $('.sshow', r); sh.disabled = t == null; sh.onclick = () => { this.ref = t; this._center = true; this.update(); this.schedule(); };
+      $('.sx2', r).onclick = () => { const a = this.savedList(); a.splice(i, 1); prefs.set('wcsv', a); this.savedView(); this.update(); };
+      host.appendChild(r);
+    });
+  }
+  saveShown() {
+    const inp = $('.svn', this.panel), n = inp.value.trim() || 'Meeting'; const a = this.savedList(); if (a.length >= 60) { toast('Too many saved times (60 at most).', 'err'); return; }
+    a.push({ id: Notes.id(), n: n.slice(0, 60), z: this.zone(), t: Math.round(this.at() / 60000) * 60000, rep: $('.svr', this.panel).value || '' }); prefs.set('wcsv', a); inp.value = ''; this.savedView(); this.update();
+    toast('Saved: ' + n, 'ok', 2500);
+  }
+  /* recurring: how a repeating saved time moves when clocks change */
+  recurView() {
+    const host = $('.rcl', this.panel), now = Date.now(), h = this.h12, list = this.savedList().filter(s => s.rep); host.innerHTML = '';
+    if (!list.length) { host.innerHTML = '<div class="none">No repeating times yet. Save a time and choose Every day, Weekdays or Every week.</div>'; return; }
+    for (const s of list) {
+      const t = this.nextOf(s, now); if (t == null) continue; const sec = el('div', 'rcs'); sec.innerHTML = '<div class="rct"><b></b><span></span></div>'; $('b', sec).textContent = s.n; $('span', sec).textContent = WC.f(s.z, 't', h).format(t) + ' ' + this.tag(s.z, t) + ' · ' + WC.city(s.z);
+      const zs = [s.z, ...this.zones.filter(z => z !== s.z)];
+      let ch = null; for (const z of zs) { const c = WC.nextChange(z, now); if (c && (!ch || c.t < ch.t)) ch = { ...c, z }; }
+      const t2 = ch ? this.nextOf(s, ch.t + 86400000) : null;
+      for (const z of zs) {
+        const r = el('div', 'rcr'), a = WC.f(z, 't', h).format(t), b = t2 != null ? WC.f(z, 't', h).format(t2) : '';
+        r.innerHTML = '<span></span><b></b><em></em>'; $('span', r).textContent = WC.city(z); $('b', r).textContent = a;
+        $('em', r).textContent = t2 == null ? 'no clock change in the next year' : a === b ? 'stays ' + a + ' after ' + new Date(ch.t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', timeZone: ch.z }) : 'moves to ' + b + ' after ' + new Date(ch.t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', timeZone: ch.z }) + ' (' + WC.city(ch.z) + ' changes its clocks)';
+        sec.appendChild(r);
+      }
+      host.appendChild(sec);
+    }
+  }
+  /* working hours per city */
+  hoursView() {
+    const host = $('.whl', this.panel), o = prefs.get('wcwh', null) || {}, g = FIND.cfg(); host.innerHTML = '';
+    const opts = (lo, hi, v) => { let s = ''; for (let x = lo; x <= hi; x++) s += `<option value="${x}"${x === v ? ' selected' : ''}>${this.h12 ? (x % 12 || 12) + (x < 12 || x === 24 ? ' am' : ' pm') : x + ':00'}</option>`; return s; };
+    for (const z of this.zones) {
+      const w = this.whc(z), r = el('div', 'whr2'); r.innerHTML = '<b></b><select class="wm" aria-label="Which hours"><option value="d">Default</option><option value="c">Own hours</option></select><span class="whs"><select class="wf">' + opts(0, 23, w.from) + '</select> to <select class="wt">' + opts(1, 24, w.to) + '</select></span>';
+      $('b', r).textContent = WC.city(z); const m = $('.wm', r), f = $('.wf', r), t = $('.wt', r), s = $('.whs', r); m.value = w.own ? 'c' : 'd'; s.hidden = !w.own;
+      const save = () => { const n = { ...(prefs.get('wcwh', null) || {}) }; if (m.value === 'd') delete n[z]; else { let a = +f.value, b = +t.value; if (a >= b) { b = Math.min(24, a + 1); if (a >= b) a = b - 1; f.value = a; t.value = b; } n[z] = [a, b]; } prefs.set('wcwh', n); this._hours = null; this._tk = null; this._ck = null; this.update(); this.hoursView(); };
+      m.onchange = () => { if (m.value === 'c') { const n = { ...(prefs.get('wcwh', null) || {}) }; n[z] = [g.from, g.to]; prefs.set('wcwh', n); } else { const n = { ...(prefs.get('wcwh', null) || {}) }; delete n[z]; prefs.set('wcwh', n); } this._tk = null; this._ck = null; this.update(); this.hoursView(); };
+      f.onchange = t.onchange = save; host.appendChild(r);
+    }
+  }
+  /* teams */
+  teams() { const a = prefs.get('wctm', []); return (Array.isArray(a) ? a : []).filter(t => t && typeof t.n === 'string' && Array.isArray(t.zs)).map(t => ({ n: t.n, zs: t.zs.filter(z => typeof z === 'string' && WC.ok(z)) })).filter(t => t.zs.length).slice(0, 30); }
+  teamsView() {
+    const host = $('.tml', this.panel), list = this.teams(); host.innerHTML = '';
+    if (!list.length) host.innerHTML = '<div class="none">No teams yet. Arrange the cities you want, give the team a name and save it.</div>';
+    list.forEach((t, i) => {
+      const cur = JSON.stringify([...t.zs].sort()) === JSON.stringify([...this.zones].sort()), r = el('div', 'tmr'); r.innerHTML = '<div><b></b><small></small></div><button type="button" class="tuse"></button><button type="button" class="tx3" aria-label="Remove">' + ic('x', 12) + '</button>';
+      $('b', r).textContent = t.n; $('small', r).textContent = t.zs.map(WC.city).join(', '); const u = $('.tuse', r); u.textContent = cur ? 'In use' : 'Use'; u.disabled = cur;
+      u.onclick = () => { this.zones = t.zs.slice(); this.save(); this.build(); this.teamsView(); }; $('.tx3', r).onclick = () => { const a = this.teams(); a.splice(i, 1); prefs.set('wctm', a); this.teamsView(); this.tiles(); };
+      host.appendChild(r);
+    });
+  }
+  /* heads-up: clock changes and holidays coming */
+  heads() {
+    const now = Date.now(), end = now + 60 * 86400000, out = [], h = this.h12;
+    for (const x of DSTA.upcoming(this.zones, now)) if (x.t <= end) out.push({ t: x.t, k: 'clock', text: WC.city(x.z) + ': clocks go ' + (x.to > x.from ? 'forward' : 'back') + ' ' + Math.abs((x.to - x.from) / 60) + ' h' });
+    const cc = this.hc ? this.hc.value : '', from = new Date(now).toISOString().slice(0, 10);
+    if (cc) for (const x of HOL.upcoming(cc, from, 12, true)) { const t = Date.parse(x.d + 'T12:00:00Z'); if (t <= end) out.push({ t, k: 'hol', text: x.n + (HOL.NAMES[cc] ? ' (' + HOL.NAMES[cc] + ')' : '') }); }
+    return out.sort((a, b) => a.t - b.t);
+  }
+  headsView() {
+    const host = $('.hdsl', this.panel), list = this.heads(); host.innerHTML = '';
+    if (!list.length) host.innerHTML = '<div class="none">Nothing in the next 60 days: no clock changes in your zones and no holidays in the chosen list.</div>';
+    for (const x of list) { const d = Math.round((x.t - Date.now()) / 86400000), r = el('div', 'hdr'); r.innerHTML = '<i></i><b></b><span></span><em></em>'; $('i', r).textContent = x.k === 'clock' ? '⏱' : '★'; $('b', r).textContent = new Date(x.t).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }); $('span', r).textContent = x.text; $('em', r).textContent = d <= 0 ? 'today' : d === 1 ? 'tomorrow' : 'in ' + d + ' days'; host.appendChild(r); }
+  }
+  /* copy the shown time in other formats */
+  copyFormats() {
+    const t = this.at(), z = this.zone(), p = WC.parts(z, t), n2 = x => String(x).padStart(2, '0'), off = WC.offset(z, t), sg = off < 0 ? '-' : '+', ao = Math.abs(off);
+    const iso = `${p.year}-${n2(p.month)}-${n2(p.day)}T${n2(p.hour % 24)}:${n2(p.minute)}:${n2(p.second)}${sg}${n2(Math.floor(ao / 60))}:${n2(ao % 60)}`;
+    return [['Message', this.message().split('\n').slice(0, 2).join(' · '), this.message()], ['ISO 8601, ' + WC.city(z), iso, iso], ['UTC', new Date(t).toISOString().replace(/\.\d+Z$/, 'Z'), new Date(t).toISOString().replace(/\.\d+Z$/, 'Z')], ['Unix seconds', String(Math.floor(t / 1000)), String(Math.floor(t / 1000))]];
+  }
+  copyView() {
+    const host = $('.cpl', this.panel); host.innerHTML = '';
+    for (const [n, show, txt] of this.copyFormats()) { const r = el('div', 'cpr'); r.innerHTML = '<b></b><code></code><button type="button">Copy</button>'; $('b', r).textContent = n; $('code', r).textContent = show; $('button', r).onclick = async () => { try { await navigator.clipboard.writeText(txt); toast('Copied: ' + n, 'ok', 2500); } catch (_) { toast('Could not copy. Allow clipboard access and try again.', 'err'); } }; host.appendChild(r); }
+  }
+  /* remind me: a reminder in Checklist & notes */
+  remind(text, due) {
+    if (due <= Date.now()) { toast('That time has already passed.', 'info', 3500); return false; }
+    Notes.items.push({ id: Notes.id(), t: text.slice(0, 200), c: 'w', done: false, due, fired: false }); Notes.save(); try { RPT.sync(false); } catch (_) { } Notes.arm(); Notes.badge(); Notes.refresh();
+    toast('Reminder set for ' + new Date(due).toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '. It is in Checklist & notes.', 'ok', 5000); return true;
+  }
+  remindView() {
+    const t = this.at(), h = this.h12, base = this.zone(), host = $('.rms', this.panel), lead = +$('.rl', this.panel).value || 0;
+    host.textContent = 'Shown time: ' + WC.f(base, 'd', h).format(t) + ' ' + WC.f(base, 't', h).format(t) + ' ' + this.tag(base, t) + (lead ? ' · reminder ' + (lead === 1440 ? '1 day' : lead === 60 ? '1 hour' : lead + ' minutes') + ' before' : '');
+  }
+  /* timeline drawing */
+  drawTimeline() {
+    const host = this.rows; this.ensureRange(); const CW = this.cw(), t0 = this.t0, h = this.h12, base = this.zone(), WHg = FIND.cfg();
+    const hk = JSON.stringify([this.zones, t0, h, CW, base, WHg, prefs.get('wcwh', null), prefs.get('hols', null), prefs.get('holc', ''), prefs.get('holx', null), prefs.get('wkend', null)]);
+    const keep = host.scrollLeft; host.style.setProperty('--cw', CW + 'px'); $('.wc', this.panel).style.setProperty('--cw', CW + 'px');
+    if (this._tk !== hk) {
+      this._tk = hk; const rin = host.querySelector('.rin');
+      // hour ruler: the day and every third hour of the zone you are looking from
+      const rl = rin.querySelector('.ruler .rul'); rl.innerHTML = '';
+      for (let i = 0; i < 168; i++) { const t = t0 + i * 3600000, hr = Math.floor(WC.mins(base, t) / 60); if (hr === 0) { const d = el('span', 'rd'); d.style.left = (i * CW) + 'px'; d.textContent = WC.f(base, 'd', h).format(t + 3600000); if (Math.abs(t - this.day0()) < 43200000 || (this.ref == null && Math.abs(t - Date.now()) < 43200000)) d.classList.add('td'); rl.appendChild(d); } else if (hr % 3 === 0) { const s = el('span', 'rh'); s.style.left = (i * CW) + 'px'; s.textContent = h ? (hr % 12 || 12) : hr; rl.appendChild(s); } }
+      for (const r of rin.querySelectorAll('.zrow')) {
+        const z = r.dataset.z, st = $('.strip', r), cells = st.children, W = this.whc(z);
+        for (let i = 0; i < 168; i++) {
+          const t = t0 + i * 3600000, m = WC.mins(z, t), hr = Math.floor(m / 60), c = cells[i];
+          let cls = hr >= 21 || hr < 6 ? 'n' : hr >= W.from && hr < W.to ? 'w' : 'd', why = '';
+          if (cls === 'w') { const p = WC.parts(z, t), wd = new Date(Date.UTC(p.year, p.month - 1, p.day)).getUTCDay(), hn = HOL.on(`${p.year}-${String(p.month).padStart(2, '0')}-${String(p.day).padStart(2, '0')}`, HOL.country(z)); if (hn.length) { cls = 'o'; why = ' · holiday: ' + hn.join(', '); } else if (HOL.weekend().includes(wd)) { cls = 'o'; why = ' · weekend'; } }
+          c.className = hr === 0 ? cls + ' m' : cls; c.title = WC.f(z, 't', h).format(t) + ' · ' + WC.f(z, 'd', h).format(t) + why;
+        }
+      }
+      this._bk = null;
+    }
+    // best windows, saved-time flags, minimap
+    const bk = JSON.stringify([this._scK, this.len(), prefs.get('wcsv', null), t0, CW]); const lay = host.querySelector('.lay');
+    if (this._bk !== bk || !lay.children.length) {
+      this._bk = bk; lay.innerHTML = ''; const mb = $('.mbar', this.panel); mb.innerHTML = '';
+      for (const b of this.bands()) { const d = el('i', 'gb2'); d.style.left = this.px(b.a) + 'px'; d.style.width = Math.max(3, this.px(b.b) - this.px(b.a)) + 'px'; lay.appendChild(d); const m = el('i', 'mg'); m.style.left = ((b.a - t0) / (168 * 3600000) * 100) + '%'; mb.appendChild(m); }
+      for (const s of this.savedList()) { let from = t0 - 1, k = 0; for (; k < 10; k++) { const t = this.nextOf(s, from); if (t == null || t >= t0 + 168 * 3600000) break; if (t >= t0) { const f = el('i', 'flg'); f.style.left = this.px(t) + 'px'; f.textContent = s.n; f.title = s.n + ' · ' + WC.f(s.z, 't', h).format(t) + ' ' + this.tag(s.z, t); lay.appendChild(f); } from = t; } }
+      const days = $('.mbar', this.panel); for (let d = 0; d < 7; d++) { const l = el('b'); l.style.left = (d / 7 * 100) + '%'; l.textContent = WC.f(base, 'd', false).format(t0 + d * 86400000 + 43200000).split(',')[0].slice(0, 3); days.appendChild(l); }
+    }
+    this.place(); host.scrollLeft = keep;
+    if (this._center) { this._center = false; this.reveal(true); }
+  }
+  place() {   // the frame, the now line and the label above the frame
+    const host = this.rows, rin = host.querySelector('.rin'); if (!rin) return; const CW = this.cw(), at = this.at(), len = this.len(), h = this.h12, base = this.zone();
+    const fr = rin.querySelector('.frm'), nw = rin.querySelector('.nowl'), tg = rin.querySelector('.ftag');
+    fr.style.left = this.px(at) + 'px'; fr.style.width = Math.max(10, len / 60 * CW) + 'px'; tg.textContent = WC.f(base, 'd', h).format(at).split(',')[0] + ' ' + WC.f(base, 't', h).format(at) + ' ' + this.tag(base, at);
+    const now = Date.now(); nw.hidden = now < this.t0 || now > this.t0 + 168 * 3600000; nw.style.left = this.px(now) + 'px';
+    const mvw = $('.mvw', this.panel), sw = rin.scrollWidth - 0, vw = host.clientWidth, lw = 200;
+    if (sw) { const tot = 168 * CW; mvw.style.left = (host.scrollLeft / tot * 100) + '%'; mvw.style.width = Math.min(100, (vw - lw) / tot * 100) + '%'; }
+  }
+  reveal(center) {   // scroll so the frame is in view (centred when asked)
+    const host = this.rows, CW = this.cw(), lw = 200, x = this.px(this.at()), vw = host.clientWidth - lw, len = this.len() / 60 * CW;
+    if (center || x < host.scrollLeft || x + len > host.scrollLeft + vw) host.scrollLeft = Math.max(0, x + len / 2 - vw / 2);
+    this.place();
+  }
+  nudgeDay(d) { this.rows.scrollBy({ left: d * 24 * this.cw(), behavior: 'smooth' }); }
   title() { return 'World clock'; }
   zone() { return this.dz.value && this.zones.includes(this.dz.value) ? this.dz.value : (this.zones.includes(WC.local()) ? WC.local() : this.zones[0] || WC.local()); }
   fillZones() { const keep = this.dz.value; this.dz.innerHTML = this.zones.map(z => `<option value="${esc(z)}">${esc(WC.city(z))}</option>`).join(''); this.dz.value = this.zones.includes(keep) ? keep : (this.zones.includes(WC.local()) ? WC.local() : this.zones[0] || ''); }
@@ -7404,11 +7898,11 @@ class ClockTab {
   }
   dsSuggest() { this.zsug($('.dsa', this.panel), $('.dsug', this.panel), new Set([...this.zones, ...this.dsx()]), z => this.dsAdd(z)); }
   alerts() {
-    const sec = $('.dal', this.panel); if (sec.classList.contains('shut')) return;
+    if (this.open !== 'alerts') return;
     const c = DSTA.cfg(), day = Math.floor(this.at() / 86400000), key = JSON.stringify(c) + '|' + day + '|' + this.h12; if (this._wk === key) return; this._wk = key;
     const chips = $('.wch', this.panel); chips.innerHTML = '';
     for (const z of c.zones) { const sp = el('span'); sp.textContent = WC.city(z) + ' '; const b = el('button'); b.innerHTML = ic('x', 10); b.title = 'Stop watching'; b.setAttribute('aria-label', 'Stop watching ' + z); b.onclick = () => { const n = DSTA.cfg(); n.zones = n.zones.filter(a => a !== z); DSTA.set(n); this._wk = null; this.alerts(); }; sp.appendChild(b); chips.appendChild(sp); }
-    $('.wl', this.panel).querySelectorAll('input').forEach(i => { i.checked = c.lead.includes(+i.dataset.l); });
+    $('.wlc', this.panel).querySelectorAll('input').forEach(i => { i.checked = c.lead.includes(+i.dataset.l); });
     const host = $('.wup', this.panel), now = Date.now(), up = DSTA.upcoming(c.zones, now); host.innerHTML = '';
     if (!c.zones.length) host.innerHTML = '<span class="none">No zones watched yet. Add one above, or use "Watch my clock zones".</span>';
     for (const x of up) {
@@ -7444,6 +7938,69 @@ class ClockTab {
       h2.appendChild(r);
     }
   }
+  cards(ms, h, loc, WH) {   // one card per city: time, day, working or not, and where the working hours sit in the day
+    const host = $('.ccards', this.panel), zs = this.zones, key = JSON.stringify([zs, h, WH.from, WH.to]);
+    if (this._ck !== key) { this._ck = key; host.innerHTML = ''; host.hidden = !zs.length;
+      for (const z of zs) { const c = el('div', 'cc' + (z === loc ? ' home' : '')); c.dataset.z = z; c.innerHTML = '<div class="cn"><b></b><i></i></div><small class="cz"></small><div class="ct"></div><small class="cd"></small><div class="cb"><i></i><u></u></div><div class="cs"><span class="dot"></span><span class="ctx"></span></div>'; host.appendChild(c); } }
+    const span = d => d >= 60 ? Math.floor(d / 60) + ' h' + (d % 60 ? ' ' + (d % 60) + ' min' : '') : d + ' min';
+    for (const c of host.children) {
+      const z = c.dataset.z, W = this.whc(z), m = WC.mins(z, ms), hr = m / 60, why = this.off(z, ms), sn = WC.abbr(z, ms);
+      $('.cn b', c).textContent = WC.city(z); $('.cn i', c).textContent = z === loc ? 'this computer' : ''; $('.cz', c).textContent = (sn ? sn + ' · ' : '') + z;
+      $('.ct', c).textContent = WC.f(z, 't', h).format(ms); $('.cd', c).textContent = WC.f(z, 'd', h).format(ms) + ' · ' + (z === loc ? WC.offName(WC.offset(z, ms)) : WC.rel(WC.offset(z, ms) - WC.offset(loc, ms)));
+      const bar = $('.cb i', c); bar.style.left = (W.from / 24 * 100) + '%'; bar.style.width = ((W.to - W.from) / 24 * 100) + '%'; $('.cb u', c).style.left = (m / 1440 * 100) + '%';
+      let cls, tx; if (why) { cls = 's'; tx = 'Day off · ' + why; } else if (hr >= W.from && hr < W.to) { cls = 'w'; tx = 'Working · ends in ' + span(Math.round(W.to * 60 - m)); } else if (hr >= 22 || hr < 7) { cls = 's'; tx = 'Asleep · quiet hours'; } else { cls = 'a'; tx = hr < W.from ? 'Before work' : 'After hours'; }
+      const cs = $('.cs', c); cs.className = 'cs ' + cls; $('.ctx', cs).textContent = tx;
+    }
+  }
+  len() { const n = +(prefs.get('meet', null) || {}).len; return [30, 45, 60, 90, 120].includes(n) ? n : 60; }
+  lines(t) {   // the shown time in every zone, for the message and the calendar file
+    const h = this.h12, len = this.len(), base = this.zone(), out = [], dk = (z, x) => { const p = WC.parts(z, x); return p.year * 10000 + p.month * 100 + p.day; };
+    for (const z of [base, ...this.zones.filter(a => a !== base)]) {
+      const a = WC.f(z, 't', h).format(t), b = WC.f(z, 't', h).format(t + len * 60000), ab = WC.abbr(z, t), day = dk(z, t) !== dk(base, t) ? ' (' + WC.f(z, 'd', h).format(t) + ')' : '';
+      out.push(`${a}–${b} ${WC.city(z)}${ab && ab !== WC.city(z) ? ' (' + ab + ')' : ''}${day}`);
+    }
+    return out;
+  }
+  message() { const t = this.at(), base = this.zone(); return `Meeting: ${WC.f(base, 'd', this.h12).format(t)}\n` + this.lines(t).join('\n'); }
+  ics() {
+    const t = this.at(), len = this.len(), z = d => new Date(d).toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z'), esc2 = x => x.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+    const txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Kempt//World clock//EN', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT', `UID:${Notes.id()}@kempt`, `DTSTAMP:${z(Date.now())}`, `DTSTART:${z(t)}`, `DTEND:${z(t + len * 60000)}`, 'SUMMARY:Meeting', 'DESCRIPTION:' + esc2(this.lines(t).join('\n')), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n') + '\r\n';
+    const a = el('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/calendar' })); a.download = 'meeting.ics'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast('Calendar file saved. Open it in your calendar app.', 'ok', 3500);
+  }
+  share() {   // best times in the next 7 days, from the same rules as the calendar's Find a time (per-city hours respected)
+    const key = JSON.stringify([this.zones, FIND.cfg(), this.len(), this.h12, Math.floor(this.at() / 900000), prefs.get('hols', null), prefs.get('wkend', null), prefs.get('wcwh', null), prefs.get('holc', ''), prefs.get('holx', null)]); if (this._sk === key) { this.sharePick(); return; } this._sk = key;
+    const zs = this.zones, base = this.zone(), h = this.h12, pick = this.bestList();
+    for (const host of this.panel.querySelectorAll('.sbest')) {
+      host.innerHTML = ''; const full = host.classList.contains('sbest2');
+      if (zs.length < 2) { host.innerHTML = '<div class="none">Add a second zone to see the best times.</div>'; continue; }
+      const all = pick.length && pick[0].ok === zs.length;
+      if (!pick.length) { host.innerHTML = '<div class="none">Nobody is in working hours in the next 7 days. Widen the hours in Best times.</div>'; continue; }
+      const hd = el('div', 'sh1'); hd.innerHTML = all ? `<b>Everyone is working at these times.</b>` : `<b>No time suits all ${zs.length} zones.</b> Best options (most zones in working hours, then fewest at night):`; host.appendChild(hd);
+      for (const x of pick) {
+        const b = el('button', 'sb'); b.type = 'button'; b.dataset.t = x.t; b.innerHTML = `<b></b><span class="sx"></span><em></em>`;
+        $('b', b).textContent = WC.f(base, 'd', h).format(x.t) + ' · ' + WC.f(base, 't', h).format(x.t); $('.sx', b).textContent = zs.filter(z => z !== base).map(z => WC.f(z, 't', h).format(x.t) + ' ' + WC.city(z)).join(' · ');
+        $('em', b).textContent = `${x.ok} of ${zs.length} working` + (x.night && full ? ` · ${x.night} at night` : ''); b.onclick = () => { this.ref = x.t; this._center = true; this.update(); this.schedule(); }; host.appendChild(b);
+      }
+    }
+    this.sharePick();
+  }
+  sharePick() {
+    const t = this.at(), z = this.zone(), h = this.h12;
+    $('.sw', this.panel).textContent = WC.f(z, 'd', h).format(t) + ' · ' + WC.f(z, 't', h).format(t) + ' ' + this.tag(z, t);
+    $('.sxl', this.panel).textContent = this.zones.filter(a => a !== z).map(a => WC.city(a) + ' ' + WC.f(a, 't', h).format(t)).join(' · ');
+    for (const b of this.panel.querySelectorAll('.sbest .sb')) b.classList.toggle('on', +b.dataset.t === this.ref);
+  }
+  convert() {
+    const v = $('.cvi', this.panel).value.trim(), host = $('.cvr', this.panel); host.innerHTML = ''; if (!v) return;
+    const m = /^(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?\s+(?:in\s+|at\s+)?(.+)$/i.exec(v), bad = msg => { host.innerHTML = `<div class="none"></div>`; host.firstChild.textContent = msg; };
+    if (!m) return bad('Type a time and a place, for example 10:00 Tokyo.');
+    let hh = +m[1], mm = +(m[2] || 0); if (m[3]) { const pm = m[3].toLowerCase() === 'pm'; hh = (hh % 12) + (pm ? 12 : 0); } if (hh > 23 || mm > 59) return bad('That is not a time of day.');
+    const zl = ZP.list(m[4], new Set()), src = zl[0]; if (!src) return bad('No place matches "' + m[4].trim() + '". Try a city, a time zone name like PST, or +5:30.');
+    const p0 = WC.parts(src, this.at()), n2 = x => String(x).padStart(2, '0'), t = WC.fromLocal(src, `${p0.year}-${n2(p0.month)}-${n2(p0.day)}T${n2(hh)}:${n2(mm)}`); if (t == null) return bad('That is not a time of day.');
+    const dk = (z, x) => { const p = WC.parts(z, x); return p.year * 10000 + p.month * 100 + p.day; }, h = this.h12, row = (z, mark) => { const d = dk(z, t) - dk(src, t), r = el('div', 'cr' + (mark ? ' src' : '')); r.innerHTML = `<span></span><b></b><em></em>`; $('span', r).textContent = WC.city(z); $('b', r).textContent = WC.f(z, 't', h).format(t); $('em', r).textContent = mark ? 'the time you typed' : d === 0 ? WC.f(z, 'd', h).format(t) : WC.f(z, 'd', h).format(t) + (d < 0 ? ' · day before' : ' · day after'); host.appendChild(r); };
+    row(src, true); for (const z of this.zones) if (z !== src) row(z, false);
+  }
   dstChart() {
     const ms = this.at(), y = new Date(ms).getUTCFullYear(), t0 = Date.UTC(y, 0, 1), span = Date.UTC(y + 1, 0, 1) - t0, host = $('.dstb', this.panel), loc = WC.local();
     const all = [...this.zones.filter(z => WC.dst(z, y).uses), ...this.dsx()], key = all.join(',') + '|' + y + '|' + Math.floor(ms / 86400000) + '|' + this.h12;
@@ -7470,45 +8027,57 @@ class ClockTab {
     }
   }
   paint() {   // season colours -> CSS variables on the panel (re-applied when the theme or the shown date changes)
-    const sel = prefs.get('season', 'auto'), key = WC.SEASONS[sel] ? sel : WC.seasonOf(this.at()), light = document.documentElement.dataset.theme === 'light';
+    const sel = prefs.get('season', 'flat'), key = WC.SEASONS[sel] ? sel : WC.seasonOf(this.at()), light = document.documentElement.dataset.theme === 'light';
     const c = WC.SEASONS[key][light ? 'light' : 'dark'], w = $('.wc', this.panel);
     ['--nt', '--dy', '--wk', '--tx-n', '--tx-d'].forEach((v, i) => w.style.setProperty(v, c[i]));
     this.season = key + (light ? 'L' : 'D');
   }
   move(ms) { this.ref = Math.round(ms / 300000) * 300000; this.update(); this.schedule(); }   // 5-minute steps
   build() {
-    this.rows.innerHTML = ''; this.hours = null; this.fillZones();
-    if (!this.zones.length) { this.rows.innerHTML = '<div class="empty">No zones yet. Add a city above.</div>'; this.cur.hidden = true; return; }
+    this.rows.innerHTML = ''; this.fillZones(); this._tk = null; this._bk = null; this._ck = null; this._center = true;
+    if (!this.zones.length) { this.rows.innerHTML = '<div class="empty">No zones yet. Add a city above.</div>'; return; }
+    const rin = el('div', 'rin'); rin.innerHTML = '<div class="ruler"><div class="lab"></div><div class="rul"></div></div>'; this.rows.appendChild(rin);
+    const at = (e, off) => { const st = this.rows.querySelector('.strip'); return this.t0 + (e.clientX - st.getBoundingClientRect().left) / this.cw() * 3600000 - off; };
+    const clampT = t => Math.min(this.t0 + 164 * 3600000, Math.max(this.t0 + 3 * 3600000, t));
+    const edge = e => { const b = this.rows.getBoundingClientRect(); if (e.clientX > b.right - 36) this.rows.scrollLeft += 14; else if (e.clientX < b.left + 236) this.rows.scrollLeft -= 14; };
+    const keys = e => { const d = { ArrowLeft: -15, ArrowRight: 15, ArrowUp: 60, ArrowDown: -60 }[e.key]; if (d) { e.preventDefault(); this.ref = this.at() + d * 60000; this.update(); this.reveal(false); this.schedule(); } };
     for (const z of this.zones) {
       const r = el('div', 'zrow'); r.dataset.z = z;
-      r.innerHTML = `<span class="grip" title="Drag to reorder" draggable="true">${ic('grip', 16)}</span><div class="nm"><b></b><span></span></div><div class="tm"><b></b><span></span></div><div class="strip" tabindex="0" role="slider" aria-label="Time in ${esc(WC.city(z))}" aria-valuemin="0" aria-valuemax="1439">${'<span></span>'.repeat(24)}</div><button class="x" title="Remove" aria-label="Remove ${esc(z)}">${ic('x', 12)}</button>`;
+      r.innerHTML = `<div class="lab"><span class="grip" title="Drag to reorder" draggable="true">${ic('grip', 16)}</span><div class="nm"><b></b><span></span></div><div class="tm"><b></b><span></span></div><button class="x" title="Remove" aria-label="Remove ${esc(z)}">${ic('x', 12)}</button></div><div class="strip" tabindex="0" role="slider" aria-label="Time in ${esc(WC.city(z))}" aria-valuemin="0" aria-valuemax="1439">${'<span></span>'.repeat(168)}</div>`;
       $('.x', r).onclick = () => { this.zones = this.zones.filter(a => a !== z); this.save(); this.build(); };
       const st = $('.strip', r);
-      const pos = e => { const b = st.getBoundingClientRect(); return this.day0() + Math.min(1, Math.max(0, (e.clientX - b.left) / b.width)) * 86400000; };
-      st.onpointerdown = e => { st.setPointerCapture(e.pointerId); this.dragging = true; this.move(pos(e)); };
-      st.onpointermove = e => { if (this.dragging) this.move(pos(e)); };
+      st.onpointerdown = e => { st.setPointerCapture(e.pointerId); this.dragging = true; this._goff = 0; this.move(clampT(at(e, 0))); };
+      st.onpointermove = e => { if (this.dragging) { edge(e); this.move(clampT(at(e, this._goff || 0))); } };
       st.onpointerup = st.onpointercancel = () => { this.dragging = false; };
-      st.onkeydown = e => { const d = { ArrowLeft: -15, ArrowRight: 15, ArrowUp: 60, ArrowDown: -60 }[e.key]; if (d) { e.preventDefault(); this.ref = this.at() + d * 60000; this.update(); this.schedule(); } };
+      st.onkeydown = keys;
       const g = $('.grip', r);
       g.ondragstart = e => { e.dataTransfer.setData('text/plain', z); e.dataTransfer.effectAllowed = 'move'; this.drag = z; r.classList.add('drag'); try { e.dataTransfer.setDragImage(r, 10, 10); } catch (_) { } };
       g.ondragend = () => { this.drag = null; this.rows.querySelectorAll('.drag,.over').forEach(x => x.classList.remove('drag', 'over')); };
       r.ondragover = e => { if (this.drag && this.drag !== z) { e.preventDefault(); r.classList.add('over'); } };
       r.ondragleave = () => r.classList.remove('over');
       r.ondrop = e => { e.preventDefault(); const from = this.drag; if (!from || from === z) return; const a = this.zones.filter(x => x !== from); a.splice(a.indexOf(z) + (this.zones.indexOf(from) < this.zones.indexOf(z) ? 1 : 0), 0, from); this.zones = a; this.save(); this.build(); };
-      this.rows.appendChild(r);
+      rin.appendChild(r);
     }
+    const ov = el('div', 'ov2'); ov.innerHTML = '<div class="lay"></div><i class="nowl" hidden></i><div class="frm" tabindex="0" role="slider" aria-label="Meeting time: drag it, or use the arrow keys"><i class="ftag"></i></div>'; rin.appendChild(ov);
+    const fr = $('.frm', ov);
+    fr.onpointerdown = e => { fr.setPointerCapture(e.pointerId); this.dragging = true; this._goff = (e.clientX - fr.getBoundingClientRect().left) / this.cw() * 3600000; e.preventDefault(); fr.focus(); };
+    fr.onpointermove = e => { if (this.dragging) { edge(e); this.move(clampT(at(e, this._goff || 0))); } };
+    fr.onpointerup = fr.onpointercancel = () => { this.dragging = false; };
+    fr.onkeydown = keys;
     this.update();
   }
   update() {
-    const ms = this.at(), loc = WC.local(), lo = WC.offset(loc, ms), h = this.h12, d0 = this.day0();
+    const ms = this.at(), loc = WC.local(), lo = WC.offset(loc, ms), h = this.h12, d0 = this.day0(), WH = FIND.cfg();
     this.hb.textContent = h ? '12 h' : '24 h';
-    // the 24 hour cells depend only on the shown day, so they are recomputed only when the day (or a zone) changes
-    const hk = JSON.stringify([prefs.get('hols', null), prefs.get('holc', ''), prefs.get('holx', null), prefs.get('wkend', null)]), rebuild = !this.hours || this.hours.d0 !== d0 || this.hours.h !== h || this.hours.hk !== hk;
-    if (rebuild) this.hours = { d0, h, hk };
-    if (this.season !== (WC.SEASONS[prefs.get('season', 'auto')] ? prefs.get('season', 'auto') : WC.seasonOf(ms)) + (document.documentElement.dataset.theme === 'light' ? 'L' : 'D')) this.paint();
-    if (!$('.dstc', this.panel).classList.contains('shut')) this.dstChart();
+    if (this.season !== (WC.SEASONS[prefs.get('season', 'flat')] ? prefs.get('season', 'flat') : WC.seasonOf(ms)) + (document.documentElement.dataset.theme === 'light' ? 'L' : 'D')) this.paint();
+    { const w = $('.whr', this.panel); if (w) w.textContent = `${WH.from}–${WH.to}`; }
+    if (this.zones.length) this.drawTimeline();
+    this.share(); this.nextCard(); this.cards(ms, h, loc, WH);
+    if (!this._tl || Date.now() - this._tl > 900 || this._tlz !== JSON.stringify(this.zones)) { this._tl = Date.now(); this._tlz = JSON.stringify(this.zones); this.tiles(); }
+    if (this.open === 'dst') this.dstChart();
     this.alerts();
-    if (this._hd !== d0 && this.hc && !$('.hol', this.panel).classList.contains('shut')) { this._hd = d0; this.holidays(); }
+    if (this.open === 'hol' && this._hd !== d0 && this.hc) { this._hd = d0; this.holidays(); }
+    if (['people', 'copy', 'remind', 'week', 'saved', 'heads', 'recur'].includes(this.open)) this.fillTool(this.open);
     for (const r of this.rows.querySelectorAll('.zrow')) {
       const z = r.dataset.z, off = WC.offset(z, ms), ab = WC.f(z, 'a', h).formatToParts(ms).find(p => p.type === 'timeZoneName');
       { const on = WC.isDst(z, ms); $('.nm b', r).innerHTML = esc(WC.city(z)) + (z === loc ? '<i>this computer</i>' : '') + (WC.abbr(z, ms) ? `<i class="ab" title="Time zone abbreviation">${WC.abbr(z, ms)}</i>` : '') + (on ? '<i class="dst" title="Daylight saving time is in effect here (clocks are 1 hour ahead of standard time)">DST</i>' : ''); }
@@ -7516,41 +8085,23 @@ class ClockTab {
       $('.tm b', r).textContent = WC.f(z, this.ref == null ? 'ts' : 't', h).format(ms);
       $('.tm span', r).textContent = `${WC.offName(off)} | ${z === loc ? 'local' : WC.rel(off - lo)} | ${WC.f(z, 'd', h).format(ms)}`;
       { const p = WC.parts(z, ms), ymd = `${p.year}-${String(p.month).padStart(2, '0')}-${String(p.day).padStart(2, '0')}`, hn = HOL.on(ymd, HOL.country(z)); let b = $('.hd2', r); if (hn.length) { if (!b) { b = el('span', 'hd2'); $('.tm', r).appendChild(b); } b.textContent = '★ ' + hn.join(', '); b.title = hn.join(', '); } else if (b) b.remove(); }
-      r.classList.toggle('sel', this.ref != null && z === this.zone());
+      r.title = WC.city(z) + ' · ' + z + ' · ' + WC.offName(off); r.classList.toggle('sel', this.ref != null && z === this.zone());
       const st = $('.strip', r); st.setAttribute('aria-valuenow', WC.mins(z, ms)); st.setAttribute('aria-valuetext', WC.f(z, 't', h).format(ms));
-      if (rebuild) {
-        const cells = st.children;
-        for (let i = 0; i < 24; i++) {
-          const t = d0 + i * 3600000, m = WC.mins(z, t), hr = Math.floor(m / 60), c = cells[i];
-          let cls = hr >= 21 || hr < 6 ? 'n' : hr >= 9 && hr < 17 ? 'w' : 'd', why = '';
-          if (cls === 'w') {   // working hours do not apply on Saturday, Sunday or a holiday in that zone
-            const p = WC.parts(z, t), wd = new Date(Date.UTC(p.year, p.month - 1, p.day)).getUTCDay(), hn = HOL.on(`${p.year}-${String(p.month).padStart(2, '0')}-${String(p.day).padStart(2, '0')}`, HOL.country(z));
-            if (hn.length) { cls = 'o'; why = ' · holiday: ' + hn.join(', '); } else if (HOL.weekend().includes(wd)) { cls = 'o'; why = ' · weekend'; }
-          }
-          c.className = cls; if (hr === 0) c.className += ' m';
-          c.textContent = h ? (hr % 12 || 12) : hr; c.title = WC.f(z, 't', h).format(t) + ' · ' + WC.f(z, 'd', h).format(t) + why;
-        }
-      }
     }
     if (this.dt && document.activeElement !== this.dt) this.dt.value = this.ref == null ? '' : WC.toInput(this.zone(), ms);
-    const f = (ms - d0) / 86400000, st0 = this.rows.querySelector('.strip');
-    if (st0) {   // one marker over all strips
-      const gb = this.grid.getBoundingClientRect(), sb = st0.getBoundingClientRect();
-      this.cur.hidden = false; this.cur.style.left = (sb.left - gb.left + Math.min(1, Math.max(0, f)) * sb.width) + 'px';
-      this.cur.classList.toggle('flip', f > 0.85); $('b', this.cur).textContent = WC.f(loc, 't', h).format(ms);
-    }
   }
   tickSec() {   // the big clock and the live rows count seconds
     if (!this.panel.classList.contains('show')) return; const loc = WC.local(), h = this.h12, now = Date.now();
     $('.hc1', this.panel).textContent = WC.f(loc, 'ts', h).format(now); $('.hc2', this.panel).textContent = WC.f(loc, 'd', h).format(now) + ' · ' + WC.city(loc);
     if (this.ref == null) for (const r of this.rows.querySelectorAll('.zrow')) $('.tm b', r).textContent = WC.f(r.dataset.z, 'ts', h).format(now);
+    if (Math.floor(now / 1000) % 15 === 0) { this.nextCard(); const nw = this.rows.querySelector('.nowl'); if (nw) this.place(); }
   }
   schedule() {   // live: one wake-up per minute, only while this tab is visible
     clearTimeout(this.timer); this.timer = 0;
     if (this.ref != null || !this.panel.classList.contains('show')) return;
     this.timer = setTimeout(() => { this.update(); this.schedule(); }, 60500 - (Date.now() % 60000));
   }
-  onShow() { this.update(); this.schedule(); clearInterval(this.sti); this.sti = setInterval(() => this.tickSec(), 1000); this.tickSec(); if (!this.tm) { this.tm = new MutationObserver(() => this.paint()); this.tm.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); } if (!this.ro && window.ResizeObserver) { this.ro = new ResizeObserver(() => this.panel.classList.contains('show') && this.update()); this.ro.observe(this.grid); } }
+  onShow() { this._center = true; this.update(); this.schedule(); clearInterval(this.sti); this.sti = setInterval(() => this.tickSec(), 1000); this.tickSec(); if (!this.tm) { this.tm = new MutationObserver(() => this.paint()); this.tm.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); } if (!this.ro && window.ResizeObserver) { this.ro = new ResizeObserver(() => this.panel.classList.contains('show') && this.update()); this.ro.observe(this.grid); } }
   onHide() { clearTimeout(this.timer); this.timer = 0; clearInterval(this.sti); }
   dispose() { clearTimeout(this.timer); clearInterval(this.sti); if (this.ro) this.ro.disconnect(); if (this.tm) this.tm.disconnect(); WC.fmt = {}; }
 }
@@ -7585,7 +8136,7 @@ const Notes = {
     $('b', box).textContent = i.t; $('#toasts').appendChild(box);
     const gone = () => box.remove();
     $('.sn', box).onclick = () => { i.due = Date.now() + 600000; i.fired = false; delete i.n; this.save(); this.badge(); this.arm(); this.refresh(); gone(); };
-    $('.dn', box).onclick = () => { if (i.rep && !i.k) { RPT.advance(i); this.save(); this.arm(); this.badge(); this.refresh(); gone(); return; } i.done = true; this.save(); this.badge(); this.refresh(); gone(); };
+    $('.dn', box).onclick = () => { if (i.rep && !i.k) { RPT.advance(i); i.dt = Date.now(); this.save(); this.arm(); this.badge(); this.refresh(); gone(); return; } i.done = true; i.dt = Date.now(); this.save(); this.badge(); this.refresh(); gone(); };
     setTimeout(() => box.classList.add('out'), 29700); setTimeout(gone, 30000);
     try { if (!this.caps.os && window.Notification && Notification.permission === 'granted') new Notification('Kempt reminder', { body: i.t }); } catch (_) { }
     this.arm();
@@ -7620,30 +8171,78 @@ const Sound = {
 };
 ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, () => Sound.unlock(), { capture: true, once: true }));
 const toLocalInput = ms => { const d = new Date(ms), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
+/* quick add: "call Ana tomorrow 5pm 30m !high every week" -> what Kempt understood. Plain words only; the chips under the box show the result before anything is added. */
+const NLQ = {
+  WD: { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 }, MO: { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 },
+  parse(text, now = Date.now()) {
+    let t = ' ' + text.replace(/\s+/g, ' ') + ' '; const cut = re => { const m = re.exec(t); if (m) t = t.slice(0, m.index) + ' ' + t.slice(m.index + m[0].length); return m; }, o = { chips: [] }, n0 = new Date(now);
+    let m = cut(/\s!(?:high|important|!)(?=\s)/i); if (m) { o.s = 1; o.chips.push('Important'); }
+    m = cut(/\s[@#](work|personal)(?=\s)/i); if (m) { o.c = m[1].toLowerCase() === 'work' ? 'w' : 'p'; o.chips.push(o.c === 'w' ? 'Work' : 'Personal'); }
+    m = cut(/\s(?:every\s+)?(daily|weekdays?|weekly|monthly|every\s+day|every\s+week|every\s+month)(?=\s)/i);
+    if (m) { const w = m[1].toLowerCase().replace(/^every\s+/, ''); o.rep = w.startsWith('weekday') ? 'weekdays' : w.startsWith('day') || w === 'daily' ? 'daily' : w.startsWith('week') ? 'weekly' : 'monthly'; o.chips.push('Repeats ' + o.rep); }
+    let rel = cut(/\sin\s+(\d{1,3})\s?(minutes?|mins?|hours?|hrs?|days?|weeks?)(?=\s)/i);
+    if (!rel) { m = cut(/\s(\d{1,3})\s?(?:m|min|mins|minutes)(?=\s)/i); if (m) o.m = +m[1]; else { m = cut(/\s(\d(?:\.\d)?)\s?(?:h|hr|hrs|hours?)(?=\s)/i); if (m) o.m = Math.round(+m[1] * 60); } }
+    let day = null, hh = null, mm = 0, dayWord = false;
+    if (rel) { const k = rel[2][0].toLowerCase(), v = +rel[1]; o.due = now + v * (k === 'm' ? 60000 : k === 'h' ? 3600000 : k === 'd' ? 86400000 : 604800000); if (k === 'd' || k === 'w') { const d = new Date(o.due); d.setSeconds(0, 0); o.due = d.getTime(); } }
+    else {
+      m = cut(/\s(today|tonight|tomorrow)(?=\s)/i); if (m) { const w = m[1].toLowerCase(); day = new Date(n0.getFullYear(), n0.getMonth(), n0.getDate() + (w === 'tomorrow' ? 1 : 0)); dayWord = true; if (w === 'tonight') { hh = 20; } }
+      if (!day) { m = cut(/\s(?:on\s+|next\s+)?(mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)(?=\s)/i); if (m) { const w = NLQ.WD[m[1].slice(0, 3).toLowerCase()]; let d = (w - n0.getDay() + 7) % 7; day = new Date(n0.getFullYear(), n0.getMonth(), n0.getDate() + d); dayWord = true; day._wd = d === 0; } }
+      if (!day) { const MN = 'jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?'; let a, b;
+        m = cut(new RegExp('\\s(?:on\\s+)?(\\d{1,2})(?:st|nd|rd|th)?\\s+(' + MN + ')(?=\\s)', 'i')); if (m) { a = +m[1]; b = m[2]; } else { m = cut(new RegExp('\\s(?:on\\s+)?(' + MN + ')\\s+(\\d{1,2})(?:st|nd|rd|th)?(?=\\s)', 'i')); if (m) { a = +m[2]; b = m[1]; } }
+        if (m && a >= 1 && a <= 31) { let d = new Date(n0.getFullYear(), NLQ.MO[b.slice(0, 3).toLowerCase()], a); if (d < new Date(n0.getFullYear(), n0.getMonth(), n0.getDate())) d = new Date(n0.getFullYear() + 1, d.getMonth(), a); day = d; dayWord = true; } }
+      m = cut(/\s(?:at\s+)?(\d{1,2})(?::(\d\d))?\s?(am|pm)(?=\s)/i);
+      if (m) { hh = (+m[1] % 12) + (m[3].toLowerCase() === 'pm' ? 12 : 0); mm = +(m[2] || 0); if (+m[1] > 12 || +m[1] < 1 || mm > 59) { hh = null; } }
+      else { m = cut(/\s(?:at\s+)?(\d{1,2}):(\d\d)(?=\s)/i); if (m) { hh = +m[1]; mm = +m[2]; if (hh > 23 || mm > 59) hh = null; } else { m = cut(/\s(noon)(?=\s)/i); if (m) { hh = 12; mm = 0; } } }
+      if (day || hh != null) {
+        if (!day) { day = new Date(n0.getFullYear(), n0.getMonth(), n0.getDate()); }
+        const d = new Date(day.getFullYear(), day.getMonth(), day.getDate(), hh == null ? 9 : hh, hh == null ? 0 : mm);
+        if (!dayWord && d.getTime() <= now) d.setDate(d.getDate() + 1);   // a bare time that has passed means tomorrow
+        if (day._wd && d.getTime() <= now) d.setDate(d.getDate() + 7);     // the same weekday, already past today: next week
+        o.due = d.getTime();
+      }
+    }
+    if (o.rep && !o.due) { const d = new Date(n0.getFullYear(), n0.getMonth(), n0.getDate() + 1, 9, 0); o.due = d.getTime(); }
+    if (o.due) { const d = new Date(o.due); o.chips.unshift(d.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })); }
+    if (o.m) o.chips.push(NLQ.mins(o.m));
+    let title = t.replace(/\s+/g, ' ').trim(); for (let k = 0; k < 3; k++) title = title.replace(/\s+(on|at|by|in|for|every|next)$/i, '').replace(/^(on|at|by)\s+/i, '').trim();
+    if (!title) return { title: text.trim(), chips: [] };
+    o.title = title; return o;
+  },
+  mins(m) { return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : ''); },
+};
+
 class NotesTab {
   constructor() {
-    this.kind = 'notes'; this.icon = ic('notes', 14); this.showDone = prefs.get('ndone', true) !== false; this.day = ''; this.q = ''; this.nid = ''; this.nq = ''; this.cm = null;
+    this.kind = 'notes'; this.icon = ic('notes', 14); this.showDone = prefs.get('ndone', true) !== false; this.day = ''; this.lv = 'all'; this.q = ''; this.nid = ''; this.nq = ''; this.cm = null;
     this.panel = el('div', 'panel');
     this.panel.innerHTML = `<div class="nt"><div class="wrap">
+      <aside class="nts"><div class="sbs">${ic('search', 13)}<input type="search" class="fq" placeholder="Search items" aria-label="Search items" spellcheck="false"><kbd>/</kbd></div>
+        <h5>Lists</h5><div class="sbl" role="group" aria-label="Lists"></div>
+        <h5>Categories</h5><div class="seg" role="group" aria-label="Show"></div>
+        <h5>View</h5><div class="sbv"><select class="so" title="Sort items" aria-label="Sort items"><option value="due">Sort: date</option><option value="star">Sort: important</option><option value="new">Sort: newest</option><option value="az">Sort: A to Z</option></select><button class="sd" type="button" title="Show or hide ticked items"></button></div></aside>
       <section class="ntl"><h2>Checklist<span class="sp"></span><button class="clr" title="Remove every ticked item">${ic('trash', 12)} Clear done</button></h2>
-        <div class="addcard"><input type="text" class="t" placeholder="Add an item, then press Enter" spellcheck="false" aria-label="New item">
+        <div class="wk" role="group" aria-label="This week"></div><div class="sum" hidden></div>
+        <div class="addcard"><input type="text" class="t" placeholder="Add an item, e.g. Call Ana tomorrow 5pm 30m, then press Enter" spellcheck="false" aria-label="New item"><div class="parsed" hidden></div>
           <div class="addrow"><span class="qk" role="group" aria-label="Quick times"><button type="button" data-q="today" title="Reminder this evening, or in an hour">Today</button><button type="button" data-q="tom" title="Reminder tomorrow 9:00">Tomorrow</button><button type="button" data-q="week" title="Reminder next Monday 9:00">Next week</button></span><input type="datetime-local" class="w" title="Optional reminder time" aria-label="Reminder time">
           <select class="cat" title="Work or personal" aria-label="Category">${[['w', 'Work'], ['p', 'Personal']].map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select><select class="rp" title="Repeat" aria-label="Repeat"><option value="">No repeat</option>${RPT.OPTS.filter(o => o[0]).map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select><button type="button" class="star qs" title="Mark as important" aria-pressed="false" aria-label="Important">★</button><button class="go primary">Add</button></div></div>
-        <div class="tools"><div class="seg" role="group" aria-label="Show"></div><input type="search" class="fq" placeholder="Search items" aria-label="Search items" spellcheck="false"><select class="so" title="Sort items" aria-label="Sort items"><option value="due">Sort: date</option><option value="star">Sort: important</option><option value="new">Sort: newest</option><option value="az">Sort: A to Z</option></select><button class="sd" type="button" title="Show or hide ticked items"></button></div>
+        <div class="top3" hidden></div><div class="plan" hidden></div>
         <div class="dayf" hidden></div>
         <div class="list"></div>
-        <p class="hint">A time adds a reminder (notification and sound while Kempt runs; missed ones show when you reopen it).</p></section>
-      <section class="ntc"><h2>Coming up</h2><div class="agenda"></div><div class="agenda"></div></section>
+        <p class="hint">A time adds a reminder (notification and sound while Kempt runs; missed ones show when you reopen it). Type the time in plain words: tomorrow 5pm, fri 10:00, in 2 hours, 30m, every week, !high, @work.</p><p class="keys"><kbd>N</kbd> new item <kbd>/</kbd> search <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo the last delete</p></section>
+      <div class="rcol"><section class="ntc"><div class="nxm" hidden></div><div class="carry" hidden></div><h2>Coming up</h2><div class="agenda"></div><div class="agenda"></div><div class="stand"><h2>Standup text<span class="sp"></span><button class="scp" title="Copy what you did, what is planned and what is late">Copy</button></h2><pre></pre></div></section>
       <section class="ntn"><h2>Notes<span class="sp"></span><button class="nn" title="Start a new note">${ic('plus', 12)} New note</button></h2>
         <input type="search" class="nsq" placeholder="Search notes" aria-label="Search notes" spellcheck="false"><div class="nlist"></div>
         <div class="ned"><input type="text" class="ntt" placeholder="Title" maxlength="120" spellcheck="false" aria-label="Note title"><textarea class="pad" placeholder="Write something to save the note" maxlength="100000" spellcheck="false" aria-label="Note text"></textarea>
-        <div class="nfoot"><span class="nmeta"></span><span class="sp"></span><button class="nd" title="Delete this note">${ic('trash', 12)} Delete note</button></div></div></section></div></div>`;
+        <div class="nfoot"><span class="nmeta"></span><button class="nmk" title="Turn the lines that start with [ ] into checklist items">Make tasks</button><span class="sp"></span><button class="nd" title="Delete this note">${ic('trash', 12)} Delete note</button></div></div></section></div></div></div>`;
     const q = s => $(s, this.panel); this.list = q('.list'); this.pad = q('.pad'); this.t = q('.t'); this.w = q('.w'); this.rp = q('.rp'); this.cat = q('.cat'); this.cat.value = prefs.get('ncat', 'w') === 'p' ? 'p' : 'w'; this.cat.onchange = () => prefs.set('ncat', this.cat.value); this.seg = q('.seg'); this.filt = ['w', 'p'].includes(prefs.get('nfilt', '')) ? prefs.get('nfilt', '') : '';
     this.imp = false; q('.qs').onclick = () => { this.imp = !this.imp; q('.qs').classList.toggle('on', this.imp); q('.qs').setAttribute('aria-pressed', String(this.imp)); };
     q('.qk').onclick = e => { const b = e.target.closest('button'); if (!b) return; const n = new Date(), d = new Date(n.getFullYear(), n.getMonth(), n.getDate(), 9, 0); if (b.dataset.q === 'today') { d.setHours(n.getHours() < 17 ? 18 : n.getHours() + 1, 0); } else if (b.dataset.q === 'tom') d.setDate(d.getDate() + 1); else d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7)); this.w.value = toLocalInput(d.getTime()); this.t.focus(); };
-    const add = () => { const t = this.t.value.trim(); if (!t) return; const due = this.w.value ? new Date(this.w.value).getTime() : null; const it = { id: Notes.id(), t, c: this.cat.value, done: false, due: due && !isNaN(due) ? due : null, fired: false }; if (it.due && this.rp.value) { it.rep = this.rp.value; it.base = it.due; } Notes.items.push(it); if (this.imp) it.s = 1; this.imp = false; q('.qs').classList.remove('on'); this.t.value = ''; this.w.value = ''; this.rp.value = ''; if (due) this.ask(); Notes.save(); RPT.sync(false); Notes.arm(); Notes.badge(); this.render(); this.t.focus(); };
-    q('.go').onclick = add; this.t.onkeydown = e => { if (e.key === 'Enter') add(); };
-    q('.clr').onclick = () => { const n = Notes.items.filter(i => !i.k && i.done && this.shows(i)).length; if (!n) { toast('Nothing to clear: no ticked items.', 'info'); return; } Notes.items = Notes.items.filter(i => i.k || !i.done || !this.shows(i)); Notes.save(); RPT.sync(false); Notes.arm(); Notes.badge(); this.render(); };
+    const add = () => { const raw = this.t.value.trim(); if (!raw) return; const P = NLQ.parse(raw), t = P.title, mw = this.w.value ? new Date(this.w.value).getTime() : null, due = mw && !isNaN(mw) ? mw : P.due || null; const it = { id: Notes.id(), t, c: P.c || this.cat.value, done: false, due, fired: false }; const rep = this.rp.value || P.rep || ''; if (it.due && rep) { it.rep = rep; it.base = it.due; } if (P.m) it.m = P.m; Notes.items.push(it); if (this.imp || P.s) it.s = 1; this.imp = false; q('.qs').classList.remove('on'); this.t.value = ''; this.w.value = ''; this.rp.value = ''; this.chips(); if (due) this.ask(); Notes.save(); RPT.sync(false); Notes.arm(); Notes.badge(); this.render(); this.t.focus(); };
+    q('.go').onclick = add; this.t.onkeydown = e => { if (e.key === 'Enter') add(); }; this.t.oninput = () => this.chips();
+    q('.scp').onclick = async () => { try { await navigator.clipboard.writeText($('.stand pre', this.panel).textContent); toast('Copied: paste it into your standup.', 'ok', 3000); } catch (_) { toast('Could not copy. Allow clipboard access and try again.', 'err'); } };
+    q('.nmk').onclick = () => this.makeTasks();
+    this._kh = e => { if (!this.panel.classList.contains('show')) return; const t = e.target, typing = t && (['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName) || t.isContentEditable); if (typing || e.altKey || e.metaKey) return; if ((e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); this.undo(); } else if (!e.ctrlKey && (e.key === 'n' || e.key === 'N')) { e.preventDefault(); this.t.focus(); } else if (!e.ctrlKey && e.key === '/') { e.preventDefault(); q('.fq').focus(); } }; document.addEventListener('keydown', this._kh);
+    q('.clr').onclick = () => { const n = Notes.items.filter(i => !i.k && i.done && this.shows(i)).length; if (!n) { toast('Nothing to clear: no ticked items.', 'info'); return; } this.undoable(n + ' ticked item' + (n === 1 ? '' : 's') + ' removed', () => { Notes.items = Notes.items.filter(i => i.k || !i.done || !this.shows(i)); }); };
     this.so = q('.so'); this.so.value = prefs.get('nsort', 'due'); this.so.onchange = () => { prefs.set('nsort', this.so.value); this.render(); };
     q('.fq').oninput = e => { this.q = e.target.value.trim().toLowerCase(); this.render(); };
     q('.sd').onclick = () => { this.showDone = !this.showDone; prefs.set('ndone', this.showDone); this.render(); };
@@ -7669,9 +8268,10 @@ class NotesTab {
     const keep = document.activeElement && this.list.contains(document.activeElement) ? document.activeElement.closest('.it')?.dataset.id : null;
     const all = Notes.items.filter(i => !i.k), cnt = { '': all.length, w: all.filter(i => i.c === 'w').length, p: all.filter(i => i.c === 'p').length };
     this.seg.innerHTML = ''; for (const [v, n] of [['', 'All'], ['w', 'Work'], ['p', 'Personal']]) { const b = el('button'); b.type = 'button'; b.dataset.f = v; b.setAttribute('aria-pressed', String(this.filt === v)); b.innerHTML = `${n}<small>${cnt[v]}</small>`; b.onclick = () => { this.filt = v; prefs.set('nfilt', v); if (v) { this.cat.value = v; prefs.set('ncat', v); } this.render(); }; this.seg.appendChild(b); }
+    this.lists(all);
     const nd = all.filter(i => i.done).length, sd = $('.sd', this.panel); sd.textContent = this.showDone ? `Hide done (${nd})` : `Show done (${nd})`;
     const t0 = new Date().setHours(0, 0, 0, 0), dayOf = ms => HOL.ymd0(new Date(ms));
-    let mine = all.filter(i => this.shows(i) && (!this.q || i.t.toLowerCase().includes(this.q)) && (!this.day || (i.due && dayOf(i.due) === this.day)) && (this.showDone || !i.done));
+    let mine = all.filter(i => this.shows(i) && (!this.q || i.t.toLowerCase().includes(this.q)) && (!this.day || (i.due && dayOf(i.due) === this.day)) && this.inLv(i) && (this.showDone || this.lv === 'done' || !i.done));
     const df = $('.dayf', this.panel); df.hidden = !this.day; if (this.day) { df.innerHTML = `Showing ${esc(new Date(this.day + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }))} <button type="button">Show all days</button>`; $('button', df).onclick = () => { this.day = ''; this.render(); this.side(); }; }
     const sm = prefs.get('nsort', 'due'), flat = sm !== 'due', grp = i => flat ? 0 : this.group(i, t0), ix = new Map(Notes.items.map((i, n) => [i, n]));
     if (sm === 'az') mine.sort((x, y) => (x.done ? 1 : 0) - (y.done ? 1 : 0) || x.t.localeCompare(y.t, undefined, { sensitivity: 'base' })); else if (sm === 'star') mine.sort((x, y) => (x.done ? 1 : 0) - (y.done ? 1 : 0) || (y.s ? 1 : 0) - (x.s ? 1 : 0) || (x.due || 9e15) - (y.due || 9e15)); else if (sm === 'new') mine.sort((x, y) => (x.done ? 1 : 0) - (y.done ? 1 : 0) || ix.get(y) - ix.get(x)); else mine.sort((x, y) => grp(x) - grp(y) || (y.s ? 1 : 0) - (x.s ? 1 : 0) || (x.due || 9e15) - (y.due || 9e15));
@@ -7681,19 +8281,118 @@ class NotesTab {
     for (const i of items) {
       const g = grp(i); if (!flat && g !== lastg) { lastg = g; const hd = el('div', 'gh g' + String(g).replace('.', '_')); hd.innerHTML = `<span>${HEAD[g]}</span><small>${items.filter(x => grp(x) === g).length}</small>`; this.list.appendChild(hd); }
       const late = !i.done && i.due && i.fired, r = el('div', 'it' + (i.done ? ' done' : '') + (late ? ' due' : '') + (i.due && !i.done ? ' hd' : '')); r.dataset.id = i.id;
-      r.innerHTML = `<input type="checkbox" aria-label="Done"><input type="text" class="tx" spellcheck="false" aria-label="Item"><span class="meta"><select class="cs" title="Work or personal" aria-label="Category"><option value="">–</option><option value="w">Work</option><option value="p">Personal</option></select><span class="when"></span></span><button class="star${i.s ? ' on' : ''}" title="Mark as important" aria-label="Important" aria-pressed="${!!i.s}">★</button><button class="x" title="Delete" aria-label="Delete item">${ic('trash', 14)}</button>`;
+      r.innerHTML = `<input type="checkbox" aria-label="Done"><input type="text" class="tx" spellcheck="false" aria-label="Item"><span class="meta"><button class="est${i.m ? ' on' : ''}" title="Time needed (click to change)" aria-label="Time needed"></button><select class="cs" title="Work or personal" aria-label="Category"><option value="">–</option><option value="w">Work</option><option value="p">Personal</option></select><span class="when"></span></span><button class="pn${i.top ? ' on' : ''}" title="Keep in Top 3 for today" aria-label="Top 3 for today" aria-pressed="${!!i.top}">${ic('flag', 13)}</button><button class="star${i.s ? ' on' : ''}" title="Mark as important" aria-label="Important" aria-pressed="${!!i.s}">★</button><button class="x" title="Delete" aria-label="Delete item">${ic('trash', 14)}</button>`;
       const cb = $('input[type=checkbox]', r), tx = $('.tx', r), wh = $('.when', r), cs = $('.cs', r); cb.checked = i.done; tx.value = i.t; cs.value = i.c || ''; cs.className = 'cs ' + (i.c || ''); cs.onchange = () => { if (cs.value) i.c = cs.value; else delete i.c; Notes.save(); this.render(); };
-      cb.onchange = () => { if (i.rep && cb.checked) { RPT.advance(i); toast('Next: ' + this.fmt(i.due), 'info', 4000); RPT.sync(false); Notes.save(); Notes.arm(); Notes.badge(); this.render(); return; } i.done = cb.checked; if (i.done && i.rep) { delete i.rep; delete i.base; } if (!i.done && i.due && i.due <= Date.now()) i.fired = true; Notes.save(); Notes.arm(); Notes.badge(); this.render(); };
+      cb.onchange = () => this.tick(i, cb.checked);
+      { const es = $('.est', r), L = [0, 15, 30, 45, 60, 90, 120]; es.innerHTML = i.m ? NLQ.mins(i.m) : ic('clock', 13); es.onclick = () => { const n = L[(L.indexOf(i.m || 0) + 1) % L.length] || (i.m && L.find(v => v > i.m)) || 0; if (n) i.m = n; else delete i.m; Notes.save(); this.render(); }; }
+      $('.pn', r).onclick = () => { if (i.top) delete i.top; else if (Notes.items.filter(x => !x.k && x.top && !x.done).length >= 3) { toast('Top 3 is full. Take one off first.', 'info', 3500); return; } else i.top = 1; Notes.save(); this.render(); };
       tx.onchange = () => { const v = tx.value.trim(); if (v) i.t = v; else tx.value = i.t; Notes.save(); };
       const setDue = v => { const ms = v ? new Date(v).getTime() : null; i.due = ms && !isNaN(ms) ? ms : null; i.fired = false; delete i.n; if (i.rep) { if (i.due) i.base = i.due; else { delete i.rep; delete i.base; } } if (i.due) this.ask(); Notes.save(); RPT.sync(false); Notes.arm(); Notes.badge(); this.render(); };
       if (i.due) { wh.className = 'when' + (late ? ' late' : ''); wh.innerHTML = `${ic('bell', 13)}<input type="datetime-local" aria-label="Reminder time"><select class="rps" title="Repeat" aria-label="Repeat">${RPT.OPTS.map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select><button class="clrr" title="Remove the reminder, keep the item" aria-label="Remove reminder">clear</button>`; const di = $('input', wh); di.value = toLocalInput(i.due); di.title = this.fmt(i.due); di.onchange = () => setDue(di.value); const rs = $('.rps', wh); rs.value = i.rep || ''; rs.onchange = () => { if (rs.value) { i.rep = rs.value; i.base = i.due; } else { delete i.rep; delete i.base; } Notes.save(); RPT.sync(false); Notes.arm(); Notes.badge(); this.render(); }; $('button', wh).onclick = () => setDue(''); }
       else if (!i.done) { wh.innerHTML = `<button title="Add a reminder" aria-label="Add a reminder">${ic('bell', 13)}</button>`; $('button', wh).onclick = () => { wh.innerHTML = '<input type="datetime-local" aria-label="Reminder time">'; const di = $('input', wh); di.value = toLocalInput(Date.now() + 3600000); di.onchange = () => setDue(di.value); di.focus(); try { di.showPicker && di.showPicker(); } catch (_) { } }; }
-      $('.x', r).onclick = () => { Notes.items = Notes.items.filter(a => a !== i); Notes.save(); RPT.sync(false); Notes.arm(); Notes.badge(); this.render(); };
+      $('.x', r).onclick = () => this.undoable('Item deleted', () => { Notes.items = Notes.items.filter(a => a !== i); });
       $('.star', r).onclick = () => { if (i.s) delete i.s; else i.s = 1; Notes.save(); this.render(); };
       this.list.appendChild(r);
     }
     if (keep) { const r = this.list.querySelector(`.it[data-id="${keep}"] .tx`); if (r) r.focus(); }
-    this.side();
+    this.week(all); this.top3(); this.side();
+  }
+  inLv(i, d1 = new Date().setHours(24, 0, 0, 0)) {
+    switch (this.lv) { case 'today': return !i.done && ((i.due && i.due < d1) || !!i.top); case 'upcoming': return !i.done && !!i.due && i.due >= d1; case 'starred': return !!i.s; case 'repeating': return !!i.rep; case 'done': return !!i.done; default: return true; }
+  }
+  lists(all) {   // the left list: what to look at
+    const host = $('.sbl', this.panel), d1 = new Date().setHours(24, 0, 0, 0); host.innerHTML = '';
+    for (const [v, n, ico] of [['today', 'Today', 'clock'], ['upcoming', 'Upcoming', 'calendar'], ['all', 'All', 'notes'], ['starred', 'Starred', 'star'], ['repeating', 'Repeating', 'redo'], ['done', 'Done', 'check']]) {
+      const k = all.filter(i => { const o = this.lv; this.lv = v; const r = this.inLv(i, d1); this.lv = o; return r; }).length, b = el('button'); b.type = 'button'; b.dataset.lv = v; b.setAttribute('aria-pressed', String(this.lv === v));
+      b.innerHTML = `<span class="lt">${n}</span><small>${k}</small>`; b.onclick = () => { this.lv = v; this.render(); }; host.appendChild(b);
+    }
+  }
+  week(all) {   // this week at a glance: click a day to see only that day
+    const host = $('.wk', this.panel), n = new Date(), mon = new Date(n.getFullYear(), n.getMonth(), n.getDate() - ((n.getDay() + 6) % 7)); host.innerHTML = '';
+    for (let k = 0; k < 7; k++) {
+      const d = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + k), ymd = HOL.ymd0(d), its = all.filter(i => !i.done && i.due && HOL.ymd0(new Date(i.due)) === ymd), isT = ymd === HOL.ymd0(n), late = its.some(i => i.fired && i.due < Date.now());
+      const b = el('button', 'wd' + (isT ? ' today' : '') + (d < new Date(n.getFullYear(), n.getMonth(), n.getDate()) ? ' past' : '') + (this.day === ymd ? ' on' : '')); b.type = 'button'; b.dataset.d = ymd; b.setAttribute('aria-pressed', String(this.day === ymd));
+      b.innerHTML = `<small>${isT ? 'TODAY' : d.toLocaleDateString(undefined, { weekday: 'short' }).toUpperCase()}</small><b>${d.getDate()}</b><span class="dots">${Array.from({ length: Math.min(4, its.length) }, (_, j) => `<i${late && j === 0 ? ' class="r"' : ''}></i>`).join('')}</span>`;
+      b.title = its.length ? its.length + (its.length === 1 ? ' item' : ' items') + ' on ' + d.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }) : 'Nothing on ' + d.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+      b.onclick = () => { this.day = this.day === ymd ? '' : ymd; this.render(); }; host.appendChild(b);
+    }
+  }
+  tick(i, on) {
+    if (i.rep && on) { RPT.advance(i); i.dt = Date.now(); toast('Next: ' + this.fmt(i.due), 'info', 4000); RPT.sync(false); Notes.save(); Notes.arm(); Notes.badge(); this.render(); return; }
+    i.done = on; if (on) { i.dt = Date.now(); delete i.top; } else delete i.dt; if (i.done && i.rep) { delete i.rep; delete i.base; } if (!i.done && i.due && i.due <= Date.now()) i.fired = true;
+    Notes.save(); Notes.arm(); Notes.badge(); this.render();
+  }
+  undoable(msg, fn) {   // change the list, remember how it was, offer Undo (button or Ctrl+Z)
+    this._undo = JSON.stringify(Notes.items); fn(); Notes.save(); RPT.sync(false); Notes.arm(); Notes.badge(); this.render();
+    const box = el('div', 'toast remind'); box.innerHTML = '<span></span><button class="primary">Undo</button>'; $('span', box).textContent = msg; $('#toasts').appendChild(box);
+    const gone = () => box.remove(); $('button', box).onclick = () => { this.undo(); gone(); }; setTimeout(() => box.classList.add('out'), 7700); setTimeout(gone, 8000);
+  }
+  undo() {
+    if (this._undo == null) { toast('Nothing to undo.', 'info', 2500); return; }
+    try { Notes.items = JSON.parse(this._undo); } catch (_) { return; } this._undo = null; Notes.save(); RPT.sync(false); Notes.arm(); Notes.badge(); this.render(); toast('Undone.', 'ok', 2500);
+  }
+  chips() {   // what the quick-add box understood, shown before anything is added
+    const box = $('.parsed', this.panel), v = this.t.value.trim(); if (!v) { box.hidden = true; return; }
+    const P = NLQ.parse(v); box.hidden = !P.chips.length; if (box.hidden) return;
+    box.innerHTML = '<span class="sm">Understood:</span>' + P.chips.map(() => '<span class="chip"></span>').join(''); [...box.querySelectorAll('.chip')].forEach((e, n) => { e.textContent = P.chips[n]; });
+  }
+  top3() {
+    const box = $('.top3', this.panel), tops = Notes.items.filter(i => !i.k && i.top && !i.done).slice(0, 3); box.hidden = !tops.length; if (!tops.length) return;
+    box.innerHTML = '<h2>Top 3 for today</h2><div class="t3g"></div>'; const g = $('.t3g', box);
+    tops.forEach((i, n) => { const c = el('div', 't3'); c.innerHTML = `<small>${n + 1}</small><input type="checkbox" aria-label="Done"><span class="tt"></span><button class="un" title="Take off Top 3" aria-label="Take off Top 3">${ic('x', 12)}</button>`; $('.tt', c).textContent = i.t; $('input', c).onchange = e => this.tick(i, e.target.checked); $('.un', c).onclick = () => { delete i.top; Notes.save(); this.render(); }; g.appendChild(c); });
+  }
+  board() {   // today at a glance: counts, the plan with free gaps, the next meeting, what carried over, the standup text
+    const now = Date.now(), d0 = new Date().setHours(0, 0, 0, 0), d1 = d0 + 86400000, c = FIND.cfg(), P = this.panel, hm = ms => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const ent = this.entries(d0, d1).filter(e => !e.ad), item = e => e.k === 'task' ? Notes.items.find(x => x.id === e.id) : null, dur = e => e.k === 'event' ? Math.max(0, ((e.e || e.s) - e.s) / 60000) : ((item(e) || {}).m || 0);
+    const evs = ent.filter(e => e.k === 'event'), tks = ent.filter(e => e.k === 'task'), open = tks.filter(e => !e.done);
+    const ws = d0 + c.from * 3600000, we = d0 + c.to * 3600000, busy = ent.filter(e => !e.done && dur(e)).map(e => [Math.max(e.s, ws), Math.min(e.s + dur(e) * 60000, we)]).filter(b => b[1] > b[0]).sort((a, b) => a[0] - b[0]);
+    let cur = Math.max(now, ws), free = 0, gap = 0; const gaps = []; if (cur < we) { for (const [a, b] of busy) { if (b <= cur) continue; if (a > cur) gaps.push([cur, a]); cur = Math.max(cur, b); } if (cur < we) gaps.push([cur, we]); }
+    for (const [a, b] of gaps) { free += b - a; gap = Math.max(gap, b - a); }
+    const sum = $('.sum', P), meetMin = evs.reduce((a, e) => a + dur(e), 0), estMin = open.reduce((a, e) => a + dur(e), 0); sum.hidden = !(evs.length || tks.length);
+    if (!sum.hidden) {
+      const cell = (b, sm) => `<div><b>${esc(b)}</b><span>${esc(sm)}</span></div>`;
+      sum.innerHTML = cell(evs.length + (evs.length === 1 ? ' meeting' : ' meetings'), evs.length ? NLQ.mins(Math.round(meetMin)) + ' booked' : 'none today') + cell(open.length + (open.length === 1 ? ' task' : ' tasks'), estMin ? 'about ' + NLQ.mins(Math.round(estMin)) : 'no time estimates') + cell(free ? NLQ.mins(Math.round(free / 60000)) + ' free' : 'no free time', gap ? 'longest gap ' + NLQ.mins(Math.round(gap / 60000)) : (now >= we ? 'working day is over' : 'working hours are full')) + cell(tks.filter(e => e.done).length + ' of ' + tks.length + ' done', 'dated tasks today');
+    }
+    // the plan: one list of meetings and timed tasks, with a line for now and the free gaps between
+    const pl = $('.plan', P); pl.hidden = !ent.length;
+    if (ent.length) {
+      pl.innerHTML = '<h2>Today<span class="sp"></span><small class="sm">meetings and timed tasks</small></h2><div class="tlw"></div>'; const w = $('.tlw', pl); let nowDone = false, prevEnd = 0;
+      for (const e of ent) {
+        if (!nowDone && e.s > now) { nowDone = true; const nl = el('div', 'nowl'); nl.innerHTML = '<span>now ' + hm(now) + '</span>'; w.appendChild(nl); }
+        if (prevEnd && e.s - prevEnd >= 1800000 && prevEnd >= ws - 1 && e.s <= we + 1) { const f = el('div', 'free'); f.innerHTML = '<b></b><span></span>'; $('b', f).textContent = NLQ.mins(Math.round((e.s - prevEnd) / 60000)) + ' free'; $('span', f).textContent = ' · ' + hm(prevEnd) + ' to ' + hm(e.s); w.appendChild(f); }
+        const it = item(e), d = dur(e), r = el('div', 'pr ' + (e.k === 'event' ? 'ev' : 'tk') + (e.done ? ' done' : '')); r.innerHTML = `<span class="tm"><b>${hm(e.s)}</b><small>${d ? NLQ.mins(Math.round(d)) : ''}</small></span><div class="bd">${it ? '<input type="checkbox" aria-label="Done">' : ''}<span class="tt"></span>${e.k === 'event' ? '<button class="mn" title="Notes for this meeting: agenda, notes and action items">Notes</button>' : ''}</div>`;
+        $('.tt', r).textContent = e.t; if (it) { const cb = $('input', r); cb.checked = !!it.done; cb.onchange = () => this.tick(it, cb.checked); } if (e.k === 'event') $('.mn', r).onclick = () => this.meetingNote(e);
+        w.appendChild(r); prevEnd = Math.max(prevEnd, e.s + d * 60000);
+      }
+      if (!nowDone) { const nl = el('div', 'nowl'); nl.innerHTML = '<span>now ' + hm(now) + '</span>'; w.appendChild(nl); }
+    }
+    // next meeting
+    const nx = $('.nxm', P), nxt = this.entries(now - 86400000, now + 36 * 3600000).filter(e => e.k === 'event' && !e.ad && (e.e || e.s) > now).sort((a, b) => a.s - b.s)[0]; nx.hidden = !nxt;
+    if (nxt) { const run = nxt.s <= now, mn = Math.max(0, Math.round(((run ? (nxt.e || nxt.s) : nxt.s) - now) / 60000)); const when = run ? 'now, ends in ' + NLQ.mins(mn) : mn < 1 ? 'now' : mn < 1440 ? 'in ' + NLQ.mins(mn) : 'tomorrow';
+      nx.innerHTML = '<h2>' + (run ? 'Meeting now' : 'Next meeting') + '</h2><div class="nbig"></div><div class="nti"></div><div class="nsub sm"></div><div class="nact"><button class="primary nn2">Open notes</button></div>';
+      $('.nbig', nx).textContent = when; $('.nti', nx).textContent = nxt.t; $('.nsub', nx).textContent = hm(nxt.s) + (nxt.e ? ' to ' + hm(nxt.e) : ''); $('.nn2', nx).onclick = () => this.meetingNote(nxt); }
+    // carried over
+    const cr = $('.carry', P), late = Notes.items.filter(i => !i.k && !i.done && i.due && i.due < d0).sort((a, b) => a.due - b.due); cr.hidden = !late.length;
+    if (late.length) { cr.innerHTML = '<h2>Carried over<span class="sp"></span><small class="sm">not finished before today</small></h2><div class="crl"></div>'; const l = $('.crl', cr);
+      for (const i of late.slice(0, 5)) { const r = el('div', 'co'); r.innerHTML = '<span class="tt"></span><span class="mv"><button class="td">Today</button><button class="dr">Drop</button></span>'; $('.tt', r).textContent = i.t; $('.tt', r).title = this.fmt(i.due);
+        $('.td', r).onclick = () => this.undoable('Moved to today', () => { const n = new Date(), dd = new Date(n.getFullYear(), n.getMonth(), n.getDate(), 18, 0); if (n.getHours() >= 17) dd.setTime(Math.ceil((Date.now() + 3600000) / 300000) * 300000); i.due = dd.getTime(); i.fired = false; delete i.n; if (i.rep) i.base = i.due; });
+        $('.dr', r).onclick = () => this.undoable('Item dropped', () => { Notes.items = Notes.items.filter(a => a !== i); }); l.appendChild(r); }
+      if (late.length > 5) { const m = el('div', 'sm'); m.textContent = '+ ' + (late.length - 5) + ' more under Overdue'; l.appendChild(m); } }
+    // standup text
+    const y0 = d0 - 86400000, done = Notes.items.filter(i => !i.k && i.dt >= y0 && i.dt < d0), pinned = Notes.items.filter(i => !i.k && i.top && !i.done && !ent.some(e => e.id === i.id)), tod = [...ent.filter(e => !e.done).map(e => '- ' + hm(e.s) + ' ' + e.t), ...pinned.map(i => '- ' + i.t)];
+    const lines = ['Yesterday', ...(done.length ? done.map(i => '- ' + i.t) : ['- (nothing was ticked)']), 'Today', ...(tod.length ? tod : ['- (nothing planned)']), ...(late.length ? ['Late', ...late.map(i => '- ' + i.t)] : [])];
+    $('.stand pre', P).textContent = lines.join('\n');
+  }
+  meetingNote(e) {   // one note per meeting: agenda, notes, action items. Lines that start with [ ] can become checklist items.
+    const title = e.t + ' · ' + new Date(e.s).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); this.prune();
+    let n = Notes.docs.find(d => d.t === title); if (!n) { n = { id: Notes.id(), t: title, b: 'Agenda\n- \n\nNotes\n\n\nAction items\n- [ ] \n', u: Date.now() }; Notes.docs.unshift(n); Notes.save('docs'); }
+    this.nid = n.id; this.renderNotes(); const nt = $('.ntn', this.panel); nt.scrollIntoView({ block: 'nearest' }); this.pad.focus();
+  }
+  makeTasks() {
+    const n = this.cur(); if (!n) return; let k = 0, cat = this.cat.value;
+    const out = (n.b || '').split('\n').map(l => { const m = /^(\s*(?:[-*]\s*)?)\[ \]\s*(.+?)\s*$/.exec(l); if (!m) return l; k++; Notes.items.push({ id: Notes.id(), t: m[2].slice(0, 200), c: cat, done: false, due: null, fired: false }); return m[1] + '[x] ' + m[2]; });
+    if (!k) { toast('No line starts with [ ]. Write action items like: - [ ] Send the mock', 'info', 5000); return; }
+    n.b = out.join('\n'); n.u = Date.now(); this.pad.value = n.b; Notes.save('docs'); Notes.save(); this.render(); this.renderNotes(true); toast(k + (k === 1 ? ' task' : ' tasks') + ' added to the checklist.', 'ok', 3500);
   }
   // everything dated: tasks with a time and calendar events
   entries(from, to) {
@@ -7703,6 +8402,7 @@ class NotesTab {
   }
   async side() {
     const ag = $('.agenda', this.panel); if (!ag) return; if (!CAL.loaded) { try { await CAL.load(); await CAL.script(); } catch (_) { } }
+    this.board();
     const tk = HOL.ymd0(new Date());
     // agenda: the chosen day, or the next seven days
     let from, to;
@@ -7722,8 +8422,9 @@ class NotesTab {
     const n = this.cur(), ed = q('.ned'); ed.hidden = !n; if (light) return;
     if (n) { q('.ntt').value = n.t || ''; this.pad.value = n.b || ''; q('.nmeta').textContent = `${(n.b || '').length.toLocaleString()} characters · edited ${new Date(n.u).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}`; }
   }
-  onShow() { this.render(); this.renderNotes(); }
-  dispose() { this.prune(); Notes.flush(); }
+  onShow() { this.render(); this.renderNotes(); clearInterval(this.bi); this.bi = setInterval(() => { if (this.panel.classList.contains('show')) this.board(); }, 60000); }
+  onHide() { clearInterval(this.bi); }
+  dispose() { clearInterval(this.bi); document.removeEventListener('keydown', this._kh); this.prune(); Notes.flush(); }
 }
 
 /* ───────────── calendar ─────────────
@@ -8087,6 +8788,11 @@ async function inboxLoop() {
       const r = await api('inbox', { wait: 15, cid: CID, vis: !document.hidden });
       if (r.retired) { retireThisTab(); return; }
       for (const it of r.items || []) {
+        if (it.closetab) {   // the tray's "Close Kempt tab": this tab closes itself, the browser and its other tabs stay
+          try { window.close(); } catch (_) { }
+          setTimeout(() => { if (!window.closed) toast('Your browser does not let Kempt close its own tab here. Close it with Ctrl+W.', 'info', 9000); }, 600);
+          continue;
+        }
         if (it.retire) {   // a newer Kempt tab opened (this one was hidden): let go so the documents move there and only one tab stays
           retireThisTab(); return;
         }

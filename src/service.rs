@@ -218,6 +218,21 @@ pub fn pick_kempt_window(listing: &str) -> Option<String> {
     None
 }
 
+/// Kempt's own app window in a `wmctrl -lx` listing (its class says Kempt), never a tab of your everyday browser: closing a window
+/// that holds other tabs would close those too.
+pub fn pick_own_window(listing: &str) -> Option<String> {
+    for line in listing.lines() {
+        let low = line.to_lowercase();
+        let own = low.split_whitespace().nth(2).is_some_and(|c| c.split('.').any(|p| p == "kempt"));
+        if own && (line.contains(" \u{2014} Kempt") || line.trim_end().ends_with(" Kempt")) {
+            if let Some(id) = line.split_whitespace().next().filter(|i| i.starts_with("0x")) {
+                return Some(id.to_string());
+            }
+        }
+    }
+    None
+}
+
 /// After a file was added to the open Kempt window: ask the window manager to bring that browser window to the front (a web page cannot
 /// raise itself). Linux/X11 only, needs `wmctrl` or `xdotool`; sends no key presses. `KEMPT_RAISE=0` switches it off.
 /// What `raise_until` found: the window is now in front, it was found but the desktop kept the focus elsewhere, no Kempt browser window
@@ -556,24 +571,29 @@ pub fn close_popup() {
     let _ = close_profile(popup_dirs());
 }
 
-/// Close Kempt's own window (the one opened with `--app`, which has a browser profile of its own). A window that is a tab of your
-/// everyday browser is not touched: only you can close that.
-pub fn close_app_window() {
+/// Close Kempt's own window (the one opened with `--app`, which has a browser profile of its own). Returns false when there is no such
+/// window: Kempt is then a tab of your everyday browser, which is never closed from here (that would close your other tabs too); the
+/// caller asks the page to close its own tab instead.
+pub fn close_app_window() -> bool {
     let mut v = vec![crate::plat::config_dir().join("app-browser")];
     if let Ok(rd) = std::fs::read_dir(crate::plat::home_dir().join("snap")) {
         for e in rd.flatten() {
             v.push(e.path().join("common").join("kempt-app"));
         }
     }
-    if !close_profile(v) {
-        // not our own browser profile (another browser, a snap or flatpak path): ask the window manager to close the window
-        #[cfg(target_os = "linux")]
-        if let Some(list) = Command::new("wmctrl").arg("-lx").stdin(Stdio::null()).stderr(Stdio::null()).output().ok().filter(|o| o.status.success()) {
-            if let Some(id) = pick_kempt_window(&String::from_utf8_lossy(&list.stdout)) {
-                let _ = Command::new("wmctrl").args(["-i", "-c", &id]).stdin(Stdio::null()).stderr(Stdio::null()).status();
-            }
+    if close_profile(v) {
+        return true;
+    }
+    // not our own browser profile (another browser, a snap or flatpak path): ask the window manager to close the window, but only a
+    // window that is Kempt's own (its class says Kempt), never a browser window with other tabs in it
+    #[cfg(target_os = "linux")]
+    if let Some(list) = Command::new("wmctrl").arg("-lx").stdin(Stdio::null()).stderr(Stdio::null()).output().ok().filter(|o| o.status.success()) {
+        if let Some(id) = pick_own_window(&String::from_utf8_lossy(&list.stdout)) {
+            let _ = Command::new("wmctrl").args(["-i", "-c", &id]).stdin(Stdio::null()).stderr(Stdio::null()).status();
+            return true;
         }
     }
+    false
 }
 
 /// Where Kempt's window is, for the tray menu: 0 none (or nothing to ask the window manager with), 1 open but behind, 2 open and in front.
@@ -1046,7 +1066,7 @@ pub fn start_tray(url: String, own_window: bool, clip: std::sync::Arc<crate::sta
             v.push(MenuItem::Separator);
             // what is offered follows where the window is now: nothing open, open behind other windows, or in front
             let close = StandardItem {
-                label: "Close Kempt window".into(),
+                label: if self.own { "Close Kempt window".into() } else { "Close Kempt tab".into() },
                 activate: Box::new(|_| {
                     std::thread::spawn(|| {
                         let Some(i) = running_instance() else { return };
@@ -1061,8 +1081,8 @@ pub fn start_tray(url: String, own_window: bool, clip: std::sync::Arc<crate::sta
             };
             let front = StandardItem { label: "Bring Kempt to front".into(), activate: Box::new(|_| { std::thread::spawn(raise_window); }), ..Default::default() };
             match (self.win, self.own) {
-                (1, false) => v.push(front.into()),
-                (2, false) => {}
+                (1, false) => { v.push(front.into()); v.push(close.into()); }
+                (2, false) => v.push(close.into()),
                 (1, true) => { v.push(front.into()); v.push(close.into()); }
                 (2, true) => v.push(close.into()),
                 _ => v.push(item("Open Kempt", "")),
@@ -1106,7 +1126,9 @@ pub fn start_tray(url: String, own_window: bool, clip: std::sync::Arc<crate::sta
                 tick += 1;
                 if tick % 2 == 0 {
                     let w = window_state();
-                    if h.update(|t: &mut Tray| { let changed = t.win != w; t.win = w; changed }).is_none() {
+                    // the setting can change while Kempt runs: the menu follows it (own window: close the window; tab: close the tab)
+                    let o = own_window_default(&crate::state::Store::new().get());
+                    if h.update(|t: &mut Tray| { let changed = t.win != w || t.own != o; t.win = w; t.own = o; changed }).is_none() {
                         break;
                     }
                 }
@@ -1581,7 +1603,7 @@ mod installer_arg_tests {
 
 #[cfg(test)]
 mod raise_tests {
-    use super::pick_kempt_window;
+    use super::{pick_kempt_window, pick_own_window};
     #[test]
     fn picks_the_browser_window_with_kempt_in_the_title() {
         let l = "0x01e00003  0 N/A                   nix Desktop\n\
@@ -1617,5 +1639,11 @@ mod raise_tests {
         assert_eq!(pick_kempt_window("0x06000004  0 crx_abc.Kempt  nix Kempt").as_deref(), Some("0x06000004"));
         assert_eq!(pick_kempt_window("0x06000004  0 kempty.Kemptx  nix Kempt"), None);
         assert_eq!(pick_kempt_window("garbage"), None);
+        // only Kempt's own window is ever closed from the tray: a browser window with Kempt as one of its tabs is left alone
+        assert_eq!(pick_own_window("0x06000004  0 kempt.Kempt  nix a.log \u{2014} Kempt").as_deref(), Some("0x06000004"));
+        assert_eq!(pick_own_window("0x06000004  0 crx_abc.Kempt  nix Kempt").as_deref(), Some("0x06000004"));
+        assert_eq!(pick_own_window("0x04a00003  0 google-chrome.Google-chrome  nix a.log \u{2014} Kempt - Google Chrome"), None);
+        assert_eq!(pick_own_window("0x01 0 google-chrome.Google-chrome nix Kempt - Google Chrome\n"), None);
+        assert_eq!(pick_own_window(""), None);
     }
 }

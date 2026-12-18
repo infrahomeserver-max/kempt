@@ -1,4 +1,4 @@
-"""World clock: live seconds, draggable sections, meeting-finder calendar, company holidays and weekend days."""
+"""World clock: live seconds, long timeline, tool tiles, company holidays and weekend days."""
 import os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from ui_common import *
@@ -20,10 +20,10 @@ with sync_playwright() as pw:
     check("zone rows show seconds", pg.inner_text(".wc .zrow .tm b").count(":") == 2)
     w = pg.evaluate("document.querySelector('.wc .grid').getBoundingClientRect().width")
     check("page uses the full width", w > 1400, w)
-    # sections reorder by keyboard and the order is remembered
-    pg.focus(".wc section[data-f=hol] .sgrip"); pg.keyboard.press("Alt+ArrowUp"); pg.wait_for_timeout(200)
-    check("section moved with Alt+Up", pg.evaluate("[...document.querySelectorAll('.wc .secs > section')].map(s=>s.dataset.f)") == ["dst", "hol", "dal"])
-    check("order is saved", pg.evaluate("prefs.get('wcsec')") == ["dst", "hol", "dal"])
+    check("fourteen tool tiles, none open", pg.locator(".wc .tt").count() == 14 and pg.locator(".wc .ov:not([hidden])").count() == 0)
+    # the holidays tool opens (the tile grows into the working area) and closes again
+    pg.click(".wc .tt[data-t=hol]"); pg.wait_for_selector(".wc .ov.rel"); pg.wait_for_timeout(200)
+    check("the tool is open and shows its title", pg.inner_text(".wc .ovt") == "Holidays" and pg.locator(".wc .tg:visible").count() == 0)
     # company holidays: add, scope, import, hide a built-in, weekend days
     pg.select_option(".wc .hc", "IN"); pg.fill(".wc .hd", "2027-03-10"); pg.fill(".wc .hn", "Founders day"); pg.select_option(".wc .hs", "IN"); pg.click(".wc .hgo")
     pg.click(".wc .hbulk"); pg.fill(".wc .hta", "2027-04-01 Offsite\n15/08/2027, Company day\nnot a date"); pg.click(".wc .hdo"); pg.wait_for_timeout(300)
@@ -40,6 +40,9 @@ with sync_playwright() as pw:
     pg.locator(".wc .hdl >> nth=0").click(); pg.wait_for_timeout(200)
     check("a company holiday can be removed", len(pg.evaluate("HOL.custom()")) == 2)
     check("meeting finder lives in the calendar now", pg.locator(".wc .meet").count() == 0)
+    pg.evaluate("document.activeElement.blur()"); pg.keyboard.press("Escape"); pg.wait_for_timeout(700)
+    check("Escape closes the tool and the tiles come back", pg.locator(".wc .tg:visible").count() == 1 and pg.locator(".wc .ov:not([hidden])").count() == 0)
+    pg.click(".wc .tt[data-t=hol]"); pg.wait_for_selector(".wc .ov.rel"); pg.wait_for_timeout(200)
     pg.evaluate("prefs.set('dfmt', 'dmy/'); Tabs.list.find(x => x.kind === 'clock').holidays()"); pg.wait_for_timeout(200)
     txt = pg.inner_text(".wc .hl2")
     import re as _re
