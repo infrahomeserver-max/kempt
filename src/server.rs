@@ -982,10 +982,18 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
             if gb(p, "check") == Some(true) && app.docs.lock().unwrap().values().any(|d| d.info().dirty) {
                 return Ok(json!({"ok": false, "why": "unsaved"}));
             }
-            let _ = crate::service::close_app_window();
+            // in its own window that window closes; as a tab of your everyday browser, every open Kempt page is asked to close
+            // itself (nothing else in the browser is touched), and the server waits a moment so they hear it
+            let tabs = if crate::service::close_app_window() { false } else {
+                let ids: Vec<String> = app.pages.lock().unwrap().iter().filter(|(_, t)| t.0 > Instant::now()).map(|(k, _)| k.clone()).collect();
+                let (m, cv) = &app.inbox;
+                for to in &ids { m.lock().unwrap().push(json!({"closetab": true, "to": to})); }
+                cv.notify_all();
+                !ids.is_empty()
+            };
             crate::service::clear_instance();
-            std::thread::spawn(|| {
-                std::thread::sleep(Duration::from_millis(150));
+            std::thread::spawn(move || {
+                std::thread::sleep(Duration::from_millis(if tabs { 900 } else { 150 }));
                 std::process::exit(0);
             });
             Ok(json!({"ok": true}))

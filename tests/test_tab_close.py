@@ -34,5 +34,18 @@ with sync_playwright() as pw:
     pg2.evaluate("window.close = () => {}")
     pg2.evaluate("api('service/close_window', {})"); pg2.wait_for_timeout(2500)
     check("a refused close shows how to close it by hand", "Ctrl+W" in pg2.inner_text("body"))
+    # Quit Kempt from the tray: every Kempt tab closes itself (the other tab stays), then the server stops
+    with ctx.expect_page() as ev2: other.evaluate(f"window.open('{g.url}')")
+    q1 = ev2.value; q1.wait_for_timeout(1500)
+    with ctx.expect_page() as ev3: other.evaluate(f"window.open('{g.url}')")
+    q2 = ev3.value; q2.wait_for_timeout(1500); q2.bring_to_front(); q2.wait_for_timeout(300)
+    try: q2.evaluate("api('service/quit', {check: true})")
+    except Exception: pass   # this very page closes itself while the answer comes back
+    for _ in range(40):
+        if q1.is_closed() and q2.is_closed(): break
+        try: other.wait_for_timeout(250)
+        except Exception: break
+    check("Quit closes every Kempt tab", q1.is_closed() and q2.is_closed(), (q1.is_closed(), q2.is_closed()))
+    check("and leaves the other tab and the browser alone", not other.is_closed() and br.is_connected())
     g.stop(); br.close()
 print(f"\n{PASS} passed, {FAIL} failed"); sys.exit(1 if FAIL else 0)
