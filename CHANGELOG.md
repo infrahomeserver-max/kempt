@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.71] - 2026-12-20
+
 ### Changed
 - **World clock**: Heads-up, Daylight saving, Alerts, Best times and Week show their content on the page itself. The other tools are larger tiles in one row that you scroll or drag; they grow with the window.
 
