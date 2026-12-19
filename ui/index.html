@@ -8765,12 +8765,15 @@ const redraw = () => { if (document.hidden) return; try { for (const t of Tabs.l
 document.addEventListener('visibilitychange', redraw); addEventListener('focus', redraw);
 /** ask once (on your first click) so the "file opened" alert can bring Kempt forward */
 addEventListener('click', function ask() { removeEventListener('click', ask, true); try { if (typeof Notification !== 'undefined' && Notification.permission === 'default' && !prefs.get('notifyAsked', false) && prefs.get('notify', true) !== false) { prefs.set('notifyAsked', true); Notification.requestPermission(); } } catch (_) { } }, true);
-function retireThisTab() {
+async function retireThisTab() {
   if (window.__retired) return; window.__retired = true;
+  // a document that is not saved to a file (a new untitled one, or edited text) is held by Kempt itself and appears in the newer tab,
+  // so it is no reason to keep this tab. Only text typed here that could not be sent on is: that stays, with a note.
+  const pending = () => Tabs.list.filter(t => t.ce && t.ce.dirty || (!t.ce && t.dirty && t.dirty() && !(t.info && typeof t.info.dirty === 'boolean')));
+  try { await Promise.all(Tabs.list.filter(t => t.ce && t.ce.dirty && t.commitEdit).map(t => t.commitEdit(false).catch(() => { }))); } catch (_) { }
   try { api('inbox', { bye: true, cid: CID }); } catch (_) { }
-  // unsaved changes in this tab: do not close it and do not wipe it (closing would ask "Leave site?", and a wiped page would lose the edits);
-  // keep it as it is and say where Kempt moved
-  if (Tabs.list.some(t => t.dirty && t.dirty())) {
+  // text that could not be handed over: do not close or wipe this tab (closing would ask "Leave site?", a wiped page would lose it)
+  if (pending().length) {
     document.title = 'Kempt (moved)';
     const b = document.createElement('div'); b.setAttribute('role', 'alert');
     b.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:99999;padding:8px 14px;background:#d9a441;color:#111;font:13px system-ui;text-align:center';
