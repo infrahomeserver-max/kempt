@@ -20,7 +20,7 @@ with sync_playwright() as pw:
     pg.goto(g.url); pg.wait_for_timeout(1000)
     pg.evaluate("prefs.set('zones', ['Asia/Kolkata','Europe/London','America/New_York','Asia/Tokyo'])")
     pg.evaluate("document.getElementById('btn-clock').click()"); pg.wait_for_selector(".wc .hero"); pg.wait_for_timeout(1500)
-    def tool(k): pg.click(f".wc .tt[data-t={k}]"); pg.wait_for_selector(".wc .ov.rel"); pg.wait_for_timeout(150)
+    def tool(k): pg.click(f".wc :is(.tt,.sc2)[data-t={k}]"); pg.wait_for_selector(".wc .ov.rel"); pg.wait_for_timeout(150)
     def close(): pg.click(".wc .ovx"); pg.wait_for_timeout(700)
     # ---- the timeline
     check("one strip per city, a week of hours each", pg.evaluate("[...document.querySelectorAll('.wc .strip')].map(s => s.children.length).join()") == "168,168,168,168")
@@ -58,9 +58,9 @@ with sync_playwright() as pw:
     pg.click(".wc .tto"); pg.wait_for_timeout(900)
     check("Today scrolls back to now", abs(pg.evaluate("(r => r.scrollLeft + (r.clientWidth - 200) / 2 - Tabs.active.px(Date.now()))(document.querySelector('.wc .rows'))")) < 120)
     # ---- the tiles
-    lines = pg.evaluate("[...document.querySelectorAll('.wc .tt')].map(b => b.dataset.t + '=' + b.querySelector('span').textContent)")
+    lines = pg.evaluate("[...document.querySelectorAll('.wc .tt, .wc .sc2')].map(b => b.dataset.t + '=' + b.querySelector(':scope > span').textContent)")
     check("every tile has a live line", all(l.split('=')[1] for l in lines), lines)
-    check("the daylight saving tile names the next change", any(l.startswith("dst=Next: New York") for l in lines), lines)
+    check("the daylight saving card names the next change", pg.inner_text(".wc .sc2.dst .big").startswith("New York"), pg.inner_text(".wc .sc2.dst"))
     for k in ["dst", "alerts", "hol", "best", "week", "people", "recur", "hours", "teams", "conv", "heads", "copy", "remind", "saved"]:
         tool(k); ok = pg.evaluate(f"document.querySelector('.wc .tb[data-t={k}]').offsetHeight > 20")
         check(f"{k} opens", ok and not errs, errs)
@@ -131,6 +131,17 @@ with sync_playwright() as pw:
     # ---- it all survives a reload
     pg.reload(); pg.wait_for_timeout(1200); pg.evaluate("document.getElementById('btn-clock').click()"); pg.wait_for_selector(".wc .hero"); pg.wait_for_timeout(1200)
     check("saved times and zoom are still there", pg.evaluate("prefs.get('wcsv').length") == 1 and pg.evaluate("prefs.get('wcz')") == 2)
+    # ---- one scrolling row of tiles and cards shown on the page
+    check("five cards show their content on the page", pg.locator(".wc .sc2").count() == 5 and "coming up" in pg.inner_text(".wc .sc2.heads") and pg.locator(".wc .sc2 .big").first.inner_text() != "")
+    check("the tiles are one row that scrolls", pg.evaluate("(g => g.scrollWidth > g.clientWidth && new Set([...g.children].map(c => c.offsetTop)).size === 1)(document.querySelector('.wc .tg'))"))
+    check("no arrow buttons", pg.locator(".wc .tg button.arrow, .wc .tgl, .wc .tgr").count() == 0)
+    pg.locator(".wc .tg").scroll_into_view_if_needed(); pg.wait_for_timeout(200); bx = pg.locator(".wc .tg").bounding_box(); y = bx["y"] + 20
+    pg.mouse.move(bx["x"] + bx["width"] - 40, y); pg.mouse.down(); pg.mouse.move(bx["x"] + 60, y, steps=8); pg.mouse.up(); pg.wait_for_timeout(150)
+    check("dragging the row scrolls it", pg.evaluate("document.querySelector('.wc .tg').scrollLeft") > 100)
+    check("a drag does not open a tool", pg.locator(".wc .ov:not([hidden])").count() == 0)
+    pg.evaluate("document.querySelector('.wc .tg').scrollLeft = 0"); pg.mouse.move(bx["x"] + 100, y); pg.mouse.wheel(0, 200); pg.wait_for_timeout(200)
+    check("the mouse wheel scrolls it sideways", pg.evaluate("document.querySelector('.wc .tg').scrollLeft") > 50)
+    check("card width grows with the window", pg.evaluate("document.querySelector('.wc .tt').offsetWidth") >= 200)
     check("no page errors", not errs, errs)
     br.close(); g.stop()
 print(f"\n{PASS} passed, {FAIL} failed"); sys.exit(1 if FAIL else 0)

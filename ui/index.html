@@ -1257,10 +1257,13 @@ input.pk { min-width:0; } input[type=text].pk { width:var(--pkw, 150px); }
 .wc .tshown .sw { font-size:20px; font-weight:600; font-variant-numeric:tabular-nums; } .wc .tshown .sxl { color:var(--fg-dim); font-size:13px; margin-top:4px; }
 .wc .tnext .nxt { font-size:19px; font-weight:600; } .wc .tnext .nxs { color:var(--fg-dim); font-size:12.5px; margin-top:4px; }
 .wc .tbest .sb { grid-template-columns:minmax(0,1fr) auto; margin-top:6px; } .wc .tbest .sb .sx { display:none; } .wc .tbest .sh1 { display:none; }
-.wc .rows .zrow .nm i:not(.ab):not(.dst) { display:none; } .wc .tc .shrow { gap:8px; } .wc .tz.relm { padding:0; border:0; background:transparent; } .wc .tz { position:relative; margin-top:12px; } .wc .tg { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; transition:opacity .25s; }
-.wc .tt { display:block; text-align:left; height:auto; min-height:74px; padding:13px 14px; border:1px solid var(--border); border-radius:12px; background:var(--bg); color:var(--fg); cursor:pointer; min-width:0; }
-.wc .tt b { display:block; font-size:14px; font-weight:600; margin-bottom:4px; } .wc .tt span { display:block; font-size:12px; color:var(--fg-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .wc .tt:hover { border-color:var(--fg-dim); } .wc .tt.on { border-color:var(--accent); }
-.wc .tz.op .tg { opacity:0; pointer-events:none; } .wc .tz.relm .tg { display:none; }
+.wc .rows .zrow .nm i:not(.ab):not(.dst) { display:none; } .wc .tc .shrow { gap:8px; } .wc .tz.relm { padding:0; border:0; background:transparent; } .wc .tz { position:relative; margin-top:12px; } .wc .tg { display:flex; gap:12px; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none; cursor:grab; user-select:none; -webkit-user-select:none; transition:opacity .25s; } .wc .tg::-webkit-scrollbar { display:none; } .wc .tg.drag { cursor:grabbing; } .wc .tg.drag .tt { pointer-events:none; }
+.wc .sg { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr); gap:12px; margin-bottom:12px; transition:opacity .25s; } .wc .sg .heads { grid-row:span 2; } @media (max-width:820px) { .wc .sg { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } .wc .sg .heads { grid-row:auto; grid-column:1 / -1; } }
+.wc .sc2 { display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:6px; text-align:left; height:auto; min-height:120px; padding:16px 18px; border:1px solid var(--border); border-radius:12px; background:var(--bg); color:var(--fg); cursor:pointer; min-width:0; } .wc .sc2:hover { border-color:var(--fg-dim); } .wc .sc2.on { border-color:var(--accent); }
+.wc .sc2 > b { font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--fg-dim); font-weight:600; } .wc .sc2 .big { font-size:clamp(20px,2vw,28px); font-weight:600; line-height:1.15; } .wc .sc2 > span { font-size:13px; color:var(--fg-dim); margin-top:auto; } .wc .sc2 .shl { width:100%; display:flex; flex-direction:column; gap:6px; font-size:14px; } .wc .sc2 .shl div { display:flex; gap:10px; min-width:0; } .wc .sc2 .shl em { font-style:normal; color:var(--fg-dim); flex:none; min-width:74px; } .wc .sc2 .shl span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.wc .tt { display:block; flex:0 0 clamp(200px,22%,320px); text-align:left; height:auto; min-height:96px; padding:16px 18px; border:1px solid var(--border); border-radius:12px; background:var(--bg); color:var(--fg); cursor:pointer; min-width:0; }
+.wc .tt b { display:block; font-size:clamp(15px,1.2vw,18px); font-weight:600; margin-bottom:6px; } .wc .tt span { display:block; font-size:13px; color:var(--fg-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .wc .tt:hover { border-color:var(--fg-dim); } .wc .tt.on { border-color:var(--accent); }
+.wc .tz.op .tg, .wc .tz.op .sg { opacity:0; pointer-events:none; } .wc .tz.relm .tg, .wc .tz.relm .sg { display:none; }
 .wc .ov { position:absolute; border:1px solid var(--accent); border-radius:12px; overflow:hidden; background:var(--bg2); z-index:2; transition:left .42s cubic-bezier(.2,.8,.2,1), top .42s cubic-bezier(.2,.8,.2,1), width .42s cubic-bezier(.2,.8,.2,1), height .42s cubic-bezier(.2,.8,.2,1); } .wc .ov[hidden] { display:none; }
 .wc .ov.rel { position:relative; left:auto; top:auto; width:auto; height:auto; }
 .wc .ovi { padding:18px 22px 22px; opacity:0; transition:opacity .25s .18s; box-sizing:border-box; } .wc .ov.full .ovi { opacity:1; }
@@ -7507,7 +7510,7 @@ class ClockTab {
         <div class="card tc tnext"><h3>Next saved time</h3><div class="nxt"></div><div class="nxs"></div><div class="shrow"><button type="button" class="nshow">Show it</button><button type="button" class="nrem">Remind me</button></div></div>
         <div class="card tc tbest"><h3>Best times <small>found for you</small></h3><div class="sbest"></div></div>
       </div>
-      <div class="card tz" id="wctz"><div class="tg" role="group" aria-label="Clock tools"></div>
+      <div class="card tz" id="wctz"><div class="sg" role="group" aria-label="At a glance"></div><div class="tg" role="group" aria-label="Clock tools"></div>
         <div class="ov" hidden><div class="ovi"><div class="ovh"><b class="ovt"></b><span class="ovd"></span><span class="sp"></span><button type="button" class="ovp">‹ Previous</button><button type="button" class="ovn">Next ›</button><button type="button" class="ovx">Close ✕</button></div>
           <div class="tb" data-t="dst"><div class="dsx"><input type="text" class="dsa" placeholder="Compare another zone here without adding it to the clock, e.g. Sydney, London…" spellcheck="false" aria-label="Add a zone to the DST comparison"><div class="dsug" hidden></div></div><div class="dsth"></div><div class="dstb"></div>
         <div class="legend"><span><i style="background:var(--wk)"></i>daylight saving time in effect</span><span><i style="background:var(--dy);outline:1px solid var(--border)"></i>standard time</span><span><i style="background:var(--accent)"></i>the date being shown</span></div>
@@ -7620,10 +7623,23 @@ class ClockTab {
   px(t) { return (t - this.t0) / 3600000 * this.cw(); }
   dayName(ms, z) { return WC.f(z, 'd', this.h12).format(ms); }
   tag(z, ms) { const a = WC.abbr(z, ms); return a || WC.city(z); }
-  tiles() {   // one tile per tool, each with a live line
-    const host = $('.tg', this.panel), now = Date.now(), loc = WC.local();
+  static SUM = ['heads', 'dst', 'alerts', 'best', 'week'];   // shown on the page itself
+  tiles() {   // at-a-glance cards, then one tile per other tool, each with a live line
+    const host = $('.tg', this.panel), sg = $('.sg', this.panel), now = Date.now(), loc = WC.local();
     if (!host.children.length) {
-      for (const [k, n] of ClockTab.TOOLS) { const b = el('button', 'tt'); b.type = 'button'; b.dataset.t = k; b.innerHTML = '<b></b><span></span>'; $('b', b).textContent = n; b.onclick = () => this.openTool(k); host.appendChild(b); }
+      for (const [k, n] of ClockTab.TOOLS) {
+        if (ClockTab.SUM.includes(k)) continue;
+        const b = el('button', 'tt'); b.type = 'button'; b.dataset.t = k; b.innerHTML = '<b></b><span></span>'; $('b', b).textContent = n; b.onclick = () => this.openTool(k); host.appendChild(b);
+      }
+      for (const k of ['heads', 'dst', 'alerts', 'best', 'week']) {
+        const n = ClockTab.TOOLS.find(x => x[0] === k)[1], b = el('button', 'sc2 ' + k); b.type = 'button'; b.dataset.t = k;
+        b.innerHTML = '<b></b>' + (k === 'heads' ? '<div class="shl"></div>' : '<div class="big"></div>') + '<span></span>'; $('b', b).textContent = n; b.onclick = () => this.openTool(k); sg.appendChild(b);
+      }
+      let x0 = 0, s0 = 0, down = false, moved = false;
+      host.addEventListener('pointerdown', e => { if (e.button) return; down = true; moved = false; x0 = e.clientX; s0 = host.scrollLeft; });
+      addEventListener('pointermove', e => { if (!down) return; const dx = e.clientX - x0; if (!moved && Math.abs(dx) > 5) { moved = true; host.classList.add('drag'); } if (moved) host.scrollLeft = s0 - dx; });
+      addEventListener('pointerup', () => { if (!down) return; down = false; if (moved) setTimeout(() => host.classList.remove('drag'), 0); });
+      host.addEventListener('wheel', e => { if (e.deltaX || e.shiftKey) return; const max = host.scrollWidth - host.clientWidth; if (max > 0 && ((e.deltaY > 0 && host.scrollLeft < max - 1) || (e.deltaY < 0 && host.scrollLeft > 0))) { host.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
     }
     const L = {};
     { let best = null; for (const z of this.zones) { const c = WC.nextChange(z, now); if (c && (!best || c.t < best.c.t)) best = { z, c }; }
@@ -7641,14 +7657,27 @@ class ClockTab {
     L.remind = 'At the shown time';
     { const n = this.savedList().length; L.saved = n + ' saved'; }
     for (const b of host.children) { const s = $('span', b), t = L[b.dataset.t] || ''; if (s.textContent !== t) s.textContent = t; b.classList.toggle('on', this.open === b.dataset.t); }
+    { const hs = this.heads(), H = {};
+      H.heads = hs.length ? hs.length + ' coming up in the next 60 days' : 'Nothing in the next 60 days';
+      { let best = null; for (const z of this.zones) { const c = WC.nextChange(z, now); if (c && (!best || c.t < best.c.t)) best = { z, c }; }
+        H.dstBig = best ? WC.city(best.z) + ', ' + new Date(best.c.t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', timeZone: best.z }) : 'None ahead'; H.dst = best ? 'Clocks go ' + (best.c.to > best.c.from ? 'forward' : 'back') + ' there' : 'No clock changes in your cities'; }
+      { const n = DSTA.cfg().zones.length; H.alertsBig = n + (n === 1 ? ' zone' : ' zones'); H.alerts = n ? 'Watched for clock changes' : 'Nothing watched yet'; }
+      { const w = this.bestList(); H.bestBig = String(w.length); H.best = w.length ? 'good times found this week' : 'No good time this week'; }
+      { const d = new Set(this.scanDays().filter(x => x.best).map(x => x.i)).size; H.weekBig = String(d); H.week = d === 1 ? 'good day this week' : 'good days this week'; }
+      for (const b of sg.children) {
+        const k = b.dataset.t, s = $('span', b), t = H[k] || ''; if (s.textContent !== t) s.textContent = t; b.classList.toggle('on', this.open === k);
+        if (k === 'heads') { const hl = $('.shl', b), sig = JSON.stringify(hs.slice(0, 3).map(x => [x.t, x.text])); if (hl._sig !== sig) { hl._sig = sig; hl.innerHTML = ''; for (const x of hs.slice(0, 3)) { const r = el('div'); r.innerHTML = '<em></em><span></span>'; $('em', r).textContent = new Date(x.t).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }); $('span', r).textContent = x.text; hl.appendChild(r); } if (hs.length > 3) { const r = el('div'); r.innerHTML = '<em></em><span></span>'; $('span', r).textContent = '+ ' + (hs.length - 3) + ' more'; hl.appendChild(r); } if (!hs.length) { const r = el('div'); r.innerHTML = '<span></span>'; $('span', r).textContent = 'No clock changes in your cities and no holidays in the list.'; hl.appendChild(r); } } }
+        else { const g = $('.big', b), v = H[k + 'Big'] || ''; if (g.textContent !== v) g.textContent = v; }
+      }
+    }
   }
   openTool(k) {
-    const tz = $('#wctz', this.panel), ov = $('.ov', tz), tg = $('.tg', tz), tile = [...tg.children].find(b => b.dataset.t === k); if (!tile) return;
+    const tz = $('#wctz', this.panel), ov = $('.ov', tz), tg = $('.tg', tz), tile = [...tg.children, ...$('.sg', tz).children].find(b => b.dataset.t === k); if (!tile) return;
     const first = !this.open; this.open = k; this._dk = this._wk = this._hd = this._mk = this._sk = null;
     const meta = ClockTab.TOOLS.find(x => x[0] === k);
-    $('.ovt', ov).textContent = meta[1]; $('.ovd', ov).textContent = tile.querySelector('span').textContent;
+    $('.ovt', ov).textContent = meta[1]; $('.ovd', ov).textContent = tile.querySelector(':scope > span').textContent;
     for (const b of ov.querySelectorAll('.tb')) b.hidden = b.dataset.t !== k;
-    for (const b of tg.children) b.classList.toggle('on', b.dataset.t === k);
+    for (const b of [...tg.children, ...$('.sg', tz).children]) b.classList.toggle('on', b.dataset.t === k);
     this.fillTool(k, true);
     if (!first) { this.sizeOv(false); return; }
     const z = tz.getBoundingClientRect(), r = tile.getBoundingClientRect(); this._tgH = z.height;
@@ -7664,13 +7693,13 @@ class ClockTab {
   sizeOv() { /* switching tools while open: the panel simply takes the new content's height */ }
   closeTool() {
     const tz = $('#wctz', this.panel), ov = $('.ov', tz), tg = $('.tg', tz); if (!this.open) return;
-    const k = this.open, tile = [...tg.children].find(b => b.dataset.t === k), oh = ov.getBoundingClientRect().height, zw = ov.getBoundingClientRect().width;
+    const k = this.open, tile = [...tg.children, ...$('.sg', tz).children].find(b => b.dataset.t === k), oh = ov.getBoundingClientRect().height, zw = ov.getBoundingClientRect().width;
     this.open = null; clearTimeout(this._ot); tz.classList.remove('relm');
     ov.classList.remove('rel'); ov.style.transition = 'none'; ov.style.left = '0px'; ov.style.top = '0px'; ov.style.width = zw + 'px'; ov.style.height = oh + 'px'; tz.style.minHeight = (oh + 2) + 'px'; void ov.offsetWidth;
     tz.classList.remove('op'); const r = tile.getBoundingClientRect(), z2 = tz.getBoundingClientRect();
     ov.style.transition = ''; ov.classList.remove('full'); tz.style.minHeight = (this._tgH || 160) + 'px';
     ov.style.left = (r.left - z2.left) + 'px'; ov.style.top = (r.top - z2.top) + 'px'; ov.style.width = r.width + 'px'; ov.style.height = r.height + 'px';
-    for (const b of tg.children) b.classList.remove('on');
+    for (const b of [...tg.children, ...$('.sg', tz).children]) b.classList.remove('on');
     this._ot = setTimeout(() => { ov.hidden = true; ov.style.cssText = ''; tz.style.minHeight = ''; }, 430);
   }
   stepTool(d) { const a = ClockTab.TOOLS.map(x => x[0]), i = a.indexOf(this.open); if (i < 0) return; this.openTool(a[(i + d + a.length) % a.length]); }

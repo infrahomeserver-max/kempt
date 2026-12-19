@@ -29,7 +29,7 @@ with sync_playwright() as pw:
     check("clicking a suggestion moves the planner to it", pg.evaluate("Tabs.active.ref") == pg.evaluate("+document.querySelector('.wc .sbest .sb').dataset.t"))
     check("the chosen suggestion is marked", pg.locator(".wc .tbest .sb.on").count() == 1)
     # meeting length and working hours are saved and shared with the calendar's Find a time
-    pg.click(".wc .tt[data-t=best]"); pg.wait_for_selector(".wc .ov.rel"); pg.wait_for_timeout(200)
+    pg.click(".wc :is(.tt,.sc2)[data-t=best]"); pg.wait_for_selector(".wc .ov.rel"); pg.wait_for_timeout(200)
     pg.select_option(".wc .sl", "30"); pg.wait_for_timeout(200)
     check("length is saved", pg.evaluate("(prefs.get('meet')||{}).len") == 30)
     pg.select_option(".wc .wa2", "10"); pg.select_option(".wc .wb2", "18"); pg.wait_for_timeout(300)
@@ -54,7 +54,7 @@ with sync_playwright() as pw:
     check("start and end are in UTC", "DTSTART:20270112T093000Z" in txt and "DTEND:20270112T103000Z" in txt, txt)
     check("description lists the zones", "Tokyo" in txt)
     # quick convert
-    pg.click(".wc .tt[data-t=conv]"); pg.wait_for_selector(".wc .ov.rel"); pg.wait_for_timeout(200)
+    pg.click(".wc :is(.tt,.sc2)[data-t=conv]"); pg.wait_for_selector(".wc .ov.rel"); pg.wait_for_timeout(200)
     pg.fill(".wc .cvi", "10:00 Tokyo"); pg.wait_for_timeout(300)
     rows = pg.evaluate("[...document.querySelectorAll('.wc .cvr .cr')].map(r => r.innerText.replace(/\\s+/g,' '))")
     check("first row is the typed place", rows and rows[0].startswith("Tokyo 10:00"), rows)
