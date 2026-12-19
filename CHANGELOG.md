@@ -5,6 +5,19 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **One popup card**: reminders, warnings and dialogs share one card style that follows the theme (Kempt logo, coloured edge, buttons on the right, the main one last).
+- **Early warning**: a corner card shows "In 10 minutes" before an item (Settings, General: Off, 5, 10, 15 or 30 minutes). It hides by itself and waits while the mouse is on it.
+- **Clash warning**: two timed items that overlap show a card once, with a link to the calendar.
+- **Missed items on opening**: what came due while Kempt was closed is listed in the middle, once a day, with Done for each, Snooze all and Done with all.
+- **Clock changes**: a card in the middle tells you when a city in your world clock changes its clocks within 3 days.
+- **Missed bar**: a slim bar for a reminder you closed and left for 15 minutes.
+
+### Changed
+- Unsaved changes, Replace file and other questions use the new card.
+- A reminder at the time is a card in the middle (Open, Snooze 10 min, Done). The browser notice is used only when Kempt is out of sight.
+- The question after Kempt did not close properly is a corner card.
+
 ## [0.2.69] - 2026-12-20
 
 ### Fixed

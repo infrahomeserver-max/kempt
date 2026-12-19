@@ -1531,6 +1531,33 @@ button:active:not(:disabled) { transform:translateY(1px); }
 .au-ic.ok { color:#3fb950; background:color-mix(in srgb, #3fb950 16%, transparent); } .au-ic.new { color:var(--accent); background:color-mix(in srgb, var(--accent) 16%, transparent); } .au-ic.err { color:var(--danger); background:color-mix(in srgb, var(--danger) 16%, transparent); }
 .au-txt { flex:1; min-width:0; display:flex; flex-direction:column; } .au-txt b { font-weight:600; font-size:14px; } .au-txt small { color:var(--fg-dim); font-size:12px; min-height:15px; }
 .au-ask { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:12px; padding-top:12px; border-top:1px solid var(--border); font-size:13px; } .au-ask > span { flex:1 1 240px; color:var(--fg-dim); }
+
+/* ───── one popup card for everything Kempt says: dialogs, reminders, early warnings, clashes, time changes, the catch-up list ───── */
+.kp, .modal.compact { --sev:var(--accent); }
+.kp.warn, .modal.compact.warn { --sev:var(--warn); } .kp.err, .modal.compact.err { --sev:var(--danger); } .kp.ok, .modal.compact.ok { --sev:var(--ok); }
+.kp, .modal.compact { position:relative; background:var(--bg2); color:var(--fg); border:1px solid var(--border); border-radius:12px; box-shadow:var(--shadow); overflow:hidden; }
+.kp::before, .modal.compact::before { content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--sev); z-index:1; }
+[data-theme="light"] .kp, [data-theme="light"] .modal.compact { border-color:#b9c3d3; box-shadow:0 14px 36px rgba(16,24,40,.20), 0 2px 8px rgba(16,24,40,.10), 0 0 0 1px rgba(16,24,40,.06); }
+.kp-h { display:flex; align-items:center; gap:8px; font-size:11px; letter-spacing:.8px; text-transform:uppercase; color:var(--fg-dim); font-weight:650; }
+.kp-h .logo { width:22px; height:22px; border-radius:6px; flex:none; } .kp-l { color:var(--sev); }
+.kp-x { margin-left:auto; border:0; background:transparent; color:var(--fg-dim); font-size:15px; line-height:1; padding:2px 4px; cursor:pointer; border-radius:4px; letter-spacing:0; height:auto; } .kp-x:hover { color:var(--fg); background:var(--bg3); }
+.kp-t { font-size:17px; font-weight:650; margin:10px 0 3px; overflow-wrap:anywhere; } .kp-m { color:var(--fg-dim); font-size:13px; } .kp-m .chip2 { display:inline-block; padding:0 8px; border:1px solid var(--border); border-radius:999px; font-size:11.5px; margin-left:6px; }
+.kp-f { display:flex; justify-content:flex-end; gap:8px; margin-top:14px; } .kp-f button { padding:6px 14px; border-radius:8px; }
+.kp-list { margin:10px 0 2px; } .kp-list div { display:flex; align-items:center; gap:10px; padding:7px 0; border-top:1px solid var(--border); } .kp-list div:first-child { border-top:0; } .kp-list span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .kp-list em { font-style:normal; color:var(--fg-dim); font-size:12.5px; } .kp-list button { height:24px; padding:0 10px; font-size:12px; }
+.kp-bar { position:absolute; left:4px; right:0; bottom:0; height:3px; background:var(--bg3); } .kp-bar i { display:block; height:100%; background:var(--sev); opacity:.85; transform-origin:left; animation:kpbar linear forwards; }
+.kp:hover .kp-bar i, .kp:focus-within .kp-bar i { animation-play-state:paused; }
+@keyframes kpbar { from { transform:scaleX(1); } to { transform:scaleX(0); } } @keyframes kpin { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+#kp-corner { position:fixed; right:18px; bottom:42px; z-index:140; display:flex; flex-direction:column; gap:10px; align-items:flex-end; pointer-events:none; }
+#kp-bar { position:fixed; top:12px; left:50%; transform:translateX(-50%); z-index:140; display:flex; flex-direction:column; gap:8px; align-items:center; pointer-events:none; }
+#kp-center { position:fixed; inset:0; z-index:145; display:grid; place-items:center; pointer-events:none; }
+.kp { pointer-events:auto; animation:kpin .2s ease-out; } .kp.corner { width:390px; max-width:92vw; padding:14px 18px 16px 22px; }
+.kp.center { width:min(560px, 92vw); padding:22px 28px 24px 32px; } .kp.center .kp-t { font-size:22px; margin-top:14px; } .kp.center .kp-f button { padding:8px 20px; }
+.kp-time { font-size:40px; font-weight:700; letter-spacing:.5px; margin:14px 0 0; line-height:1.1; } .kp-time + .kp-t { margin-top:2px; }
+.kp.bar { width:min(540px, 92vw); border-radius:999px; padding:8px 14px 12px 20px; display:flex; align-items:center; gap:10px; } .kp.bar::before { display:none; } .kp.bar .kp-dot { width:9px; height:9px; border-radius:50%; background:var(--sev); flex:none; }
+.kp.bar .kp-t { margin:0; font-size:14px; } .kp.bar .kp-f { margin:0 0 0 auto; } .kp.bar .kp-f button { padding:3px 10px; font-size:12px; } .kp.bar .kp-bar { left:20px; right:20px; bottom:4px; height:2px; }
+.modal.compact .kp-h { padding:16px 20px 0 24px; } .modal.compact .body { padding:10px 20px 16px 24px; } .modal.compact .foot { background:transparent; border-top:0; padding:0 20px 18px 24px; }
+.modal.compact h3 { display:none; } .modal.compact .sv-box { display:block; }
+.modal.compact .sv-ic { display:none; } .modal.compact .sv-t { font-size:18px; margin:4px 0 6px; }
 </style>
 </head>
 <body>
@@ -1904,6 +1931,7 @@ function openSettings() {
             sw('set-appwin', 'Open in its own window', 'Own window and taskbar icon. Needs Chrome, Edge, Brave or Chromium; otherwise a browser tab.'),
             sw('set-notify', 'Notify me when a file opens in the background', 'Click the notification to bring Kempt up. Notifications must be allowed.'),
             sw('set-stable', 'Keep the same address between runs', 'Bookmarks keep working after a restart. Off: a new address each time.'))}
+          ${grp('Reminders', rw('Early warning', 'A small card before an item is due. Reminders at the time itself always show.', `<select id="set-lead" aria-label="Early warning"><option value="0">Off</option><option value="5">5 minutes before</option><option value="10">10 minutes before</option><option value="15">15 minutes before</option><option value="30">30 minutes before</option></select>`))}
           ${grp('Updates', sw('set-upd', 'Tell me when a new version is out', 'Asks github.com once at start (twice a day at most). Sends nothing about you or your files and installs nothing by itself. Off: Kempt never goes online.') + sw('set-updsnd', 'Play a short tone when a new version is found', 'Plays once for each new version. The dot on Settings shows either way.'))}
           ${grp('Backup & reset',
             rw('Backup', 'One file with your settings and notes. Import replaces them.', '<button id="set-export" type="button">Export…</button><button id="set-import" type="button">Import…</button><input type="file" id="set-impfile" accept=".json,application/json" hidden>'),
@@ -2058,6 +2086,7 @@ function openSettings() {
   au.onchange = async () => { try { const r = await api('service/autostart', { on: au.checked }); au.checked = !!r.on; } catch (e) { au.checked = !au.checked; toast('Could not change start at login: ' + e.message, 'err', 6000); } };
   const ub = q('#set-upd'); ub.checked = prefs.get('updchk', null) === true;
   ub.onchange = () => { prefs.set('updchk', ub.checked); if (ub.checked) Update.run(true); Update.render(); };
+  const ld = q('#set-lead'); ld.value = String(prefs.get('popLead', 10)); ld.onchange = () => { prefs.set('popLead', +ld.value); try { Notes.arm(); } catch (_) { } };
   const usn = q('#set-updsnd'); usn.checked = prefs.get('updSound', true) !== false; usn.onchange = () => { prefs.set('updSound', usn.checked); if (usn.checked) Sound.chime(); };
   q('#au-check').onclick = () => Update.run(true);
   Update.render();
@@ -2837,6 +2866,7 @@ function modal(title, bodyHTML, buttons, opts) {
   return new Promise(resolve => {
     const back = el('div', 'modal-back'); const m = el('div', 'modal' + (opts && opts.cls ? ' ' + opts.cls : ''));
     m.innerHTML = `<h3>${esc(title)}</h3><div class="body">${bodyHTML}</div><div class="foot"></div>`;
+    if (opts && opts.cls === 'compact') { m.classList.add(opts.sev || 'warn'); m.insertBefore(Pop.head(opts.label || 'Please confirm'), m.firstChild); }
     const foot = $('.foot', m);
     const prevFocus = document.activeElement;
     const close = v => { back.remove(); restoreFocus(prevFocus); resolve(v); };
@@ -2870,15 +2900,10 @@ async function askRestore() {
   const ps = prefs.get('session', []) || []; if (!ps.length || Tabs.list.length || prefs.get('restoreAsk', true) === false || $('#rs-ask')) return;
   let unclean = false; try { unclean = !!(await api('service/unclean', {})).unclean; } catch (_) { }
   if (!unclean || Tabs.list.length || $('#rs-ask')) return;
-  const box = el('div', 'toast remind'); box.id = 'rs-ask';
-  box.innerHTML = `<span>${ic('refresh', 14)} <b></b></span>`; $('b', box).textContent = 'Kempt did not close properly. Reopen your last tabs?';
-  box.firstChild.title = ps.join('\n');
-  let left = Number(q.get('rsms')) || 10000, last = Date.now();
-  const done = () => { clearInterval(iv); box.remove(); api('service/unclean', { ack: true }).catch(() => { }); };
-  const iv = setInterval(() => { const n = Date.now(); if (!box.matches(':hover') && !box.contains(document.activeElement)) left -= n - last; last = n; if (Tabs.list.length || left <= 0 || !box.isConnected) done(); }, 250);
-  const yes = el('button'); yes.textContent = 'Yes'; yes.onclick = () => { done(); restoreSession(); };
-  const no = el('button'); no.textContent = 'No'; no.onclick = done;
-  box.appendChild(yes); box.appendChild(no); $('#toasts').appendChild(box);
+  let ack = false; const ackIt = () => { if (!ack) { ack = true; api('service/unclean', { ack: true }).catch(() => { }); } };
+  const card = Pop.show({ pos: 'corner', sev: 'info', id: 'rs-ask', key: 'rs-ask', label: 'Reopen', title: 'Kempt did not close properly. Reopen your last tabs?', meta: ps.map(x => Welcome.base(x)).slice(0, 3).join(', ') + (ps.length > 3 ? '…' : ''), ttl: Number(q.get('rsms')) || 10000,
+    buttons: [{ label: 'No' }, { label: 'Yes', primary: true, fn: () => { restoreSession(); } }], onclose: ackIt });
+  if (card) { const w = setInterval(() => { if (Tabs.list.length || !card.isConnected) { clearInterval(w); if (card.isConnected) card.close('auto'); } }, 250); }
 }
 const Closed = {
   same(a, b) { return a.path ? a.path === b.path : !b.path && a.k === b.k; },
@@ -2898,16 +2923,14 @@ const Closed = {
 function saveBox(tabs, closing = 'close') {
   const nm = t => t.kind === 'doc' && t.info ? t.info.name : t.title().replace(/\s*●\s*$/, '');
   const one = tabs.length === 1, canSave = tabs.every(t => typeof t.save === 'function');
-  const body = `<div class="sv-box"><span class="sv-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 22 20.5H2z"/><path d="M12 10v4.5M12 17.5v.5"/></svg></span>
-    <div><div class="sv-t">${one ? `Save changes to “${esc(nm(tabs[0]))}”?` : `Save changes to ${tabs.length} tabs?`}</div>
+  const body = `<div class="sv-box">    <div><div class="sv-t">${one ? `Save changes to “${esc(nm(tabs[0]))}”?` : `Save changes to ${tabs.length} tabs?`}</div>
     ${one ? '' : `<ul class="sv-list">${tabs.slice(0, 6).map(t => `<li>${esc(nm(t))}</li>`).join('')}${tabs.length > 6 ? `<li>and ${tabs.length - 6} more</li>` : ''}</ul>`}
     <div class="sv-d">${one ? 'Your changes will be lost if you don\'t save them.' : 'Changes you don\'t save will be lost.'}</div></div></div>`;
   const btns = [{ label: one ? 'Don\'t save' : 'Don\'t save any', value: 'discard', cls: 'danger-ghost', left: true }, { label: 'Cancel', value: null }];
   if (canSave) btns.push({ label: one ? 'Save' : 'Save all', value: 'save', primary: true });
-  return modal('', body, btns, { cls: 'compact' });
+  return modal('', body, btns, { cls: 'compact', label: 'Unsaved changes', sev: 'warn' });
 }
-const confirmBox = (title, msg, ok = 'OK') => modal('', `<div class="sv-box"><span class="sv-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 22 20.5H2z"/><path d="M12 10v4.5M12 17.5v.5"/></svg></span>
-  <div><div class="sv-t">${esc(title)}</div><div class="sv-d" style="white-space:pre-line">${esc(msg)}</div></div></div>`, [{ label: 'Cancel', value: false }, { label: ok, value: true, primary: true }], { cls: 'compact' });
+const confirmBox = (title, msg, ok = 'OK', o = {}) => modal('', `<div class="sv-box"><div class="sv-t">${esc(title)}</div><div class="sv-d" style="white-space:pre-line">${esc(msg)}</div></div>`, [{ label: 'Cancel', value: false }, { label: ok, value: true, primary: true }], { cls: 'compact', label: o.label, sev: o.sev });
 /** a slim input that drops from the top edge (a quick input): Enter accepts, Esc or clicking away cancels. Nothing in the page moves. */
 function quickBox(placeholder, hint) {
   return new Promise(res => {
@@ -2953,7 +2976,7 @@ async function saveDialog(name, dir, title = 'Save file') {
     [d, n] = res;
     if (!n || n === '.' || n === '..' || /[\/\\\0]/.test(n) || n.length > 200) { toast('Type a file name such as notes.txt (no slashes).', 'err'); continue; }
     let list = null; try { list = await api('fs', { path: d }); } catch (e) { toast('That folder does not exist: ' + (d || '~'), 'err'); continue; }
-    if (list.entries.some(x => x.n === n)) { const ok = await confirmBox(`Replace “${n}”?`, 'A file with this name is already in that folder.\nIts contents will be overwritten.', 'Replace'); if (!ok) continue; }
+    if (list.entries.some(x => x.n === n)) { const ok = await confirmBox(`Replace “${n}”?`, 'A file with this name is already in that folder.\nIts contents will be overwritten.', 'Replace', { label: 'Replace file', sev: 'err' }); if (!ok) continue; }
     prefs.set('dir', list.path);
     return (list.path.endsWith('/') || list.path.endsWith('\\') ? list.path : list.path + (list.path.includes('\\') && !list.path.includes('/') ? '\\' : '/')) + n;
   }
@@ -8107,6 +8130,41 @@ class ClockTab {
 }
 
 
+/* ───────────── Pop: the one popup card (centre = something happening now, corner = a warning that goes away, bar = a short notice) ───────────── */
+const Pop = {
+  cur: null, q: [],
+  /** the card header: Kempt's own logo for the current theme, a label, and a close button when one is wanted */
+  head(label, x) {
+    const h = el('div', 'kp-h'); h.innerHTML = '<img class="logo logo-d" src="/logo-dark.png" width="22" height="22" alt=""><img class="logo logo-l" src="/logo-light.png" width="22" height="22" alt=""><span class="kp-l"></span>';
+    $('.kp-l', h).textContent = label || 'Kempt';
+    if (x) { const b = el('button', 'kp-x'); b.type = 'button'; b.title = 'Close'; b.setAttribute('aria-label', 'Close'); b.textContent = '✕'; b.onclick = x; h.appendChild(b); }
+    return h;
+  },
+  host(pos) { const id = 'kp-' + pos; let h = document.getElementById(id); if (!h) { h = el('div'); h.id = id; document.body.appendChild(h); } return h; },
+  /** o: pos 'center'|'corner'|'bar'; sev 'info'|'warn'|'err'|'ok'; label; time; title; meta; chip; list [{t, w, btn:[label, fn]}]; buttons [{label, primary, cls, fn}] (last = main);
+   *  ttl ms (it goes away by itself; waits while the mouse or keyboard is on it); key (one card per key); id; onclose(why) */
+  show(o) {
+    const pos = o.pos || 'corner';
+    if (o.key && document.querySelector(`.kp[data-key="${CSS.escape(o.key)}"]`)) return null;
+    if (pos === 'center' && this.cur) { if (!o.key || !this.q.some(x => x.key === o.key)) this.q.push(o); return null; }
+    const c = el('div', `kp ${pos} ${o.sev && o.sev !== 'info' ? o.sev : ''}`); if (o.key) c.dataset.key = o.key; if (o.id) c.id = o.id; if (o.cls) c.classList.add(...o.cls.split(' '));
+    c.setAttribute('role', pos === 'center' ? 'alertdialog' : 'status'); c.setAttribute('aria-label', o.label || o.title || 'Kempt');
+    let done = false, timer = 0, left = o.ttl || 0, last = 0;
+    const close = why => { if (done) return; done = true; clearInterval(timer); c.remove(); if (this.cur === c) { this.cur = null; const n = this.q.shift(); if (n) setTimeout(() => this.show(n), 150); } if (o.onclose) { try { o.onclose(why || 'btn'); } catch (_) { } } };
+    c.close = close;
+    if (pos === 'bar') { c.appendChild(el('span', 'kp-dot')); } else c.appendChild(this.head(o.label, () => close('x')));
+    if (o.time) { const t = el('div', 'kp-time'); t.textContent = o.time; c.appendChild(t); }
+    const t = el('div', 'kp-t'); t.textContent = o.title || ''; c.appendChild(t);
+    if (o.meta || o.chip) { const m = el('div', 'kp-m'); m.textContent = o.meta || ''; if (o.chip) { const ch = el('span', 'chip2'); ch.textContent = o.chip; m.appendChild(ch); } c.appendChild(m); }
+    if (o.list) { const l = el('div', 'kp-list'); for (const r of o.list) { const d = el('div'), a = el('span'), w = el('em'); a.textContent = r.t; w.textContent = r.w || ''; d.append(a, w); if (r.btn) { const b = el('button'); b.type = 'button'; b.textContent = r.btn[0]; b.onclick = () => { r.btn[1](); d.remove(); if (!l.children.length) close('btn'); }; d.appendChild(b); } l.appendChild(d); } c.appendChild(l); }
+    if (o.buttons && o.buttons.length) { const f = el('div', 'kp-f'); for (const b of o.buttons) { const k = el('button', (b.primary ? 'primary ' : '') + (b.cls || '')); k.type = 'button'; k.textContent = b.label; k.onclick = async () => { const r = b.fn ? await b.fn() : undefined; if (r !== false) close('btn'); }; f.appendChild(k); } c.appendChild(f); }
+    if (pos === 'bar') { c.classList.add('bar'); }
+    if (o.ttl) { const b = el('div', 'kp-bar'), i = el('i'); i.style.animationDuration = o.ttl + 'ms'; b.appendChild(i); c.appendChild(b); last = Date.now(); timer = setInterval(() => { const n = Date.now(); if (!c.matches(':hover') && !c.contains(document.activeElement)) left -= n - last; last = n; if (left <= 0) close('ttl'); }, 200); }
+    const host = this.host(pos); if (pos === 'center') this.cur = c; host.appendChild(c);
+    return c;
+  },
+};
+
 /* ───────────── checklist, notes and reminders ─────────────
    Stored in one small JSON file (notes.json) next to the settings: no database. Reminders use a single timer that is
    armed for the next due item only, so nothing runs when there are none. They fire while Kempt is open in a browser
@@ -8120,26 +8178,82 @@ const Notes = {
   id: () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
   due() { return this.items.filter(i => !i.done && i.due && i.fired && !i.k); },
   badge() { const n = this.due().length, bs = $$('#btn-tools .nb, #btn-notes .nb'); for (const b of bs) { b.hidden = !n; b.textContent = n; } },
-  arm(first) {   // one timer, for the soonest unfired reminder
+  leadMs() { const m = +prefs.get('popLead', 10); return m > 0 ? m * 60000 : 0; },
+  made(i) { const n = parseInt(String(i.id || '').slice(0, 8), 36); return n > 1e12 ? n : 0; },   // an id starts with the time it was made
+  at(ms) { const d = new Date(ms), t = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: prefs.get('clock12', false) === true }), n = new Date(), k = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 86400000);
+    return (k === 0 ? 'Today' : k === 1 ? 'Tomorrow' : k === -1 ? 'Yesterday' : d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })) + ' ' + t; },
+  cat(i) { return i.c === 'w' ? 'Work' : i.c === 'p' ? 'Personal' : ''; },
+  /** done: a repeating item moves to its next time, anything else is ticked off */
+  tick(i) { if (i.rep && !i.k && RPT.advance(i)) { i.dt = Date.now(); delete i.warned; return; } i.done = true; i.dt = Date.now(); },
+  later(i, ms) { i.due = Date.now() + ms; i.fired = false; i.warned = true; delete i.n; },
+  arm(first) {   // one timer, for the soonest thing that needs a sign: a reminder, or the early warning before it
     clearTimeout(this.timer); this.timer = 0; const now = Date.now(); try { RPT.sync(false); } catch (_) { }
-    const next = this.items.filter(i => !i.done && i.due && !i.fired).sort((a, b) => a.due - b.due)[0];
-    if (first) { const late = this.items.filter(i => !i.done && i.due && !i.fired && i.due <= now); if (late.length) { for (const i of late) i.fired = true; this.save(); this.badge(); toast(`${late.length} reminder${late.length > 1 ? 's were' : ' was'} due while Kempt was closed: ${late.slice(0, 2).map(i => i.t).join(', ')}${late.length > 2 ? '…' : ''}`, 'info', 10000); this.refresh(); return this.arm(); } }
-    if (!next) return;
-    const d = next.due - now; if (d <= 0) return this.fire(next);
-    this.timer = setTimeout(() => this.arm(), Math.min(d, 3600000));   // re-check at least hourly (long timers drift or overflow)
+    if (first) { const late = this.items.filter(i => !i.done && i.due && !i.fired && i.due <= now); for (const i of late) { i.fired = true; i.warned = true; } if (late.length) { this.save(); this.badge(); this.refresh(); } this.catchUp(late.length > 0); }
+    const L = this.leadMs(); let changed = false;
+    if (L) for (const i of this.items) {
+      if (i.done || !i.due || i.fired || i.warned || i.k || i.due <= now || i.due - L > now) continue;
+      i.warned = true; changed = true;
+      if (this.made(i) <= i.due - L) this.warn(i, now);   // an item added inside its own warning time needs no warning
+    }
+    if (changed) this.save();
+    this.clash(now);
+    const pend = this.items.filter(i => !i.done && i.due && !i.fired);
+    let wake = Infinity; for (const i of pend) { wake = Math.min(wake, i.due); if (L && !i.warned && !i.k) wake = Math.min(wake, i.due - L); }
+    const next = pend.filter(i => i.due <= now).sort((a, b) => a.due - b.due)[0]; if (next) return this.fire(next);
+    if (wake === Infinity) return;
+    this.timer = setTimeout(() => this.arm(), Math.max(500, Math.min(wake - now, 3600000)));   // re-check at least hourly (long timers drift or overflow)
+  },
+  warn(i, now) {   // corner card: "in 10 minutes"; it goes away by itself
+    const mins = Math.max(1, Math.round((i.due - now) / 60000));
+    Pop.show({ pos: 'corner', sev: 'info', key: 'warn-' + i.id + '-' + i.due, label: `In ${mins} minute${mins > 1 ? 's' : ''}`, title: i.t, meta: this.at(i.due), chip: this.cat(i), ttl: 12000,
+      buttons: [{ label: 'Open', fn: () => { actions.notes(); } }, { label: 'Snooze', fn: () => { this.later(i, 10 * 60000 + Math.max(0, i.due - Date.now())); this.save(); this.arm(); this.refresh(); } }, { label: 'Done', primary: true, fn: () => { this.tick(i); this.save(); this.badge(); this.arm(); this.refresh(); } }] });
+  },
+  clash(now) {   // two timed items that overlap in the next day: said once for each pair
+    const hor = now + 86400000, a = this.items.filter(i => !i.done && i.due && !i.k && i.due >= now - 600000 && i.due <= hor).map(i => ({ i, s: i.due, e: i.due + (i.m || 30) * 60000 })).sort((x, y) => x.s - y.s);
+    const seen = prefs.get('popSeen', []) || [], add = [];
+    for (let x = 0; x < a.length; x++) for (let y = x + 1; y < a.length && a[y].s < a[x].e; y++) {
+      const key = 'c:' + [a[x].i.id, a[y].i.id].sort().join('+') + ':' + a[x].s + ':' + a[y].s; if (seen.includes(key) || add.includes(key)) continue; add.push(key);
+      const hm = m => new Date(m).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: prefs.get('clock12', false) === true });
+      Pop.show({ pos: 'corner', sev: 'warn', key, label: 'Clash', title: 'Two items overlap', meta: `${a[x].i.t} ${hm(a[x].s)}–${hm(a[x].e)} · ${a[y].i.t} ${hm(a[y].s)}–${hm(a[y].e)}`, ttl: 20000,
+        buttons: [{ label: 'Dismiss' }, { label: 'Show in calendar', primary: true, fn: () => { actions.calendar(); } }] });
+    }
+    if (add.length) prefs.set('popSeen', [...seen, ...add].slice(-80));
+  },
+  /** what was missed: shown when Kempt opens after reminders passed while it was closed, and once a day for anything still open from before */
+  catchUp(force) {
+    const now = Date.now(), day = new Date(now).toDateString(), miss = this.items.filter(i => !i.done && i.due && i.due < now && !i.k).sort((x, y) => x.due - y.due);
+    if (!miss.length || (!force && prefs.get('popCatch', '') === day)) return; prefs.set('popCatch', day);
+    const upd = () => { this.save(); this.badge(); this.arm(); this.refresh(); };
+    Pop.show({ pos: 'center', sev: 'err', key: 'catch', label: force ? 'While Kempt was closed' : 'Missed earlier', title: `${miss.length} thing${miss.length > 1 ? 's were' : ' was'} missed`, meta: 'Tick them off or move them.',
+      list: miss.slice(0, 5).map(i => ({ t: i.t, w: this.at(i.due), btn: ['Done', () => { this.tick(i); upd(); }] })).concat(miss.length > 5 ? [{ t: `and ${miss.length - 5} more`, w: '' }] : []),
+      buttons: [{ label: 'Open checklist', fn: () => { actions.notes(); } }, { label: 'Snooze all', fn: () => { for (const i of miss) this.later(i, 10 * 60000); upd(); } }, { label: 'Done with all', primary: true, fn: () => { for (const i of miss) this.tick(i); upd(); } }] });
   },
   fire(i) {
-    i.fired = true; this.save(); this.badge(); this.refresh();
+    i.fired = true; i.warned = true; this.save(); this.badge(); this.refresh();
     if (prefs.get('sound', true) && !this.caps.sound) Sound.ring();   // when the program itself can play sound it already does
+    const away = document.hidden || !document.hasFocus();
     if (document.hidden) { const old = document.title; document.title = '⏰ ' + i.t; const back = () => { if (!document.hidden) { document.title = old; document.removeEventListener('visibilitychange', back); } }; document.addEventListener('visibilitychange', back); }
-    const box = el('div', 'toast remind'); box.innerHTML = `<span>${ic('bell', 14)} <b></b></span><button class="sn">Snooze 10 min</button><button class="dn primary">Done</button>`;
-    $('b', box).textContent = i.t; $('#toasts').appendChild(box);
-    const gone = () => box.remove();
-    $('.sn', box).onclick = () => { i.due = Date.now() + 600000; i.fired = false; delete i.n; this.save(); this.badge(); this.arm(); this.refresh(); gone(); };
-    $('.dn', box).onclick = () => { if (i.rep && !i.k) { RPT.advance(i); i.dt = Date.now(); this.save(); this.arm(); this.badge(); this.refresh(); gone(); return; } i.done = true; i.dt = Date.now(); this.save(); this.badge(); this.refresh(); gone(); };
-    setTimeout(() => box.classList.add('out'), 29700); setTimeout(gone, 30000);
-    try { if (!this.caps.os && window.Notification && Notification.permission === 'granted') new Notification('Kempt reminder', { body: i.t }); } catch (_) { }
+    const after = () => { this.save(); this.badge(); this.arm(); this.refresh(); };
+    Pop.show({ pos: 'center', sev: i.s ? 'warn' : 'info', id: 'pop-' + i.id, cls: 'remind', key: 'due-' + i.id + '-' + i.due, label: 'Happening now', time: new Date(i.due).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: prefs.get('clock12', false) === true }), title: i.t,
+      meta: i.m ? `${this.at(i.due).split(' ')[0]} · ${i.m >= 60 ? (i.m / 60) + ' h' : i.m + ' min'}` : this.at(i.due).split(' ')[0], chip: this.cat(i),
+      onclose: why => { if (why === 'x') setTimeout(() => this.missed(i), 15 * 60000); },
+      buttons: [{ label: 'Open', cls: 'op', fn: () => { actions.notes(); } }, { label: 'Snooze 10 min', cls: 'sn', fn: () => { this.later(i, 600000); after(); } }, { label: 'Done', primary: true, cls: 'dn', fn: () => { this.tick(i); after(); } }] });
+    try { if (away && !this.caps.os && window.Notification && Notification.permission === 'granted') new Notification('Kempt reminder', { body: i.t }); } catch (_) { }   // only when Kempt is out of sight: the card is waiting when you come back
     this.arm();
+  },
+  missed(i) {   // closed with the X and still open a quarter of an hour later: one short notice
+    if (i.done || !i.fired || i.due > Date.now() - 600000 || !this.items.includes(i)) return;
+    Pop.show({ pos: 'bar', sev: 'err', key: 'miss-' + i.id + '-' + i.due, title: i.t, meta: 'missed ' + new Date(i.due).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: prefs.get('clock12', false) === true }), ttl: 6000,
+      buttons: [{ label: 'Snooze', fn: () => { this.later(i, 10 * 60000); this.save(); this.arm(); this.refresh(); } }, { label: 'Done', primary: true, fn: () => { this.tick(i); this.save(); this.badge(); this.arm(); this.refresh(); } }] });
+  },
+  /** a clock change in one of your cities in the next three days: said once, in the middle */
+  tzCheck() {
+    let list = []; try { list = DSTA.upcoming(prefs.get('zones', []) || [], Date.now()).filter(x => x.t - Date.now() < 3 * 86400000 && x.t > Date.now()); } catch (_) { }
+    const seen = prefs.get('popSeen', []) || [], fresh = list.filter(x => !seen.includes(`z:${x.z}:${x.t}`)); if (!fresh.length) return;
+    prefs.set('popSeen', [...seen, ...fresh.map(x => `z:${x.z}:${x.t}`)].slice(-80));
+    Pop.show({ pos: 'center', sev: 'warn', key: 'tz', label: 'Time change', title: fresh.length > 1 ? 'Some clocks change soon' : `${WC.city(fresh[0].z)} changes its clocks`, meta: 'Meetings with people there shift by that hour. Check your saved times.',
+      list: fresh.map(x => ({ t: WC.city(x.z), w: `clocks go ${x.to > x.from ? 'forward' : 'back'} ${Math.abs((x.to - x.from) / 60)} h · ${new Date(x.t).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}` })),
+      buttons: [{ label: 'Show in clock', fn: () => { actions.clock(); } }, { label: 'Got it', primary: true }] });
   },
   refresh() { const t = Tabs.list.find(x => x.kind === 'notes'); if (t) t.render(); },
 };
@@ -9179,7 +9293,7 @@ Pick.start();
     restoreWorkspace();
   } catch (e) { fail(e); }
   fillIcons();
-  if (Features.on('notes') || Features.on('cal')) Notes.load().then(async () => { try { await CAL.load(); await CAL.script(); CAL.sync(); } catch (_) { } });
+  if (Features.on('notes') || Features.on('cal')) Notes.load().then(async () => { try { Notes.tzCheck(); } catch (_) { } try { await CAL.load(); await CAL.script(); CAL.sync(); } catch (_) { } });
   setTimeout(() => askRestore(), 1800);
   setTimeout(() => Update.auto(), 5000);
   Stale.start();

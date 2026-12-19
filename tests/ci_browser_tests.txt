@@ -78,6 +78,7 @@ tests/test_compare_fold.py
 tests/test_ui47.py
 tests/test_guides_ctx.py
 tests/test_ui50.py
+tests/test_pop.py
 tests/test_clock_v3.py
 tests/test_clock_v4.py
 tests/test_checklist_v3.py
