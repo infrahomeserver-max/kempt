@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.69] - 2026-12-20
+
 ### Fixed
 - **Two Kempt tabs after opening Kempt again**: when Kempt opens a new browser tab because the old one was hidden, the old tab now closes by itself, even with an unsaved new file in it; the text moves to the new tab. Before, it stayed open with an orange "Kempt moved to a newer tab" note.
 
