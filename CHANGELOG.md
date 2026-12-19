@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.70] - 2026-12-20
+
 ### Added
 - **One popup card**: reminders, warnings and dialogs share one card style that follows the theme (Kempt logo, coloured edge, buttons on the right, the main one last).
 - **Early warning**: a corner card shows "In 10 minutes" before an item (Settings, General: Off, 5, 10, 15 or 30 minutes). It hides by itself and waits while the mouse is on it.
