@@ -5,6 +5,21 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **World clock**: Day back and Day forward move the shown time one day at a time, also into the past; Today returns to the live time.
+- **Holidays**: step to the previous or next year.
+
+### Fixed
+- Two tooltips could show at once, and a tooltip on a wide row appeared far from the pointer.
+- A stray text cursor appeared when clicking next to buttons and cards.
+- The count under an open tool (for example "0 saved") stayed old after you changed the list.
+- The Convert hint looked like an input box.
+- City names and offsets were cut off in the Find a time list on narrow windows.
+
+### Changed
+- World clock: city cards and tool tiles are whole cards in one row. The mouse wheel scrolls the row only.
+- The Unsaved changes dialog uses calmer colours.
+
 ## [0.2.71] - 2026-12-20
 
 ### Changed

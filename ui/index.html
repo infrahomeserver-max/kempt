@@ -959,7 +959,7 @@ textarea.jt-edit { height:auto; white-space:pre-wrap; resize:vertical; width:min
 .wc .wrap { max-width:1040px; margin:0 auto; }
 .wc .bar { display:flex; gap:8px; align-items:center; margin-bottom:14px; position:relative; flex-wrap:wrap; }
 .wc .bar .add { flex:1 1 240px; min-width:0; height:var(--h,28px); }
-.wc .bar input[type=datetime-local] { width:200px; height:var(--h,28px); }
+.wc .bar input[type=datetime-local] { width:230px; height:var(--h,28px); }
 .wc .bar button { height:var(--h,28px); }
 .wc .sug, .wc .dsug { position:absolute; left:0; top:34px; width:min(420px,100%); background:var(--bg2); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,.35); z-index:6; overflow:hidden; }
 .wc .sug div, .wc .dsug div { padding:6px 10px; cursor:pointer; display:flex; justify-content:space-between; gap:12px; }
@@ -1065,12 +1065,12 @@ textarea.jt-edit { height:auto; white-space:pre-wrap; resize:vertical; width:min
 .nt .it .x { border-radius:6px; display:inline-flex; align-items:center; justify-content:center; } .nt .it .x:hover { color:var(--danger); background:color-mix(in srgb, var(--danger) 14%, transparent); }
 .wc .wld { display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; margin:10px 0; color:var(--fg-dim); } .wc .wld .wlc { display:inline-flex; flex-wrap:wrap; gap:6px 16px; color:var(--fg); } .wc .wld .wlc label { display:inline-flex; align-items:center; gap:6px; }
 /* world clock: city cards (flat) */
-.wc .ccards { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:12px; margin:14px 0 6px; } .wc .ccards[hidden] { display:none; }
+.wc .ccards { display:flex; gap:12px; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none; cursor:grab; user-select:none; -webkit-user-select:none; margin:14px 0 6px; } .wc .ccards::-webkit-scrollbar { display:none; } .wc .ccards.drag { cursor:grabbing; } .wc .ccards .cc { flex:0 0 var(--kw,240px); scroll-snap-align:start; } .wc .ccards, .wc .tg { scroll-snap-type:x mandatory; } .wc .ccards[hidden] { display:none; }
 .wc .cc { border:1px solid var(--border); border-radius:10px; background:var(--bg2); padding:12px 14px; min-width:0; } .wc .cc.home { border-color:var(--accent); }
-.wc .cc .cn { display:flex; align-items:center; gap:8px; } .wc .cc .cn b { font-size:15px; font-weight:600; } .wc .cc .cn i { font-style:normal; font-size:11px; color:var(--accent); border:1px solid var(--border); border-radius:6px; padding:0 6px; } .wc .cc .cn i:empty { display:none; }
-.wc .cc .cz, .wc .cc .cd { display:block; color:var(--fg-dim); font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .wc .cc .ct { font-size:34px; font-weight:300; letter-spacing:-1.2px; line-height:1.15; margin:4px 0 0; font-variant-numeric:tabular-nums; }
+.wc .cc .cn { display:flex; align-items:center; gap:8px; } .wc .cc .cn b { font-size:clamp(15px,1.2vw,18px); font-weight:600; } .wc .cc .cn i { font-style:normal; font-size:11px; color:var(--accent); border:1px solid var(--border); border-radius:6px; padding:0 6px; } .wc .cc .cn i:empty { display:none; }
+.wc .cc .cz, .wc .cc .cd { display:block; color:var(--fg-dim); font-size:clamp(12px,.9vw,14px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .wc .cc .ct { font-size:clamp(34px,2.9vw,46px); font-weight:300; letter-spacing:-1.2px; line-height:1.15; margin:4px 0 0; font-variant-numeric:tabular-nums; }
 .wc .cc .cb { position:relative; height:4px; border-radius:2px; background:var(--bg3, var(--border)); margin:12px 0 0; } .wc .cc .cb i { position:absolute; top:0; bottom:0; background:var(--wk); border-radius:2px; } .wc .cc .cb u { position:absolute; top:-3px; width:2px; height:10px; margin-left:-1px; background:var(--fg); text-decoration:none; }
-.wc .cc .cs { display:flex; align-items:center; gap:7px; margin-top:9px; font-size:12px; } .wc .cc .cs .dot { width:8px; height:8px; border-radius:50%; background:currentColor; flex:none; } .wc .cc .cs.w { color:var(--ok); } .wc .cc .cs.a { color:var(--warn); } .wc .cc .cs.s { color:var(--fg-dim); }
+.wc .cc .cs { display:flex; align-items:center; gap:7px; margin-top:9px; font-size:clamp(12px,.9vw,14px); } .wc .cc .cs .dot { width:8px; height:8px; border-radius:50%; background:currentColor; flex:none; } .wc .cc .cs.w { color:var(--ok); } .wc .cc .cs.a { color:var(--warn); } .wc .cc .cs.s { color:var(--fg-dim); }
 /* world clock: best times, share, convert (flat) */
 .wc .shr .shrow { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; margin-bottom:10px; color:var(--fg-dim); } .wc .shr .shrow label { display:inline-flex; align-items:center; gap:6px; } .wc .shr select, .wc .shr .cvi { height:var(--h,28px); color:var(--fg); } .wc .shr .cvi { flex:1 1 280px; max-width:420px; }
 .wc .shr .sp { flex:1; } .wc .shr .sw { color:var(--fg); font-variant-numeric:tabular-nums; }
@@ -1078,7 +1078,9 @@ textarea.jt-edit { height:auto; white-space:pre-wrap; resize:vertical; width:min
 .wc .sb { display:grid; grid-template-columns:200px minmax(0,1fr) auto; gap:4px 14px; align-items:baseline; width:100%; height:auto; min-height:34px; padding:6px 10px; margin-top:6px; text-align:left; font-weight:400; border:1px solid var(--border); border-radius:8px; background:var(--bg2); color:var(--fg); }
 .wc .sb:hover { border-color:var(--fg-dim); } .wc .sb.on { border-color:var(--accent); box-shadow:inset 3px 0 0 var(--accent); } .wc .sb b { font-weight:600; font-variant-numeric:tabular-nums; } .wc .sb .sx { color:var(--fg-dim); font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .wc .sb em { font-style:normal; font-size:12px; color:var(--fg-dim); }
 .wc .cvh { margin:16px 0 6px; font-size:12px; letter-spacing:.05em; text-transform:uppercase; color:var(--fg-dim); font-weight:600; }
-.wc .cvr { border:1px solid var(--border); border-radius:8px; background:var(--bg); } .wc .cvr:empty { display:none; } .wc .cvr .cr { display:grid; grid-template-columns:minmax(110px,1fr) 80px minmax(0,2fr); gap:12px; padding:6px 10px; border-top:1px solid var(--border); align-items:baseline; } .wc .cvr .cr:first-child { border-top:0; } .wc .cvr .cr b { font-variant-numeric:tabular-nums; } .wc .cvr .cr em { font-style:normal; color:var(--fg-dim); font-size:12px; } .wc .cvr .cr.src { background:var(--bg2); } .wc .cvr .none { padding:8px 10px; color:var(--fg-dim); }
+.wc .cvr { border:1px solid var(--border); border-radius:8px; background:var(--bg); } .wc .hyr { display:inline-flex; gap:4px; margin-left:12px; vertical-align:middle; } .wc .hyr button { height:var(--h,28px); min-width:32px; } .wc .hyr .hyv { min-width:84px; } .wc .hyr .hyv.on { border-color:var(--accent); }
+.wc .hol .hadd:nth-of-type(2) button { border:0; background:none; padding:2px 14px 2px 0; height:auto; color:var(--accent); } .wc .hol .hadd:nth-of-type(2) .hclr { color:var(--danger); } .wc .hol .hadd:nth-of-type(2) { gap:0; margin-bottom:8px; }
+.wc .cvr:empty { display:none; } .wc .cvr:has(> .none) { border:0; background:none; } .wc .cvr > .none { padding:2px 2px; user-select:none; -webkit-user-select:none; } .wc .cvr .cr { display:grid; grid-template-columns:minmax(110px,1fr) 80px minmax(0,2fr); gap:12px; padding:6px 10px; border-top:1px solid var(--border); align-items:baseline; } .wc .cvr .cr:first-child { border-top:0; } .wc .cvr .cr b { font-variant-numeric:tabular-nums; } .wc .cvr .cr em { font-style:normal; color:var(--fg-dim); font-size:12px; } .wc .cvr .cr.src { background:var(--bg2); } .wc .cvr .none { padding:8px 10px; color:var(--fg-dim); }
 /* world clock: use the whole page, big live clock, draggable sections, month calendar, holiday tables */
 .wc { padding:18px 32px 36px; } .wc .wrap { max-width:none; }
 .wc .zrow { grid-template-columns:18px minmax(130px,200px) 250px minmax(0,1fr) 26px; }
@@ -1225,7 +1227,7 @@ input.pk { min-width:0; } input[type=text].pk { width:var(--pkw, 150px); }
 .wc .fnd { margin-top:12px; padding:14px 0 12px; } .wc .fnd .fh, .wc .fnd .mini, .wc .fnd .legend { margin-left:16px; margin-right:16px; }
 .wc .fh { display:flex; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap; } .wc .fh .ft { font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--fg-dim); } .wc .fh .fsub { color:var(--fg-dim); font-size:12px; } .wc .fh .sp { flex:1; } .wc .fh button { height:var(--h,28px); }
 .wc .grid { position:relative; border:0; border-top:1px solid var(--border); border-bottom:1px solid var(--border); border-radius:0; background:var(--bg); overflow:hidden; }
-.wc .rows { overflow-x:auto; overflow-y:hidden; position:relative; --lw:200px; scrollbar-width:thin; }
+.wc .rows { overflow-x:auto; overflow-y:hidden; position:relative; --lw:clamp(210px,17vw,300px); scrollbar-width:thin; }
 .wc .rin { position:relative; width:calc(var(--lw) + 168 * var(--cw,26px)); padding-top:24px; }
 .wc .rows .ruler, .wc .rows .zrow { display:flex; align-items:stretch; padding:0; column-gap:0; }
 .wc .rows .lab { position:sticky; left:0; z-index:5; width:var(--lw); flex:none; background:var(--bg); box-sizing:border-box; }
@@ -1234,7 +1236,7 @@ input.pk { min-width:0; } input[type=text].pk { width:var(--pkw, 150px); }
 .wc .rows .zrow { min-height:50px; border-top:1px solid var(--border); } .wc .rows .ruler + .zrow { border-top:0; }
 .wc .rows .zrow .lab { display:grid; grid-template-columns:16px minmax(0,1fr) 22px; grid-template-rows:auto auto; column-gap:6px; align-items:center; padding:5px 2px 5px 8px; }
 .wc .rows .zrow .grip { grid-row:1 / 3; grid-column:1; } .wc .rows .zrow .nm { grid-column:2; grid-row:1; } .wc .rows .zrow .tm { grid-column:2; grid-row:2; text-align:left; display:flex; gap:7px; align-items:baseline; min-width:0; } .wc .rows .zrow .x { grid-column:3; grid-row:1 / 3; }
-.wc .rows .zrow .nm span { display:none; } .wc .rows .zrow .tm b { font-size:14px; display:inline; flex:none; } .wc .rows .zrow .tm span { display:inline; min-width:0; }
+.wc .rows .zrow .nm span { display:none; } .wc .rows .zrow .tm b { font-size:14px; display:inline; flex:none; } .wc .rows .zrow .tm span { display:inline; min-width:0; white-space:normal; } .wc .rows .zrow .tm { flex-wrap:wrap; column-gap:8px; }
 .wc .rows .zrow .hd2 { display:none; }
 .wc .rows .strip { display:grid; grid-template-columns:repeat(168,var(--cw,26px)); width:calc(168 * var(--cw,26px)); flex:none; height:34px; align-self:center; border-radius:0; cursor:ew-resize; user-select:none; touch-action:none; overflow:hidden; }
 .wc .rows .strip span { font-size:0; line-height:34px; border-left:1px solid rgba(255,255,255,.06); } .wc .rows .strip span:first-child { border-left:0; }
@@ -1260,9 +1262,9 @@ input.pk { min-width:0; } input[type=text].pk { width:var(--pkw, 150px); }
 .wc .rows .zrow .nm i:not(.ab):not(.dst) { display:none; } .wc .tc .shrow { gap:8px; } .wc .tz.relm { padding:0; border:0; background:transparent; } .wc .tz { position:relative; margin-top:12px; } .wc .tg { display:flex; gap:12px; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none; cursor:grab; user-select:none; -webkit-user-select:none; transition:opacity .25s; } .wc .tg::-webkit-scrollbar { display:none; } .wc .tg.drag { cursor:grabbing; } .wc .tg.drag .tt { pointer-events:none; }
 .wc .sg { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr); gap:12px; margin-bottom:12px; transition:opacity .25s; } .wc .sg .heads { grid-row:span 2; } @media (max-width:820px) { .wc .sg { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } .wc .sg .heads { grid-row:auto; grid-column:1 / -1; } }
 .wc .sc2 { display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:6px; text-align:left; height:auto; min-height:120px; padding:16px 18px; border:1px solid var(--border); border-radius:12px; background:var(--bg); color:var(--fg); cursor:pointer; min-width:0; } .wc .sc2:hover { border-color:var(--fg-dim); } .wc .sc2.on { border-color:var(--accent); }
-.wc .sc2 > b { font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--fg-dim); font-weight:600; } .wc .sc2 .big { font-size:clamp(20px,2vw,28px); font-weight:600; line-height:1.15; } .wc .sc2 > span { font-size:13px; color:var(--fg-dim); margin-top:auto; } .wc .sc2 .shl { width:100%; display:flex; flex-direction:column; gap:6px; font-size:14px; } .wc .sc2 .shl div { display:flex; gap:10px; min-width:0; } .wc .sc2 .shl em { font-style:normal; color:var(--fg-dim); flex:none; min-width:74px; } .wc .sc2 .shl span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.wc .tt { display:block; flex:0 0 clamp(200px,22%,320px); text-align:left; height:auto; min-height:96px; padding:16px 18px; border:1px solid var(--border); border-radius:12px; background:var(--bg); color:var(--fg); cursor:pointer; min-width:0; }
-.wc .tt b { display:block; font-size:clamp(15px,1.2vw,18px); font-weight:600; margin-bottom:6px; } .wc .tt span { display:block; font-size:13px; color:var(--fg-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .wc .tt:hover { border-color:var(--fg-dim); } .wc .tt.on { border-color:var(--accent); }
+.wc .sc2 > b { font-size:clamp(12px,.95vw,14px); letter-spacing:.06em; text-transform:uppercase; color:var(--fg-dim); font-weight:600; } .wc .sc2 .big { font-size:clamp(24px,2.3vw,36px); font-weight:600; line-height:1.15; } .wc .sc2 > span { font-size:clamp(13px,1vw,15px); color:var(--fg-dim); margin-top:auto; } .wc .sc2 .shl { width:100%; display:flex; flex-direction:column; gap:8px; font-size:clamp(14px,1.1vw,17px); } .wc .sc2 .shl div { display:flex; gap:10px; min-width:0; } .wc .sc2 .shl em { font-style:normal; color:var(--fg-dim); flex:none; min-width:74px; } .wc .sc2 .shl span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.wc .tt { display:block; flex:0 0 var(--kw,220px); scroll-snap-align:start; text-align:left; height:auto; min-height:96px; padding:16px 18px; border:1px solid var(--border); border-radius:12px; background:var(--bg); color:var(--fg); cursor:pointer; min-width:0; }
+.wc .tt b { display:block; font-size:clamp(16px,1.35vw,21px); font-weight:600; margin-bottom:6px; } .wc .tt span { display:block; font-size:clamp(13px,1vw,15px); color:var(--fg-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .wc .tt:hover { border-color:var(--fg-dim); } .wc .tt.on { border-color:var(--accent); }
 .wc .tz.op .tg, .wc .tz.op .sg { opacity:0; pointer-events:none; } .wc .tz.relm .tg, .wc .tz.relm .sg { display:none; }
 .wc .ov { position:absolute; border:1px solid var(--accent); border-radius:12px; overflow:hidden; background:var(--bg2); z-index:2; transition:left .42s cubic-bezier(.2,.8,.2,1), top .42s cubic-bezier(.2,.8,.2,1), width .42s cubic-bezier(.2,.8,.2,1), height .42s cubic-bezier(.2,.8,.2,1); } .wc .ov[hidden] { display:none; }
 .wc .ov.rel { position:relative; left:auto; top:auto; width:auto; height:auto; }
@@ -1541,8 +1543,9 @@ button:active:not(:disabled) { transform:translateY(1px); }
 .kp, .modal.compact { position:relative; background:var(--bg2); color:var(--fg); border:1px solid var(--border); border-radius:12px; box-shadow:var(--shadow); overflow:hidden; }
 .kp::before, .modal.compact::before { content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--sev); z-index:1; }
 [data-theme="light"] .kp, [data-theme="light"] .modal.compact { border-color:#b9c3d3; box-shadow:0 14px 36px rgba(16,24,40,.20), 0 2px 8px rgba(16,24,40,.10), 0 0 0 1px rgba(16,24,40,.06); }
+button, .wl, .wl *, .wc .tt, .wc .sc2, .wc .cc, .wc .fh, .wc .rows .lab, .kp, .modal h3, #tabs, .toolbar, .nt h2 { user-select:none; -webkit-user-select:none; } .wc .cvr .cr, .wl .hl, input, textarea, [contenteditable] { user-select:text; -webkit-user-select:text; }
 .kp-h { display:flex; align-items:center; gap:8px; font-size:11px; letter-spacing:.8px; text-transform:uppercase; color:var(--fg-dim); font-weight:650; }
-.kp-h .logo { width:22px; height:22px; border-radius:6px; flex:none; } .kp-l { color:var(--sev); }
+.kp-h .logo { width:22px; height:22px; border-radius:6px; flex:none; } .kp-l { color:var(--fg-dim); } .modal.compact .foot button.danger-ghost { border-color:transparent; background:transparent; color:var(--danger); } .modal.compact .foot button.danger-ghost:hover { background:color-mix(in srgb, var(--danger) 12%, transparent); }
 .kp-x { margin-left:auto; border:0; background:transparent; color:var(--fg-dim); font-size:15px; line-height:1; padding:2px 4px; cursor:pointer; border-radius:4px; letter-spacing:0; height:auto; } .kp-x:hover { color:var(--fg); background:var(--bg3); }
 .kp-t { font-size:17px; font-weight:650; margin:10px 0 3px; overflow-wrap:anywhere; } .kp-m { color:var(--fg-dim); font-size:13px; } .kp-m .chip2 { display:inline-block; padding:0 8px; border:1px solid var(--border); border-radius:999px; font-size:11.5px; margin-left:6px; }
 .kp-f { display:flex; justify-content:flex-end; gap:8px; margin-top:14px; } .kp-f button { padding:6px 14px; border-radius:8px; }
@@ -2132,13 +2135,14 @@ function openSettings() {
 
 /* ───────────── tooltips: replaces the browser's plain title bubble ───────────── */
 { const tip = document.createElement('div'); tip.id = 'kt'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip);
-  let cur = null, tm = 0;
-  const hide = () => { clearTimeout(tm); tip.classList.remove('on'); if (cur && cur.dataset.kt != null) { cur.setAttribute('title', cur.dataset.kt); delete cur.dataset.kt; } cur = null; };
-  const place = () => { if (!cur) return; const r = cur.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, vw = innerWidth, vh = innerHeight;
-    let x = Math.min(Math.max(6, r.left + r.width / 2 - w / 2), vw - w - 6), below = r.bottom + h + 12 < vh || r.top - h - 12 < 0, y = below ? r.bottom + 6 : r.top - h - 6;
+  let cur = null, tm = 0, mx = 0, held = [];
+  const give = () => { for (const [a, v] of held) if (a.isConnected && !a.hasAttribute('title')) a.setAttribute('title', v); held = []; };
+  const hide = () => { clearTimeout(tm); tip.classList.remove('on'); if (cur && cur.dataset.kt != null) { cur.setAttribute('title', cur.dataset.kt); delete cur.dataset.kt; } give(); cur = null; };
+  const place = () => { if (!cur) return; const r = cur.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, vw = innerWidth, vh = innerHeight, cx = r.width > 360 ? mx : r.left + r.width / 2;
+    let x = Math.min(Math.max(6, cx - w / 2), vw - w - 6), below = r.bottom + h + 12 < vh || r.top - h - 12 < 0, y = below ? r.bottom + 6 : r.top - h - 6;
     tip.className = 'on ' + (below ? 'below' : 'above'); tip.style.left = x + 'px'; tip.style.top = Math.max(4, y) + 'px'; };
   document.addEventListener('mouseover', e => { const t = e.target.closest && e.target.closest('[title]'); if (t === cur) return; if (cur) hide(); if (document.querySelector('.tmenu:not([hidden])')) return; if (!t || !t.getAttribute('title') || t.tagName === 'IFRAME' || t.tagName === 'OPTION') return;
-    cur = t; tm = setTimeout(() => { if (!cur || !cur.isConnected || document.querySelector('.tmenu:not([hidden])')) return hide(); const v = cur.getAttribute('title'); if (!v) return hide(); cur.dataset.kt = v; cur.removeAttribute('title'); tip.textContent = v; tip.className = ''; place(); }, 400); }, true);
+    mx = e.clientX; cur = t; for (let a = t.parentElement; a; a = a.parentElement) if (a.hasAttribute && a.hasAttribute('title')) { held.push([a, a.getAttribute('title')]); a.removeAttribute('title'); } tm = setTimeout(() => { if (!cur || !cur.isConnected || document.querySelector('.tmenu:not([hidden])')) return hide(); const v = cur.getAttribute('title'); if (!v) return hide(); cur.dataset.kt = v; cur.removeAttribute('title'); tip.textContent = v; tip.className = ''; place(); }, 400); }, true);
   document.addEventListener('mouseout', e => { if (cur && !cur.contains(e.relatedTarget)) hide(); }, true);
   for (const ev of ['mousedown', 'keydown', 'wheel', 'scroll', 'blur']) addEventListener(ev, () => { if (cur) hide(); }, true);
 }
@@ -7488,6 +7492,15 @@ class PasteTab {
   }
 }
 
+function dragScroll(host, minW = 220) {   // a row you scroll or drag; a drag never counts as a click
+  let x0 = 0, s0 = 0, down = false, moved = false;
+  host.addEventListener('pointerdown', e => { if (e.button || e.target.closest('input,select,textarea')) return; down = true; moved = false; x0 = e.clientX; s0 = host.scrollLeft; });
+  addEventListener('pointermove', e => { if (!down) return; const dx = e.clientX - x0; if (!moved && Math.abs(dx) > 5) { moved = true; host.classList.add('drag'); } if (moved) host.scrollLeft = s0 - dx; });
+  addEventListener('pointerup', () => { if (!down) return; down = false; if (moved) setTimeout(() => host.classList.remove('drag'), 0); });
+  host.addEventListener('wheel', e => { if (e.deltaX || e.shiftKey) return; const max = host.scrollWidth - host.clientWidth; if (max > 0) { host.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+  const fit = () => { const w = host.clientWidth; if (w < 50) return; const n = Math.max(1, Math.floor((w + 12) / (minW + 12))); host.style.setProperty('--kw', ((w - (n - 1) * 12) / n).toFixed(1) + 'px'); };
+  if (typeof ResizeObserver === 'function') new ResizeObserver(fit).observe(host); fit();
+}
 class ClockTab {
   constructor() {
     this.kind = 'clock'; this.icon = ic('clock', 14); this.ref = null; this.timer = 0;
@@ -7500,7 +7513,7 @@ class ClockTab {
       <div class="bar"><input type="text" class="add" placeholder="Add a city or time zone, e.g. Tokyo, PST, Europe/Paris…" spellcheck="false" aria-label="Add a time zone"><input type="datetime-local" class="dt" title="Type or pick a date and time" aria-label="Date and time"><label class="dzl" title="Which zone the date and time above is in">in <select class="dz" aria-label="Time zone of the date and time"></select></label><button class="h12" title="Switch between 12-hour and 24-hour time"></button><button class="now primary" title="Back to the live time">Now</button><div class="sug" hidden></div></div>
       <div class="ccards" aria-label="Your cities"></div>
       <div class="card fnd">
-        <div class="fh"><b class="ft">Find a time</b><span class="fsub">Scroll sideways through the week · drag the frame · green = most cities working</span><span class="sp"></span><button type="button" class="tpv" title="Back one day">◂ Day</button><button type="button" class="tto" title="Go to the shown day">Today</button><button type="button" class="tnx" title="Forward one day">Day ▸</button><button type="button" class="tzo" aria-label="Zoom out" title="Narrower hours">−</button><button type="button" class="tzi" aria-label="Zoom in" title="Wider hours">+</button></div>
+        <div class="fh"><b class="ft">Find a time</b><span class="fsub">Scroll sideways through the week · drag the frame · green = most cities working</span><span class="sp"></span><button type="button" class="tpv" title="Show the same time one day earlier">◂ Day</button><button type="button" class="tto" title="Back to the live time">Today</button><button type="button" class="tnx" title="Show the same time one day later">Day ▸</button><button type="button" class="tzo" aria-label="Zoom out" title="Narrower hours">−</button><button type="button" class="tzi" aria-label="Zoom in" title="Wider hours">+</button></div>
         <div class="grid"><div class="rows"></div></div>
         <div class="mini" title="The whole week: click to jump"><div class="mbar"></div><div class="mvw"></div></div>
         <div class="legend"><span><i style="background:var(--nt)"></i>night</span><span><i style="background:var(--dy)"></i>day</span><span><i style="background:var(--wk)"></i>working hours (<span class="whr">9–17</span>)</span><span><i class="hat"></i>weekend or holiday (not working)</span><span><i class="gb"></i>best window</span><span><i class="nw"></i>now</span></div>
@@ -7520,7 +7533,7 @@ class ClockTab {
         <div class="wld"><span>Alert me</span><span class="wlc"></span><span>before</span><button class="wmine" title="Watch every zone on your clock that uses daylight saving">Watch my clock zones</button></div>
         <div class="wup"></div>
         <p class="hint">Alerts use the same desktop notification and sound as reminders. Kempt schedules the next 12 months each time it is opened; keep it running in the background (Settings → General) so alerts arrive with no browser open.</p></div>
-          <div class="tb hol" data-t="hol">        <div class="hsel"><label>Built-in list for <select class="hc"></select></label><span class="hwe"><span>Weekend days</span></span></div>
+          <div class="tb hol" data-t="hol">        <div class="hsel"><label>Built-in list for <select class="hc"></select></label><span class="hyr"><button type="button" class="hyp" aria-label="Previous year" title="Previous year">‹</button><button type="button" class="hyv" title="Show the upcoming holidays">Upcoming</button><button type="button" class="hyn" aria-label="Next year" title="Next year">›</button></span><span class="hwe"><span>Weekend days</span></span></div>
         <div class="hcols"><div><h4>Built-in <small class="hhid"></small></h4><div class="hl"></div></div>
         <div><h4>Your company holidays <small class="hcnt"></small></h4>        <div class="hadd"><input type="date" class="hd" aria-label="Date"><input type="text" class="hn" placeholder="Name, e.g. Diwali, Founders' day" spellcheck="false" aria-label="Name"><select class="hs" aria-label="Applies to"></select><label><input type="checkbox" class="hy"> every year</label><button class="hgo">Add</button></div>
         <div class="hadd"><button class="hbulk" type="button">Paste a list…</button><button class="hexp" type="button">Copy list</button><button class="hclr" type="button">Remove all</button></div>
@@ -7589,7 +7602,7 @@ class ClockTab {
     q('.hclr').onclick = () => { if (!own().length) return; if (!confirm('Remove all your company holidays?')) return; prefs.set('hols', []); this.holidays(); this.update(); };
     // timeline controls
     q('.tpv').onclick = () => this.nudgeDay(-1); q('.tnx').onclick = () => this.nudgeDay(1);
-    q('.tto').onclick = () => { const n = Date.now(); if (n >= this.t0 + 3 * 3600000 && n <= this.t0 + 165 * 3600000) { this.rows.scrollTo({ left: Math.max(0, this.px(n) - (this.rows.clientWidth - 200) / 2), behavior: 'smooth' }); } else { this.ref = null; this.dt.value = ''; this._center = true; this.update(); this.schedule(); } };
+    q('.tto').onclick = () => { this.ref = null; this.dt.value = ''; this._center = true; this.update(); this.schedule(); };
     const zoom = d => { const i = Math.min(ClockTab.ZOOM.length - 1, Math.max(0, (+prefs.get('wcz', 2) || 0) + d)); prefs.set('wcz', i); this._tk = null; this._bk = null; this.update(); this.reveal(true); };
     q('.tzo').onclick = () => zoom(-1); q('.tzi').onclick = () => zoom(1);
     this.rows.addEventListener('scroll', () => this.place());
@@ -7635,11 +7648,7 @@ class ClockTab {
         const n = ClockTab.TOOLS.find(x => x[0] === k)[1], b = el('button', 'sc2 ' + k); b.type = 'button'; b.dataset.t = k;
         b.innerHTML = '<b></b>' + (k === 'heads' ? '<div class="shl"></div>' : '<div class="big"></div>') + '<span></span>'; $('b', b).textContent = n; b.onclick = () => this.openTool(k); sg.appendChild(b);
       }
-      let x0 = 0, s0 = 0, down = false, moved = false;
-      host.addEventListener('pointerdown', e => { if (e.button) return; down = true; moved = false; x0 = e.clientX; s0 = host.scrollLeft; });
-      addEventListener('pointermove', e => { if (!down) return; const dx = e.clientX - x0; if (!moved && Math.abs(dx) > 5) { moved = true; host.classList.add('drag'); } if (moved) host.scrollLeft = s0 - dx; });
-      addEventListener('pointerup', () => { if (!down) return; down = false; if (moved) setTimeout(() => host.classList.remove('drag'), 0); });
-      host.addEventListener('wheel', e => { if (e.deltaX || e.shiftKey) return; const max = host.scrollWidth - host.clientWidth; if (max > 0 && ((e.deltaY > 0 && host.scrollLeft < max - 1) || (e.deltaY < 0 && host.scrollLeft > 0))) { host.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+      dragScroll(host, 200);
     }
     const L = {};
     { let best = null; for (const z of this.zones) { const c = WC.nextChange(z, now); if (c && (!best || c.t < best.c.t)) best = { z, c }; }
@@ -7665,11 +7674,12 @@ class ClockTab {
       { const w = this.bestList(); H.bestBig = String(w.length); H.best = w.length ? 'good times found this week' : 'No good time this week'; }
       { const d = new Set(this.scanDays().filter(x => x.best).map(x => x.i)).size; H.weekBig = String(d); H.week = d === 1 ? 'good day this week' : 'good days this week'; }
       for (const b of sg.children) {
-        const k = b.dataset.t, s = $('span', b), t = H[k] || ''; if (s.textContent !== t) s.textContent = t; b.classList.toggle('on', this.open === k);
+        const k = b.dataset.t, s = $(':scope > span', b), t = H[k] || ''; if (s.textContent !== t) s.textContent = t; b.classList.toggle('on', this.open === k);
         if (k === 'heads') { const hl = $('.shl', b), sig = JSON.stringify(hs.slice(0, 3).map(x => [x.t, x.text])); if (hl._sig !== sig) { hl._sig = sig; hl.innerHTML = ''; for (const x of hs.slice(0, 3)) { const r = el('div'); r.innerHTML = '<em></em><span></span>'; $('em', r).textContent = new Date(x.t).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }); $('span', r).textContent = x.text; hl.appendChild(r); } if (hs.length > 3) { const r = el('div'); r.innerHTML = '<em></em><span></span>'; $('span', r).textContent = '+ ' + (hs.length - 3) + ' more'; hl.appendChild(r); } if (!hs.length) { const r = el('div'); r.innerHTML = '<span></span>'; $('span', r).textContent = 'No clock changes in your cities and no holidays in the list.'; hl.appendChild(r); } } }
         else { const g = $('.big', b), v = H[k + 'Big'] || ''; if (g.textContent !== v) g.textContent = v; }
       }
     }
+    if (this.open) { const t = [...host.children, ...sg.children].find(b => b.dataset.t === this.open), d = $('.ovd', this.panel); if (t && d) { const v = $(':scope > span', t).textContent; if (d.textContent !== v) d.textContent = v; } }
   }
   openTool(k) {
     const tz = $('#wctz', this.panel), ov = $('.ov', tz), tg = $('.tg', tz), tile = [...tg.children, ...$('.sg', tz).children].find(b => b.dataset.t === k); if (!tile) return;
@@ -7887,7 +7897,7 @@ class ClockTab {
   drawTimeline() {
     const host = this.rows; this.ensureRange(); const CW = this.cw(), t0 = this.t0, h = this.h12, base = this.zone(), WHg = FIND.cfg();
     const hk = JSON.stringify([this.zones, t0, h, CW, base, WHg, prefs.get('wcwh', null), prefs.get('hols', null), prefs.get('holc', ''), prefs.get('holx', null), prefs.get('wkend', null)]);
-    const keep = host.scrollLeft; host.style.setProperty('--cw', CW + 'px'); $('.wc', this.panel).style.setProperty('--cw', CW + 'px');
+    const keep = host.scrollLeft; host.style.setProperty('--kw', CW + 'px'); $('.wc', this.panel).style.setProperty('--cw', CW + 'px');
     if (this._tk !== hk) {
       this._tk = hk; const rin = host.querySelector('.rin');
       // hour ruler: the day and every third hour of the zone you are looking from
@@ -7928,7 +7938,7 @@ class ClockTab {
     if (center || x < host.scrollLeft || x + len > host.scrollLeft + vw) host.scrollLeft = Math.max(0, x + len / 2 - vw / 2);
     this.place();
   }
-  nudgeDay(d) { this.rows.scrollBy({ left: d * 24 * this.cw(), behavior: 'smooth' }); }
+  nudgeDay(d) { this.ref = this.at() + d * 86400000; this._center = true; this.update(); this.schedule(); }
   title() { return 'World clock'; }
   zone() { return this.dz.value && this.zones.includes(this.dz.value) ? this.dz.value : (this.zones.includes(WC.local()) ? WC.local() : this.zones[0] || WC.local()); }
   fillZones() { const keep = this.dz.value; this.dz.innerHTML = this.zones.map(z => `<option value="${esc(z)}">${esc(WC.city(z))}</option>`).join(''); this.dz.value = this.zones.includes(keep) ? keep : (this.zones.includes(WC.local()) ? WC.local() : this.zones[0] || ''); }
@@ -7970,7 +7980,9 @@ class ClockTab {
   holidays() {
     const from = new Date(this.at()).toISOString().slice(0, 10), cc = this.hc.value, fmtd = (d, y) => HOL.fmt(d, y);
     // built-in list for the chosen country, with Hide
-    const hl = $('.hl:not(.hl2)', this.panel), up = HOL.upcoming(cc, from, 14, true).filter(h => !h.own), hid = HOL.hidden(); hl.innerHTML = '';
+    if (this._hy === undefined) { this._hy = null; const yb = (d) => { const y0 = this._hy == null ? +from.slice(0, 4) : this._hy; this._hy = y0 + d; this.holidays(); this.update(); }; $('.hyp', this.panel).onclick = () => yb(-1); $('.hyn', this.panel).onclick = () => yb(1); $('.hyv', this.panel).onclick = () => { this._hy = null; this.holidays(); this.update(); }; }
+    { const v = $('.hyv', this.panel), t = this._hy == null ? 'Upcoming' : String(this._hy); if (v.textContent !== t) v.textContent = t; v.classList.toggle('on', this._hy != null); }
+    const hl = $('.hl:not(.hl2)', this.panel), up = (this._hy == null ? HOL.upcoming(cc, from, 14, true).filter(h => !h.own) : (cc ? HOL.shown(cc, this._hy).map(h => ({ d: h.d, n: h.n })) : [])), hid = HOL.hidden(); hl.innerHTML = '';
     const nh = hid.filter(k => k.startsWith(cc + '|')).length, hh = $('.hhid', this.panel); hh.innerHTML = nh ? `· ${nh} hidden <a href="#" class="hrest">restore</a>` : ''; const ra = $('.hrest', hh); if (ra) ra.onclick = e => { e.preventDefault(); prefs.set('holx', hid.filter(k => !k.startsWith(cc + '|'))); this.holidays(); this.update(); };
     if (!up.length) hl.innerHTML = `<span class="none">${cc ? 'Nothing left to show: all built-in holidays are hidden.' : 'No built-in list chosen. Your own holidays are below.'}</span>`;
     for (const h of up) {
@@ -7993,6 +8005,7 @@ class ClockTab {
   cards(ms, h, loc, WH) {   // one card per city: time, day, working or not, and where the working hours sit in the day
     const host = $('.ccards', this.panel), zs = this.zones, key = JSON.stringify([zs, h, WH.from, WH.to]);
     if (this._ck !== key) { this._ck = key; host.innerHTML = ''; host.hidden = !zs.length;
+      if (!host._ds) { host._ds = 1; dragScroll(host, 230); }
       for (const z of zs) { const c = el('div', 'cc' + (z === loc ? ' home' : '')); c.dataset.z = z; c.innerHTML = '<div class="cn"><b></b><i></i></div><small class="cz"></small><div class="ct"></div><small class="cd"></small><div class="cb"><i></i><u></u></div><div class="cs"><span class="dot"></span><span class="ctx"></span></div>'; host.appendChild(c); } }
     const span = d => d >= 60 ? Math.floor(d / 60) + ' h' + (d % 60 ? ' ' + (d % 60) + ' min' : '') : d + ' min';
     for (const c of host.children) {
