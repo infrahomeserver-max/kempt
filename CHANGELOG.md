@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.72] - 2026-12-21
+
 ### Added
 - **World clock**: Day back and Day forward move the shown time one day at a time, also into the past; Today returns to the live time.
 - **Holidays**: step to the previous or next year.
