@@ -5478,7 +5478,8 @@ class DiffTab {
     this.scroller.rows.addEventListener('click', e => { const fo = e.target.closest('.fo, .fdot'); if (fo) { e.stopPropagation(); this.toggleFold(fo.dataset.s, +fo.dataset.i); return; } const n = e.target.closest('.ln'); if (n && n.dataset.n && n.closest('.drow')) { e.stopPropagation(); this.toggleMk(n.dataset.s, +n.dataset.n); } }, true);
     q('.b-swap').onclick = guard(() => this.swap()); q('.b-undo').onclick = guard(() => this.undo()); q('.b-redo').onclick = guard(() => this.redo());
     q('.b-cl').onclick = guard(() => this.copySide('left')); q('.b-cr').onclick = guard(() => this.copySide('right'));
-    this.scroller.rows.addEventListener('mousedown', e => this.selDown(e));
+    this.scroller.rows.addEventListener('mousedown', e => { this._lastText = ''; this.selDown(e); });
+    this.scroller.rows.addEventListener('mouseup', () => setTimeout(() => { const t = getSelection().toString().trim(); this._lastText = t && !t.includes('\n') && t.length < 100 ? t : ''; }, 0));
     this.scroller.root.addEventListener('contextmenu', e => this.rightClick(e));
     this.scroller.rows.addEventListener('click', e => { const c = e.target.closest('.cell'); if (c && !c.classList.contains('empty') && !this._drag && !e.target.closest('button') && !e.target.closest('.cell-edit') && getSelection().isCollapsed) { this._cx = e.clientX; this._cy = e.clientY; } if (c && !c.classList.contains('empty') && !this._drag && !e.target.closest('button') && !e.target.closest('.cell-edit') && getSelection().isCollapsed) guard(() => this.editCell(c, c.closest('.vs-row')))(); });
     q('.b-sl').onclick = guard(() => this.saveSide('left')); q('.b-sr').onclick = guard(() => this.saveSide('right'));
@@ -5887,8 +5888,8 @@ class DiffTab {
   }
   shortcut(e) {
     const k = e.key.toLowerCase(), c = e.ctrlKey || e.metaKey;
-    if (c && !e.shiftKey && k === 'e') { if (!this.fw().addWord(getSelection().toString())) toast('Select a word first.', 'info'); return true; }
-    if (c && k === 'f') { const sel = getSelection().toString().trim(); this.fw().open(false, sel && !sel.includes('\n') && sel.length < 100 ? sel : ''); return true; }
+    if (c && !e.shiftKey && k === 'e') { if (!this.fw().addWord(getSelection().toString() || this._lastText || '')) toast('Select a word first.', 'info'); return true; }
+    if (c && k === 'f') { const sel = getSelection().toString().trim() || this._lastText || ''; this.fw().open(false, sel && !sel.includes('\n') && sel.length < 100 ? sel : ''); return true; }
     if (e.key === 'F7') { guard(() => this.nav(e.shiftKey ? -1 : 1))(); return true; }
     if (e.altKey && e.key === 'ArrowDown') { guard(() => this.nav(1))(); return true; }
     if (e.altKey && e.key === 'ArrowUp') { guard(() => this.nav(-1))(); return true; }

@@ -59,6 +59,12 @@ with sync_playwright() as pw:
     pg.mouse.move(b1["x"] + b1["width"] / 2, b1["y"] + 2); pg.mouse.down(); pg.mouse.move(b1["x"] + b1["width"] / 2 - 120, b1["y"] + 40, steps=6); pg.mouse.up(); pg.wait_for_timeout(200)
     b2 = fb.bounding_box()
     check("the bar can be dragged", abs(b2["x"] - b1["x"]) > 60 or abs(b2["y"] - b1["y"]) > 20, (b1, b2))
+    # --- a selected word seeds the find bar on Ctrl+F
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
+    c = rows().nth(4).locator(".cell").nth(1); bb = c.bounding_box(); pg.mouse.dblclick(bb["x"] + 60, bb["y"] + 8); pg.wait_for_timeout(300)
+    word = pg.evaluate("getSelection().toString().trim()")
+    pg.keyboard.press("Control+f"); pg.wait_for_timeout(500)
+    check("selecting a word in the data and pressing Ctrl+F searches for it", word != "" and pg.locator(".find.pane:not([hidden]) input").first.input_value() == word, (word, pg.locator(".find.pane:not([hidden]) input").first.input_value()))
     check("no page errors", not errs, errs)
     br.close(); g.stop()
 print(f"\n{PASS} passed, {FAIL} failed"); sys.exit(1 if FAIL else 0)

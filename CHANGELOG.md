@@ -5,6 +5,11 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Compare**: select a whole file with Ctrl+A, or drag over some rows, then paste with Ctrl+V to replace those lines of that file. Ctrl+Z undoes it.
+- **Compare**: Ctrl+F searches for the word you selected in the data.
+- **Compare**: the find bar shows the position and the total (for example 4 of 5), and it can be dragged and widened to the left.
+
 ## [0.2.73] - 2026-12-21
 
 ### Added
