@@ -2026,10 +2026,60 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
                 let hit = (side != 2 && row.left.is_some_and(|i| m.line_matches(lc.line(i)))) || (side != 1 && row.right.is_some_and(|i| m.line_matches(rc.line(i))));
                 if hit {
                     let wrapped = if dir >= 0 { (r as i64) <= from } else { (r as i64) >= from };
-                    return Ok(json!({"row": r, "wrapped": wrapped}));
+                    // how many rows match in all, and which one this is (counting stops at 20,000)
+                    let (mut n, mut k, mut cap) = (0usize, 0usize, false);
+                    for q in 0..total {
+                        let row = s.view.row(q);
+                        if row.kind == RowKind::Fold {
+                            continue;
+                        }
+                        if (side != 2 && row.left.is_some_and(|i| m.line_matches(lc.line(i)))) || (side != 1 && row.right.is_some_and(|i| m.line_matches(rc.line(i)))) {
+                            n += 1;
+                            if q <= r {
+                                k = n;
+                            }
+                            if n >= 20000 {
+                                cap = true;
+                                break;
+                            }
+                        }
+                    }
+                    return Ok(json!({"row": r, "wrapped": wrapped, "n": n, "k": k, "cap": cap}));
                 }
             }
             Ok(json!({"none": true}))
+        }
+        "diff/set_lines" => {
+            // replace a run of lines of one side with new text (paste over a selection)
+            let s = app.sess(p)?;
+            let mut s = s.lock().unwrap();
+            s.sync();
+            let doc = if gs(p, "side") == Some("right") { s.right.clone() } else { s.left.clone() };
+            let from = gu(p, "from")? as usize;
+            let count = gu(p, "count")? as usize;
+            let Some(text) = gs(p, "text") else { return bad("missing text") };
+            let text = text.replace("\r\n", "\n").replace('\r', "\n");
+            let cur = doc.current();
+            if from == 0 || count == 0 || from - 1 + count > cur.count() {
+                return bad("line range out of range");
+            }
+            let last_eol = cur.eol(from - 1 + count - 1).to_vec();
+            let first_eol = cur.eol(from - 1).to_vec();
+            let sep: Vec<u8> = if first_eol.is_empty() { b"\n".to_vec() } else { first_eol };
+            let body = text.strip_suffix('\n').unwrap_or(&text);
+            let mut ins: Vec<u8> = Vec::new();
+            for (k, part) in body.split('\n').enumerate() {
+                if k > 0 {
+                    ins.extend_from_slice(&sep);
+                }
+                ins.extend_from_slice(part.as_bytes());
+            }
+            ins.extend_from_slice(&last_eol);
+            doc.splice(from - 1, count, &ins)?;
+            s.undo.push(doc);
+            s.redo.clear();
+            s.sync();
+            Ok(s.state())
         }
         "diff/folds" => {
             // foldable blocks of each file, as rows of the comparison: first row, last row, closing text, and the file's own line number

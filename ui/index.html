@@ -196,10 +196,10 @@ textarea.cell-edit:focus, textarea.cell-edit:focus-visible { outline:none; borde
 .find .chev { border:none; background:transparent; padding:2px 4px; align-self:stretch; color:var(--fg-dim); }
 .find .col { display:flex; flex-direction:column; gap:4px; min-width:0; }
 .find select.side { width:96px; font-size:12px; }
-.find.pane .rsz-w, .find.pane .rsz-e { display:none; } .find.pane { cursor:default; align-items:center; box-sizing:border-box; }
+.find.pane { align-items:center; box-sizing:border-box; }
 .find.pane .col > .r:first-child, .find.pane .fctl { flex-wrap:nowrap; }
 .find.pane .qw { flex:1 1 auto; display:flex; align-items:center; min-width:0; } .find.pane input.q { width:100%; min-width:0; }
-.find.pane .svm, .find.pane .grp { display:none; } .find.pane .cnt { width:auto; max-width:92px; } .find.pane .cnt:empty { display:none; }
+.find.pane .svm, .find.pane .grp { display:none; } .find.pane .cnt { width:auto; max-width:130px; } .find.pane .cnt:empty { display:none; }
 .find .r { display:flex; align-items:center; gap:3px; }
 .find .col > .r:first-child { flex-wrap:wrap; row-gap:4px; }   /* a narrow bar: the buttons go to a second line, together, inside the bar */
 .find .fnav { display:inline-flex; align-items:center; gap:3px; flex:none; }
@@ -2773,7 +2773,7 @@ class FindWidget {
   }
   /** drag the bar by its grip, widen it by the corner; the place is remembered (double-click the grip to put it back) */
   /** the narrowest the bar may be: its widest piece beside the grip and the replace arrow, never less than 320 px */
-  minWidth() { return 320; }
+  minWidth() { return this.pane ? 240 : 320; }
   initMove(grip, rsz, edgeR, edgeL) {
     const R = this.root, host = () => R.offsetParent || R.parentNode;
     const apply = () => {
@@ -5484,6 +5484,7 @@ class DiffTab {
     q('.b-sl').onclick = guard(() => this.saveSide('left')); q('.b-sr').onclick = guard(() => this.saveSide('right'));
     q('.b-allr').onclick = guard(() => this.applyAll('right')); q('.b-alll').onclick = guard(() => this.applyAll('left'));
     this.scroller.rows.addEventListener('click', guard(e => this.rowClick(e)));
+    this.scroller.root.addEventListener('paste', e => { if (!this.sel || e.target.closest('input, textarea')) return; const t = e.clipboardData && e.clipboardData.getData('text'); if (!t) return; e.preventDefault(); guard(() => this.pasteSel(t))(); });
     this.scroller.root.addEventListener('keydown', e => {
       const cm = e.ctrlKey || e.metaKey, k = (e.key || '').toLowerCase();
       if (cm && !e.shiftKey && !e.altKey && k === 'a') { e.preventDefault(); this.selectAll(); return; }
@@ -5774,14 +5775,31 @@ class DiffTab {
     };
     const up = () => {
       removeEventListener('mousemove', mv, true); removeEventListener('mouseup', up, true); clearInterval(timer); root.classList.remove('cs');
-      if (moved) { this._drag = true; setTimeout(() => { this._drag = false; }, 0); const n = Math.abs(this.sel.f - this.sel.a) + 1; setStatus(null, `${fmtNum(n)} rows of the ${side === 'r' ? 'right' : 'left'} file selected · Ctrl+C copies them`); root.focus({ preventScroll: true }); }
+      if (moved) { this._drag = true; setTimeout(() => { this._drag = false; }, 0); const n = Math.abs(this.sel.f - this.sel.a) + 1; setStatus(null, `${fmtNum(n)} rows of the ${side === 'r' ? 'right' : 'left'} file selected · Ctrl+C copies them · Ctrl+V replaces them`); root.focus({ preventScroll: true }); }
     };
     addEventListener('mousemove', mv, true); addEventListener('mouseup', up, true);
   }
   selectAll() {
     const side = this.side || 'l'; this.scroller.root.classList.remove('sel-l', 'sel-r'); getSelection().removeAllRanges();
     this.sel = { side, a: 0, f: Math.max(0, this.st.total - 1), all: true }; this.scroller.render();
-    setStatus(null, `all lines of the ${side === 'r' ? 'right' : 'left'} file selected · Ctrl+C copies them`);
+    setStatus(null, `all lines of the ${side === 'r' ? 'right' : 'left'} file selected · Ctrl+C copies them · Ctrl+V replaces them`);
+  }
+  async selRange() {   // the file lines under the selection: { side, lo, hi }
+    const s = this.sel; if (!s) return null;
+    const sd = s.side === 'r' ? 'right' : 'left', key = s.side === 'r' ? 'r' : 'l';
+    if (s.all) return { side: sd, lo: 1, hi: this.st[sd].lines };
+    const a = Math.min(s.a, s.f), f = Math.max(s.a, s.f);
+    const rows = async (x, y) => (await api('diff/rows', { sid: this.sid, from: x, count: y - x + 1, spec: null })).rows;
+    const nums = rs => rs.map(r => Number(r[key])).filter(n => n > 0);
+    const first = nums(await rows(a, Math.min(f, a + 499))), last = f - a > 499 ? nums(await rows(Math.max(a, f - 499), f)) : first;
+    if (!first.length || !last.length) return null;
+    return { side: sd, lo: Math.min(...first), hi: Math.max(...last) };
+  }
+  async pasteSel(text) {   // paste over the selected lines of one file
+    const r = await this.selRange(); if (!r || r.hi < r.lo) { toast('Select some lines of one file first.', 'info'); return; }
+    const s = await api('diff/set_lines', { sid: this.sid, side: r.side, from: r.lo, count: r.hi - r.lo + 1, text });
+    this.sel = null; this.cur = -1; this.curRowOfChange = null; this.applyState(s, false); setStatus(null, '');
+    toast(`Replaced ${fmtNum(r.hi - r.lo + 1)} line${r.hi === r.lo ? '' : 's'} of the ${r.side} file with the pasted text.  Ctrl+Z to undo.`, 'ok');
   }
   async selText() {
     const s = this.sel; if (!s) return '';
@@ -5864,7 +5882,7 @@ class DiffTab {
       const r = await api('diff/find', { sid: this.sid, spec: this.specs[pane], row: this.curRow >= 0 ? this.curRow : this.scroller.topLine() - 1, dir });
       if (r.none) { f.setCount('No results', true); return; }
       this.reveal(r.row); this.curRow = r.row; this.scroller.scrollToRow(r.row, true); this.scroller.render();
-      f.setCount(r.wrapped ? 'wrapped ↻' : '', false);
+      f.setCount(r.n ? `${fmtNum(r.k || 1)} of ${fmtNum(r.n)}${r.cap ? '+' : ''}${r.wrapped ? ' ↻' : ''}` : (r.wrapped ? 'wrapped ↻' : ''), false);
     } catch (e) { f.setCount(e.message.replace(/^invalid pattern: /, ''), true); }
   }
   shortcut(e) {
