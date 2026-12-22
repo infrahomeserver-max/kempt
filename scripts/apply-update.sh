@@ -59,6 +59,14 @@ if [[ $L != "$R" ]]; then
 fi
 START=$(git rev-parse HEAD)
 undo() { git reset -q --hard "$START"; git clean -qfd; die "$1 Everything was put back as it was (nothing committed)."; }
+# Ctrl+C is safe: before the commit everything is put back (run the same command again); after it the update is kept
+STAGE=work
+on_int() {
+  ui_live_end 2>/dev/null || true; ui_stop_child; echo
+  if [[ $STAGE == work ]]; then undo "Stopped with Ctrl+C. Run the same command again to start over."
+  else die "Stopped with Ctrl+C after the commit; the update is kept. To finish: git push   and then: scripts/release.sh"; fi
+}
+trap on_int INT TERM
 
 # ---- apply, build, test ----
 ui_step "Applying the update"
@@ -90,7 +98,7 @@ print(first if len(first) <= 72 else first[:72].rsplit(" ", 1)[0])
 PY
 )
 [[ -n $MSG ]] || MSG="$NAME"
-git add -A && git commit -q -m "$MSG" -m "Applied: $NAME"
+git add -A && git commit -q -m "$MSG" -m "Applied: $NAME"; STAGE=done
 C=$(git rev-parse HEAD)
 fix_changelog() { # $1 = our commit
   python3 - "$1" <<'PY'

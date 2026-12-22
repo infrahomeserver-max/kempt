@@ -5,6 +5,12 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Scripts**: `scripts/status.sh` shows where things stand: this clone against GitHub, each release (published or failed), each applied update with the release that contains it and its CI result, and the latest failed run with the failing jobs.
+
+### Changed
+- **Scripts**: Ctrl+C is safe in `apply-update.sh` (everything is put back before the commit) and in `release.sh` (the version change is undone, or `release.sh --resume` carries on). A build in progress is stopped as well.
+
 ## [0.2.74] - 2026-12-22
 
 ### Added

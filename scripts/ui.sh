@@ -63,6 +63,8 @@ ui_live_end() { (( TTY )) && printf '\r\e[K'; return 0; }
 ui_wait() { local i; for (( i = 0; i < $1; i++ )); do ui_live "$2" "$3" "$4" $(( SECONDS - $5 )) $(( SECONDS * 2 )); sleep 1; done; }
 ui_finished() { ui_live_end; ui_ev "✔" "$C_G" "$1" "$(ui_dur "$2")"; }
 
+# Ctrl+C: a command started by ui_run runs in the background (which ignores Ctrl+C), so the scripts stop it by hand
+ui_stop_child() { [[ -n ${UI_PID:-} ]] || return 0; pkill -TERM -P "$UI_PID" 2>/dev/null || true; kill -TERM "$UI_PID" 2>/dev/null || true; wait "$UI_PID" 2>/dev/null || true; UI_PID=""; }
 # ui_run LABEL KEY ESTIMATE command...   runs a command under a live line. The output goes to $UI_LOG; a failure shows its last lines.
 # cargo reports "n/total" units while it builds: that is the real percentage. With only one unit to build there is nothing to count,
 # so the line moves and shows the usual time (the last time this KEY took, else ESTIMATE seconds).
@@ -71,7 +73,7 @@ ui_run() {
   local hist="$TIMES_DIR/$key" t0=$SECONDS rc=0 pid e p det m n tot name usual=""
   [[ -s $hist ]] && usual=$(cat "$hist" 2>/dev/null || true); [[ $usual =~ ^[0-9]+$ ]] || usual=$est
   UI_LOG=$(mktemp)
-  CARGO_TERM_PROGRESS_WHEN=always CARGO_TERM_PROGRESS_WIDTH=100 CARGO_TERM_COLOR=never "$@" >"$UI_LOG" 2>&1 & pid=$!
+  CARGO_TERM_PROGRESS_WHEN=always CARGO_TERM_PROGRESS_WIDTH=100 CARGO_TERM_COLOR=never "$@" >"$UI_LOG" 2>&1 & pid=$!; UI_PID=$pid
   while kill -0 "$pid" 2>/dev/null; do
     e=$(( SECONDS - t0 )); p=""; det="usually $(ui_dur "$usual")"
     m=$(tail -c 700 "$UI_LOG" 2>/dev/null | tr '\r' '\n' | grep -oE '[0-9]+/[0-9]+: *[^ ]*' | tail -1 || true)
@@ -80,7 +82,7 @@ ui_run() {
     (( TTY )) && ui_live "$label" "$p" "$det" "$e" $(( SECONDS * 3 ))
     (( TTY )) && sleep 0.3 || sleep 1
   done
-  wait "$pid" && rc=0 || rc=$?
+  wait "$pid" && rc=0 || rc=$?; UI_PID=""
   e=$(( SECONDS - t0 ))
   tr '\r' '\n' <"$UI_LOG" | grep -v '^ *Building \[' >"$UI_LOG.t" 2>/dev/null; mv -f "$UI_LOG.t" "$UI_LOG"
   if (( rc == 0 )); then echo "$e" >"$hist" 2>/dev/null || true; ui_finished "$label" "$e"

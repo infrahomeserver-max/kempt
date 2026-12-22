@@ -96,6 +96,18 @@ $(grep -E '^(Crate|Version|Title|Solution):' <<<"$AUD" | head -24)
 Usually: cargo update -p <crate>, then commit and push Cargo.lock, wait for CI, and run this again."
 fi
 
+# Ctrl+C is safe everywhere: before the version change nothing was touched; during it the change is undone; once the release commit is
+# pushed, "scripts/release.sh --resume" carries on (CI, tag, publish)
+STAGE=check; (( RESUME || RELONLY )) && STAGE=pushed
+on_int() {
+  ui_live_end 2>/dev/null || true; ui_stop_child; echo
+  case $STAGE in
+    bump) git reset -q --hard "${LOCAL:-HEAD}"; die "Stopped with Ctrl+C. The version change was undone; nothing was pushed. Run this again." ;;
+    pushed) die "Stopped with Ctrl+C. The release is already under way on GitHub. To carry on: scripts/release.sh --resume" ;;
+    *) die "Stopped with Ctrl+C. Nothing was changed. Run this again." ;;
+  esac
+}
+trap on_int INT TERM
 (( RELONLY )) || ui_ok "on main · clean · in sync with GitHub"
 # the real share of finished jobs for a workflow on a commit: prints "PERCENT|done/total jobs", or nothing when GitHub cannot be asked
 gh_progress() { # $1 = commit; the rest = workflow names
@@ -244,6 +256,7 @@ wait_ci "$LOCAL"
 
 # ---- changes ----
 if (( DRY )); then say "dry run: all checks passed. It would bump to $NEW, move [Unreleased] to [$NEW] in CHANGELOG.md, build, commit, push, wait for CI and tag $TAG."; exit 0; fi
+STAGE=bump
 TODAY=$(date +%F)
 python3 - "$NEW" "$TODAY" <<'PY'
 import re, sys
@@ -271,6 +284,7 @@ git fetch --quiet origin || undo_bump "cannot reach GitHub."
 [[ $(git rev-parse origin/main) == "$LOCAL" ]] || undo_bump "origin/main moved while the release was being prepared."
 git add -A && git commit -q -m "Release $NEW"
 git push -q origin main || undo_bump "GitHub refused the push (origin/main changed)."
+STAGE=pushed
 REL=$(git rev-parse HEAD)
 # the release commit only changes the version (and the CHANGELOG heading); the commit before it was just tested green. Waiting
 # for CI a second time on it adds a quarter of an hour and tests nothing new, so tag right away. If it touched anything else,
