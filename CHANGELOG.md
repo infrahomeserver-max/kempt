@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.75] - 2026-12-23
+
 ### Fixed
 - **Viewer**: Ctrl+A then Ctrl+C copies the whole file for files up to 128 MB. Before, a file over 16 MB showed "the viewer is limited to 16 MB. Use the text view" and nothing was copied.
 
