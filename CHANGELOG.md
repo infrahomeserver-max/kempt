@@ -5,6 +5,9 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- **Viewer**: Ctrl+A then Ctrl+C copies the whole file for files up to 128 MB. Before, a file over 16 MB showed "the viewer is limited to 16 MB. Use the text view" and nothing was copied.
+
 ### Added
 - **Scripts**: `scripts/status.sh` shows where things stand: this clone against GitHub, each release (published or failed), each applied update with the release that contains it and its CI result, and the latest failed run with the failing jobs.
 

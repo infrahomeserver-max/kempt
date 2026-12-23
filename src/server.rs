@@ -1140,9 +1140,9 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
         "doc/text" => {
             let d = app.doc(p)?;
             let c = d.current();
-            let max = gu(p, "max").unwrap_or(16 << 20).min(64 << 20) as usize;
+            let max = gu(p, "max").unwrap_or(16 << 20).min(128 << 20) as usize;
             if c.size() > max {
-                return bad(&format!("this file is {} MB; the viewer is limited to {} MB. Use the text view.", c.size() >> 20, max >> 20));
+                return bad(&format!("this file is {} MB; this is limited to {} MB.", c.size() >> 20, max >> 20));
             }
             let b = c.bytes();
             let b = b.strip_prefix(&[0xEF, 0xBB, 0xBF][..]).unwrap_or(b);

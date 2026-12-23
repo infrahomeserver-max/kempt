@@ -3874,9 +3874,9 @@ class DocTab {
     if (full) await this.reload(false, true); else { this.cache.reset(n0 === this.info.lines); this.scroller.setTotal(this.info.lines); this.refreshInfo(); Tabs.renderBar(); }
   }
   ready() { return this.commitEdit(true); }
-  async docText() {
+  async docText(max) {
     if (this._vt && this._vt.ver === this.info.version) return this._vt.text;
-    const r = await api('doc/text', { id: this.info.id }); this._vt = { ver: this.info.version, text: r.text }; return r.text;
+    const r = await api('doc/text', max ? { id: this.info.id, max } : { id: this.info.id }); this._vt = { ver: this.info.version, text: r.text }; return r.text;
   }
   async renderView() {
     const rv = this.rv; this._vt = this._vt && this._vt.ver === this.info.version ? this._vt : null;
@@ -3914,7 +3914,8 @@ class DocTab {
     return this.copyAll();
   }
   async copyAll() {
-    const t = await this.docText(); try { await navigator.clipboard.writeText(t); } catch (e) { const ta = el('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+    // Copy all works for files up to 128 MB (the viewers for rendered views stop at 16 MB)
+    let t; try { t = await this.docText(128 << 20); } catch (e) { throw new Error(`${e.message} To copy part of it: click a line, Shift+click another, then Ctrl+C.`); } try { await navigator.clipboard.writeText(t); } catch (e) { const ta = el('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
     toast(`Copied ${fmtNum(this.info.lines)} lines`, 'ok', 2000);
   }
   focusMain() { if (this.mode === 'edit' && this.ce) return this.ce.ta.focus({ preventScroll: true }); (this.mode === 'table' ? this.tv.sc.root : this.mode === 'view' ? ($('.rv-scroll, .jt-body, iframe', this.rv) || this.rv) : this.scroller.root).focus({ preventScroll: true }); }
