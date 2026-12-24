@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.76] - 2026-12-24
+
 ### Fixed
 - **Guide**: the "Every file is a tab" step outlines the whole tab strip instead of a thin sliver, and the last card lists Close before All topics.
 - **Dialogs**: Don't save has its border again in the unsaved-changes dialog.
