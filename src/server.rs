@@ -2755,6 +2755,7 @@ pub fn run(o: GuiOpts) -> Result<()> {
     if !o.background {
         println!("kempt GUI is running:\n\n    {url}\n");
         println!("Press Ctrl+C to stop.  (Remote machine? forward the port: ssh -L {port}:127.0.0.1:{port} <host>)");
+        crate::plat::detach_own_console();
         if !o.no_open {
             // Kempt was restarted while a tab was open: that tab reconnects within a few seconds (same address), so give it a moment
             // before opening another one beside it. Nothing came back (browser closed, tab discarded): open the tab as usual.

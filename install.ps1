@@ -11,14 +11,16 @@
   .\install.ps1                 # per-user install into %LOCALAPPDATA%\Programs\Kempt
   .\install.ps1 -DryRun         # show what would happen, change nothing
   .\install.ps1 -System         # all users into %ProgramFiles%\Kempt (run PowerShell as administrator)
-  .\install.ps1 -WithTools      # also install prettier (Node.js) and ruff + sqlformat (Python) privately
+  .\install.ps1 -NoTools        # do not install or offer the formatter tools (prettier, ruff, shfmt, ...)
   .\install.ps1 -ContextMenu    # add "Open with Kempt" to the right-click menu of files
 #>
 [CmdletBinding()]
 param(
   [switch]$System,        # install for all users (needs an elevated PowerShell)
   [string]$Prefix,        # install into this folder instead
-  [switch]$WithTools,     # formatters for other languages (private to Kempt)
+  [switch]$WithTools,     # formatters for other languages (private to Kempt); this is now the default on Windows
+  [switch]$NoTools,       # skip the formatter tools and the question about them
+  [switch]$Yes,           # answer yes to the question about installing the missing tools with winget
   [switch]$NoShortcut,    # skip the Start-menu entry
   [switch]$NoPath,        # do not add the install folder to PATH
   [switch]$ContextMenu,   # add "Open with Kempt" to the Explorer right-click menu
@@ -152,7 +154,52 @@ if ($IsWin) {
 
 # ---------------------------------------------------------------- 3. optional formatter tools (private to Kempt)
 function VerGe($a, $b) { try { return ([version]$a -ge [version]$b) } catch { return $false } }
-if ($WithTools) {
+# a real Python 3 (the "python" that Windows ships in WindowsApps only opens the Store)
+function FindPython {
+  foreach ($n in 'python', 'py') {
+    $c = Get-Command $n -ErrorAction SilentlyContinue
+    if ($c) { try { $v = (& $c.Source --version 2>&1 | Out-String); if ($LASTEXITCODE -eq 0 -and $v -match 'Python 3') { return $c } } catch { } }
+  }
+  return $null
+}
+# On Windows the tools are installed unless -NoTools is given (and not on a build server, where nobody can answer a question)
+$DoTools = $WithTools -or ($IsWin -and -not $NoTools -and -not $env:CI)
+if ($DoTools -and $IsWin -and -not $DryRun) {
+  # what is missing and needs a program that is not part of Kempt: offer to install it with winget
+  $need = @()
+  if (-not (Get-Command node -ErrorAction SilentlyContinue)) { $need += @{ id = 'OpenJS.NodeJS.LTS'; what = 'Node.js, for prettier (JS/TS, Vue, GraphQL)' } }
+  if (-not (FindPython)) { $need += @{ id = 'Python.Python.3.12'; what = 'Python, for ruff (Python)' } }
+  if (-not (Get-Command shfmt -ErrorAction SilentlyContinue)) { $need += @{ id = 'mvdan.shfmt'; what = 'shfmt (shell scripts)' } }
+  if (-not (Get-Command clang-format -ErrorAction SilentlyContinue)) { $need += @{ id = 'LLVM.LLVM'; what = 'LLVM, for clang-format (C, C++, C#, Java)' } }
+  if (-not (Get-Command gofmt -ErrorAction SilentlyContinue)) { $need += @{ id = 'GoLang.Go'; what = 'Go, for gofmt' } }
+  if (-not (Get-Command terraform -ErrorAction SilentlyContinue)) { $need += @{ id = 'Hashicorp.Terraform'; what = 'Terraform' } }
+  if ($need.Count -gt 0) {
+    $wg = Get-Command winget -ErrorAction SilentlyContinue
+    Say "Formatter tools: JSON, XML, SQL, CSS, HTML, YAML, TOML and Markdown are built into Kempt. These are for other languages:"
+    foreach ($n in $need) { Plan $n.what }
+    if (-not $wg) {
+      Warn "winget was not found, so they cannot be installed from here. Install the ones you want later, for example: winget install $($need[0].id)"
+    } else {
+      $go = $Yes
+      if (-not $go) {
+        if ([Environment]::UserInteractive -and -not [Console]::IsInputRedirected) {
+          Write-Host "They are separate programs (large downloads; some ask for administrator approval) and Kempt's uninstall does not remove them." -ForegroundColor Yellow
+          $ans = Read-Host "Install them now with winget? [Y/n]"
+          $go = -not ($ans -match '^\s*n')
+        } else { Warn "Not asking (no console to answer in). To install them: winget install $(($need | ForEach-Object { $_.id }) -join '; winget install ')" }
+      }
+      if ($go) {
+        foreach ($n in $need) {
+          Say "winget install $($n.id)"
+          try { & winget install --id $n.id -e --silent --accept-package-agreements --accept-source-agreements } catch { Warn "$($n.id) was not installed: $_" }
+        }
+        # programs that were just installed are on the PATH of new windows; make them visible to the rest of this script too
+        $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
+      }
+    }
+  }
+}
+if ($DoTools) {
   $Tools = Join-Path $Prefix 'tools'
   Say "Formatter tools (private to Kempt, in $Tools)"
   if (-not $DryRun) { EnsureDir $Tools }
@@ -170,7 +217,7 @@ if ($WithTools) {
       }
     }
   } else { Warn "Node.js not found: skipping prettier (HTML/CSS/JS/YAML/Markdown). Install it from https://nodejs.org or: winget install OpenJS.NodeJS.LTS" }
-  $py = Get-Command python -ErrorAction SilentlyContinue; if (-not $py) { $py = Get-Command py -ErrorAction SilentlyContinue }
+  $py = FindPython
   if ($py) {
     if ($DryRun) { Plan "python venv + pip install ruff sqlparse -> $Tools\venv" } else {
       try {
@@ -179,7 +226,6 @@ if ($WithTools) {
       } catch { Warn "ruff/sqlformat install failed: $_" }
     }
   } else { Warn "Python not found: skipping ruff and sqlformat. Install from https://python.org or: winget install Python.Python.3.12" }
-  Warn "For shell and C/C++/Java formatting install: winget install mvdan.shfmt LLVM.LLVM   (not done automatically: they live outside Kempt's folder)"
 }
 
 # ---------------------------------------------------------------- 4. manifest

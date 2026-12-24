@@ -92,6 +92,27 @@ pub fn enable_ansi() {
     }
 }
 
+/// Started from the Start menu or a shortcut, Windows gives `kempt gui` a black console window of its own. Nobody needs it (the
+/// address is opened in the browser and Kempt is quit from its own menu), so close it. When Kempt was started from a terminal
+/// that someone is using (PowerShell, cmd) other programs share the console: leave that alone. No-op elsewhere.
+pub fn detach_own_console() {
+    #[cfg(windows)]
+    {
+        #[link(name = "kernel32")]
+        unsafe extern "system" {
+            fn GetConsoleProcessList(list: *mut u32, count: u32) -> u32;
+            fn FreeConsole() -> i32;
+        }
+        let mut ids = [0u32; 4];
+        // SAFETY: the buffer is valid for 4 entries; FreeConsole only detaches this process from its console.
+        unsafe {
+            if GetConsoleProcessList(ids.as_mut_ptr(), 4) == 1 {
+                FreeConsole();
+            }
+        }
+    }
+}
+
 /// Is this a terminal that understands 24-bit colour without further hints?
 pub fn truecolor_hint() -> bool {
     cfg!(windows) && (std::env::var_os("WT_SESSION").is_some() || std::env::var_os("TERM_PROGRAM").is_some())

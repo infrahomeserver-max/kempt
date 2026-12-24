@@ -139,17 +139,20 @@ pub fn run(tool: &ExtTool, filename: &str, indent: usize, stdin: Stdio) -> Resul
 }
 
 pub fn doctor() -> i32 {
-    println!("kempt formatters\n");
-    println!("  {:<14} {:<10} {}", "tool", "status", "formats");
+    use std::io::IsTerminal;
+    let col = std::io::stdout().is_terminal() && std::env::var_os("NO_COLOR").is_none();
+    let paint = |code: &str, t: &str| if col { format!("\x1b[{code}m{t}\x1b[0m") } else { t.to_string() };
+    println!("{}\n", paint("1;36", "kempt formatters"));
+    println!("  {}", paint("1", &format!("{:<14} {:<10} {}", "tool", "status", "formats")));
     let mut missing = 0;
-    println!("  {:<14} {:<10} {}", "(built-in)", "ok", "JSON, JSONL, XML  — streaming, any file size");
-    println!("  {:<14} {:<10} {}", "(built-in)", "ok", crate::codefmt::BUILTIN.iter().map(|b| b.0).collect::<Vec<_>>().join(", "));
+    println!("  {:<14} {} {}", "(built-in)", paint("32", &format!("{:<10}", "ok")), "JSON, JSONL, XML  — streaming, any file size");
+    println!("  {:<14} {} {}", "(built-in)", paint("32", &format!("{:<10}", "ok")), crate::codefmt::BUILTIN.iter().map(|b| b.0).collect::<Vec<_>>().join(", "));
     for t in ALL {
         match find_bin(t.bin) {
-            Some(p) => println!("  {:<14} {:<10} {}   [{}]", t.name, "ok", t.langs, p.display()),
+            Some(p) => println!("  {:<14} {} {}   {}", t.name, paint("32", &format!("{:<10}", "ok")), t.langs, paint("90", &format!("[{}]", p.display()))),
             None => {
                 missing += 1;
-                println!("  {:<14} {:<10} {}\n  {:<14} {:<10} install: {}", t.name, "MISSING", t.langs, "", "", t.install);
+                println!("  {:<14} {} {}\n  {:<14} {:<10} {}", t.name, paint("33", &format!("{:<10}", "MISSING")), t.langs, "", "", paint("90", &format!("install: {}", t.install)));
             }
         }
     }
