@@ -5,6 +5,13 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- **Guide**: the "Every file is a tab" step outlines the whole tab strip instead of a thin sliver, and the last card lists Close before All topics.
+- **Dialogs**: Don't save has its border again in the unsaved-changes dialog.
+- **Status bar**: shows the arrow pointer, not the text cursor.
+- **Editor**: the indent guide of a block is highlighted from its closing tag (XML, HTML) as well as from its opening tag. Before, a closing tag lit the guide of the parent block.
+- **Viewer**: Ctrl+A then Ctrl+C copies the whole file for files up to 128 MB. Before, a file over 16 MB showed "the viewer is limited to 16 MB. Use the text view" and nothing was copied.
+
 ## [0.2.75] - 2026-12-23
 
 ### Fixed
