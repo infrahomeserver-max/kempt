@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.77] - 2026-12-24
+
 ### Changed
 - **Windows**: starting Kempt from the Start menu no longer leaves a black console window open. Started from PowerShell or cmd, the window you typed in is left alone.
 - **Windows installer**: installs the formatter tools by default (prettier with Node.js, ruff and sqlformat with Python, private to Kempt) and asks once whether to install what is missing with winget (Node.js, Python, shfmt, LLVM, Go, Terraform). `-NoTools` skips it, `-Yes` answers the question.
