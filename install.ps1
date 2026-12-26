@@ -11,16 +11,16 @@
   .\install.ps1                 # per-user install into %LOCALAPPDATA%\Programs\Kempt
   .\install.ps1 -DryRun         # show what would happen, change nothing
   .\install.ps1 -System         # all users into %ProgramFiles%\Kempt (run PowerShell as administrator)
-  .\install.ps1 -NoTools        # do not install or offer the formatter tools (prettier, ruff, shfmt, ...)
+  .\install.ps1 -WithTools      # also install prettier (Node.js) and ruff + sqlformat (Python) privately; needs Node.js / Python
   .\install.ps1 -ContextMenu    # add "Open with Kempt" to the right-click menu of files
 #>
 [CmdletBinding()]
 param(
   [switch]$System,        # install for all users (needs an elevated PowerShell)
   [string]$Prefix,        # install into this folder instead
-  [switch]$WithTools,     # formatters for other languages (private to Kempt); this is now the default on Windows
-  [switch]$NoTools,       # skip the formatter tools and the question about them
-  [switch]$Yes,           # answer yes to the question about installing the missing tools with winget
+  [switch]$WithTools,     # formatters for other languages (private to Kempt); off by default
+  [switch]$NoTools,       # no effect (kept so older commands still work)
+  [switch]$Yes,           # no effect (kept so older commands still work)
   [switch]$NoShortcut,    # skip the Start-menu entry
   [switch]$NoPath,        # do not add the install folder to PATH
   [switch]$ContextMenu,   # add "Open with Kempt" to the Explorer right-click menu
@@ -95,7 +95,8 @@ function Put($src, $destName) {
 }
 
 # ---------------------------------------------------------------- 1. files
-Say "Installing into $Prefix"
+$sz = if (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'kempt.exe')) { ' (about {0:N0} MB on disk)' -f ((Get-Item -LiteralPath (Join-Path $PSScriptRoot 'kempt.exe')).Length / 1MB) } else { '' }
+Say "Installing into $Prefix$sz"
 Put $Exe 'kempt.exe'
 foreach ($f in 'uninstall.ps1','uninstall.cmd','README.md') { $p = Join-Path $Here $f; if (Test-Path $p) { Put $p $f } }
 $IcoSrc = Join-Path $Here 'packaging\kempt.ico'; if (-not (Test-Path $IcoSrc)) { $IcoSrc = Join-Path $Here 'kempt.ico' }
@@ -162,43 +163,9 @@ function FindPython {
   }
   return $null
 }
-# On Windows the tools are installed unless -NoTools is given (and not on a build server, where nobody can answer a question)
-$DoTools = $WithTools -or ($IsWin -and -not $NoTools -and -not $env:CI)
-if ($DoTools -and $IsWin -and -not $DryRun) {
-  # what is missing and needs a program that is not part of Kempt: offer to install it with winget
-  $need = @()
-  if (-not (Get-Command node -ErrorAction SilentlyContinue)) { $need += @{ id = 'OpenJS.NodeJS.LTS'; what = 'Node.js, for prettier (JS/TS, Vue, GraphQL)' } }
-  if (-not (FindPython)) { $need += @{ id = 'Python.Python.3.12'; what = 'Python, for ruff (Python)' } }
-  if (-not (Get-Command shfmt -ErrorAction SilentlyContinue)) { $need += @{ id = 'mvdan.shfmt'; what = 'shfmt (shell scripts)' } }
-  if (-not (Get-Command clang-format -ErrorAction SilentlyContinue)) { $need += @{ id = 'LLVM.LLVM'; what = 'LLVM, for clang-format (C, C++, C#, Java)' } }
-  if (-not (Get-Command gofmt -ErrorAction SilentlyContinue)) { $need += @{ id = 'GoLang.Go'; what = 'Go, for gofmt' } }
-  if (-not (Get-Command terraform -ErrorAction SilentlyContinue)) { $need += @{ id = 'Hashicorp.Terraform'; what = 'Terraform' } }
-  if ($need.Count -gt 0) {
-    $wg = Get-Command winget -ErrorAction SilentlyContinue
-    Say "Formatter tools: JSON, XML, SQL, CSS, HTML, YAML, TOML and Markdown are built into Kempt. These are for other languages:"
-    foreach ($n in $need) { Plan $n.what }
-    if (-not $wg) {
-      Warn "winget was not found, so they cannot be installed from here. Install the ones you want later, for example: winget install $($need[0].id)"
-    } else {
-      $go = $Yes
-      if (-not $go) {
-        if ([Environment]::UserInteractive -and -not [Console]::IsInputRedirected) {
-          Write-Host "They are separate programs (large downloads; some ask for administrator approval) and Kempt's uninstall does not remove them." -ForegroundColor Yellow
-          $ans = Read-Host "Install them now with winget? [Y/n]"
-          $go = -not ($ans -match '^\s*n')
-        } else { Warn "Not asking (no console to answer in). To install them: winget install $(($need | ForEach-Object { $_.id }) -join '; winget install ')" }
-      }
-      if ($go) {
-        foreach ($n in $need) {
-          Say "winget install $($n.id)"
-          try { & winget install --id $n.id -e --silent --accept-package-agreements --accept-source-agreements } catch { Warn "$($n.id) was not installed: $_" }
-        }
-        # programs that were just installed are on the PATH of new windows; make them visible to the rest of this script too
-        $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
-      }
-    }
-  }
-}
+# Extra formatter tools are never installed unless asked for (-WithTools): they are large third-party downloads and none is needed for
+# JSON, XML, logs, SQL, CSS, HTML, YAML, TOML or Markdown
+$DoTools = $WithTools
 if ($DoTools) {
   $Tools = Join-Path $Prefix 'tools'
   Say "Formatter tools (private to Kempt, in $Tools)"
@@ -243,5 +210,5 @@ if ($IsWin) {
   Write-Host ""
   Write-Host "Start it from the Start menu (Kempt), or in a NEW terminal window:  kempt gui app.log"
   Write-Host "Remove it with Settings > Apps > Kempt > Uninstall, or:  $(Join-Path $Prefix 'uninstall.cmd')"
-  & (Join-Path $Prefix 'kempt.exe') doctor
+  Write-Host "Nothing else needs installing. Extra formatters for other languages are optional:  kempt doctor"
 }

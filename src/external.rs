@@ -156,5 +156,8 @@ pub fn doctor() -> i32 {
             }
         }
     }
+    if missing > 0 {
+        println!("\n  {}", paint("90", "None of the MISSING tools is needed for JSON, XML, logs, SQL, CSS, HTML, YAML, TOML or Markdown. Install one only if you format that language."));
+    }
     if missing > 0 { 1 } else { 0 }
 }

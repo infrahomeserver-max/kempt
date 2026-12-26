@@ -375,8 +375,9 @@ case ":$PATH:" in *":$PREFIX/bin:"*) ;; *)
   else warn "$PREFIX/bin is not on your PATH. Add:  export PATH=\"$PREFIX/bin:\$PATH\"   (Ubuntu adds ~/.local/bin automatically at next login if it exists)"; fi ;;
 esac
 [ "$DRY" -eq 1 ] && { echo "(dry run: nothing was changed)"; exit 0; }
-"$PREFIX/bin/kempt" doctor || true
 cat <<EOT
+
+Nothing else needs installing. Extra formatters for other languages are optional:  kempt doctor
 
 Try:    kempt gui app.log          graphical viewer: find/replace, Fix button, themes
         kempt gui a.json b.json    side-by-side compare with per-line copy buttons

@@ -93,7 +93,18 @@ elif [ -n "$pkg_list" ] || [ -n "$RUSTUP" ]; then
 fi
 if [ "$PSET" -eq 1 ] && [ -d "$CFG" ]; then echo "  $CFG/   (saved settings)"; fi
 if [ "$DRY" -eq 1 ]; then echo "(dry run: nothing was removed)"; [ -n "$FALLBACK" ] && rm -rf "$FALLBACK"; exit 0; fi
-if [ "$YES" -eq 0 ] && [ -t 0 ]; then read -r -p "Continue? [y/N] " a; case "$a" in [Yy]*) ;; *) echo aborted; exit 1;; esac; fi
+KEEPTOOLS=0
+if [ "$YES" -eq 0 ] && [ -t 0 ]; then
+  # third-party programs the installer added: ask about each kind before anything is removed
+  if [ -d "$SHARE/tools" ]; then
+    mb="$(du -sk "$SHARE/tools" 2>/dev/null | awk '{printf "%d", ($1+1023)/1024}')"
+    read -r -p "Also remove the helper formatters inside Kempt's folder (${mb:-?} MB)? [Y/n] " a; case "$a" in [Nn]*) KEEPTOOLS=1 ;; esac
+  fi
+  if [ "$PURGE" -eq 0 ] && { [ -n "$pkg_list" ] || [ -n "$RUSTUP" ]; }; then
+    read -r -p "Also remove what the installer added to your system (${pkg_list# }${RUSTUP:+ rustup})? [y/N] " a; case "$a" in [Yy]*) PURGE=1 ;; esac
+  fi
+  read -r -p "Continue? [y/N] " a; case "$a" in [Yy]*) ;; *) echo aborted; exit 1;; esac
+fi
 
 # files first (the manifest itself and this script last), then the private tools dir, then empty dirs
 if [ "$nf" -gt 0 ]; then
@@ -102,7 +113,7 @@ if [ "$nf" -gt 0 ]; then
     rm -f -- "$f"
   done
 fi
-rm -rf -- "$SHARE/tools"
+[ "$KEEPTOOLS" -eq 1 ] || rm -rf -- "$SHARE/tools"
 if [ "$PSET" -eq 1 ] && [ -d "$CFG" ]; then rm -f -- "$CFG"/state.json "$CFG"/state.json.tmp "$CFG"/notes.json "$CFG"/notes.json.tmp "$CFG"/calendar.json "$CFG"/calendar.json.tmp "$CFG"/instance.json; rm -rf -- "$CFG/keys"; rmdir -- "$CFG" 2>/dev/null || true; fi
 if [ "$PURGE" -eq 1 ]; then
   if [ "$np" -gt 0 ]; then

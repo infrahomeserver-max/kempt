@@ -969,35 +969,38 @@ pub fn spawn_detached() -> Result<()> {
 
 // ---------------------------------------------------------------- tray icon (Linux: StatusNotifierItem)
 
-/// the Kempt logo as a 32x32 ARGB (network order) tray icon, built into the program
-const TRAY32: &[u8] = include_bytes!("../packaging/tray32.argb");
+/// the K as a single colour on a clear background, so it takes the colour of the panel like the other tray icons
+/// (white on a dark panel, near-black on a light one); the shape is the logo's, built into the program
+const TRAY32_ALPHA: &[u8] = include_bytes!("../packaging/tray32.alpha");
 
-/// 32x32 ARGB (network order) icon: the logo; other sizes get a blue rounded square with white `< >`, drawn here so no image file is needed.
-pub fn icon_argb(size: i32) -> Vec<u8> {
-    if size == 32 {
-        return TRAY32.to_vec();
-    }
-    let s = size as f32;
-    let seg = |px: f32, py: f32, a: (f32, f32), b: (f32, f32)| {
-        let (dx, dy) = (b.0 - a.0, b.1 - a.1);
-        let t = (((px - a.0) * dx + (py - a.1) * dy) / (dx * dx + dy * dy)).clamp(0.0, 1.0);
-        ((px - a.0 - t * dx).powi(2) + (py - a.1 - t * dy).powi(2)).sqrt()
-    };
-    let mut out = Vec::with_capacity((size * size * 4) as usize);
-    for y in 0..size {
-        for x in 0..size {
-            let (px, py) = (x as f32 + 0.5, y as f32 + 0.5);
-            let (cx, cy, r) = ((px - s / 2.0).abs() - (s / 2.0 - s * 0.22), (py - s / 2.0).abs() - (s / 2.0 - s * 0.22), s * 0.22);
-            let d = (cx.max(0.0).powi(2) + cy.max(0.0).powi(2)).sqrt() + cx.max(cy).min(0.0) - r;
-            let bg = (0.5 - d).clamp(0.0, 1.0);
-            let w = s * 0.07;
-            let l = [seg(px, py, (0.40 * s, 0.30 * s), (0.22 * s, 0.50 * s)), seg(px, py, (0.22 * s, 0.50 * s), (0.40 * s, 0.70 * s)), seg(px, py, (0.60 * s, 0.30 * s), (0.78 * s, 0.50 * s)), seg(px, py, (0.78 * s, 0.50 * s), (0.60 * s, 0.70 * s))];
-            let fg = (w + 0.5 - l.iter().cloned().fold(f32::MAX, f32::min)).clamp(0.0, 1.0);
-            let (r_, g_, b_) = (48.0 + (255.0 - 48.0) * fg, 102.0 + (255.0 - 102.0) * fg, 232.0 + (255.0 - 232.0) * fg);
-            out.extend([(bg * 255.0) as u8, r_ as u8, g_ as u8, b_ as u8]);
-        }
+pub fn tray_mono_argb(dark_glyph: bool) -> Vec<u8> {
+    let c: u8 = if dark_glyph { 0x24 } else { 0xff };
+    let mut out = Vec::with_capacity(32 * 32 * 4);
+    for a in TRAY32_ALPHA.iter().take(32 * 32) {
+        out.extend([*a, c, c, c]);
     }
     out
+}
+
+/// true on a light panel. GNOME and Ubuntu keep the top bar dark in every theme, so only other desktops follow the light setting.
+#[cfg(target_os = "linux")]
+pub fn tray_wants_dark_glyph() -> bool {
+    let desk = std::env::var("XDG_CURRENT_DESKTOP").unwrap_or_default().to_lowercase();
+    if desk.contains("gnome") || desk.contains("unity") || desk.contains("budgie") || desk.contains("pantheon") {
+        return false;
+    }
+    let get = |k: &str| {
+        std::process::Command::new("gsettings").args(["get", "org.gnome.desktop.interface", k]).output().ok().map(|o| String::from_utf8_lossy(&o.stdout).to_lowercase()).unwrap_or_default()
+    };
+    let scheme = get("color-scheme");
+    if scheme.contains("prefer-dark") {
+        return false;
+    }
+    if scheme.contains("prefer-light") {
+        return true;
+    }
+    let gtk = get("gtk-theme");
+    !gtk.is_empty() && !gtk.contains("dark")
 }
 
 #[cfg(target_os = "linux")]
@@ -1029,7 +1032,7 @@ pub fn start_tray(url: String, own_window: bool, clip: std::sync::Arc<crate::sta
             String::new()
         }
         fn icon_pixmap(&self) -> Vec<ksni::Icon> {
-            vec![ksni::Icon { width: 32, height: 32, data: icon_argb(32) }]
+            vec![ksni::Icon { width: 32, height: 32, data: tray_mono_argb(tray_wants_dark_glyph()) }]
         }
         fn activate(&mut self, _x: i32, _y: i32) {
             tray_open("", &self.url, self.own);
@@ -1184,12 +1187,14 @@ mod tests {
     }
 
     #[test]
-    fn tray_icon_has_the_right_size_and_a_transparent_corner() {
-        let d = icon_argb(32);
-        assert_eq!(d.len(), 32 * 32 * 4);
-        assert_eq!(d[0], 0, "corner is transparent");
-        let mid = (16 * 32 + 3) * 4;
-        assert_eq!(d[mid], 255, "body is opaque");
+    fn tray_icon_is_one_colour_on_a_clear_background() {
+        let w = tray_mono_argb(false);
+        let d = tray_mono_argb(true);
+        assert_eq!(w.len(), 32 * 32 * 4);
+        assert_eq!(w[0], 0, "corner is transparent");
+        assert!(w.chunks(4).any(|p| p[0] == 255), "the K is solid somewhere");
+        assert!(w.chunks(4).all(|p| p[1] == 255 && p[2] == 255 && p[3] == 255), "white for a dark panel");
+        assert!(d.chunks(4).all(|p| p[1] < 64), "dark for a light panel");
     }
 
     #[test]

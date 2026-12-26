@@ -51,6 +51,12 @@ if (Test-Path (Join-Path $Prefix 'tools')) { Write-Host "  $(Join-Path $Prefix '
 foreach ($p in $paths) { Write-Host "  PATH entry: $($p.Split('|')[1])" }
 foreach ($r in $regs)  { Write-Host "  registry:   $r" }
 if ($DryRun) { Write-Host "(dry run: nothing was removed)"; exit 0 }
+$KeepTools = $false
+$tdir = Join-Path $Prefix 'tools'
+if (-not $Yes -and (Test-Path -LiteralPath $tdir)) {
+  $mb = [math]::Round(((Get-ChildItem -LiteralPath $tdir -Recurse -Force -File -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum) / 1MB)
+  $a = Read-Host "Also remove the helper formatters inside Kempt's folder ($mb MB)? [Y/n]"; if ($a -match '^[Nn]') { $KeepTools = $true }
+}
 if (-not $Yes) { $a = Read-Host 'Continue? [y/N]'; if ($a -notmatch '^[Yy]') { Write-Host 'aborted'; exit 1 } }
 
 # stop a running Kempt from this folder so its files can be deleted
@@ -73,7 +79,7 @@ foreach ($f in $files) {
   try { Remove-Item -LiteralPath $f -Force -ErrorAction Stop } catch { if (Test-Path -LiteralPath $f) { Warn "could not delete $f (is Kempt still running? close its console window and try again)" } }
 }
 $tools = Join-Path $Prefix 'tools'
-if (Test-Path -LiteralPath $tools) { Remove-Item -LiteralPath $tools -Recurse -Force -ErrorAction SilentlyContinue }
+if (-not $KeepTools -and (Test-Path -LiteralPath $tools)) { Remove-Item -LiteralPath $tools -Recurse -Force -ErrorAction SilentlyContinue }
 Remove-Item -LiteralPath $Manifest -Force -ErrorAction SilentlyContinue
 foreach ($d in $dirs) { if ((Test-Path -LiteralPath $d) -and -not (Get-ChildItem -LiteralPath $d -Force -ErrorAction SilentlyContinue)) { Remove-Item -LiteralPath $d -Force -ErrorAction SilentlyContinue } }
 Say "Kempt has been removed."

@@ -39,6 +39,7 @@ try {
   Say "Downloading $name"
   $zip = Join-Path $work $name
   Invoke-WebRequest "$base/$name" -OutFile $zip -UseBasicParsing
+  Say ('Downloaded {0:N1} MB' -f ((Get-Item $zip).Length / 1MB))
 
   Say 'Checking the download'
   $got = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()

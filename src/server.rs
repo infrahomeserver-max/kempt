@@ -2778,6 +2778,21 @@ pub fn run(o: GuiOpts) -> Result<()> {
                     crate::service::log_launch("restarted: no open Kempt tab came back; opening a new one");
                 }
                 crate::service::open_ui(&u, own);
+                if own {
+                    // Kempt's own window is a trick some browsers do not support (a guest profile, a browser that ignores the flag): when
+                    // no page has connected after 12 seconds, open the address in the default browser as a plain tab
+                    let (a2, u2) = (a.clone(), u.clone());
+                    std::thread::spawn(move || {
+                        let loaded = (0..120).any(|_| {
+                            std::thread::sleep(std::time::Duration::from_millis(100));
+                            a2.pages.lock().unwrap().values().any(|v| v.0 > Instant::now())
+                        });
+                        if !loaded {
+                            crate::service::log_launch("the Kempt window did not load the page; opening it in the default browser");
+                            crate::plat::open_browser(&u2);
+                        }
+                    });
+                }
                 let _ = crate::service::raise_until(6000);
             });
         }

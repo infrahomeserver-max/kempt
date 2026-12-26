@@ -5,6 +5,20 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- **Uninstall asks before removing the helper formatters** (with their size) and any system package the installer added; the README states the download and disk size and gives the full install and remove commands.
+- **Tray icon blends in with the system**: the K is drawn in one colour (white on a dark panel, dark on a light one) instead of a blue square, like the other tray icons.
+- **README in a clear order**: five parts (Get Kempt, Use it, Reference, Help, Project) with a reading-order table at the top; install facts are said once; repeated text removed.
+- The Windows installers now print the download size and the size on disk.
+
+### Changed
+- **Installer (Windows)**: installs Kempt and nothing else. It no longer offers to download Node.js, Python, LLVM, Go or other programs with winget. The extra formatters stay optional (`kempt doctor` lists them; `-WithTools` adds prettier and ruff).
+- **Installers**: no longer run `kempt doctor` at the end; one line points to it.
+- `kempt doctor` says that none of the MISSING tools is needed for JSON, XML, logs, SQL, CSS, HTML, YAML, TOML or Markdown.
+
+### Fixed
+- **Start**: when Kempt's own window did not load the page within 12 seconds (a guest browser profile, a browser that ignores the window flag), the address is opened in the default browser as a normal tab. The launch log says so.
+
 ## [0.2.77] - 2026-12-24
 
 ### Changed
