@@ -1670,6 +1670,7 @@ const IC = {
   wrap: '<path d="M4 6h16M4 12h11a3.5 3.5 0 0 1 0 7h-3m0 0 2-2m-2 2 2 2M4 18h4"/>',
   diskdiff: '<path d="M12 4v9M7.5 8.5h9M7.5 19h9"/>',
   swap: '<path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>',
+  cmpfiles: '<path d="M15 3H7a2 2 0 0 0-2 2v11"/><path d="M9 8a2 2 0 0 1 2-2h5l4 4v8a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2z"/><path d="M12.5 14h5M15.5 12l2 2-2 2"/>',
   file: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',
   x: '<path d="M6 6l12 12M18 6 6 18"/>',
   edit: '<path d="M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4"/>',
@@ -2887,7 +2888,8 @@ function modal(title, bodyHTML, buttons, opts) {
       if ((e.key === 'Escape' || e.key === 'Enter') && e.repeat) { e.preventDefault(); e.stopPropagation(); return; }   // a held key must not dismiss or confirm a dialog
       if (e.key === 'Escape') { e.stopPropagation(); close(null); } else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON' && !e.target.closest('.pick-list')) { const p = foot.querySelector('.primary'); if (p) p.click(); }
     });
-    const first = m.querySelector('input'); if (first) { first.focus(); first.select(); } else (foot.querySelector('.primary') || foot.lastChild).focus();
+    const first = m.querySelector('input'), pref = opts && opts.focus ? m.querySelector(opts.focus) : null;
+    if (pref) pref.focus(); else if (first) { first.focus(); first.select(); } else (foot.querySelector('.primary') || foot.lastChild).focus();
   });
 }
 /** recently closed tabs (files by path, tool tabs by kind), kept between runs so a closed file can be brought back from the tab menu */
@@ -6304,7 +6306,7 @@ const actions = {
       <datalist id="cmp-recent">${prefs.get('recent', []).map(p => `<option value="${esc(p)}">`).join('')}</datalist>
       <p style="color:var(--fg-dim);font-size:12px">JSON files are compared by structure when small, line by line otherwise. In the result, use the arrow buttons to copy any change from one side to the other, then save.</p>`,
       [{ label: 'Cancel', value: null }, { label: 'Compare', primary: true, value: m => [$('#cl', m).value.trim(), $('#cr', m).value.trim()] }]
-      .map(b => b)) ;
+      .map(b => b), { focus: '#bl' });
     if (!res) return; const [l, r] = res; if (!l || !r) return toast('Choose two files', 'info');
     await this.newDiff({ path: l }, { path: r });
   },
@@ -8767,7 +8769,7 @@ const Welcome = {
   },
   html() {
     const rec = prefs.get('recent', []), sess = prefs.get('session', []), at = prefs.get('recentAt', {}), ver = KEMPT_VERSION, last = rec[0];
-    const acts = `<button class="w-open" id="w-open" title="Open a file (Ctrl+O)">${ic('folder', 16)}<span class="lb">Open a file</span><kbd>Ctrl+O</kbd></button><button class="w-new" title="New file (Alt+N)">${ic('plus', 16)}<span class="lb">New</span><kbd>Alt+N</kbd></button><button class="w-cmp" id="w-cmp" title="Compare two files">${ic('columns', 16)}<span class="lb">Compare</span></button><button class="w-paste" title="Paste two texts and see what differs (Alt+P)">${ic('copy', 16)}<span class="lb">Paste &amp; compare</span></button><button class="w-shot" title="Screenshot">${ic('camera', 16)}<span class="lb">Screenshot</span></button>`;
+    const acts = `<button class="w-open" id="w-open" title="Open a file (Ctrl+O)">${ic('folder', 16)}<span class="lb">Open a file</span><kbd>Ctrl+O</kbd></button><button class="w-new" title="New file (Alt+N)">${ic('plus', 16)}<span class="lb">New</span><kbd>Alt+N</kbd></button><button class="w-cmp" id="w-cmp" title="Pick two files on disk and compare them">${ic('cmpfiles', 16)}<span class="lb">Compare files</span></button><button class="w-paste" title="Paste text into two panels and see what differs (Alt+P)">${ic('columns', 16)}<span class="lb">Compare</span></button><button class="w-shot" title="Screenshot">${ic('camera', 16)}<span class="lb">Screenshot</span></button>`;
     const S = Stats.get(), U = S.use || {}, big = S.big, n = v => v >= 1e9 ? (v / 1e9).toFixed(1) + ' B' : v >= 1e6 ? (v / 1e6).toFixed(1) + ' M' : v >= 1e4 ? Math.round(v / 1e3) + ' K' : fmtNum(v);
     const stats = [['Opened this week', fmtNum(Stats.week()), Stats.week() === 1 ? 'file' : 'files'], ['Largest file', big ? fmtSize(big.size) : '—', big ? esc(this.base(big.name)) : 'nothing opened yet'], ['Lines read', n(S.lines || 0), 'in the files you opened'],
       ['Searches', n(U.findbar || 0), 'find bar and grep'], ['Fixed JSON', fmtNum(S.fixed || 0), 'broken files repaired'], ['Compared', fmtNum(S.cmp || 0), 'file pairs'], ['Formatted', n(U.format || 0), 'files tidied up'], ['Screenshots', fmtNum(S.shots || 0), 'taken and marked up']];

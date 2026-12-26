@@ -5,6 +5,11 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- Welcome screen: **Compare files** (pick two files, with its own icon) and **Compare** (paste two texts, the split-panel icon).
+- The compare-files dialog no longer opens with the recent-files list dropped down.
+- The tray K is smaller.
+
 ## [0.2.78] - 2026-12-26
 
 ### Changed
