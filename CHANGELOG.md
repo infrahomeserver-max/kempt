@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.78] - 2026-12-26
+
 ### Changed
 - **Uninstall asks before removing the helper formatters** (with their size) and any system package the installer added; the README states the download and disk size and gives the full install and remove commands.
 - **Tray icon blends in with the system**: the K is drawn in one colour (white on a dark panel, dark on a light one) instead of a blue square, like the other tray icons.
