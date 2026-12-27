@@ -225,7 +225,7 @@ with sync_playwright() as pw:
     check("theme choice persists across reload", pg.evaluate("document.documentElement.dataset.theme") == "light" and pg.evaluate("api('state/get')")["theme"] == "light")
     pg.click("#btn-settings")
     check("Settings dialog opens from the gear and marks the current theme", pg.evaluate("document.querySelector('.theme-card[data-v=light]').getAttribute('aria-checked')") == "true" and pg.is_visible(".modal.settings"))
-    check("Settings has Appearance, Editor, General and About pages", pg.eval_on_selector_all(".s-nav [role=tab]", "e => e.map(x => x.textContent.trim())") == ["Appearance", "General", "Keys", "Editor", "Calendar & tools", "Features", "About"])
+    check("Settings has Appearance, Editor, General and About pages", pg.eval_on_selector_all(".s-nav [role=tab]", "e => e.map(x => x.textContent.trim())") == ["Appearance", "General", "Keys", "Editor", "Calendar & tools", "Vault", "Features", "About"])
     pg.click(".s-nav [data-p=editor]"); pg.wait_for_timeout(100)
     check("every setting shows its short explanation, no hidden 'i' buttons", pg.locator(".s-body section[data-p=editor] .s-inf").count() == 0 and pg.locator(".s-body section[data-p=editor] .s-feat small:visible").count() >= 6)
     check("settings are grouped in cards like Features", pg.locator(".s-body section[data-p=editor] .s-fgrp").count() == 4 and all(pg.locator(f".s-body section[data-p={p}] .s-fgrp").count() >= 2 for p in ("appearance", "startup", "tools")))
