@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.83] - 2026-12-27
+
 ### Added
 - Windows: `Kempt-Setup.exe` in every release, a double-click installer that runs the same install as the PowerShell command (one uninstaller in Settings, Apps). It is built and tried on the Windows build machine before it is published.
 
