@@ -5,6 +5,9 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+- The tray library is updated to a version that uses the patched D-Bus library (RUSTSEC-2026-0724: a malformed message could cut Kempt off from D-Bus). serde moves off a yanked version.
+
 ### Fixed
 - A file opened with Kempt while its window is minimised or behind other windows is added to that window as a new tab, and the window comes forward (Windows: restored and focused). Before, a second window was opened.
 

@@ -1054,13 +1054,13 @@ pub fn start_tray(url: String, own_window: bool, clip: std::sync::Arc<crate::sta
         fn icon_pixmap(&self) -> Vec<ksni::Icon> {
             vec![ksni::Icon { width: 32, height: 32, data: tray_mono_argb(tray_wants_dark_glyph()) }]
         }
-        fn activate(&mut self, _x: i32, _y: i32) {
+        fn activate(&mut self, _x: i32, _y: i32, _token: Option<String>) {
             tray_open("", &self.url, self.own);
         }
         fn menu(&self) -> Vec<ksni::MenuItem<Self>> {
             use ksni::menu::*;
             let item = |label: &str, suffix: &'static str| -> ksni::MenuItem<Self> {
-                StandardItem { label: label.into(), activate: Box::new(move |t: &mut Self| tray_open(suffix, &t.url, t.own)), ..Default::default() }.into()
+                StandardItem { label: label.into(), activate: Box::new(move |t: &mut Self, _tok: Option<String>| tray_open(suffix, &t.url, t.own)), ..Default::default() }.into()
             };
             // the two things used most come first, with the key that opens them from any app (GNOME); no pause here:
             // the clipboard window has its own on/off switch; Quit Kempt is the last item
@@ -1077,17 +1077,17 @@ pub fn start_tray(url: String, own_window: bool, clip: std::sync::Arc<crate::sta
             let mut v: Vec<ksni::MenuItem<Self>> = Vec::new();
             if self.on {
                 // the small clipboard window at the mouse, the same as the key: pick an entry and it is pasted where you were
-                v.push(StandardItem { label: format!("Clipboard history{}", key("clip")), activate: Box::new(move |t: &mut Self| { if !run_me(&["clip"]) { tray_open("&view=clip", &t.url, t.own); } }), ..Default::default() }.into());
+                v.push(StandardItem { label: format!("Clipboard history{}", key("clip")), activate: Box::new(move |t: &mut Self, _tok: Option<String>| { if !run_me(&["clip"]) { tray_open("&view=clip", &t.url, t.own); } }), ..Default::default() }.into());
             } else {
                 v.push(item(&format!("Clipboard history{}", key("clip")), "&view=clip"));
             }
             if self.on {
-                v.push(StandardItem { label: "Vault".into(), activate: Box::new(move |t: &mut Self| { if !run_me(&["vault"]) { tray_open("&view=vault", &t.url, t.own); } }), ..Default::default() }.into());
+                v.push(StandardItem { label: "Vault".into(), activate: Box::new(move |t: &mut Self, _tok: Option<String>| { if !run_me(&["vault"]) { tray_open("&view=vault", &t.url, t.own); } }), ..Default::default() }.into());
             } else {
                 v.push(item("Vault", "&view=vault"));
             }
             // Kempt's own screenshot (see shot.rs) runs as `kempt shot` so the tray menu can close first
-            v.push(StandardItem { label: format!("Take screenshot{}", key("shot")), activate: Box::new(move |_| { run_me(&["shot"]); }), ..Default::default() }.into());
+            v.push(StandardItem { label: format!("Take screenshot{}", key("shot")), activate: Box::new(move |_, _tok: Option<String>| { run_me(&["shot"]); }), ..Default::default() }.into());
             v.push(MenuItem::Separator);
             v.push(item("Checklist & reminders", "&view=notes"));
             v.push(item("World clock", "&view=clock"));
@@ -1095,7 +1095,7 @@ pub fn start_tray(url: String, own_window: bool, clip: std::sync::Arc<crate::sta
             // what is offered follows where the window is now: nothing open, open behind other windows, or in front
             let close = StandardItem {
                 label: if self.own { "Close Kempt window".into() } else { "Close Kempt tab".into() },
-                activate: Box::new(|_| {
+                activate: Box::new(|_, _tok: Option<String>| {
                     std::thread::spawn(|| {
                         let Some(i) = running_instance() else { return };
                         match call(&i, "service/close_window", &serde_json::json!({})) {
@@ -1107,7 +1107,7 @@ pub fn start_tray(url: String, own_window: bool, clip: std::sync::Arc<crate::sta
                 }),
                 ..Default::default()
             };
-            let front = StandardItem { label: "Bring Kempt to front".into(), activate: Box::new(|_| { std::thread::spawn(raise_window); }), ..Default::default() };
+            let front = StandardItem { label: "Bring Kempt to front".into(), activate: Box::new(|_, _tok: Option<String>| { std::thread::spawn(raise_window); }), ..Default::default() };
             match (self.win, self.own) {
                 (1, false) => { v.push(front.into()); v.push(close.into()); }
                 (2, false) => v.push(close.into()),
@@ -1119,7 +1119,7 @@ pub fn start_tray(url: String, own_window: bool, clip: std::sync::Arc<crate::sta
             v.push(MenuItem::Separator);
             v.push(StandardItem {
                 label: "Quit Kempt".into(),
-                activate: Box::new(|_| {
+                activate: Box::new(|_, _tok: Option<String>| {
                     std::thread::spawn(|| {
                         let Some(i) = running_instance() else { std::process::exit(0) };
                         match call(&i, "service/quit", &serde_json::json!({"check": true})) {
