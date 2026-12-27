@@ -68,7 +68,9 @@ jobs:
           $ver = (Select-String -Path Cargo.toml -Pattern '^version = "(.*)"' | Select-Object -First 1).Matches[0].Groups[1].Value
           New-Item -ItemType Directory -Force setup-stage | Out-Null
           Copy-Item target/release/kempt.exe, install.ps1, uninstall.ps1, uninstall.cmd, README.md, packaging/kempt.ico setup-stage/
-          & $iscc "/DVer=$ver" "/DStage=$PWD\setup-stage" "/O$PWD" packaging/windows/kempt-setup.iss
+          Set-Content -Path packaging/windows/setup-vars.iss -Value ('#define KVer "' + $ver + '"'), ('#define KStage "' + "$PWD\setup-stage" + '"')
+          & $iscc "/O$PWD" packaging/windows/kempt-setup.iss
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed (exit $LASTEXITCODE)" }
           if (-not (Test-Path Kempt-Setup.exe)) { throw 'Kempt-Setup.exe was not built' }
           try {
             # try it for real before it is published: silent install, run it, remove it again

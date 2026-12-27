@@ -1,26 +1,23 @@
 ; Kempt-Setup.exe: a double-click installer for Windows. It does not install files itself: it unpacks the same files the
 ; PowerShell installer uses and runs install.ps1, so there is one install path, one uninstaller (Settings > Apps) and one set of fixes.
-; Built by .github/workflows/release.yml:  ISCC /DVer=0.2.x /DStage=<folder with kempt.exe, install.ps1, ...> kempt-setup.iss
-#ifndef Ver
-  #define Ver "0.0.0"
-#endif
-#ifndef Stage
-  #define Stage "stage"
-#endif
+; Built by .github/workflows/release.yml (it writes setup-vars.iss with KVer and KStage first, then runs ISCC on this file).
+; the version and the staging folder come from setup-vars.iss, which the release workflow writes just before compiling
+; (command-line /D values such as 0.2.83 are read as a number by the preprocessor, and "Ver" is a name it already uses)
+#include "setup-vars.iss"
 
 [Setup]
 AppName=Kempt
-AppVersion={#Ver}
+AppVersion={#KVer}
 AppPublisher=Kempt
 CreateAppDir=no
 DisableProgramGroupPage=yes
 Uninstallable=no
 CreateUninstallRegKey=no
 PrivilegesRequired=lowest
-ArchitecturesInstallIn64BitMode=x64
+ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir=.
 OutputBaseFilename=Kempt-Setup
-SetupIconFile={#Stage}\kempt.ico
+SetupIconFile={#KStage}\kempt.ico
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -28,7 +25,7 @@ CloseApplications=no
 RestartApplications=no
 
 [Files]
-Source: "{#Stage}\*"; DestDir: "{tmp}\kempt-files"; Flags: ignoreversion
+Source: "{#KStage}\*"; DestDir: "{tmp}\kempt-files"; Flags: ignoreversion
 
 [Run]
 Filename: "{localappdata}\Programs\Kempt\kempt.exe"; Parameters: "gui"; Description: "Start Kempt"; Flags: postinstall nowait skipifsilent runminimized
