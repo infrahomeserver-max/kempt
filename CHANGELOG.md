@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.80] - 2026-12-27
+
 ### Added
 - **Vault** (Tools -> Vault): logins and files sealed with a master password on this computer (Argon2id and AES-256-GCM), with a recovery key shown once.
   It locks after 1 hour, asks for the password again every 5 minutes before a password is shown, copied or a file is opened, and clears a copied password after 30 seconds. All three are in Settings -> Vault.
