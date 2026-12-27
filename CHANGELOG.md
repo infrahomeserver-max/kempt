@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.84] - 2026-12-28
+
 ### Fixed
 - Windows: the build of `Kempt-Setup.exe` now passes its version to the setup compiler in a form it accepts, so the setup program is published with the release.
 
