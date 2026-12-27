@@ -2621,9 +2621,17 @@ pub fn run(o: GuiOpts) -> Result<()> {
                         return Ok(());
                     }
                     Err(why) => {
+                        let own = o.app_window || crate::server::own_window_pref();
+                        // Kempt's own window that is minimised or behind other windows still gets the file as a new tab, and comes forward:
+                        // everything opens in the one window that is open, nothing is closed or moved
+                        if own && crate::service::hand_over(&i, &abs, o.as_tabs, o.view.as_deref(), true).is_ok() {
+                            crate::service::log_launch(&format!("handed over to the hidden window: {}", abs.join(" ")));
+                            crate::service::raise_window();
+                            out_line!("Kempt is already open; added to it.");
+                            return Ok(());
+                        }
                         // No window is listening yet. Several launches can arrive together while the browser is still starting, so exactly one
                         // of them (claim_opening) opens the tab; all of them then wait for it to load and hand their file to it.
-                        let own = o.app_window || crate::server::own_window_pref();
                         let first = crate::service::claim_opening();
                         if first {
                             let mut url = format!("http://127.0.0.1:{}/?t={}", i.port, i.token);

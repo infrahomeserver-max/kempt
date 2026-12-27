@@ -6,6 +6,9 @@ versioning: [SemVer](https://semver.org/).
 ## [Unreleased]
 
 ### Fixed
+- A file opened with Kempt while its window is minimised or behind other windows is added to that window as a new tab, and the window comes forward (Windows: restored and focused). Before, a second window was opened.
+
+### Fixed
 - Windows installer: the PATH entry is written straight to the registry and announced with a time limit, so one busy window can no longer stall the install; it now says "Adding Kempt to PATH" and "Creating the Start menu entry". The uninstaller does the same.
 - Opening a file with Kempt while another Kempt window has edits no longer asks "Leave app?": the edits are already in the new window.
 

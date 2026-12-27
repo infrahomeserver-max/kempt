@@ -329,8 +329,28 @@ pub fn raise_until(total_ms: u64) -> Raise {
     #[cfg(not(target_os = "linux"))]
     {
         let _ = total_ms;
+        #[cfg(windows)]
+        {
+            if raise_windows() {
+                return Raise::Raised;
+            }
+        }
         Raise::Found   // other systems bring the browser forward themselves
     }
+}
+
+/// Windows: restore (when minimised) and bring forward the window whose title ends in "Kempt" (Kempt's own window, or a browser tab showing it).
+#[cfg(windows)]
+fn raise_windows() -> bool {
+    use std::os::windows::process::CommandExt;
+    let script = "Add-Type -Namespace K -Name W -MemberDefinition '[DllImport(\"user32.dll\")] public static extern bool ShowWindowAsync(IntPtr h, int c); [DllImport(\"user32.dll\")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport(\"user32.dll\")] public static extern bool IsIconic(IntPtr h);'; \
+$d = [string][char]0x2014; $found = $false; \
+foreach ($p in Get-Process) { if ($p.MainWindowHandle -ne 0 -and ($p.MainWindowTitle -match ('(' + $d + ' |^)Kempt( - [^-]+)?$'))) { if ([K.W]::IsIconic($p.MainWindowHandle)) { [void][K.W]::ShowWindowAsync($p.MainWindowHandle, 9) }; [void][K.W]::SetForegroundWindow($p.MainWindowHandle); $found = $true; break } }; \
+if ($found) { 'yes' }";
+    let mut c = Command::new("powershell");
+    c.args(["-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", script]).stdin(Stdio::null()).stderr(Stdio::null());
+    c.creation_flags(0x0800_0000);
+    c.output().map(|o| String::from_utf8_lossy(&o.stdout).contains("yes")).unwrap_or(false)
 }
 
 pub fn pct(s: &str) -> String {
