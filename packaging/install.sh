@@ -59,6 +59,8 @@ TTY=0; [ -t 2 ] && TTY=1
 if [ "$TTY" = 1 ]; then B=$'\033[1;34m'; E=$'\033[1;31m'; Z=$'\033[0m'; else B=""; E=""; Z=""; fi
 say() { printf '%s==>%s %s\n' "$B" "$Z" "$*" >&2; }
 die() { printf '%serror:%s %s\n' "$E" "$Z" "$*" >&2; exit 1; }
+STEP=0; TOTAL=5
+step() { STEP=$((STEP + 1)); printf '%s==> [%d/%d]%s %s\n' "$B" "$STEP" "$TOTAL" "$Z" "$*" >&2; }
 
 CURL_PID=""; TMP=""
 cursor_on() { if [ "$TTY" = 1 ]; then printf '\033[?25h' >&2; fi; }
@@ -105,7 +107,7 @@ download() {
   [ -n "${KEMPT_LIMIT_RATE:-}" ] && limit=(--limit-rate "$KEMPT_LIMIT_RATE")
   total="$(curl -fsSLI "$url" 2>/dev/null | tr -d '\r' | awk 'tolower($1)=="content-length:"{v=$2} END{print v+0}')" || total=0
   [ -z "$total" ] && total=0
-  if [ "$total" -gt 0 ]; then say "Downloading $label ($(human "$total"))"; else say "Downloading $label"; fi
+  if [ "$total" -gt 0 ]; then step "Downloading $label ($(human "$total"))"; else step "Downloading $label"; fi
   if [ "$TTY" != 1 ]; then
     curl -fL --retry 3 -sS ${limit[@]+"${limit[@]}"} -o "$out" "$url" || { echo "Download failed. Check your connection and try again." >&2; return 1; }
     echo "Downloaded $(human "$(fsize "$out")")" >&2; return 0
@@ -220,7 +222,8 @@ fi
 VER="${TAG#v}"; [ -n "$VER" ] || die "no version given (use --version vX.Y.Z together with KEMPT_BASE_URL)"
 case "$VER" in *[!0-9A-Za-z.+~-]*|"") die "'$VER' is not a version number" ;; esac
 if [ "$METHOD" = deb ]; then PKG="kempt_${VER}-1_${ARCH}.deb"; else PKG="kempt-${VER}-${PLATN}.tar.gz"; DIRN="kempt-${VER}-${PLATN}"; fi
-say "Kempt $VER for $LABEL"
+if [ "$METHOD" = deb ]; then TOTAL=5; else TOTAL=4; fi
+step "Found Kempt $VER for $LABEL"
 
 # ---- 5. download -----------------------------------------------------------------------------------------------------
 TMP="$(mktemp -d)"
@@ -231,7 +234,7 @@ rc=0; waitrun "Checking the package" /dev/null -fsSIL -o /dev/null "$BASE/$PKG" 
 download "$BASE/$PKG" "$TMP/$PKG" "$PKG" || exit 1
 
 # ---- 6. verify before anything is installed --------------------------------------------------------------------------
-say "Verifying checksum"
+step "Checking the download against the published checksum"
 WANT="$(awk -v f="$PKG" '$2==f || $2=="*" f {print $1}' "$TMP/SHA256SUMS")"
 case "$WANT" in *[!0-9a-f]*|"") die "$PKG is not listed in SHA256SUMS; nothing was installed" ;; esac
 [ "${#WANT}" -eq 64 ] || die "$PKG is not listed (once) in SHA256SUMS; nothing was installed"
@@ -249,11 +252,21 @@ purge_data() {
 if [ "$METHOD" = deb ]; then
   dpkg-deb --fsys-tarfile "$TMP/$PKG" | tar -t >/dev/null || die "$PKG is truncated or corrupt; nothing was installed"
   dpkg-deb -I "$TMP/$PKG" >/dev/null || die "$PKG has no valid control data; nothing was installed"
-  say "Installing"
+  step "Installing the package"
   [ "$PURGE" -eq 1 ] && purge_data
+  # ask for the password first, on a clean line, so the progress line below never hides the question
+  if [ -n "$SUDO" ]; then say "Your password is needed once to install the package (nothing is shown while you type it)"; $SUDO -v || die "no administrator rights; nothing was installed"; fi
   # installs over the old version in place: if it fails, the old version is still there
-  $SUDO apt-get install -y --reinstall --allow-downgrades "$TMP/$PKG" >/dev/null || die "apt could not install $PKG; your previous version (if any) was left as it was"
-  say "Installed $(kempt --version 2>/dev/null || echo "Kempt $VER"). Start it with:  kempt gui"
+  $SUDO apt-get install -y --reinstall --allow-downgrades "$TMP/$PKG" > "$TMP/apt.log" 2>&1 & CURL_PID=$!
+  t0=$SECONDS; k=0; spin='|/-'$'\\'
+  while kill -0 "$CURL_PID" 2>/dev/null; do
+    if [ "$TTY" = 1 ]; then k=$((k + 1)); printf '\r%s  installing (menu entry, icon, program)  %ss\033[K' "${spin:$((k % 4)):1}" $((SECONDS - t0)) >&2; fi
+    sleep 0.2
+  done
+  rc=0; wait "$CURL_PID" || rc=$?; CURL_PID=""
+  if [ "$TTY" = 1 ]; then printf '\r\033[K' >&2; fi
+  if [ "$rc" -ne 0 ]; then tail -n 8 "$TMP/apt.log" >&2; die "apt could not install $PKG; your previous version (if any) was left as it was"; fi
+  step "Done. $(kempt --version 2>/dev/null || echo "Kempt $VER") is installed. Start it with:  kempt gui"
 else
   # the archive holds one folder with the program and the full installer; list it first so nothing can land outside the temp folder
   tar -tzf "$TMP/$PKG" > "$TMP/list.txt" 2>/dev/null || die "$PKG is truncated or corrupt; nothing was installed"
@@ -270,7 +283,7 @@ else
   WHERE="under ~/.local, no sudo"
   if [ "$(id -u)" -eq 0 ]; then WHERE="for everyone under /usr/local (you are root)"; fi
   prev=""; for a in ${PASS[@]+"${PASS[@]}"}; do case "$a" in --system) WHERE="for everyone under /usr/local" ;; esac; [ "$prev" = --prefix ] && WHERE="under $a"; prev="$a"; done
-  say "Installing $WHERE"
+  step "Installing $WHERE"
   [ "$PURGE" -eq 1 ] && purge_data
   # the bundled installer detects the system, writes a manifest and a kempt-uninstall command, and says what to add to PATH if needed
   bash "$D/install.sh" ${PASS[@]+"${PASS[@]}"} < /dev/null || die "the installer failed; see the messages above"

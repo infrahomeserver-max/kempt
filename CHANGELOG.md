@@ -5,6 +5,9 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- The one-line installers now show numbered steps from start to finish. Linux and macOS ask for the password on its own line and show a running timer while the package installs. The Windows installer shows a live download bar with percent, size and speed, then names each step (checking, installing, PATH, Start menu).
+
 ## [0.2.81] - 2026-12-27
 
 ### Security
