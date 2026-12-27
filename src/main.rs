@@ -34,6 +34,7 @@ mod xlsx;
 mod tsort;
 mod theme;
 mod tui;
+mod vault;
 mod viewer;
 mod xmlfmt;
 
@@ -186,6 +187,9 @@ enum Cmd {
         #[arg(long)]
         no_paste: bool,
     },
+    /// The vault in a small window at the mouse: pick a login and it is typed where you were (Linux with X11).
+    /// Bind it to a key in your desktop's keyboard settings.
+    Vault,
     /// Take a screenshot: drag an area or click a window, then mark it up in Kempt. Bind it to the Print key (Settings → General).
     Shot {
         /// save the picture to this PNG file instead of opening it in Kempt
@@ -221,7 +225,7 @@ enum Cmd {
         #[arg(long)]
         detach: bool,
         /// open straight to a tool: `notes` (checklist & reminders), `clock` or `clip` (clipboard history)
-        #[arg(long, value_parser = ["notes", "clock", "clip"])]
+        #[arg(long, value_parser = ["notes", "clock", "clip", "vault"])]
         view: Option<String>,
         /// open in its own app window (needs a Chromium-based browser) instead of a browser tab
         #[arg(long)]
@@ -260,6 +264,7 @@ fn main() {
             2
         }
     };
+    vault::on_exit();
     std::process::exit(code);
 }
 
@@ -336,6 +341,7 @@ fn real_main() -> anyhow::Result<i32> {
         }
         Cmd::Shot { out, screen, list_screens, edit } => server::shot_command(out, screen, list_screens, edit),
         Cmd::Clip { no_paste } => server::clip_command(no_paste),
+        Cmd::Vault => server::vault_command(),
         Cmd::Doctor => Ok(external::doctor()),
         Cmd::NotesExport => {
             println!("{}", state::export_notes());

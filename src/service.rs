@@ -1061,6 +1061,11 @@ pub fn start_tray(url: String, own_window: bool, clip: std::sync::Arc<crate::sta
             } else {
                 v.push(item(&format!("Clipboard history{}", key("clip")), "&view=clip"));
             }
+            if self.on {
+                v.push(StandardItem { label: "Vault".into(), activate: Box::new(move |t: &mut Self| { if !run_me(&["vault"]) { tray_open("&view=vault", &t.url, t.own); } }), ..Default::default() }.into());
+            } else {
+                v.push(item("Vault", "&view=vault"));
+            }
             // Kempt's own screenshot (see shot.rs) runs as `kempt shot` so the tray menu can close first
             v.push(StandardItem { label: format!("Take screenshot{}", key("shot")), activate: Box::new(move |_| { run_me(&["shot"]); }), ..Default::default() }.into());
             v.push(MenuItem::Separator);

@@ -5,6 +5,13 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Vault** (Tools -> Vault): logins and files sealed with a master password on this computer (Argon2id and AES-256-GCM), with a recovery key shown once.
+  It locks after 1 hour, asks for the password again every 5 minutes before a password is shown, copied or a file is opened, and clears a copied password after 30 seconds. All three are in Settings -> Vault.
+- One user name can have several addresses, each with its own password (for example a whole site, one account on it and one project). The most specific address that fits a page is used first; *Try an address* shows which one.
+- **Quick pick**: Alt+Shift+K, `kempt vault` (bind it to a key) or the tray menu. Click a login: on Linux with X11 Kempt types the user name, Tab and the password into the app you were in, so it works in every browser; elsewhere the password is copied.
+- Copies made by the vault never enter the clipboard history.
+
 ## [0.2.79] - 2026-12-26
 
 ### Changed

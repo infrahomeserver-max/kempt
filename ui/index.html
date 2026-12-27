@@ -909,6 +909,49 @@ textarea.jt-edit { height:auto; white-space:pre-wrap; resize:vertical; width:min
 
 /* world clock */
 
+/* vault */
+.vt { height:100%; display:flex; flex-direction:column; min-height:0; }
+.vt input[type=password], .vt input[type=search] { color:var(--fg); font:inherit; font-size:13px; background:var(--bg); border:1px solid var(--border); border-radius:4px; padding:5px 8px; height:32px; width:100%; }
+.vt input[type=password]:focus, .vt input[type=search]:focus { border-color:var(--accent); outline:none; }
+.vt-auth { max-width:380px; margin:40px auto; padding:0 16px; display:flex; flex-direction:column; gap:10px; }
+.vt-auth h2 { margin:0; font-size:18px; } .vt-auth p { margin:0; color:var(--fg-dim); font-size:12.5px; line-height:1.5; }
+.vt-auth label { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--fg-dim); }
+.vt-auth label.ck { flex-direction:row; align-items:center; gap:8px; color:var(--fg); font-size:12.5px; }
+.vt-auth .err, .vt-dlg .err { color:var(--danger); font-size:12px; min-height:16px; }
+.vt-auth .lnk { align-self:flex-start; background:none; border:0; padding:0; height:auto; color:var(--link); font-size:12px; }
+.vt-meter { height:4px; border-radius:2px; background:var(--bg3); overflow:hidden; } .vt-meter i { display:block; height:100%; width:0; background:var(--danger); transition:width .15s; }
+.vt-meter.m2 i { background:var(--warn); } .vt-meter.m3 i { background:var(--ok); }
+.vt-rec { font-family:var(--mono); font-size:15px; letter-spacing:.04em; text-align:center; padding:12px; background:var(--bg); border:1px dashed var(--border); border-radius:6px; user-select:all; word-break:break-all; }
+.vt-main { flex:1; min-height:0; display:grid; grid-template-columns:190px 280px minmax(0,1fr); }
+.vt-side { border-right:1px solid var(--border); padding:12px 10px; display:flex; flex-direction:column; gap:4px; overflow:auto; }
+.vt-side h5 { margin:12px 4px 4px; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--fg-dim); font-weight:600; }
+.vt-side .f { justify-content:flex-start; height:30px; background:none; border-color:transparent; width:100%; } .vt-side .f.on { background:var(--bg3); border-color:var(--border); color:var(--accent); } .vt-side .f small { margin-left:auto; color:var(--fg-dim); }
+.vt-side .lk { margin-top:auto; color:var(--fg-dim); font-size:12px; display:flex; gap:6px; align-items:center; justify-content:space-between; padding:6px 4px 0; }
+.vt-list { border-right:1px solid var(--border); overflow:auto; padding:8px; display:flex; flex-direction:column; gap:3px; }
+.vt-row { display:flex; flex-direction:column; align-items:flex-start; gap:1px; height:auto; padding:7px 10px; background:none; border-color:transparent; text-align:left; width:100%; white-space:normal; }
+.vt-row { color:var(--fg); } .vt-row:hover { background:var(--bg-hover); } .vt-row.on { background:var(--bg3); border-color:var(--border); color:var(--fg); }
+.vt-side .sbs { display:flex; align-items:center; gap:6px; margin-bottom:4px; } .vt-side .sbs input { flex:1; width:auto; }
+.vt-row b { font-weight:600; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .vt-row span { color:var(--fg-dim); font-size:12px; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .vt-row em { font-style:normal; color:var(--accent); font-size:11.5px; }
+.vt-empty { color:var(--fg-dim); font-size:12.5px; padding:18px 10px; line-height:1.5; }
+.vt-det { overflow:auto; padding:18px 22px 30px; } .vt-card { max-width:620px; display:flex; flex-direction:column; gap:12px; }
+.vt-card h3 { margin:0; font-size:15px; } .vt-card label { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--fg-dim); }
+.vt-card input[type=text] { width:100%; }
+.vt-addr { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.8fr) auto; gap:6px; align-items:center; }
+.vt-addr input { width:100%; } .vt-addr .ib { width:30px; padding:0; }
+.vt-acts { display:flex; gap:6px; align-items:center; flex-wrap:wrap; } .vt-acts .sp { flex:1; }
+.vt-try { display:flex; gap:8px; align-items:center; font-size:12.5px; color:var(--fg-dim); } .vt-try input { flex:1; }
+.vt-try b { color:var(--accent); font-weight:600; }
+.vt-note { color:var(--fg-dim); font-size:12px; line-height:1.5; }
+.vt-top { display:flex; gap:6px; padding:10px 10px 0; } .vt-top input { flex:1; }
+.vt-pl { overflow:auto; flex:1; padding:6px 8px 8px; display:flex; flex-direction:column; gap:2px; }
+.vt-pr { height:auto; padding:7px 10px; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:0 8px; text-align:left; background:none; border-color:transparent; white-space:normal; width:100%; }
+.vt-pr:hover, .vt-pr:focus { background:var(--bg-hover); outline:none; } .vt-pr b { font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .vt-pr span { color:var(--fg-dim); font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .vt-pr em { grid-row:1 / 3; grid-column:2; align-self:center; font-style:normal; font-size:11px; color:var(--accent); }
+.vt-hint { padding:0 12px 4px; font-size:11.5px; color:var(--fg-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.vt-dlg .body { display:flex; flex-direction:column; gap:10px; min-width:340px; } .vt-dlg p { margin:0; color:var(--fg-dim); font-size:12.5px; }
+.vt-dlg input[type=password] { color:var(--fg); font:inherit; font-size:13px; background:var(--bg); border:1px solid var(--border); border-radius:4px; padding:5px 8px; height:32px; width:100%; }
+input[type=number] { color:var(--fg); font:inherit; font-size:13px; background:var(--bg); border:1px solid var(--border); border-radius:4px; padding:3px 6px; height:32px; width:84px; } input[type=number]:focus { border-color:var(--accent); outline:none; }
+html[data-no~="vault"] #btn-vault { display:none !important; }
+@media (max-width: 900px) { .vt-main { grid-template-columns:160px minmax(0,1fr); } .vt-det { display:none; } .vt-main.has-sel .vt-list { display:none; } .vt-main.has-sel .vt-det { display:block; grid-column:2; } }
 /* clipboard history */
 .clp { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .cpop { position:fixed; top:48px; right:14px; z-index:9400; width:min(460px, calc(100vw - 28px)); height:min(560px, calc(100vh - 70px)); display:flex; flex-direction:column; background:var(--bg2); border:1px solid var(--border); border-radius:12px; box-shadow:var(--shadow); overflow:hidden; }
@@ -1580,6 +1623,7 @@ button, .wl, .wl *, .wc .tt, .wc .sc2, .wc .cc, .wc .fh, .wc .rows .lab, .kp, .m
       <button id="btn-clock" role="menuitem" title="World clock (Alt+K)" aria-label="World clock"><i data-ic="clock"></i><span class="tl">World clock</span><kbd class="tk" data-k="clock"></kbd></button>
       <button id="btn-cal" role="menuitem" title="Calendar (Alt+L)" aria-label="Calendar"><i data-ic="cal"></i><span class="tl">Calendar</span><kbd class="tk" data-k="cal"></kbd></button>
       <button id="btn-notes" role="menuitem" title="Checklist &amp; notes (Alt+J)" aria-label="Checklist and notes"><i data-ic="notes"></i><span class="tl">Checklist &amp; notes</span><kbd class="tk" data-k="notes"></kbd><em class="nb" hidden></em></button>
+      <button id="btn-vault" role="menuitem" title="Vault: logins and files (Alt+Shift+K for the quick pick)" aria-label="Vault"><i data-ic="vault"></i><span class="tl">Vault</span><kbd class="tk" data-k="vault"></kbd></button>
       <button id="btn-clip" role="menuitem" title="Clipboard history (Alt+Shift+H)" aria-label="Clipboard history"><i data-ic="clipb"></i><span class="tl">Clipboard history</span><kbd class="tk" data-k="clip"></kbd></button>
       <button id="btn-shot" role="menuitem" title="Screenshot and markup (Alt+Shift+S)" aria-label="Screenshot"><i data-ic="camera"></i><span class="tl">Screenshot</span><kbd class="tk" data-k="shot"></kbd></button>
       <div class="tgrp" role="presentation">Compare</div>
@@ -1704,6 +1748,8 @@ const IC = {
   plus: '<path d="M12 5v14M5 12h14"/>',
   camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
   star: '<path d="M12 4l2.4 5 5.4.6-4 3.7 1.1 5.4L12 16l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z"/>',
+  vault: '<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v2"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3M14 9l2 2"/>',
   clipb: '<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9.5 4V3h5v1M9 11h6M9 15h4"/>',
   sq: '<rect x="4" y="5" width="16" height="14" rx="1.5"/>',
   hl: '<rect x="4" y="5" width="16" height="14" rx="1.5" fill="currentColor" fill-opacity=".35"/>',
@@ -1765,7 +1811,7 @@ const prefs = {
 // welcome screen and shortcuts, and parts that are off are not started (no checklist / calendar loading, no timers).
 const Features = {
   ALL: [['files', 'Open and edit files', 'Open, New, recent files, drag and drop'], ['compare', 'Compare', 'Compare two files or tabs'], ['paste', 'Paste & compare', 'Paste text without a file'],
-    ['notes', 'Checklist & notes', 'Reminders'], ['cal', 'Calendar', ''], ['clock', 'World clock', ''],
+    ['notes', 'Checklist & notes', 'Reminders'], ['cal', 'Calendar', ''], ['clock', 'World clock', ''], ['vault', 'Vault', 'Logins and files sealed with a master password'],
     ['decode', 'Decode', 'base64, JWT, URL, hex, timestamps'], ['redact', 'Redact a copy', 'Mask private data before sharing'], ['query', 'JSON query', 'Filter JSON with a path'], ['schema', 'JSON schema', 'Check JSON against a schema'], ['convert', 'Convert', 'JSON, CSV and JSON Lines'], ['folders', 'Compare folders', 'Two folders side by side'], ['shot', 'Screenshot and picture markup', 'Capture the screen, draw on it, hide secrets'], ['clip', 'Clipboard history', 'Keeps what you copy (text) so you can find and reuse it; off until you switch it on']],
   off() { const f = prefs.get('features', {}); return this.ALL.map(a => a[0]).filter(k => f[k] === false); },
   on(k) { return !this.off().includes(k); },
@@ -1817,7 +1863,7 @@ const KEYS = {
     ['find', 'Find', 'Find', 'Ctrl+F'], ['replace', 'Find', 'Replace', 'Ctrl+H'], ['addsel', 'Find', 'Add selected word to Find', 'Ctrl+E'], ['next', 'Find', 'Next match', 'F3'], ['goto', 'Find', 'Go to line', 'Ctrl+G'],
     ['open', 'File', 'Open', 'Ctrl+O'], ['new', 'File', 'New file', 'Alt+N'], ['save', 'File', 'Save', 'Ctrl+S'], ['saveas', 'File', 'Save as', 'Ctrl+Shift+S'], ['format', 'File', 'Format', 'Ctrl+Shift+F'],
     ['view', 'View', 'Rendered view', 'Alt+V'], ['live', 'View', 'Live preview beside the editor (HTML, Markdown)', 'Alt+Shift+V'], ['table', 'View', 'Table view', 'Alt+T'], ['grep', 'Find', 'Only the matching lines, in a new tab (like grep)', 'Alt+G'],
-    ['notes', 'Panels', 'Checklist', 'Alt+J'], ['cal', 'Panels', 'Calendar', 'Alt+L'], ['clock', 'Panels', 'World clock', 'Alt+K'], ['paste', 'Panels', 'Paste & compare', 'Alt+P'], ['shot', 'Panels', 'Screenshot', 'Alt+Shift+S'], ['clip', 'Panels', 'Clipboard history', 'Alt+Shift+H'], ['help', 'Panels', 'Help', 'F1'],
+    ['notes', 'Panels', 'Checklist', 'Alt+J'], ['cal', 'Panels', 'Calendar', 'Alt+L'], ['clock', 'Panels', 'World clock', 'Alt+K'], ['paste', 'Panels', 'Paste & compare', 'Alt+P'], ['shot', 'Panels', 'Screenshot', 'Alt+Shift+S'], ['clip', 'Panels', 'Clipboard history', 'Alt+Shift+H'], ['vault', 'Panels', 'Vault (quick pick)', 'Alt+Shift+K'], ['help', 'Panels', 'Help', 'F1'],
     ['wrap', 'View', 'Wrap current line', 'Alt+Z'], ['tabn', 'Tabs', 'Next tab', 'Ctrl+PageDown'], ['tabp', 'Tabs', 'Previous tab', 'Ctrl+PageUp'], ['tabx', 'Tabs', 'Close tab', 'Alt+W'], ['tabxa', 'Tabs', 'Close all tabs (asks once about unsaved changes)', 'Alt+Shift+W'], ['tabre', 'Tabs', 'Reopen the last closed file', 'Alt+Shift+T'],
   ],
   draft: null,   // Settings → Keys: the changes waiting for Save
@@ -1891,6 +1937,7 @@ function openSettings() {
         <button role="tab" data-p="keys" aria-selected="false">${ic('apps')}Keys</button>
         <button role="tab" data-p="editor" aria-selected="false">${ic('braces')}Editor</button>
         <button role="tab" data-p="tools" aria-selected="false">${ic('cal')}Calendar &amp; tools</button>
+        <button role="tab" data-p="vault" aria-selected="false">${ic('vault')}Vault</button>
         <button role="tab" data-p="features" aria-selected="false">${ic('apps')}Features</button>
         <button role="tab" data-p="about" aria-selected="false">${ic('info')}About</button>
       </nav>
@@ -1971,6 +2018,18 @@ function openSettings() {
             rw('Sort by', '', `<select id="set-nsort" aria-label="Checklist sort"><option value="date">Date</option><option value="imp">Important first</option><option value="new">Newest first</option><option value="az">A to Z</option></select>`),
             sw('set-ndone', 'Show ticked items', ''))}
         </section>
+        <section data-p="vault" hidden>
+          <div class="ap-head"><h2>Vault</h2><p>Logins and files sealed with your master password, on this computer only. Open it from Tools → Vault.</p></div>
+          ${grp('Locking',
+            rw('Lock after', 'With no use. 0 keeps it open until Kempt closes.', `<input type="number" id="set-vlock" min="0" max="1440" step="5" aria-label="Lock after minutes"> <span>minutes</span>`),
+            rw('Ask for the password again every', 'To show or copy a password or to open a file. 0 asks every time.', `<input type="number" id="set-vask" min="0" max="240" step="1" aria-label="Ask again after minutes"> <span>minutes</span>`))}
+          ${grp('Copying and filling',
+            rw('Clear a copied password after', 'It is also cleared when the vault locks and when Kempt closes. 0 leaves it.', `<input type="number" id="set-vclr" min="0" max="600" step="5" aria-label="Clear after seconds"> <span>seconds</span>`),
+            sw('set-venter', 'Press Enter after filling', 'For the quick pick window on Linux with X11: sends the form when the password is typed.'))}
+          ${grp('Files',
+            rw('Largest file', 'Bigger files are refused.', `<input type="number" id="set-vmax" min="1" max="500" step="10" aria-label="Largest file in MB"> <span>MB</span>`))}
+          <p class="s-note" style="display:block">For a quick pick in any app, bind <code>kempt vault</code> to a key in your desktop's keyboard settings. On Linux with X11 the chosen login is typed into the app you were in. Elsewhere its password is copied.</p>
+        </section>
         <section data-p="features" hidden>
           <h4>Features</h4>
           <p class="s-note" style="display:block">Switch off what you do not use. It leaves the menus and is not started.</p>
@@ -2022,7 +2081,7 @@ function openSettings() {
   back.querySelectorAll('.theme-card').forEach(c => c.onclick = () => { prefs.set('theme', c.dataset.v); applyTheme(); });
   const wsel = q('#set-ws'); wsel.value = String(prefs.get('ws', 1)); wsel.onchange = () => { prefs.set('ws', +wsel.value); const t = Tabs.list.find(x => x.kind === 'cal'); if (t && t.cal) t.cal.setOptions({ ws: +wsel.value }); };
   { const box = q('#set-features'), pre = q('#set-presets');
-    const GROUPS = [['Files', ['files', 'compare', 'paste', 'folders']], ['Panels', ['notes', 'cal', 'clock', 'shot', 'clip']], ['Data tools', ['decode', 'query', 'schema', 'convert', 'redact']]];
+    const GROUPS = [['Files', ['files', 'compare', 'paste', 'folders']], ['Panels', ['notes', 'cal', 'clock', 'vault', 'shot', 'clip']], ['Data tools', ['decode', 'query', 'schema', 'convert', 'redact']]];
     const draw = () => { box.innerHTML = ''; for (const [gname, keys] of GROUPS) { const h = el('div', 's-grp', gname), card = el('div', 's-fgrp'); box.append(h, card);
       for (const [k, name, hint] of Features.ALL.filter(a => keys.includes(a[0]))) { const l = document.createElement('label'); l.className = 's-feat';
         const t = document.createElement('span'); t.innerHTML = `<b>${esc(name)}</b>${hint ? `<small>${esc(hint)}</small>` : ''}`;
@@ -2057,6 +2116,10 @@ function openSettings() {
   ind.onchange = guard(async () => { prefs.set('indent', ind.value); const t = Tabs.active; if (t && t.reindent) await t.reindent(); });
   { const sp = q('#set-spell'); sp.checked = prefs.get('spell', false) === true; sp.onchange = () => { prefs.set('spell', sp.checked); for (const t of Tabs.list) if (t.ce) t.ce.ta.spellcheck = sp.checked; };
     for (const [id, k] of [['#set-lk-mean', 'lkMean'], ['#set-lk-tr', 'lkTr']]) { const i = q(id); i.value = prefs.get(k, '') || ''; i.onchange = () => { const v = i.value.trim(); if (v && !/^https?:\/\/\S*%s/i.test(v)) { toast('Start with https:// and put %s where the words go.', 'err', 5000); return; } prefs.set(k, v); }; } }
+  for (const [id, key, def] of [['#set-vlock', 'vaultLock', 60], ['#set-vask', 'vaultAsk', 5], ['#set-vclr', 'vaultClear', 30], ['#set-vmax', 'vaultMax', 50]]) {
+    const n = q(id); n.value = prefs.get(key, def); n.onchange = () => { const lo = +n.min, v = Math.max(lo, Math.min(+n.max, Math.round(+n.value) || (key === 'vaultMax' ? def : 0))); n.value = v; prefs.set(key, v); };
+  }
+  { const ve = q('#set-venter'); ve.checked = !!prefs.get('vaultEnter', false); ve.onchange = () => prefs.set('vaultEnter', ve.checked); }
   const sn = q('#set-sound'); sn.checked = prefs.get('sound', true) !== false; sn.onchange = () => prefs.set('sound', sn.checked); q('#set-snd-test').onclick = () => { if (!Sound.ring()) toast('This browser cannot play sounds.', 'info'); };
   // Keys: nothing changes until Save, which first checks that no key is given to two things
   KEYS.draft = null; const kst = { sys: null, gnome: false }, SYSN = { shot: 'Screenshot, then ask to edit (every app)', shotedit: 'Screenshot and edit (every app)', clip: 'Clipboard history (every app)' };
@@ -3115,7 +3178,7 @@ const Tabs = {
         d.onauxclick = e => { if (e.button === 1) this.close(t); };
         if (t.kind === 'doc') d.ondblclick = e => { if (!e.target.closest('.x')) { e.preventDefault(); this.startRename(t); } };
       }
-      const cls = 'tab' + (t === this.active ? ' active' : '') + (['notes', 'cal', 'clock', 'paste', 'folders'].includes(t.kind) ? ' tool' : '');
+      const cls = 'tab' + (t === this.active ? ' active' : '') + (['notes', 'cal', 'clock', 'paste', 'folders', 'vault'].includes(t.kind) ? ' tool' : '');
       let title = t.tooltip ? t.tooltip() : t.title();
       if (t.kind === 'doc') { title += '\nDouble-click (or F2) to rename' + (t.info.dropped ? '\nA copy of a file dragged into Kempt: Save asks where to put it' : ''); }
       const mi = this.marks.indexOf(t);
@@ -3130,7 +3193,7 @@ const Tabs = {
     if (bar.scrollLeft !== keep) bar.scrollLeft = keep;
     this.fitTabs();
     for (const [id, kind] of [['#btn-clock', 'clock'], ['#btn-cal', 'cal'], ['#btn-paste', 'paste'], ['#btn-notes', 'notes'], ['#btn-folders', 'folders']]) { const b = $(id), t = this.list.find(x => x.kind === kind); if (b) { b.classList.toggle('on', !!t && t === this.active); b.classList.toggle('open', !!t && t !== this.active); b.setAttribute('aria-pressed', String(!!t && t === this.active)); } }
-    const tb = $('#btn-tools'); if (tb) { tb.classList.toggle('on', !!this.active && ['clock', 'cal', 'notes', 'paste', 'folders'].includes(this.active.kind)); tb.classList.toggle('open', this.list.some(x => ['clock', 'cal', 'notes', 'folders'].includes(x.kind)) && !tb.classList.contains('on')); }
+    const tb = $('#btn-tools'); if (tb) { tb.classList.toggle('on', !!this.active && ['clock', 'cal', 'notes', 'paste', 'folders', 'vault'].includes(this.active.kind)); tb.classList.toggle('open', this.list.some(x => ['clock', 'cal', 'notes', 'folders'].includes(x.kind)) && !tb.classList.contains('on')); }
   },
   toggleMark(t) { const i = this.marks.indexOf(t); if (i >= 0) this.marks.splice(i, 1); else this.marks.push(t); this.renderBar(); this.markBar(); },
   clearMarks() { this.marks = []; this.renderBar(); this.markBar(); },
@@ -6294,6 +6357,8 @@ const actions = {
   notes() { if (!Features.on('notes')) return; Stats.use('extras'); const t = Tabs.list.find(x => x.kind === 'notes'); if (t) Tabs.activate(t); else Tabs.add(new NotesTab()); },
   calendar() { if (!Features.on('cal')) return; Stats.use('extras'); const t = Tabs.list.find(x => x.kind === 'cal'); if (t) Tabs.activate(t); else Tabs.add(new CalendarTab()); },
   clock() { if (!Features.on('clock')) return; Stats.use('extras'); const t = Tabs.list.find(x => x.kind === 'clock'); if (t) Tabs.activate(t); else Tabs.add(new ClockTab()); },
+  vault() { if (!Features.on('vault')) return; const t = Tabs.list.find(x => x.kind === 'vault'); if (t) Tabs.activate(t); else Tabs.add(new VaultTab()); },
+  vaultPop() { if (!Features.on('vault')) return; VaultPop.toggle(); },
   shot() { captureScreen(); },
   clip() { if (!Features.on('clip')) return; Stats.use('clip'); ClipPop.toggle(); },
   paste() { if (!Features.on('paste')) return; const t = Tabs.list.find(x => x.kind === 'paste'); if (t) Tabs.activate(t); else Tabs.add(new PasteTab()); },
@@ -6328,6 +6393,7 @@ const actions = {
       ['Compare', 'Side by side. <b>›</b> <b>‹</b> copy a line, <b>»</b> <b>«</b> a block, <kbd>F7</kbd> next change.'],
       ['Tables', 'CSV, TSV, spreadsheet and delimited text open as tables: double-click a cell to edit it, filter (and / or), sort, find duplicates, column stats.'],
       ['Viewers', 'Markdown and HTML open rendered. JSON has a collapsible tree; search a word, or a path such as address.street.'],
+      ['Vault', 'Tools → Vault keeps logins and files sealed with a master password, on this computer only. One login can have several addresses, each with its own password; the most specific one for a page is used first. <kbd>Alt+Shift+K</kbd> opens a quick pick.'],
       ['Clock', 'Add any city, drag strips to set a time, best meeting times with copy-as-message and a calendar file, quick convert (10:00 Tokyo), daylight-saving chart and clock-change alerts, company holidays.'],
       ['Calendar', 'Day, Week, Month, Year and Schedule. Events and meetings have their own colours; in an event use <b>Find a time</b> to pick a slot that suits every zone.'],
       ['Checklist', 'Type tasks in plain words (call Ana tomorrow 5pm 30m !high). Today at a glance with free gaps, Top 3, carried-over items, standup text, a note for each meeting, and Undo. Notes are stored encrypted.'],
@@ -6364,6 +6430,7 @@ $('#btn-folders').onclick = () => actions.folders();
 $('#btn-paste').onclick = () => actions.paste();
 $('#btn-shot').onclick = () => actions.shot();
 $('#btn-clip').onclick = () => actions.clip();
+$('#btn-vault').onclick = () => actions.vault();
 $('#btn-notes').onclick = () => actions.notes();
 $('#btn-cal').onclick = () => actions.calendar();
 
@@ -6373,6 +6440,7 @@ document.addEventListener('keydown', e => {
   if ($('#modals').children.length) return;
   const c = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
   if (e.altKey && !c && k === 'j') { e.preventDefault(); actions.notes(); return; }
+  if (e.altKey && e.shiftKey && !c && k === 'k') { e.preventDefault(); actions.vaultPop(); return; }
   if (e.altKey && !c && k === 'l') { e.preventDefault(); actions.calendar(); return; }
   if (e.altKey && !c && k === 'k') { e.preventDefault(); actions.clock(); return; }
   if (e.altKey && !c && k === 'p') { e.preventDefault(); actions.paste(); return; }
@@ -8389,6 +8457,243 @@ const NLQ = {
   mins(m) { return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : ''); },
 };
 
+// ───────────── vault: logins and files sealed with a master password (the work is done by the program; this page only shows it) ─────────────
+const Vault = {
+  st: null, views: new Set(),
+  async status() { try { this.st = await api('vault/status'); } catch (e) { this.st = { exists: false, locked: true, count: 0, err: e.message }; } return this.st; },
+  refreshAll() { for (const v of [...this.views]) { if (!v.host.isConnected) { this.views.delete(v); continue; } v.render(); } },
+  mins(s) { const m = Math.ceil(s / 60); return m <= 1 ? '1 min' : m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : ''); },
+  strength(p) {
+    let s = 0; if (p.length >= 8) s++; if (p.length >= 12) s++; if (p.length >= 16) s++;
+    if (/[a-z]/.test(p) && /[A-Z]/.test(p)) s++; if (/\d/.test(p)) s++; if (/[^A-Za-z0-9]/.test(p)) s++;
+    return p.length < 8 ? 1 : s >= 5 ? 3 : s >= 3 ? 2 : 1;
+  },
+  /** a small dialog for the master password; `check(pw)` runs the request and throws to show a message inside the dialog */
+  dialog({ title, text, note, label, check }) {
+    return new Promise(resolve => {
+      const back = el('div', 'modal-back'), m = el('div', 'modal vt-dlg'), prev = document.activeElement;
+      m.innerHTML = `<h3>${esc(title)}</h3><div class="body"><p>${esc(text)}</p><input type="password" autocomplete="off" spellcheck="false" aria-label="Master password"><div class="err" role="alert"></div>${note ? `<p>${esc(note)}</p>` : ''}</div><div class="foot"><button class="v-no">Cancel</button><button class="primary v-ok">${esc(label || 'Open')}</button></div>`;
+      back.appendChild(m); document.body.appendChild(back);
+      const pw = $('input', m), err = $('.err', m), ok = $('.v-ok', m);
+      const done = v => { back.remove(); try { prev && prev.focus && prev.focus({ preventScroll: true }); } catch (_) { } resolve(v); };
+      $('.v-no', m).onclick = () => done(false);
+      ok.onclick = async () => {
+        if (!pw.value) { pw.focus(); return; }
+        ok.disabled = true; err.textContent = '';
+        try { await check(pw.value); done(true); } catch (e) { err.textContent = e.message === 'locked' ? 'The vault locked. Unlock it again.' : e.message; ok.disabled = false; pw.select(); pw.focus(); if (e.message === 'locked') done(false); }
+      };
+      back.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); done(false); } else if (e.key === 'Enter') { e.preventDefault(); ok.click(); } });
+      back.addEventListener('mousedown', e => { if (e.target === back) done(false); });
+      pw.focus();
+    });
+  },
+  /** true when the master password was entered again (it then stays valid for the time set in Settings → Vault) */
+  async confirm(why) {
+    const s = await this.status(); if (s.locked) return false; if (s.confirmed) return true;
+    const ask = prefs.get('vaultAsk', 5);
+    const ok = await this.dialog({ title: 'Open this password', text: 'Enter your master password to ' + why + '.', note: ask ? `It stays open for ${ask} minute${ask === 1 ? '' : 's'}.` : 'You are asked each time.', check: pw => api('vault/confirm', { password: pw }) });
+    await this.status(); return ok;
+  },
+  bye() { try { window.close(); } catch (_) { } api('vault/popclose', {}).catch(() => { }); },
+};
+class VaultView {
+  constructor(host, mode) {
+    this.host = host; this.mode = mode; this.f = 'all'; this.tag = ''; this.q = ''; this.items = []; this.sel = null; this.draft = null; this.step = '';
+    Vault.views.add(this); this.render();
+    this.iv = setInterval(async () => { if (!this.host.isConnected) { clearInterval(this.iv); return; } const was = Vault.st && Vault.st.locked; await Vault.status(); if (was !== Vault.st.locked) Vault.refreshAll(); else this.clock(); }, 20000);
+  }
+  clock() { const e = $('.vt-lk', this.host); if (e && Vault.st) e.textContent = Vault.st.noAutoLock ? 'Locks when Kempt closes' : 'Locks in ' + Vault.mins(Vault.st.lockIn); if (this.onclock) this.onclock(); }
+  async render() {
+    const s = await Vault.status();
+    if (this.step === 'recovery') return this.drawRecovery();
+    if (!s.exists) return this.drawSignup();
+    if (s.locked) { this.items = []; return this.drawUnlock(); }
+    try { this.items = await api('vault/list', { q: '' }); } catch (e) { if (e.message === 'locked') { await Vault.status(); return this.drawUnlock(); } fail(e); }
+    this.mode === 'tab' ? this.drawTab() : this.drawPop();
+  }
+  // ---- sign up, recovery key, unlock
+  drawSignup() {
+    if (this.mode === 'pop') { this.host.innerHTML = `<div class="vt"><div class="vt-empty">There is no vault yet. Create it in the Kempt window: Tools → Vault.</div></div>`; return; }
+    this.host.innerHTML = `<div class="vt"><form class="vt-auth" autocomplete="off"><h2>Create your vault</h2><p>One vault for this Kempt. Passwords and files are sealed on this computer; nothing is sent anywhere.</p>
+      <label>Master password<input type="password" class="p1" autocomplete="new-password" spellcheck="false"></label><div class="vt-meter"><i></i></div><div class="vt-note sm"></div>
+      <label>Repeat it<input type="password" class="p2" autocomplete="new-password" spellcheck="false"></label><div class="err" role="alert"></div>
+      <button class="primary" type="submit">Create the vault</button></form></div>`;
+    const f = $('form', this.host), p1 = $('.p1', f), p2 = $('.p2', f), mt = $('.vt-meter', f), sm = $('.sm', f), err = $('.err', f);
+    p1.oninput = () => { const v = p1.value, sc = v ? Vault.strength(v) : 0; mt.className = 'vt-meter m' + sc; $('i', mt).style.width = v ? sc * 33.4 + '%' : '0'; sm.textContent = !v ? 'At least 8 characters. A few words with a number is easy to remember and hard to guess.' : sc === 1 ? 'Weak: make it longer.' : sc === 2 ? 'Fair.' : 'Strong.'; };
+    p1.oninput();
+    f.onsubmit = async e => {
+      e.preventDefault(); err.textContent = '';
+      if (p1.value !== p2.value) { err.textContent = 'The two passwords differ.'; return; }
+      try { const r = await api('vault/create', { password: p1.value }); this.recovery = r.recovery; this.step = 'recovery'; this.render(); } catch (x) { err.textContent = x.message; }
+    };
+    p1.focus();
+  }
+  drawRecovery() {
+    this.host.innerHTML = `<div class="vt"><div class="vt-auth"><h2>Save your recovery key</h2><p>If you forget the master password this key is the only way back in. It is shown once. Write it down or print it, and keep it somewhere safe.</p>
+      <div class="vt-rec" aria-label="Recovery key">${esc(this.recovery || '')}</div><label class="ck"><input type="checkbox" class="sv"> I saved the recovery key</label><button class="primary go" disabled>Open the vault</button></div></div>`;
+    const sv = $('.sv', this.host), go = $('.go', this.host); sv.onchange = () => { go.disabled = !sv.checked; };
+    go.onclick = () => { this.recovery = ''; this.step = ''; this.render(); };
+  }
+  drawUnlock() {
+    const rec = this.step === 'forgot';
+    this.host.innerHTML = `<div class="vt"><form class="vt-auth" autocomplete="off"><h2>${rec ? 'Use the recovery key' : 'Unlock the vault'}</h2>
+      ${rec ? `<p>Enter the recovery key and choose a new master password.</p><label>Recovery key<input type="password" class="rk" spellcheck="false" autocomplete="off"></label><label>New master password<input type="password" class="pw" autocomplete="new-password" spellcheck="false"></label>`
+        : `<label>Master password<input type="password" class="pw" autocomplete="current-password" spellcheck="false"></label>`}
+      <div class="err" role="alert"></div><button class="primary" type="submit">${rec ? 'Set the new password' : 'Unlock'}</button><button type="button" class="lnk">${rec ? 'Back' : 'Forgot the password? Use the recovery key'}</button></form></div>`;
+    const f = $('form', this.host), pw = $('.pw', f), err = $('.err', f);
+    $('.lnk', f).onclick = () => { this.step = rec ? '' : 'forgot'; this.drawUnlock(); };
+    f.onsubmit = async e => {
+      e.preventDefault(); err.textContent = '';
+      try { if (rec) await api('vault/recover', { recovery: $('.rk', f).value, password: pw.value }); else await api('vault/unlock', { password: pw.value }); this.step = ''; Vault.refreshAll(); }
+      catch (x) { err.textContent = x.message; pw.select(); }
+    };
+    (rec ? $('.rk', f) : pw).focus();
+  }
+  // ---- the main-window tab
+  drawTab() {
+    const logins = this.items.filter(i => i.kind === 'login'), files = this.items.filter(i => i.kind === 'file');
+    const tags = [...new Set(this.items.flatMap(i => i.tags || []))].sort();
+    this.host.innerHTML = `<div class="vt"><div class="vt-main"><aside class="vt-side"><div class="sbs">${ic('search', 13)}<input type="search" class="q" placeholder="Search" aria-label="Search the vault" spellcheck="false"></div>
+        <h5>Show</h5><button class="f" data-f="all">All<small>${this.items.length}</small></button><button class="f" data-f="login">Logins<small>${logins.length}</small></button><button class="f" data-f="file">Files<small>${files.length}</small></button>
+        ${tags.length ? '<h5>Tags</h5>' + tags.map(t => `<button class="f tg" data-t="${esc(t)}">${esc(t)}</button>`).join('') : ''}
+        <div class="lk"><span class="vt-lk"></span><button class="flat v-lock" title="Lock the vault now">${ic('vault', 14)} Lock</button></div></aside>
+      <div class="vt-list"><div class="vt-acts"><button class="primary v-new">${ic('plus', 14)} Login</button><button class="v-file">${ic('plus', 14)} File</button></div><div class="vt-items"></div></div>
+      <div class="vt-det"></div></div></div>`;
+    const q = $('.q', this.host); q.value = this.q; q.oninput = () => { this.q = q.value; this.drawItems(); };
+    $$('.f', this.host).forEach(b => b.onclick = () => { if (b.dataset.t) this.tag = this.tag === b.dataset.t ? '' : b.dataset.t; else { this.f = b.dataset.f; this.tag = ''; } this.mark(); this.drawItems(); });
+    $('.v-lock', this.host).onclick = async () => { await api('vault/lock', {}); Vault.refreshAll(); };
+    $('.v-new', this.host).onclick = () => this.edit({ kind: 'login', name: '', user: '', tags: [], scopes: [{ id: '', addr: '', pw: '' }] }, true);
+    $('.v-file', this.host).onclick = () => this.addFile();
+    this.mark(); this.drawItems(); this.clock();
+    if (this.sel && this.items.find(i => i.id === this.sel)) this.edit(this.items.find(i => i.id === this.sel)); else this.detail();
+  }
+  mark() { $$('.f', this.host).forEach(b => b.classList.toggle('on', b.dataset.t ? b.dataset.t === this.tag : (!this.tag && b.dataset.f === this.f))); }
+  shown() {
+    const q = this.q.trim().toLowerCase();
+    return this.items.filter(i => (this.f === 'all' || i.kind === this.f) && (!this.tag || (i.tags || []).includes(this.tag)) && (!q || [i.name, i.user, ...(i.tags || []), ...(i.scopes || []).map(s => s.addr)].join(' ').toLowerCase().includes(q)));
+  }
+  drawItems() {
+    const box = $('.vt-items', this.host), v = this.shown(); box.innerHTML = '';
+    if (!v.length) { box.innerHTML = `<div class="vt-empty">${this.items.length ? 'Nothing matches.' : 'The vault is empty. Add a login or a file.'}</div>`; return; }
+    for (const i of v) {
+      const b = el('button', 'vt-row' + (i.id === this.sel ? ' on' : ''));
+      b.innerHTML = `<b>${esc(i.name)}</b><span>${i.kind === 'file' ? esc(this.size(i.file && i.file.size)) : esc(i.user || '—')}</span><em>${i.kind === 'file' ? 'file' : (i.scopes || []).length + ' address' + ((i.scopes || []).length === 1 ? '' : 'es')}</em>`;
+      b.onclick = () => this.edit(i); box.appendChild(b);
+    }
+  }
+  size(n) { n = n || 0; return n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(0) + ' KB' : (n / 1048576).toFixed(1) + ' MB'; }
+  detail() { $('.vt-det', this.host).innerHTML = '<div class="vt-empty">Pick an entry, or add a new one.</div>'; $('.vt-main', this.host).classList.remove('has-sel'); }
+  edit(it, isNew) {
+    this.sel = isNew ? null : it.id; this.drawItems(); const d = $('.vt-det', this.host); $('.vt-main', this.host).classList.add('has-sel');
+    if (it.kind === 'file') {
+      d.innerHTML = `<div class="vt-card"><h3>${esc(it.name)}</h3><div class="vt-note">${esc(this.size(it.file && it.file.size))} · sealed in the vault. It is opened only after you enter the master password.</div>
+        <div class="vt-acts"><button class="primary x-save">Save a copy…</button><span class="sp"></span><button class="x-del">Delete</button></div></div>`;
+      $('.x-save', d).onclick = guard(async () => { if (!await Vault.confirm('open this file')) return; const dir = await pickFile(null, 'Save a copy into which folder?', false, true); if (!dir) return; try { await api('vault/exportfile', { id: it.id, path: dir.replace(/[\\/]$/, '') + (dir.includes('\\') && !dir.includes('/') ? '\\' : '/') + it.name }); toast('Saved in ' + dir, 'ok'); } catch (e) { fail(e); } });
+      $('.x-del', d).onclick = guard(() => this.del(it)); return;
+    }
+    const dr = JSON.parse(JSON.stringify(it)); if (!dr.scopes.length) dr.scopes = [{ id: '', addr: '', pw: '' }];
+    d.innerHTML = `<div class="vt-card"><h3>${isNew ? 'New login' : esc(it.name)}</h3>
+      <label>Name<input type="text" class="x-name" spellcheck="false" placeholder="GitHub"></label>
+      <label>User name<input type="text" class="x-user" spellcheck="false" autocomplete="off"></label>
+      <label>Tags (separate with commas)<input type="text" class="x-tags" spellcheck="false" placeholder="Work, Home"></label>
+      <div class="vt-note">Addresses: each one has its own password. The most specific address that fits a page is used first.</div>
+      <div class="x-sc"></div><div class="vt-acts"><button class="x-add">${ic('plus', 14)} Add an address</button></div>
+      <div class="vt-try"><span>Try an address</span><input type="text" class="x-try" spellcheck="false" placeholder="https://github.com/me/project"><span class="x-res"></span></div>
+      <div class="vt-acts"><button class="primary x-ok">Save</button><span class="sp"></span>${isNew ? '' : '<button class="x-del">Delete</button>'}</div></div>`;
+    const q = x => $(x, d); q('.x-name').value = dr.name; q('.x-user').value = dr.user || ''; q('.x-tags').value = (dr.tags || []).join(', ');
+    const sc = q('.x-sc'), pwOf = new Map();
+    const row = s => {
+      const r = el('div', 'vt-addr'); r.dataset.id = s.id || '';
+      r.innerHTML = `<input type="text" class="a" spellcheck="false" placeholder="github.com/me" aria-label="Address"><input type="password" class="p" autocomplete="new-password" aria-label="Password" placeholder="${s.id ? '••••••••' : 'Password'}"><span class="vt-acts"><button class="ib s-show" title="Show the password" aria-label="Show the password">${ic('eye', 14)}</button><button class="ib s-cp" title="Copy the password" aria-label="Copy the password">${ic('clipb', 14)}</button><button class="ib s-gen" title="Make a strong password" aria-label="Make a strong password">${ic('key', 14)}</button><button class="ib s-rm" title="Remove this address" aria-label="Remove this address">✕</button></span>`;
+      $('.a', r).value = s.addr || ''; $('.p', r).value = s.pw || '';
+      $('.s-show', r).onclick = guard(async () => { const p = $('.p', r); if (p.type === 'text') { p.type = 'password'; return; } if (!s.id) { p.type = 'text'; return; } if (!await Vault.confirm('show this password')) return; try { const x = await api('vault/reveal', { id: it.id, scope: s.id }); p.value = x.password; p.type = 'text'; } catch (e) { fail(e); } });
+      $('.s-cp', r).onclick = guard(async () => { if (!s.id) { toast('Save it first', 'info', 1800); return; } if (!await Vault.confirm('copy this password')) return; try { const x = await api('vault/copy', { id: it.id, scope: s.id }); toast(x.clearIn ? `Copied. It clears in ${x.clearIn} s.` : 'Copied', 'ok', 2500); } catch (e) { fail(e); } });
+      $('.s-gen', r).onclick = guard(async () => { const x = await api('vault/generate', { len: 20 }); const p = $('.p', r); p.value = x.password; p.type = 'text'; });
+      $('.s-rm', r).onclick = () => { if (sc.children.length > 1) r.remove(); else toast('A login needs at least one address', 'info', 2000); };
+      sc.appendChild(r);
+    };
+    dr.scopes.forEach(row); q('.x-add').onclick = () => { row({ id: '', addr: '', pw: '' }); $$('.a', sc).pop().focus(); };
+    const tr = q('.x-try'), res = q('.x-res');
+    tr.oninput = guard(async () => { if (!tr.value.trim()) { res.textContent = ''; return; } try { const r = await api('vault/find', { url: tr.value }); const m = (r.matches || []).filter(x => x.id === it.id)[0]; res.innerHTML = m ? `uses <b>${esc(m.addr)}</b>` : (r.matches || []).length ? 'another login fits' : 'no login fits'; } catch (e) { res.textContent = ''; } });
+    q('.x-ok').onclick = guard(async () => {
+      const scopes = $$('.vt-addr', sc).map(r => ({ id: r.dataset.id, addr: $('.a', r).value, pw: $('.p', r).value })), name = q('.x-name').value.trim();
+      if (!name) { toast('Give it a name', 'err', 2500); q('.x-name').focus(); return; }
+      if (scopes.some(s => s.pw) && !await Vault.confirm('save a password')) return;
+      try { const r = await api('vault/save', { id: it.id || '', name, user: q('.x-user').value, tags: q('.x-tags').value.split(','), scopes }); this.sel = r.id; toast('Saved', 'ok', 1500); await this.render(); } catch (e) { if (e.message === 'needs-confirm') toast('Enter the master password again', 'err'); else fail(e); }
+    });
+    const dl = q('.x-del'); if (dl) dl.onclick = guard(() => this.del(it));
+    q(isNew ? '.x-name' : '.x-user').focus();
+  }
+  async del(it) {
+    const ok = await modal('Delete from the vault', `<p>Delete “${esc(it.name)}”? This cannot be undone.</p>`, [{ label: 'Cancel', value: false }, { label: 'Delete', primary: true, value: true }]);
+    if (!ok) return; try { await api('vault/delete', { id: it.id }); this.sel = null; await this.render(); } catch (e) { fail(e); }
+  }
+  async addFile() {
+    if (!await Vault.confirm('add a file')) return; const p = await pickFile(null, 'Add a file to the vault'); if (!p) return;
+    try { const r = await api('vault/addfile', { path: p }); this.sel = r.id; toast('Added to the vault', 'ok', 2000); await this.render(); } catch (e) { fail(e); }
+  }
+  // ---- the small popup: an address box and the logins that fit, the most specific first
+  drawPop() {
+    const s = Vault.st, inWin = POPUP === 'vault';
+    this.host.innerHTML = `<div class="vt"><div class="vt-top"><input type="search" class="q" placeholder="Site address, or part of a name" aria-label="Site address" spellcheck="false" autocomplete="off"></div>
+      <div class="vt-hint"></div><div class="vt-pl" role="listbox" aria-label="Logins"></div></div>`;
+    const q = $('.q', this.host), list = $('.vt-pl', this.host), hint = $('.vt-hint', this.host);
+    hint.textContent = s.title ? 'Window: ' + s.title : '';
+    let seq = 0;
+    const draw = async () => {
+      const my = ++seq, v = q.value.trim(); let rows;
+      try {
+        if (/^[\w-]+(\.[\w-]+)+(\/\S*)?$|^https?:\/\//i.test(v)) { const r = await api('vault/find', { url: v }); rows = r.matches; }
+        else rows = (await api('vault/list', { q: v })).filter(i => i.kind === 'login').flatMap(i => i.scopes.map(sc => ({ id: i.id, scope: sc.id, name: i.name, user: i.user, addr: sc.addr })));
+      } catch (e) { if (e.message === 'locked') { await Vault.status(); this.render(); } return; }
+      if (my !== seq) return; list.innerHTML = '';
+      if (!rows.length) { list.innerHTML = `<div class="vt-empty">${v ? 'No login fits this address.' : 'No logins yet.'}</div>`; return; }
+      for (const m of rows) {
+        const b = el('button', 'vt-pr'); b.setAttribute('role', 'option');
+        b.innerHTML = `<b>${esc(m.name)}</b><span>${esc(m.user || '—')} · ${esc(m.addr)}</span>${m.level ? `<em>${esc(m.level)}</em>` : ''}`;
+        b.onclick = () => this.pick(m); list.appendChild(b);
+      }
+    };
+    q.oninput = draw; draw();
+    q.addEventListener('keydown', e => { if (e.key === 'ArrowDown') { e.preventDefault(); const b = $('.vt-pr', list); if (b) b.focus(); } else if (e.key === 'Enter') { const b = $('.vt-pr', list); if (b) b.click(); } });
+    list.addEventListener('keydown', e => { const b = document.activeElement; if (e.key === 'ArrowDown' && b.nextElementSibling) { e.preventDefault(); b.nextElementSibling.focus(); } else if (e.key === 'ArrowUp') { e.preventDefault(); (b.previousElementSibling || q).focus(); } });
+    this.onclock = () => { const t = $('.vt-lt'); if (t) t.textContent = Vault.st.noAutoLock ? 'locks when Kempt closes' : 'locks in ' + Vault.mins(Vault.st.lockIn); };
+    setTimeout(() => q.focus(), 0);
+    this.typed = inWin && s.armed;
+  }
+  async pick(m) {
+    if (!await Vault.confirm('use this password')) return;
+    try {
+      if (POPUP === 'vault' && Vault.st.armed) { await api('vault/type', { id: m.id, scope: m.scope, enter: !!prefs.get('vaultEnter', false) }); }
+      else { const x = await api('vault/copy', { id: m.id, scope: m.scope }); toast(x.clearIn ? `Copied. It clears in ${x.clearIn} s.` : 'Copied', 'ok', 2500); if (POPUP === 'vault') setTimeout(() => Vault.bye(), 600); else VaultPop.close(); }
+    } catch (e) { fail(e); }
+  }
+}
+class VaultTab {
+  constructor() { this.kind = 'vault'; this.icon = ic('vault', 14); this.panel = el('div', 'panel'); this.v = new VaultView(this.panel, 'tab'); }
+  title() { return 'Vault'; }
+  onShow() { Vault.status().then(() => this.v.render()); }
+}
+const VaultPop = {
+  box: null,
+  isOpen() { return !!this.box && !this.box.hidden; },
+  toggle() { this.isOpen() ? this.close() : this.open(); },
+  open() {
+    if (!this.box) {
+      const b = el('div', 'cpop'); b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', 'Vault'); b.hidden = true; b.style.height = 'min(420px, calc(100vh - 70px))';
+      b.innerHTML = `<div class="cpop-h"><span class="cpop-t">${ic('vault', 14)} Vault <small class="vt-lt" style="font-weight:400;color:var(--fg-dim)"></small></span><button class="flat cpop-x" title="Close (Esc)" aria-label="Close">✕</button></div><div class="cpop-m"></div>
+        <div class="cpop-f"><b>Click a login</b>: its password is copied and clears in ${prefs.get('vaultClear', 30)} s. Esc closes.</div>`;
+      document.body.appendChild(b); this.box = b; $('.cpop-x', b).onclick = () => this.close();
+      if (POPUP) $('.cpop-h', b).style.display = 'none';
+      b.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('.vt-dlg')) { e.preventDefault(); e.stopPropagation(); this.close(); } });
+      addEventListener('mousedown', e => { if (this.isOpen() && !POPUP && !b.contains(e.target) && !e.target.closest('#btn-vault, .modal-back, .toast')) this.close(); }, true);
+      this.v = new VaultView($('.cpop-m', b), 'pop'); this.v.onclock2 = 1;
+    }
+    this.prevFocus = document.activeElement; this.box.hidden = false; this.v.render().then(() => { const t = $('.vt-lt', this.box); if (t && Vault.st) t.textContent = Vault.st.locked ? '' : '· ' + (Vault.st.noAutoLock ? 'locks when Kempt closes' : 'locks in ' + Vault.mins(Vault.st.lockIn)); });
+  },
+  close() { if (!this.box || this.box.hidden) return; this.box.hidden = true; const p = this.prevFocus; if (p && p.isConnected && p !== document.body && p.focus) p.focus({ preventScroll: true }); },
+};
+
 class NotesTab {
   constructor() {
     this.kind = 'notes'; this.icon = ic('notes', 14); this.showDone = prefs.get('ndone', true) !== false; this.day = ''; this.lv = 'all'; this.q = ''; this.nid = ''; this.nq = ''; this.cm = null;
@@ -8915,7 +9220,7 @@ async function restoreWorkspace(n = 0) {
   } catch (_) { }
 }
 const SHOTS_OPENED = new Set();   // a screenshot id opens one tab, even when the address and the hand-over both ask for it
-function openView(v) { if (v && v.startsWith('shot:')) { const sid = +v.slice(5); if (SHOTS_OPENED.has(sid)) { flashTab && flashTab(); return; } SHOTS_OPENED.add(sid); api('shot/get', { id: sid }).then(r => openShotPng(r.png)).then(() => flashTab && flashTab()).catch(e => { SHOTS_OPENED.delete(sid); fail(e); }); return; } if (v === 'notes') actions.notes(); else if (v === 'clock') actions.clock(); else if (v === 'calendar') actions.calendar(); else if (v === 'paste') actions.paste(); else if (v === 'clip') { if (Features.on('clip')) ClipPop.open(); } }
+function openView(v) { if (v === 'vault') { actions.vault(); return; } if (v && v.startsWith('shot:')) { const sid = +v.slice(5); if (SHOTS_OPENED.has(sid)) { flashTab && flashTab(); return; } SHOTS_OPENED.add(sid); api('shot/get', { id: sid }).then(r => openShotPng(r.png)).then(() => flashTab && flashTab()).catch(e => { SHOTS_OPENED.delete(sid); fail(e); }); return; } if (v === 'notes') actions.notes(); else if (v === 'clock') actions.clock(); else if (v === 'calendar') actions.calendar(); else if (v === 'paste') actions.paste(); else if (v === 'clip') { if (Features.on('clip')) ClipPop.open(); } }
 
 /** a second `kempt gui <file>` (double-clicking another file) hands it to this window; the request waits on the server until something arrives */
 const CID = Math.random().toString(36).slice(2) + Date.now().toString(36);
@@ -9322,6 +9627,19 @@ const Guide = {
 
 // the clipboard window of `kempt clip`: pick an entry and it is pasted into the app you came from
 const Popup = {
+  runVault() {
+    document.title = 'Kempt vault'; VaultPop.open();
+    const f = $('.cpop-f', VaultPop.box); f.innerHTML = 'Click a login: it is typed where you were (Linux with X11), or its password is copied. Esc closes.';
+    VaultPop.close = Vault.bye;
+    Vault.status().then(s => { if (!s.armed) f.innerHTML = `<b>Click a login</b>: its password is copied and clears in ${prefs.get('vaultClear', 30)} s. Esc closes.`; });
+    Popup.since = document.hasFocus() ? Date.now() : 0;
+    addEventListener('focus', () => { if (!Popup.since) Popup.since = Date.now(); });
+    addEventListener('blur', () => setTimeout(() => {
+      if (document.hasFocus() || document.querySelector('.vt-dlg')) return;
+      if (!Popup.since || Date.now() - Popup.since < 900) { try { window.focus(); } catch (_) { } return; }
+      Vault.bye();
+    }, 200));
+  },
   run() {
     document.title = 'Kempt clipboard';
     ClipPop.open(); const b = ClipPop.box;
@@ -9344,6 +9662,7 @@ const Popup = {
 Pick.start();
 (async () => {
   if (POPUP === 'clip') { Popup.run(); return; }
+  if (POPUP === 'vault') { Popup.runVault(); return; }
   DeskKeys.load();
   Tabs.updateWelcome();
   setTimeout(() => Tour.maybe(), 600);

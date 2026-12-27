@@ -588,6 +588,26 @@ The **Tools** menu in the top bar (Clock, Calendar, Paste & compare, Checklist; 
 
 **Tools → Checklist** (or **Alt+J**) opens three columns: the checklist (items marked **Work** or **Personal**, with optional reminders and repeats, grouped by Overdue, Today, Tomorrow, This week, Later, No date and Done, or sorted by date, importance, newest or A to Z with the sort box; a star marks important ones; **Clear done** says so when nothing is ticked), what is coming up from your tasks and calendar, and your **notes** (any number, each with a title and text; empty notes are not kept). Items and notes are saved in `notes.json` next to the settings (limit 512 KB), **encrypted** with AES-256-GCM; the key is a separate owner-only file in `keys/` in the same folder. `kempt notes-export` prints the decrypted data. A single timer is armed for the next reminder only, so nothing runs when there are none. Reminders pop up (with **Snooze 10 min** and **Done**, plus a desktop notification if you allow it) **while Kempt is open in a browser tab**; a background or minimised tab is fine. Kempt cannot wake itself when it is closed, so anything that came due then is shown the next time you open it, and the top-bar button carries a red count of due items. **Repeat:** a reminder can repeat daily, on weekdays, weekly or monthly (the 31st falls back to the month's last day). The item itself is always the next occurrence; the following ones are stored ahead of time (30 daily, 22 weekday, 13 weekly or 12 monthly) as hidden reminders, so the background service announces them with no page open. Ticking a repeating item moves it to the next time instead of finishing it; clearing its time or deleting it stops the series. Open Kempt at least once in that span to schedule more. A due reminder also plays a short three-tone sound (switch it off or test it in Settings → General; browsers only allow sound after you have clicked or typed in the page once) and flashes the tab title when the tab is in the background.
 
+## Vault (logins and files)
+
+**Tools → Vault** keeps passwords and files in one sealed vault on this computer. Nothing is sent anywhere.
+
+| Step | What happens |
+|---|---|
+| **Create it** | Choose a master password. Kempt shows a **recovery key** once: write it down, it is the only way back if you forget the password. |
+| **Unlock it** | One password box. The list (names, user names, addresses, file names) opens. It locks by itself after **1 hour** of no use (Settings → Vault). |
+| **Use a password** | Showing or copying a password, or opening a file, asks for the master password again. It then stays open for **5 minutes** (also a setting). |
+| **Copy** | A copied password leaves the clipboard after **30 seconds**, when the vault locks, and when Kempt closes. It is never kept in the clipboard history. |
+
+**Several addresses for one user name.** A login has one user name and any number of addresses, each with its own password, for example `github.com/me/project`, `github.com/me` and `github.com`. The most specific address that fits the page is used first; the others that also fit follow. *Try an address* shows which one a page would use.
+
+**Quick pick.** **Alt+Shift+K** (or `kempt vault` bound to a key in your desktop's keyboard settings, or the tray menu) opens a small window: type a site address, click a login. On Linux with X11 Kempt types the user name, Tab and the password into the app you were in, so it works in every browser. On other systems the password is copied instead.
+
+**How it is sealed.** The master password is stretched with Argon2id into two keys, one for the list and one for passwords and files. Everything is encrypted with AES-256-GCM. Wrong passwords are slowed down. The keys exist only in memory and are wiped when the vault locks. The recovery key can open the vault and set a new master password.
+
+> [!NOTE]
+> There is one vault per Kempt (kept in the `vault` folder next to Kempt's settings). Back that folder up with the recovery key kept apart. Files up to 50 MB (changeable) can be added. Typing into other apps needs Linux with X11; Wayland, macOS and Windows copy the password.
+
 ## Running in the background (reminders, tray icon, own window)
 
 <details>
@@ -866,6 +886,7 @@ Order: [Troubleshooting](#troubleshooting) → [Known limits](#known-limits) →
 ## Privacy and security
 
 - The GUI is a small web server that listens on `127.0.0.1` only. It requires a random access token (new each run, or the same as last time while *Keep the same address between runs* is on; it is stored in a private file, `address.json`, readable only by you, and never in the settings backup) and a loopback `Host` header, so other machines and other web pages cannot talk to it. It sends a strict Content-Security-Policy.
+- The [vault](#vault-logins-and-files) is sealed with a key made from your master password (Argon2id, AES-256-GCM) and never leaves this computer.
 - Nothing is uploaded. The interface and its fonts are embedded in the program, so it works offline. The one exception is the opt-in update check: the program runs the system `curl` once a day to read `api.github.com/repos/<owner>/<repo>/releases/latest` and shows a notice; it never downloads or installs anything.
 - Kempt writes only to files you explicitly save, and does so atomically. The only other thing it stores is the small settings file described above (theme, last folder, recent file names). Working copies are anonymous temporary files that disappear when the program exits.
 

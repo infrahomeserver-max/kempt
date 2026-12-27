@@ -891,6 +891,7 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
 
         // ---- settings that survive restarts (a small JSON file; see state.rs)
         "state/get" => Ok(app.store.get()),
+        n if n.starts_with("vault/") => crate::vault::api(n, p, &crate::vault::Cfg::of(&app.store.get())).map_err(|e| ApiError { status: 400, msg: e }),
         n if n.starts_with("clip/") => crate::clip::api(&app.clip, n, p).map_err(|e| ApiError { status: 400, msg: e }),
         n if n.starts_with("desk/") => crate::desk::api(&app.store, n, p).map_err(|e| ApiError { status: 400, msg: e }),
         "notes/get" => {
@@ -2965,6 +2966,26 @@ fn ensure_running() -> Result<crate::service::Instance> {
     inst.ok_or_else(|| anyhow::anyhow!("Kempt did not start in the background within 10 seconds (see the launch log: kempt doctor)"))
 }
 
+
+/// `kempt vault`: the vault in a small window at the mouse. Picking a login types it into the app you were in (X11).
+pub fn vault_command() -> Result<i32> {
+    let r = (|| -> Result<i32> {
+        let i = ensure_running()?;
+        let (target, x, y, sw, sh) = crate::clip::where_you_are().unwrap_or((0, 200, 200, 1920, 1080));
+        crate::service::call(&i, "vault/arm", &json!({"target": target}))?;
+        let (w, h) = (440, 470);
+        let (px, py) = ((x - w / 2).clamp(0, (sw - w).max(0)), (y - 40).clamp(0, (sh - h).max(0)));
+        let url = format!("http://127.0.0.1:{}/?t={}&popup=vault", i.port, i.token);
+        if !crate::service::open_popup(&url, px, py, w, h) {
+            run(GuiOpts { files: vec![], port: 0, no_open: false, as_tabs: false, background: false, app_window: false, view: Some("vault".into()) })?;
+        }
+        Ok(0)
+    })();
+    if let Err(e) = &r {
+        shortcut_problem("vault", &format!("{e:#}"));
+    }
+    r
+}
 
 /// `kempt clip`: the clipboard history in a small window at the mouse. Picking an entry copies it, closes the window and
 /// pastes it into the app you were in (X11; elsewhere press Ctrl+V yourself). Bind it to a key (Settings → General).

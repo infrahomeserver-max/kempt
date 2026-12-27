@@ -13,6 +13,7 @@ categories = ["command-line-utilities","development-tools"]
 aes-gcm = { version = "0.10", default-features = false, features = ["aes", "alloc"] }
 ahash = "0.8.12"
 anyhow = "1.0.104"
+argon2 = { version = "0.5", default-features = false, features = ["alloc"] }
 clap = { version = "4.6.7", features = ["derive"] }
 crossterm = "0.29.0"
 dprint-plugin-markdown = "0.30.2"

@@ -329,6 +329,30 @@ fn run_out(mut c: Command, cap: usize, secs: u64) -> Option<Vec<u8>> {
 }
 
 /// the text on the clipboard now (None: empty, not text, no tool, or too long)
+/// text the vault put on the clipboard: the watcher must not keep it in the history
+static SKIP: Mutex<Vec<String>> = Mutex::new(Vec::new());
+pub fn skip_once(text: &str) {
+    if let Ok(mut g) = SKIP.lock() {
+        g.push(text.to_string());
+        let n = g.len();
+        if n > 4 {
+            g.drain(..n - 4);
+        }
+    }
+}
+fn skipped(text: &str) -> bool {
+    SKIP.lock().map(|mut g| match g.iter().position(|x| x == text) {
+        Some(i) => {
+            g.remove(i);
+            true
+        }
+        None => false,
+    }).unwrap_or(false)
+}
+pub fn read_text() -> Option<String> {
+    read_clipboard()
+}
+
 fn read_clipboard() -> Option<String> {
     let cap = MAX_TEXT * 2;
     let bytes = match tool()? {
@@ -529,7 +553,7 @@ pub fn start(store: Arc<Store>) {
                 Some(l) if *l == t => {}
                 Some(_) => {
                     last = Some(t.clone());
-                    if t.trim().is_empty() || t.len() > MAX_TEXT || ignored(&t, &c.ignore) || marked_secret() {
+                    if t.trim().is_empty() || t.len() > MAX_TEXT || ignored(&t, &c.ignore) || skipped(&t) || marked_secret() {
                         continue;
                     }
                     let (id, now) = (new_id(), now_ms());
@@ -621,6 +645,50 @@ pub fn paste_into(target: u32) -> Result<(), String> {
     }
     c.sync().map_err(|x| e(&x))?;
     Ok(())
+}
+
+/// the title of an X11 window (what a browser shows: the page title)
+#[cfg(target_os = "linux")]
+pub fn window_title(win: u32) -> String {
+    use x11rb::protocol::xproto::*;
+    let Ok((c, _)) = x11rb::connect(None) else { return String::new() };
+    let atom = |n: &[u8]| c.intern_atom(false, n).ok().and_then(|r| r.reply().ok()).map(|r| r.atom);
+    if let (Some(a), Some(u)) = (atom(b"_NET_WM_NAME"), atom(b"UTF8_STRING")) {
+        if let Some(r) = c.get_property(false, win, a, u, 0, 256).ok().and_then(|r| r.reply().ok()) {
+            if !r.value.is_empty() {
+                return String::from_utf8_lossy(&r.value).into_owned();
+            }
+        }
+    }
+    c.get_property(false, win, AtomEnum::WM_NAME, AtomEnum::STRING, 0, 256).ok().and_then(|r| r.reply().ok()).map(|r| String::from_utf8_lossy(&r.value).into_owned()).unwrap_or_default()
+}
+#[cfg(not(target_os = "linux"))]
+pub fn window_title(_win: u32) -> String {
+    String::new()
+}
+
+/// press one key (X11 keysym) in the window that has the focus now
+#[cfg(target_os = "linux")]
+pub fn press_key(sym: u32) -> Result<(), String> {
+    use x11rb::connection::Connection;
+    use x11rb::protocol::xproto::*;
+    use x11rb::protocol::xtest::ConnectionExt as _;
+    use x11rb::wrapper::ConnectionExt as _;
+    let e = |x: &dyn std::fmt::Display| x.to_string();
+    let (c, n) = x11rb::connect(None).map_err(|x| e(&x))?;
+    let root = c.setup().roots[n].root;
+    let (min, max) = (c.setup().min_keycode, c.setup().max_keycode);
+    let map = c.get_keyboard_mapping(min, max - min + 1).map_err(|x| e(&x))?.reply().map_err(|x| e(&x))?;
+    let per = (map.keysyms_per_keycode as usize).max(1);
+    let k = map.keysyms.chunks(per).position(|k| k.first() == Some(&sym)).map(|i| min + i as u8).ok_or("that key is not on this keyboard map")?;
+    c.xtest_fake_input(KEY_PRESS_EVENT, k, x11rb::CURRENT_TIME, root, 0, 0, 0).map_err(|x| e(&x))?;
+    c.xtest_fake_input(KEY_RELEASE_EVENT, k, x11rb::CURRENT_TIME, root, 0, 0, 0).map_err(|x| e(&x))?;
+    c.sync().map_err(|x| e(&x))?;
+    Ok(())
+}
+#[cfg(not(target_os = "linux"))]
+pub fn press_key(_sym: u32) -> Result<(), String> {
+    Err("Typing for you works on Linux with X11.".into())
 }
 
 #[cfg(not(target_os = "linux"))]
