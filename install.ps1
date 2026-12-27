@@ -94,6 +94,23 @@ function Put($src, $destName) {
   Rec "file:$dest"
 }
 
+# Writes the PATH value straight into the registry and then tells running programs, with a short time limit. The usual
+# [Environment]::SetEnvironmentVariable waits for every open window to answer, and one busy window (an editor, say) can stall it for minutes.
+function SetPathValue($scope, $value) {
+  if ($scope -eq 'Machine') { $root = [Microsoft.Win32.Registry]::LocalMachine; $sub = 'SYSTEM\CurrentControlSet\Control\Session Manager\Environment' }
+  else { $root = [Microsoft.Win32.Registry]::CurrentUser; $sub = 'Environment' }
+  $k = $root.OpenSubKey($sub, $true)
+  try {
+    if ([string]::IsNullOrEmpty($value)) { if ($null -ne $k.GetValue('Path', $null)) { $k.DeleteValue('Path') } }
+    else { $k.SetValue('Path', $value, [Microsoft.Win32.RegistryValueKind]::ExpandString) }
+  } finally { $k.Close() }
+  try {
+    Add-Type -Namespace KemptWin -Name Bcast -ErrorAction Stop -MemberDefinition '[DllImport("user32.dll", SetLastError=true, CharSet=CharSet.Auto)] public static extern IntPtr SendMessageTimeout(IntPtr h, uint m, UIntPtr w, string l, uint f, uint t, out UIntPtr r);'
+    $r = [UIntPtr]::Zero
+    [void][KemptWin.Bcast]::SendMessageTimeout([IntPtr]0xffff, 0x1A, [UIntPtr]::Zero, 'Environment', 2, 1500, [ref]$r)
+  } catch { }
+}
+
 # ---------------------------------------------------------------- 1. files
 $sz = if (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'kempt.exe')) { ' (about {0:N0} MB on disk)' -f ((Get-Item -LiteralPath (Join-Path $PSScriptRoot 'kempt.exe')).Length / 1MB) } else { '' }
 Say "Installing into $Prefix$sz"
@@ -110,7 +127,7 @@ if ($IsWin) {
     $parts = @(); if ($cur) { $parts = $cur.Split(';') }
     if ($parts -notcontains $Prefix) {
       # append only: every existing entry (even empty ones) stays byte for byte, so removal can restore the original exactly
-      if ($DryRun) { Plan "add $Prefix to the $Scope PATH" } else { [Environment]::SetEnvironmentVariable('Path', $(if ($cur) { "$cur;$Prefix" } else { $Prefix }), $Scope) }
+      if ($DryRun) { Plan "add $Prefix to the $Scope PATH" } else { Say 'Adding Kempt to PATH'; SetPathValue $Scope $(if ($cur) { "$cur;$Prefix" } else { $Prefix }) }
       Rec "path:$Scope|$Prefix"
     }
   }
@@ -118,6 +135,7 @@ if ($IsWin) {
     if ($System) { $menu = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\Kempt' } else { $menu = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Kempt' }
     EnsureDir $menu
     $lnk = Join-Path $menu 'Kempt.lnk'
+    if (-not $DryRun) { Say 'Creating the Start menu entry' }
     if ($DryRun) { Plan "shortcut $lnk" } else {
       $sh = New-Object -ComObject WScript.Shell
       $s = $sh.CreateShortcut($lnk)

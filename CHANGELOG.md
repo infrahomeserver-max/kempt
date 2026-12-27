@@ -5,6 +5,10 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- Windows installer: the PATH entry is written straight to the registry and announced with a time limit, so one busy window can no longer stall the install; it now says "Adding Kempt to PATH" and "Creating the Start menu entry". The uninstaller does the same.
+- Opening a file with Kempt while another Kempt window has edits no longer asks "Leave app?": the edits are already in the new window.
+
 ## [0.2.80] - 2026-12-27
 
 ### Added

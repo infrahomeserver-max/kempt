@@ -9263,6 +9263,7 @@ async function retireThisTab() {
     b.textContent = 'Kempt moved to a newer tab. This tab has unsaved changes: save them here, or close this tab and choose Leave.';
     document.body.appendChild(b); return;
   }
+  window.__quitting = true;   // everything is already in the newer tab: closing this one must not ask "Leave app?"
   try { window.close(); } catch (_) { }
   document.body.innerHTML = '<div style="font:15px system-ui;padding:48px;text-align:center;color:#999">Kempt moved to a newer tab.<br>You can close this one.</div>';
   document.title = 'Kempt (moved)';

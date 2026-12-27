@@ -59,6 +59,23 @@ if (-not $Yes -and (Test-Path -LiteralPath $tdir)) {
 }
 if (-not $Yes) { $a = Read-Host 'Continue? [y/N]'; if ($a -notmatch '^[Yy]') { Write-Host 'aborted'; exit 1 } }
 
+# Writes the PATH value straight into the registry and then tells running programs, with a short time limit. The usual
+# [Environment]::SetEnvironmentVariable waits for every open window to answer, and one busy window (an editor, say) can stall it for minutes.
+function SetPathValue($scope, $value) {
+  if ($scope -eq 'Machine') { $root = [Microsoft.Win32.Registry]::LocalMachine; $sub = 'SYSTEM\CurrentControlSet\Control\Session Manager\Environment' }
+  else { $root = [Microsoft.Win32.Registry]::CurrentUser; $sub = 'Environment' }
+  $k = $root.OpenSubKey($sub, $true)
+  try {
+    if ([string]::IsNullOrEmpty($value)) { if ($null -ne $k.GetValue('Path', $null)) { $k.DeleteValue('Path') } }
+    else { $k.SetValue('Path', $value, [Microsoft.Win32.RegistryValueKind]::ExpandString) }
+  } finally { $k.Close() }
+  try {
+    Add-Type -Namespace KemptWin -Name Bcast -ErrorAction Stop -MemberDefinition '[DllImport("user32.dll", SetLastError=true, CharSet=CharSet.Auto)] public static extern IntPtr SendMessageTimeout(IntPtr h, uint m, UIntPtr w, string l, uint f, uint t, out UIntPtr r);'
+    $r = [UIntPtr]::Zero
+    [void][KemptWin.Bcast]::SendMessageTimeout([IntPtr]0xffff, 0x1A, [UIntPtr]::Zero, 'Environment', 2, 1500, [ref]$r)
+  } catch { }
+}
+
 # stop a running Kempt from this folder so its files can be deleted
 if ($IsWin) {
   Get-Process kempt -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($Prefix, [StringComparison]::OrdinalIgnoreCase) } | ForEach-Object { try { $_.Kill(); $_.WaitForExit(3000) | Out-Null } catch { } }
@@ -69,7 +86,7 @@ if ($IsWin) {
     if ($cur) {
       # drop only our own entry; everything else (including empty entries) is left exactly as it was
       $new = (@($cur.Split(';') | Where-Object { $_ -ne $dir })) -join ';'
-      [Environment]::SetEnvironmentVariable('Path', $(if ($new) { $new } else { $null }), $scope)
+      SetPathValue $scope $(if ($new) { $new } else { $null })
     }
   }
 }
