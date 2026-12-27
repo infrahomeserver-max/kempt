@@ -97,6 +97,7 @@ foreach ($f in $files) {
 }
 $tools = Join-Path $Prefix 'tools'
 if (-not $KeepTools -and (Test-Path -LiteralPath $tools)) { Remove-Item -LiteralPath $tools -Recurse -Force -ErrorAction SilentlyContinue }
+Get-ChildItem -LiteralPath $Prefix -Filter '*.old*' -Force -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue   # copies moved aside by an update
 Remove-Item -LiteralPath $Manifest -Force -ErrorAction SilentlyContinue
 foreach ($d in $dirs) { if ((Test-Path -LiteralPath $d) -and -not (Get-ChildItem -LiteralPath $d -Force -ErrorAction SilentlyContinue)) { Remove-Item -LiteralPath $d -Force -ErrorAction SilentlyContinue } }
 Say "Kempt has been removed."

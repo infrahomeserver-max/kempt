@@ -5,6 +5,15 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Windows: `Kempt-Setup.exe` in every release, a double-click installer that runs the same install as the PowerShell command (one uninstaller in Settings, Apps). It is built and tried on the Windows build machine before it is published.
+
+### Fixed
+- Windows: Update now (or the one-line install) while Kempt is running no longer fails with "The installer failed (exit 1)": the running kempt.exe is moved aside and replaced, and the leftover copy is removed by the next install or by the uninstaller.
+
+### Fixed
+- README: after a `.deb` install (Ubuntu, Debian, Mint) Kempt is removed with `sudo apt remove kempt`; the `kempt-uninstall` command exists only for the other installs. Quick install now lists the commands per system in order.
+
 ## [0.2.82] - 2026-12-27
 
 ### Changed

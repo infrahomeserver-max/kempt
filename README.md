@@ -113,37 +113,46 @@ Every command box has a **copy button** at its right edge. Boxes hold only comma
 
 ### Quick install: one command
 
-This downloads the newest release, checks it against `SHA256SUMS` and installs it.
+> [!IMPORTANT]
+> **One command per system. Copy the box, paste it, press Enter.** It downloads Kempt only (4 to 5 MB, about 12 MB on disk), checks it, installs it. No other program, no administrator prompt for the per-user install.
 
-**Size:** a 4 to 5 MB download and about 12 MB on disk. The installer downloads only Kempt: no other program, no runtime, no extra packages, and no administrator prompt for the per-user install.
+#### Windows (PowerShell, close Kempt first)
 
-Pick your system, copy the whole box, paste it, press Enter.
-
-**Windows** (PowerShell, close Kempt first). Then start Kempt from the **Start menu**, or open a **new** PowerShell window and run `kempt gui`:
+1. **Install**
 ```powershell
 irm https://github.com/infrahomeserver-max/kempt/releases/latest/download/install.ps1 | iex
 ```
-
-**Ubuntu, Debian, Mint, other Linux and macOS** (terminal):
-```bash
-curl -fsSL https://github.com/infrahomeserver-max/kempt/releases/latest/download/install.sh | bash
+2. **Start** from the Start menu, or in a **new** PowerShell window
+```powershell
 kempt gui
 ```
-
-If `kempt` is not found, open a **new** terminal window and run `kempt gui` again.
-
-**Remove it again.** The uninstaller lists what it will delete and **asks before it removes anything else it installed** (the optional helper formatters and any system package the installer added). Your settings, notes and calendar are kept unless you say so.
-
-Windows:
+3. **Remove**
 ```powershell
 & "$env:LOCALAPPDATA\Programs\Kempt\uninstall.cmd"
 ```
-Linux and macOS:
+
+No PowerShell? Download [Kempt-Setup.exe](https://github.com/infrahomeserver-max/kempt/releases/latest/download/Kempt-Setup.exe) and double-click it. It does the same install. Windows may say "unknown publisher": choose More info, then Run anyway. Remove it in Settings, Apps.
+
+#### Ubuntu, Debian, Mint, other Linux, macOS (terminal)
+
+1. **Install**
+```bash
+curl -fsSL https://github.com/infrahomeserver-max/kempt/releases/latest/download/install.sh | bash
+```
+2. **Start** (if `kempt` is not found, open a **new** terminal first)
+```bash
+kempt gui
+```
+3. **Remove**, Ubuntu, Debian, Mint (installed as the `.deb`)
+```bash
+sudo apt remove kempt
+```
+3. **Remove**, other Linux and macOS
 ```bash
 kempt-uninstall
 ```
 
-What it does on each system: Debian and Ubuntu get the `.deb` package. Other Linux and macOS install under `~/.local` without `sudo`. Windows installs under `%LOCALAPPDATA%\Programs\Kempt` and adds the right-click entry "Open with Kempt".
+The uninstaller lists what it will delete and asks before it removes anything else it installed. Your settings, notes and calendar are kept unless you say so.
 
 More options for the Linux and macOS installer.
 
@@ -342,8 +351,10 @@ Your settings, notes and reminders are kept across updates. Back them up any tim
 | System | Command |
 |---|---|
 | Ubuntu / Debian (.deb) | `sudo apt remove kempt` |
-| Linux / macOS (install.sh) | `kempt-uninstall` (add `--dry-run` to preview) |
+| Other Linux / macOS (install.sh) | `kempt-uninstall` (add `--dry-run` to preview). There is no such command after a `.deb` install: use the line above |
 | Windows | Settings → Apps → Installed apps → Kempt → Uninstall, or `uninstall.cmd` in the install folder |
+
+Not sure which one you have? Run `dpkg -S /usr/bin/kempt`: if it prints `kempt: /usr/bin/kempt` it is the `.deb` (use `sudo apt remove kempt`). If `command -v kempt-uninstall` prints a path, use that.
 
 Your personal data (settings, notes, reminders) is a few small files in the config folder (`~/.config/kempt` on Linux, `~/Library/Application Support/kempt` on macOS, `%APPDATA%\kempt` on Windows). Delete that folder too if you want no trace left. If you enabled "start in background at login", turn it off first with `kempt autostart off`.
 

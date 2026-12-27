@@ -69,7 +69,10 @@ if ($IsWin -and -not $DryRun) {
   try { $v = (& $Exe --version) 2>&1 } catch { $v = '' }
   if ("$v" -notmatch '^kempt ') { Die "kempt.exe does not run on this PC ($v). Download the build that matches your system." }
 }
-if ((Test-Path $Manifest) -and -not $DryRun) { Say "Kempt is already installed in $Prefix; upgrading in place" }
+if ((Test-Path $Manifest) -and -not $DryRun) {
+  Say "Kempt is already installed in $Prefix; upgrading in place"
+  Get-ChildItem -LiteralPath $Prefix -Filter '*.old*' -Force -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue   # leftovers of an earlier update
+}
 
 # ---------------------------------------------------------------- helpers that record what we create
 $Log = New-Object System.Collections.ArrayList
@@ -89,7 +92,14 @@ function Put($src, $destName) {
   EnsureDir (Split-Path -Parent $dest)
   if ($DryRun) { Plan "copy  $dest" } else {
     try { Copy-Item -LiteralPath $src -Destination $dest -Force }
-    catch { Die "could not write $dest. If Kempt is running, close it (and its black console window) and run this again." }
+    catch {
+      # a running program cannot be overwritten but it can be renamed: move it aside, then write the new one (the old copy keeps running until it is closed)
+      $moved = $false
+      if (Test-Path -LiteralPath $dest) {
+        try { Move-Item -LiteralPath $dest -Destination ("$dest.old" + (Get-Random)) -Force; Copy-Item -LiteralPath $src -Destination $dest -Force; $moved = $true } catch { $moved = $false }
+      }
+      if (-not $moved) { Die "could not write $dest ($($_.Exception.Message)). Close Kempt (tray icon / its console window) and run this again." }
+    }
   }
   Rec "file:$dest"
 }

@@ -56,6 +56,30 @@ jobs:
                        arch=amd64; [ "${{ matrix.name }}" = linux-aarch64 ] && arch=arm64
                        packaging/build-deb.sh target/release/kempt . "$arch" ;;
           esac
+      - name: Windows setup program (Kempt-Setup.exe)
+        # Optional: if this step fails, the release still goes out without the .exe (the PowerShell installer and the zip are unaffected).
+        if: matrix.name == 'windows-x86_64'
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          if (-not (Test-Path $iscc)) { throw 'Inno Setup was not found' }
+          $ver = (Select-String -Path Cargo.toml -Pattern '^version = "(.*)"' | Select-Object -First 1).Matches[0].Groups[1].Value
+          New-Item -ItemType Directory -Force setup-stage | Out-Null
+          Copy-Item target/release/kempt.exe, install.ps1, uninstall.ps1, uninstall.cmd, README.md, packaging/kempt.ico setup-stage/
+          & $iscc "/DVer=$ver" "/DStage=$PWD\setup-stage" "/O$PWD" packaging/windows/kempt-setup.iss
+          if (-not (Test-Path Kempt-Setup.exe)) { throw 'Kempt-Setup.exe was not built' }
+          try {
+            # try it for real before it is published: silent install, run it, remove it again
+            Start-Process -FilePath .\Kempt-Setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait
+            $dir = Join-Path $env:LOCALAPPDATA 'Programs\Kempt'
+            if (-not (Test-Path "$dir\kempt.exe")) { throw 'the setup program did not install kempt.exe' }
+            & "$dir\kempt.exe" --version
+            if (-not (Test-Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Kempt")) { throw 'no Apps entry was created' }
+            & powershell -NoProfile -ExecutionPolicy Bypass -File "$dir\uninstall.ps1" -Yes
+            if (Test-Path "$dir\kempt.exe") { throw 'the uninstaller left kempt.exe behind' }
+          } catch { Remove-Item Kempt-Setup.exe -Force -ErrorAction SilentlyContinue; throw }
       - uses: actions/upload-artifact@v4
         with:
           name: "${{ matrix.name }}"
@@ -63,6 +87,7 @@ jobs:
             kempt-*.tar.gz
             kempt-*.zip
             kempt_*.deb
+            Kempt-Setup.exe
 
   publish:
     needs: build
@@ -82,7 +107,7 @@ jobs:
           cp manifests/scoop/kempt.json dist/kempt.scoop.json
           tar czf "dist/kempt-$VER-winget-manifests.tar.gz" -C manifests/winget manifests
       - name: Checksums (files only)
-        run: cd dist && ls -l && sha256sum *.tar.gz *.zip *.deb > SHA256SUMS && cat SHA256SUMS
+        run: cd dist && ls -l && sha256sum *.tar.gz *.zip *.deb $(ls Kempt-Setup.exe 2>/dev/null) > SHA256SUMS && cat SHA256SUMS
       - name: Verify packages before publishing
         run: |
           cd dist && sha256sum -c SHA256SUMS
@@ -94,6 +119,7 @@ jobs:
             dist/*.tar.gz
             dist/*.zip
             dist/*.deb
+            dist/Kempt-Setup.exe
             dist/kempt.scoop.json
             dist/install.sh
             dist/install.ps1
