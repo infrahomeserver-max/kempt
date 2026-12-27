@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.81] - 2026-12-27
+
 ### Security
 - The tray library is updated to a version that uses the patched D-Bus library (RUSTSEC-2026-0724: a malformed message could cut Kempt off from D-Bus). serde moves off a yanked version.
 

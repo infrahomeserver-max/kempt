@@ -27,7 +27,7 @@ param(
   [switch]$DryRun         # change nothing, just print the plan
 )
 $ErrorActionPreference = 'Stop'
-$Version = '0.2.80'
+$Version = '0.2.81'
 
 function Say($m)  { Write-Host "==> $m" -ForegroundColor Cyan }
 function Warn($m) { Write-Host "warning: $m" -ForegroundColor Yellow }
