@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.85] - 2026-12-28
+
 ### Fixed
 - **Test folders**: the PDF and vault tests no longer write to a folder that only exists on the author's computer.
 
