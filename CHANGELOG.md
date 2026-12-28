@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.86] - 2026-12-28
+
 ### Fixed
 - **Vault card X**: the close button on a vault card is the same small size as the other close buttons.
 
