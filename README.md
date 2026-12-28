@@ -116,7 +116,7 @@ Every command box has a **copy button** at its right edge. Boxes hold only comma
 > [!IMPORTANT]
 > **One command per system. Copy the box, paste it, press Enter.** It downloads Kempt only (4 to 5 MB, about 12 MB on disk), checks it, installs it. No other program, no administrator prompt for the per-user install.
 
-#### Windows (PowerShell, close Kempt first)
+#### Windows, option 1: PowerShell command (close Kempt first)
 
 1. **Install**
 ```powershell
@@ -131,7 +131,12 @@ kempt gui
 & "$env:LOCALAPPDATA\Programs\Kempt\uninstall.cmd"
 ```
 
-No PowerShell? Download [Kempt-Setup.exe](https://github.com/infrahomeserver-max/kempt/releases/latest/download/Kempt-Setup.exe) and double-click it. It does the same install. Windows may say "unknown publisher": choose More info, then Run anyway. Remove it in Settings, Apps.
+#### Windows, option 2: setup program (double-click, no PowerShell)
+
+1. **Download** [Kempt-Setup.exe](https://github.com/infrahomeserver-max/kempt/releases/latest/download/Kempt-Setup.exe)
+2. **Run** it with a double-click. If Windows says "unknown publisher", choose **More info**, then **Run anyway**.
+3. **Start** from the Start menu.
+4. **Remove**: Settings, Apps, Installed apps, Kempt, Uninstall.
 
 #### Ubuntu, Debian, Mint, other Linux, macOS (terminal)
 
@@ -599,13 +604,28 @@ The **Tools** menu in the top bar (Clock, Calendar, Paste & compare, Checklist; 
 
 **Tools → Checklist** (or **Alt+J**) opens three columns: the checklist (items marked **Work** or **Personal**, with optional reminders and repeats, grouped by Overdue, Today, Tomorrow, This week, Later, No date and Done, or sorted by date, importance, newest or A to Z with the sort box; a star marks important ones; **Clear done** says so when nothing is ticked), what is coming up from your tasks and calendar, and your **notes** (any number, each with a title and text; empty notes are not kept). Items and notes are saved in `notes.json` next to the settings (limit 512 KB), **encrypted** with AES-256-GCM; the key is a separate owner-only file in `keys/` in the same folder. `kempt notes-export` prints the decrypted data. A single timer is armed for the next reminder only, so nothing runs when there are none. Reminders pop up (with **Snooze 10 min** and **Done**, plus a desktop notification if you allow it) **while Kempt is open in a browser tab**; a background or minimised tab is fine. Kempt cannot wake itself when it is closed, so anything that came due then is shown the next time you open it, and the top-bar button carries a red count of due items. **Repeat:** a reminder can repeat daily, on weekdays, weekly or monthly (the 31st falls back to the month's last day). The item itself is always the next occurrence; the following ones are stored ahead of time (30 daily, 22 weekday, 13 weekly or 12 monthly) as hidden reminders, so the background service announces them with no page open. Ticking a repeating item moves it to the next time instead of finishing it; clearing its time or deleting it stops the series. Open Kempt at least once in that span to schedule more. A due reminder also plays a short three-tone sound (switch it off or test it in Settings → General; browsers only allow sound after you have clicked or typed in the page once) and flashes the tab title when the tab is in the background.
 
+## PDF files
+
+A `.pdf` opens in its own tab, like any other file (Open, the recent list, or `kempt file.pdf`). Pages are drawn on the right; a strip of small pages on the left lets you click, select several (Ctrl or Shift) and drag to reorder.
+
+| Group | What you can do |
+|---|---|
+| **Pages** | Turn left or right, delete, add a blank page, crop, drag to reorder, **Extract** pages into a new file, **Split** by every N pages or by ranges, **Merge** other PDFs in, **Pictures in** (make pages from pictures), **Pictures out** (save every page as a picture). |
+| **Mark up** | Text, highlight, pen, rectangle, ellipse, arrow, line, a white **cover** box and pictures. Click a mark to move or change it; **Delete** removes it. **Put the marks in the file** writes them into the page. |
+| **Whole file** | Watermark (a text or a picture), page numbers, **Redact** (black boxes; the text under them is removed for good), **Details** (title, author, subject, keywords; clear them all), **Smaller** (shrinks the file), **Password** (open password), **Copy text** / save the text as a `.txt`, and **Compare** with another PDF (the text of both is compared side by side). |
+
+Everything works on a copy. **Undo** steps back through every change, and **Save** writes `name (edited).pdf` next to the original (a number is added if that name exists): the original file is never changed. A password-protected file asks for its password when it opens. The tab shows when there is work not saved yet.
+
+> [!NOTE]
+> Not included: scanned pages are not turned into text (no OCR), forms cannot be filled, and the white box only paints over text (use **Redact** to remove it). Redacted pages become pictures. Text marks use a standard Latin font, so other scripts show as `?`. PDF files are opened in the browser window only; there is no phone version yet.
+
 ## Vault (logins and files)
 
 **Tools → Vault** keeps passwords and files in one sealed vault on this computer. Nothing is sent anywhere.
 
 | Step | What happens |
 |---|---|
-| **Create it** | Choose a master password. Kempt shows a **recovery key** once: write it down, it is the only way back if you forget the password. |
+| **Create it** | Choose a master password, or press the dice for a strong random one (the eye shows what is typed, the clipboard button copies it). Kempt shows a **recovery key** once: write it down, it is the only way back if you forget the password. |
 | **Unlock it** | One password box. The list (names, user names, addresses, file names) opens. It locks by itself after **1 hour** of no use (Settings → Vault). |
 | **Use a password** | Showing or copying a password, or opening a file, asks for the master password again. It then stays open for **5 minutes** (also a setting). |
 | **Copy** | A copied password leaves the clipboard after **30 seconds**, when the vault locks, and when Kempt closes. It is never kept in the clipboard history. |

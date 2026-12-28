@@ -394,6 +394,7 @@ pub struct App {
     views: Mutex<HashMap<u64, (u64, Vec<u32>)>>,
 }
 
+pub fn expand_path(p: &str) -> PathBuf { expand(p) }
 fn expand(p: &str) -> PathBuf {
     if p == "~" || p.starts_with("~/") || p.starts_with("~\\") {
         return crate::plat::home_dir().join(p.trim_start_matches('~').trim_start_matches(['/', '\\']));
@@ -891,6 +892,7 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
 
         // ---- settings that survive restarts (a small JSON file; see state.rs)
         "state/get" => Ok(app.store.get()),
+        n if n.starts_with("pdf/") => crate::pdf::api(n, p).map_err(|e| ApiError { status: 400, msg: e }),
         n if n.starts_with("vault/") => crate::vault::api(n, p, &crate::vault::Cfg::of(&app.store.get())).map_err(|e| ApiError { status: 400, msg: e }),
         n if n.starts_with("clip/") => crate::clip::api(&app.clip, n, p).map_err(|e| ApiError { status: 400, msg: e }),
         n if n.starts_with("desk/") => crate::desk::api(&app.store, n, p).map_err(|e| ApiError { status: 400, msg: e }),
@@ -2319,6 +2321,49 @@ fn handle(app: &Arc<App>, mut req: tiny_http::Request) {
             .with_header(hdr("Content-Type", "text/javascript; charset=utf-8"))
             .with_header(hdr("Cache-Control", "no-store"))
             .with_header(hdr("X-Content-Type-Options", "nosniff"));
+        let _ = req.respond(r);
+        return;
+    }
+
+    if *req.method() == Method::Get && path == "/kempt-pdf.js" {
+        // the PDF tab's code: plain code, nothing private in it
+        let r = Response::from_string(include_str!("../ui/kempt-pdf.js"))
+            .with_header(hdr("Content-Type", "text/javascript; charset=utf-8"))
+            .with_header(hdr("Cache-Control", "no-store"))
+            .with_header(hdr("X-Content-Type-Options", "nosniff"));
+        let _ = req.respond(r);
+        return;
+    }
+
+    if *req.method() == Method::Get && path == "/kempt-calendar.js" {
+        // the calendar module: plain code, nothing private in it
+        let r = Response::from_string(include_str!("../ui/kempt-calendar.js"))
+            .with_header(hdr("Content-Type", "text/javascript; charset=utf-8"))
+            .with_header(hdr("Cache-Control", "no-store"))
+            .with_header(hdr("X-Content-Type-Options", "nosniff"));
+        let _ = req.respond(r);
+        return;
+    }
+
+    if *req.method() == Method::Get && (path == "/pdf/lib.mjs" || path == "/pdf/worker.mjs") {
+        // the page-drawing library for the PDF tab: plain code, nothing private in it (kept compressed inside the program)
+        let body: &[u8] = if path == "/pdf/lib.mjs" { include_bytes!("../ui/pdf/lib.mjs.gz") } else { include_bytes!("../ui/pdf/worker.mjs.gz") };
+        let r = Response::from_data(body.to_vec())
+            .with_header(hdr("Content-Type", "text/javascript; charset=utf-8"))
+            .with_header(hdr("Content-Encoding", "gzip"))
+            .with_header(hdr("Cache-Control", "max-age=86400"))
+            .with_header(hdr("X-Content-Type-Options", "nosniff"));
+        let _ = req.respond(r);
+        return;
+    }
+
+    if *req.method() == Method::Get && path == "/pdf/bytes" {
+        // the working copy of an open PDF, for the PDF tab to draw (token required)
+        if !query_param(&url, "t").is_some_and(|t| same_secret(&t, &app.token)) {
+            return respond_json(req, 403, &json!({"error": "missing or wrong token"}));
+        }
+        let Some(b) = crate::pdf::bytes_of(&query_param(&url, "id").unwrap_or_default()) else { return respond_json(req, 404, &json!({"error": "not open"})) };
+        let r = Response::from_data(b).with_header(hdr("Content-Type", "application/pdf")).with_header(hdr("Cache-Control", "no-store")).with_header(hdr("X-Content-Type-Options", "nosniff"));
         let _ = req.respond(r);
         return;
     }

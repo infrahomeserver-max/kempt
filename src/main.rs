@@ -13,6 +13,7 @@ mod fmtcmd;
 mod folds;
 mod index;
 mod jsonfix;
+mod pdf;
 mod plat;
 mod jq;
 mod jsonfmt;

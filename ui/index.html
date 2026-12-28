@@ -327,7 +327,7 @@ textarea.cell-edit:focus, textarea.cell-edit:focus-visible { outline:none; borde
 .help-grid { display:grid; grid-template-columns:auto 1fr; gap:4px 16px; }
 
 /* ───────────── professional polish ───────────── */
-:root { --r:6px; --h:28px; --ring:color-mix(in srgb, var(--accent) 55%, transparent); }
+:root { --r:6px; --h:30px; --ring:color-mix(in srgb, var(--accent) 55%, transparent); }
 html { font-size:13px; }
 button, input, select { font-family:inherit; }
 button { display:inline-flex; align-items:center; justify-content:center; gap:6px; height:var(--h); padding:0 11px; border-radius:var(--r); border:1px solid var(--border); background:var(--bg3); color:var(--fg); font-weight:500; transition:background .12s, border-color .12s, box-shadow .12s; }
@@ -343,6 +343,13 @@ button.lg { height:36px; padding:0 16px; font-size:13.5px; }
 .ic { flex:none; display:block; }
 :focus-visible { outline:2px solid var(--ring); outline-offset:1px; }
 input:focus-visible, select:focus-visible { outline:none; box-shadow:0 0 0 3px var(--ring); }
+/* one size for every single-line field, next to buttons of the same height */
+input[type=text], input[type=number], input[type=password], input[type=search], input[type=date], input[type=datetime-local], input[type=time], input[type=email], input[type=url], select { height:var(--h); min-height:var(--h); flex:none; box-sizing:border-box; padding:0 9px; font-size:13px; border-radius:var(--r); }
+input[type=number] { width:100%; }
+select { padding-right:6px; }
+/* the bottom bar of a card or dialog: a darker band under the content, same in every window */
+.vt-foot, .actbar { display:flex; align-items:center; gap:8px; padding:12px 20px; margin:6px -20px -18px; background:var(--bg); border-top:1px solid var(--border); border-radius:0 0 10px 10px; }
+.vt-foot .sp, .actbar .sp { flex:1; }
 [hidden] { display:none !important; }
 /* the big text areas show their own caret and cursor line; a ring around the whole pane is noise */
 .vs:focus-visible, .ce-s:focus-visible, .ce-ta:focus-visible, .rv-scroll:focus-visible, .jt-body:focus-visible, .tv .vsroot:focus-visible { outline:none; }
@@ -911,7 +918,7 @@ textarea.jt-edit { height:auto; white-space:pre-wrap; resize:vertical; width:min
 
 /* vault */
 .vt { height:100%; display:flex; flex-direction:column; min-height:0; }
-.vt input[type=password], .vt input[type=search] { color:var(--fg); font:inherit; font-size:13px; background:var(--bg); border:1px solid var(--border); border-radius:4px; padding:5px 8px; height:32px; width:100%; }
+.vt input[type=password], .vt input[type=search] { color:var(--fg); font:inherit; font-size:13px; background:var(--bg); border:1px solid var(--border); border-radius:4px; padding:5px 8px; height:var(--h); width:100%; }
 .vt input[type=password]:focus, .vt input[type=search]:focus { border-color:var(--accent); outline:none; }
 .vt-auth { max-width:380px; margin:40px auto; padding:0 16px; display:flex; flex-direction:column; gap:10px; }
 .vt-auth h2 { margin:0; font-size:18px; } .vt-auth p { margin:0; color:var(--fg-dim); font-size:12.5px; line-height:1.5; }
@@ -922,22 +929,20 @@ textarea.jt-edit { height:auto; white-space:pre-wrap; resize:vertical; width:min
 .vt-meter { height:4px; border-radius:2px; background:var(--bg3); overflow:hidden; } .vt-meter i { display:block; height:100%; width:0; background:var(--danger); transition:width .15s; }
 .vt-meter.m2 i { background:var(--warn); } .vt-meter.m3 i { background:var(--ok); }
 .vt-rec { font-family:var(--mono); font-size:15px; letter-spacing:.04em; text-align:center; padding:12px; background:var(--bg); border:1px dashed var(--border); border-radius:6px; user-select:all; word-break:break-all; }
-.vt-main { flex:1; min-height:0; display:grid; grid-template-columns:190px 280px minmax(0,1fr); }
-.vt-side { border-right:1px solid var(--border); padding:12px 10px; display:flex; flex-direction:column; gap:4px; overflow:auto; }
-.vt-side h5 { margin:12px 4px 4px; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--fg-dim); font-weight:600; }
-.vt-side .f { justify-content:flex-start; height:30px; background:none; border-color:transparent; width:100%; } .vt-side .f.on { background:var(--bg3); border-color:var(--border); color:var(--accent); } .vt-side .f small { margin-left:auto; color:var(--fg-dim); }
-.vt-side .lk { margin-top:auto; color:var(--fg-dim); font-size:12px; display:flex; gap:6px; align-items:center; justify-content:space-between; padding:6px 4px 0; }
+.vt-main { flex:1; min-height:0; display:grid; grid-template-columns:320px minmax(0,1fr); }
 .vt-list { border-right:1px solid var(--border); overflow:auto; padding:8px; display:flex; flex-direction:column; gap:3px; }
 .vt-row { display:flex; flex-direction:column; align-items:flex-start; gap:1px; height:auto; padding:7px 10px; background:none; border-color:transparent; text-align:left; width:100%; white-space:normal; }
 .vt-row { color:var(--fg); } .vt-row:hover { background:var(--bg-hover); } .vt-row.on { background:var(--bg3); border-color:var(--border); color:var(--fg); }
-.vt-side .sbs { display:flex; align-items:center; gap:6px; margin-bottom:4px; } .vt-side .sbs input { flex:1; width:auto; }
 .vt-row b { font-weight:600; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .vt-row span { color:var(--fg-dim); font-size:12px; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .vt-row em { font-style:normal; color:var(--accent); font-size:11.5px; }
 .vt-empty { color:var(--fg-dim); font-size:12.5px; padding:18px 10px; line-height:1.5; }
 .vt-det { overflow:auto; padding:18px 22px 30px; } .vt-card { max-width:620px; display:flex; flex-direction:column; gap:12px; }
 .vt-card h3 { margin:0; font-size:15px; } .vt-card label { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--fg-dim); }
 .vt-card input[type=text] { width:100%; }
-.vt-addr { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.8fr) auto; gap:6px; align-items:center; }
-.vt-addr input { width:100%; } .vt-addr .ib { width:30px; padding:0; }
+.vt-addr { position:relative; display:grid; grid-template-columns:minmax(0,1fr); gap:8px; padding-bottom:4px; }
+.vt-addr input { width:100%; } .vt-addr label { margin:0; } .vt-addr .s-rm { position:absolute; top:-2px; right:0; width:22px; height:22px; padding:0; background:none; border-color:transparent; color:var(--fg-dim); }
+.vt-hd2 { display:flex; align-items:center; gap:10px; } .vt-hd2 h3 { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .vt-st { font-size:12px; color:var(--fg-dim); } .vt-st.bad { color:var(--danger); }
+.vt-more { border:1px solid var(--border); border-radius:var(--r); padding:0 12px; } .vt-more > summary { cursor:pointer; color:var(--fg-dim); font-size:12.5px; padding:9px 0; } .vt-more[open] > summary { border-bottom:1px solid var(--border); margin-bottom:10px; } .vt-more[open] { padding-bottom:12px; } .vt-mb { display:flex; flex-direction:column; gap:10px; }
+.vt-auth .vt-foot { margin:8px -22px -20px; }
 .vt-acts { display:flex; gap:6px; align-items:center; flex-wrap:wrap; } .vt-acts .sp { flex:1; }
 .vt-try { display:flex; gap:8px; align-items:center; font-size:12.5px; color:var(--fg-dim); } .vt-try input { flex:1; }
 .vt-try b { color:var(--accent); font-weight:600; }
@@ -948,10 +953,28 @@ textarea.jt-edit { height:auto; white-space:pre-wrap; resize:vertical; width:min
 .vt-pr:hover, .vt-pr:focus { background:var(--bg-hover); outline:none; } .vt-pr b { font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .vt-pr span { color:var(--fg-dim); font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .vt-pr em { grid-row:1 / 3; grid-column:2; align-self:center; font-style:normal; font-size:11px; color:var(--accent); }
 .vt-hint { padding:0 12px 4px; font-size:11.5px; color:var(--fg-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .vt-dlg .body { display:flex; flex-direction:column; gap:10px; min-width:340px; } .vt-dlg p { margin:0; color:var(--fg-dim); font-size:12.5px; }
-.vt-dlg input[type=password] { color:var(--fg); font:inherit; font-size:13px; background:var(--bg); border:1px solid var(--border); border-radius:4px; padding:5px 8px; height:32px; width:100%; }
-input[type=number] { color:var(--fg); font:inherit; font-size:13px; background:var(--bg); border:1px solid var(--border); border-radius:4px; padding:3px 6px; height:32px; width:84px; } input[type=number]:focus { border-color:var(--accent); outline:none; }
+.vt-dlg input[type=password] { color:var(--fg); font:inherit; font-size:13px; background:var(--bg); border:1px solid var(--border); border-radius:4px; padding:5px 8px; height:var(--h); width:100%; }
+input[type=number] { color:var(--fg); font:inherit; font-size:13px; background:var(--bg); border:1px solid var(--border); border-radius:4px; padding:3px 6px; height:var(--h); width:84px; } input[type=number]:focus { border-color:var(--accent); outline:none; }
 html[data-no~="vault"] #btn-vault { display:none !important; }
-@media (max-width: 900px) { .vt-main { grid-template-columns:160px minmax(0,1fr); } .vt-det { display:none; } .vt-main.has-sel .vt-list { display:none; } .vt-main.has-sel .vt-det { display:block; grid-column:2; } }
+@media (max-width: 900px) { .vt-main { grid-template-columns:minmax(0,1fr); } .vt-det { display:none; } .vt-main.has-sel .vt-list { display:none; } .vt-main.has-sel .vt-det { display:block; } }
+/* vault: one list beside one detail card; every password box has an eye */
+.vt-auth { background:var(--bg2); border:1px solid var(--border); border-radius:10px; padding:22px 22px 20px; margin:48px auto; gap:12px; box-shadow:var(--shadow); }
+.pwbox { position:relative; display:flex; align-items:center; } .pwbox input { width:100%; padding-right:var(--pw-r,34px); }
+.pwbox .ib { position:absolute; top:3px; height:26px; width:26px; padding:0; background:none; border-color:transparent; color:var(--fg-dim); } .pwbox .ib:hover { color:var(--fg); background:var(--bg-hover); }
+.pwbox .eye { right:3px; } .pwbox.full { --pw-r:90px; } .pwbox.full .cp { right:31px; } .pwbox.full .dice { right:59px; } .pwbox.full .eye { right:3px; }
+.vt-gen { align-self:flex-start; display:flex; gap:6px; align-items:center; }
+.vt-list { padding:10px; gap:6px; overflow:hidden; }
+.vt-list .sbs { display:flex; align-items:center; gap:6px; } .vt-list .sbs input { flex:1; width:auto; }
+.vt-chips { display:flex; flex-wrap:wrap; gap:6px; }
+.vt-chips .f { height:26px; border-radius:13px; padding:0 11px; font-size:12px; background:none; border-color:var(--border); color:var(--fg-dim); } .vt-chips .f.on { background:var(--bg3); border-color:var(--accent); color:var(--accent); } .vt-chips .f small { margin-left:6px; opacity:.7; }
+.vt-items { display:flex; flex-direction:column; gap:3px; flex:1; min-height:0; overflow:auto; }
+.vt-row { display:grid; grid-template-columns:32px minmax(0,1fr) auto; grid-template-rows:auto auto; gap:0 10px; align-items:center; }
+.vt-row .bd { grid-row:1 / 3; width:32px; height:32px; border-radius:8px; background:var(--bg3); color:var(--accent); display:flex; align-items:center; justify-content:center; font-style:normal; font-weight:600; font-size:14px; }
+.vt-row.on .bd { background:var(--accent); color:var(--bg); } .vt-row em { grid-row:1 / 3; grid-column:3; }
+.vt-ft { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 4px 0; border-top:1px solid var(--border); color:var(--fg-dim); font-size:12px; }
+.vt-det { padding:18px 22px 30px; } .vt-card { background:var(--bg2); border:1px solid var(--border); border-radius:10px; padding:18px 20px; max-width:660px; }
+.vt-sec { margin:6px 0 -4px; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--fg-dim); font-weight:600; }
+.vt-addr { grid-template-columns:minmax(0,1fr) minmax(0,.8fr) auto; }
 /* clipboard history */
 .clp { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .cpop { position:fixed; top:48px; right:14px; z-index:9400; width:min(460px, calc(100vw - 28px)); height:min(560px, calc(100vh - 70px)); display:flex; flex-direction:column; background:var(--bg2); border:1px solid var(--border); border-radius:12px; box-shadow:var(--shadow); overflow:hidden; }
@@ -1075,7 +1098,7 @@ html[data-no~="vault"] #btn-vault { display:none !important; }
 .wc .mpr { align-items:center; } .wc .mpr input, .wc .mpr select { height:var(--h,28px); } .wc .mchk { margin-bottom:12px; } .wc .mchk .cr { display:flex; flex-wrap:wrap; gap:4px 12px; padding:4px 8px; border-top:1px solid var(--border); } .wc .mchk .cr b { min-width:110px; } .wc .mchk .ok { color:#5cb85c; } .wc .mchk .no { color:#d9534f; } .wc .mchk .sum { padding:2px 8px 6px; color:var(--fg-dim); }
 .wc .mz { display:flex; flex-wrap:wrap; gap:6px 14px; margin-bottom:10px; } .wc .mz label { display:inline-flex; align-items:center; gap:5px; } .wc .mz button { border:0; background:none; color:var(--fg-dim); cursor:pointer; padding:0 2px; }
 .wc .mres .mr { display:flex; flex-wrap:wrap; gap:4px 14px; align-items:baseline; padding:6px 8px; border-top:1px solid var(--border); cursor:pointer; border-radius:6px; } .wc .mres .mr:hover, .wc .mres .mr:focus { background:var(--bg3); outline:none; } .wc .mres .mr b { min-width:150px; } .wc .mres .mr span { color:var(--fg-dim); } .wc .mres .mr span em { font-style:normal; color:var(--fg); } .wc .mres .none { color:var(--fg-dim); }
-.wc .fold { display:flex; justify-content:flex-start; align-items:center; gap:8px; width:100%; height:32px; padding:0 10px; border:1px solid var(--border); border-radius:8px; background:var(--bg-2,transparent); color:var(--fg-dim); font-size:12px; letter-spacing:.06em; text-transform:uppercase; cursor:pointer; text-align:left; }
+.wc .fold { display:flex; justify-content:flex-start; align-items:center; gap:8px; width:100%; height:var(--h); padding:0 10px; border:1px solid var(--border); border-radius:8px; background:var(--bg-2,transparent); color:var(--fg-dim); font-size:12px; letter-spacing:.06em; text-transform:uppercase; cursor:pointer; text-align:left; }
 .wc .fold:hover { color:var(--fg); } .wc .fold .car { width:0; height:0; border:5px solid transparent; border-left-color:currentColor; border-right:0; transition:transform .12s; } .wc .fold[aria-expanded=true] .car { transform:rotate(90deg); }
 .wc section.shut .fb { display:none; } .wc .fb { padding-top:10px; }
 .wc .dstr .tx2 .pt { display:block; } .wc .dstr .tx2 .pt i { font-style:normal; display:inline-block; width:1.4em; color:var(--fg-dim); }
@@ -1169,7 +1192,7 @@ html[data-no~="vault"] #btn-vault { display:none !important; }
 .nt .ae.w { border-left-color:var(--cat-w); } .nt .ae.p { border-left-color:var(--cat-p); } .nt .ae.task { border-left-style:dashed; } .nt .ae.mt { border-left-color:var(--kc-meet,#9b6bff); } .nt .ae .tm { color:var(--fg-dim); font-size:11.5px; font-variant-numeric:tabular-nums; } .nt .ae .tt { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .nt .ae small { color:var(--fg-dim); font-size:10.5px; }
 .nt .nsq { width:100%; height:28px; margin-bottom:8px; font-size:12.5px; } .nt .nlist { display:flex; flex-direction:column; gap:3px; max-height:210px; overflow:auto; margin-bottom:10px; }
 .nt .ni { display:flex; flex-direction:column; align-items:flex-start; gap:1px; height:auto; padding:6px 10px; border:1px solid transparent; border-radius:8px; background:var(--bg2); text-align:left; font-weight:400; } .nt .ni b { font-weight:600; font-size:13px; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .nt .ni small { color:var(--fg-dim); font-size:11px; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .nt .ni.on { border-color:var(--accent); background:color-mix(in srgb, var(--accent) 10%, var(--bg2)); } .nt .ni:hover { background:var(--bg-hover); }
-.nt .ntt { width:100%; height:32px; font-size:14px; font-weight:600; margin-bottom:6px; } .nt .ned textarea.pad { min-height:240px; height:36vh; } .nt .nfoot { display:flex; align-items:center; gap:8px; margin-top:6px; color:var(--fg-dim); font-size:11.5px; } .nt .nfoot .sp { flex:1; } .nt .nfoot button { height:24px; display:inline-flex; align-items:center; gap:5px; font-size:11.5px; } .nt .nfoot .nd:hover { color:var(--danger); }
+.nt .ntt { width:100%; height:var(--h); font-size:14px; font-weight:600; margin-bottom:6px; } .nt .ned textarea.pad { min-height:240px; height:36vh; } .nt .nfoot { display:flex; align-items:center; gap:8px; margin-top:6px; color:var(--fg-dim); font-size:11.5px; } .nt .nfoot .sp { flex:1; } .nt .nfoot button { height:24px; display:inline-flex; align-items:center; gap:5px; font-size:11.5px; } .nt .nfoot .nd:hover { color:var(--danger); }
 .nt .empty { padding:16px; color:var(--fg-dim); text-align:center; }
 
 .nt .mg span { height:34px; } .nt .addcard .addrow { flex-wrap:nowrap; } .nt .addcard .addrow .w { flex:1 1 150px; min-width:0; width:auto; } .nt .addcard .go { margin-left:0; } .nt .addcard .pk { flex:1 1 150px; min-width:0; height:26px; font-size:12px; } .nt .it .when .pk { width:150px; height:22px; font-size:11.5px; } .nt .tools .so { height:26px; font-size:12px; }
@@ -1180,9 +1203,9 @@ html[data-no~="vault"] #btn-vault { display:none !important; }
 /* checklist: sidebar, week strip, cards (matches the design) */
 .nt .wrap { grid-template-columns:224px minmax(0,1fr) minmax(300px,360px); gap:22px; max-width:1700px; }
 .nt .nts { position:sticky; top:0; align-self:start; min-width:0; } .nt .nts h5 { margin:18px 6px 6px; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--fg-dim); font-weight:600; } .nt .nts h5:first-of-type { margin-top:14px; }
-.nt .sbs { display:flex; align-items:center; gap:8px; padding:0 10px; height:32px; border:1px solid var(--border); border-radius:8px; background:var(--bg2); color:var(--fg-dim); } .nt .sbs .fq { flex:1 1 auto; min-width:0; height:28px; border:0; background:transparent; color:var(--fg); outline:none; padding:0; } .nt .sbs kbd { margin:0; }
+.nt .sbs { display:flex; align-items:center; gap:8px; padding:0 10px; height:var(--h); border:1px solid var(--border); border-radius:8px; background:var(--bg2); color:var(--fg-dim); } .nt .sbs .fq { flex:1 1 auto; min-width:0; height:28px; border:0; background:transparent; color:var(--fg); outline:none; padding:0; } .nt .sbs kbd { margin:0; }
 .nt .sbl, .nt .nts .seg { display:flex; flex-direction:column; gap:2px; border:0; border-radius:0; margin:0; overflow:visible; }
-.nt .sbl button, .nt .nts .seg button { display:flex; align-items:center; gap:9px; width:100%; height:32px; padding:0 10px; border:0; border-radius:8px; background:transparent; color:var(--fg); text-align:left; font-weight:400; }
+.nt .sbl button, .nt .nts .seg button { display:flex; align-items:center; gap:9px; width:100%; height:var(--h); padding:0 10px; border:0; border-radius:8px; background:transparent; color:var(--fg); text-align:left; font-weight:400; }
 .nt .sbl button:hover, .nt .nts .seg button:hover { background:var(--bg-hover); } .nt .sbl button .lt { flex:1; } .nt .sbl button small, .nt .nts .seg button small { margin-left:auto; color:var(--fg-dim); font-size:12px; }
 .nt .sbl button[aria-pressed=true], .nt .nts .seg button[aria-pressed=true] { background:color-mix(in srgb, var(--accent) 16%, transparent); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent); }
 .nt .nts .seg button[data-f=w]::before, .nt .nts .seg button[data-f=p]::before { content:""; width:9px; height:9px; border-radius:50%; background:var(--cat-w); flex:none; } .nt .nts .seg button[data-f=p]::before { background:var(--cat-p); } .nt .nts .seg button[data-f=""] { padding-left:28px; }
@@ -1331,7 +1354,7 @@ input.pk { min-width:0; } input[type=text].pk { width:var(--pkw, 150px); }
 @media (max-width:820px) { .wc .wkr, .wc .svr2, .wc .rcr, .wc .cpr, .wc .hdr, .wc .whr2 { grid-template-columns:1fr; } }
 .tmenu { position:absolute; right:0; top:calc(100% + 6px); z-index:1000; min-width:230px; background:var(--bg2); border:1px solid var(--border); border-radius:10px; box-shadow:0 12px 32px rgba(0,0,0,.4); padding:4px; } .tmenu[hidden] { display:none; }
 .tmenu button[hidden] { display:none !important; }
-.tmenu button { display:flex !important; align-items:center; gap:10px; width:100%; height:32px; padding:0 10px !important; border:0 !important; border-radius:6px !important; background:transparent; color:var(--fg); text-align:left; box-shadow:none !important; } .tmenu button:hover { background:var(--bg-hover) !important; } .tmenu .tl { flex:1; } .tmenu .tk { font:11px ui-monospace,monospace; color:var(--fg-dim); background:transparent; border:0; box-shadow:none; } .tmenu button.on { background:color-mix(in srgb, var(--accent) 22%, transparent) !important; } .tmenu button.open::after { content:''; width:6px; height:6px; border-radius:50%; background:var(--accent); } .tmenu .nb { position:static !important; margin-left:2px; }
+.tmenu button { display:flex !important; align-items:center; gap:10px; width:100%; height:var(--h); padding:0 10px !important; border:0 !important; border-radius:6px !important; background:transparent; color:var(--fg); text-align:left; box-shadow:none !important; } .tmenu button:hover { background:var(--bg-hover) !important; } .tmenu .tl { flex:1; } .tmenu .tk { font:11px ui-monospace,monospace; color:var(--fg-dim); background:transparent; border:0; box-shadow:none; } .tmenu button.on { background:color-mix(in srgb, var(--accent) 22%, transparent) !important; } .tmenu button.open::after { content:''; width:6px; height:6px; border-radius:50%; background:var(--accent); } .tmenu .nb { position:static !important; margin-left:2px; }
 
 .wrapp { border-top:1px solid var(--border); background:var(--bg2); max-height:36%; min-height:54px; overflow:auto; flex:none; } .wph { display:flex; align-items:center; gap:8px; padding:4px 12px; font-size:11.5px; color:var(--fg-dim); position:sticky; top:0; background:var(--bg2); } .wph .sp { flex:1; } .wph button { height:22px; font-size:11.5px; padding:0 8px; } .wph .wpx { width:22px; padding:0; }
 .wpb { padding:2px 12px 10px; white-space:pre-wrap; overflow-wrap:anywhere; font-size:12.5px; line-height:1.5; user-select:text; }
@@ -1398,7 +1421,7 @@ button.danger-ghost:hover { background:color-mix(in srgb, var(--danger) 12%, tra
 
 .modal.settings { width:min(980px,95vw); height:min(700px,90vh); }
 .s-head { gap:12px; } .s-head h3 { flex:none; padding-right:8px; }
-.s-find { margin-left:auto; width:240px; height:32px; background:var(--bg3); border:1px solid var(--border); border-radius:8px; color:var(--fg); padding:0 10px; font:inherit; font-size:13px; } .s-find:focus { outline:2px solid var(--accent); outline-offset:-1px; }
+.s-find { margin-left:auto; width:240px; height:var(--h); background:var(--bg3); border:1px solid var(--border); border-radius:8px; color:var(--fg); padding:0 10px; font:inherit; font-size:13px; } .s-find:focus { outline:2px solid var(--accent); outline-offset:-1px; }
 .s-nav { width:216px; padding:14px 12px; gap:3px; } .s-nav button { height:38px; border-radius:8px; font-weight:500; }
 .s-body { padding:10px 32px 28px; } .s-body section { max-width:760px; }
 .s-body h4 { margin:26px 0 10px; font-size:12px; letter-spacing:.9px; }
@@ -1411,13 +1434,13 @@ button.danger-ghost:hover { background:color-mix(in srgb, var(--danger) 12%, tra
 .s-body input[type=checkbox]:checked, .s-feat input[type=checkbox]:checked { background:var(--accent); border-color:var(--accent); } .s-body input[type=checkbox]:checked::after, .s-feat input[type=checkbox]:checked::after { transform:translateX(16px); background:#fff; }
 .s-body input[type=checkbox]:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 .s-body .s-grid, .s-body .s-row:not(:has(> input[type=checkbox])) { padding:12px 14px; background:var(--bg2); border:1px solid var(--border); border-radius:10px; }
-.s-body .s-grid select, .s-row select { height:32px; }
+.s-body .s-grid select, .s-row select { height:var(--h); }
 .au-bar{height:6px;border-radius:3px;background:var(--hover,rgba(128,128,128,.25));overflow:hidden;margin:8px 0 2px;position:relative} .au-bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s} .au-bar.moving i{width:35%;position:absolute;animation:aubar 1.2s ease-in-out infinite alternate} @keyframes aubar{from{left:0}to{left:65%}} .au-more{margin-top:8px} .au-more summary{cursor:pointer;color:var(--fg-dim);font-size:12px}
 .s-feats { margin-top:12px; } .s-grp { margin:16px 0 6px; font-size:10.5px; font-weight:600; letter-spacing:.7px; text-transform:uppercase; color:var(--fg-dim); } .s-grp:first-child { margin-top:0; }
 .s-fgrp { background:var(--bg2); border:1px solid var(--border); border-radius:10px; overflow:hidden; }
 .s-body .s-fgrp .s-feat { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:10px 16px; background:none; border:0; border-bottom:1px solid var(--border); border-radius:0; cursor:pointer; } .s-body .s-fgrp .s-feat:last-child { border-bottom:0; }
 .s-feat > span:first-child { flex:1; min-width:0; } .s-feat > span > b { display:block; font-weight:600; } .s-feat > span small { display:block; margin-top:2px; color:var(--fg-dim); font-size:12px; line-height:1.45; }
-.s-ctl { flex:none; display:flex; align-items:center; gap:8px; } .s-ctl select { min-width:150px; height:32px; } .s-ctl input[type=range] { width:150px; } .s-body h4 { margin-top:22px; }
+.s-ctl { flex:none; display:flex; align-items:center; gap:8px; } .s-ctl select { min-width:150px; height:var(--h); } .s-ctl input[type=range] { width:150px; } .s-body h4 { margin-top:22px; }
 .s-presets { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; } .s-presets button { height:30px; padding:0 14px; border-radius:15px; }
 .s-body .s-note { font-size:12.5px; }
 
@@ -1604,7 +1627,7 @@ button, .wl, .wl *, .wc .tt, .wc .sc2, .wc .cc, .wc .fh, .wc .rows .lab, .kp, .m
 .kp-time { font-size:40px; font-weight:700; letter-spacing:.5px; margin:14px 0 0; line-height:1.1; } .kp-time + .kp-t { margin-top:2px; }
 .kp.bar { width:min(540px, 92vw); border-radius:999px; padding:8px 14px 12px 20px; display:flex; align-items:center; gap:10px; } .kp.bar::before { display:none; } .kp.bar .kp-dot { width:9px; height:9px; border-radius:50%; background:var(--sev); flex:none; }
 .kp.bar .kp-t { margin:0; font-size:14px; } .kp.bar .kp-f { margin:0 0 0 auto; } .kp.bar .kp-f button { padding:3px 10px; font-size:12px; } .kp.bar .kp-bar { left:20px; right:20px; bottom:4px; height:2px; }
-.modal.compact .kp-h { padding:16px 20px 0 24px; } .modal.compact .body { padding:10px 20px 16px 24px; } .modal.compact .foot { background:transparent; border-top:0; padding:0 20px 18px 24px; }
+.modal.compact .kp-h { padding:16px 20px 0 24px; } .modal.compact .body { padding:10px 20px 16px 24px; } .modal.compact .foot { padding:12px 20px; }
 .modal.compact h3 { display:none; } .modal.compact .sv-box { display:block; }
 .modal.compact .sv-ic { display:none; } .modal.compact .sv-t { font-size:18px; margin:4px 0 6px; }
 </style>
@@ -1750,6 +1773,7 @@ const IC = {
   star: '<path d="M12 4l2.4 5 5.4.6-4 3.7 1.1 5.4L12 16l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z"/>',
   vault: '<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v2"/>',
   key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3M14 9l2 2"/>',
+  dice: '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="9" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="9" cy="15" r="1"/><circle cx="15" cy="15" r="1"/>',
   clipb: '<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9.5 4V3h5v1M9 11h6M9 15h4"/>',
   sq: '<rect x="4" y="5" width="16" height="14" rx="1.5"/>',
   hl: '<rect x="4" y="5" width="16" height="14" rx="1.5" fill="currentColor" fill-opacity=".35"/>',
@@ -6328,7 +6352,8 @@ const actions = {
   async open() { const p = await pickFile(null, 'Open file', true); if (p) await this.openPath(p, pickFile.openAs); },
   async openPath(path, how) {
     const ex = Tabs.list.find(t => t.kind === 'doc' && t.info.path === path); if (ex) { Tabs.activate(ex); return; }
-    if (/\.(png|jpe?g|gif|webp|bmp|ico|svg|avif|pdf)$/i.test(path)) { Tabs.add(new MediaTab(path)); rememberRecent(path); return; }
+    if (/\.pdf$/i.test(path)) { const ex2 = Tabs.list.find(t => t.kind === 'pdf' && t.path === path); if (ex2) { Tabs.activate(ex2); return; } try { await openPdf(path); } catch (e) { fail(e); Tabs.add(new MediaTab(path)); } rememberRecent(path); return; }
+    if (/\.(png|jpe?g|gif|webp|bmp|ico|svg|avif)$/i.test(path)) { Tabs.add(new MediaTab(path)); rememberRecent(path); return; }
     const r = await api('open', { path, as: how && how !== 'auto' ? (how.startsWith('table') ? 'table' : how) : (prefs.get('astext', false) ? 'text' : 'auto') }).catch(e => { fail(e); return null; }); if (!r) return;
     const t = new DocTab(r.info, r.minified, how && how.startsWith('table') && how.length > 5 ? { delim: how.slice(5) } : null); Tabs.add(t); if (r.info.path) rememberRecent(r.info.path);
     if (r.office) toast(`${r.office.what}: showing its text only (no formatting, pictures or charts). Read-only; Save As keeps a copy.`);
@@ -6899,6 +6924,11 @@ const HOL = {
     return res.sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0).slice(0, n);
   },
 };
+/** a PDF opens in its own tab (view, pages, marks); the code for it is loaded the first time one is opened */
+async function openPdf(path) {
+  if (!window.PdfTab) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/kempt-pdf.js'; s.onload = ok; s.onerror = () => no(new Error('The PDF tab could not be loaded.')); document.head.appendChild(s); });
+  Tabs.add(new PdfTab(path));
+}
 class MediaTab {
   constructor(path) {
     this.kind = 'media'; this.path = path; this.name = path.split(/[\\/]/).pop(); this.pdf = /\.pdf$/i.test(path); this.icon = FI.ic(path, 14); this.z = 1;
@@ -8462,6 +8492,19 @@ const Vault = {
   st: null, views: new Set(),
   async status() { try { this.st = await api('vault/status'); } catch (e) { this.st = { exists: false, locked: true, count: 0, err: e.message }; } return this.st; },
   refreshAll() { for (const v of [...this.views]) { if (!v.host.isConnected) { this.views.delete(v); continue; } v.render(); } },
+  /** puts an eye on every password box inside `root` (the sign-up box also gets copy and a strong-password dice) */
+  eyeify(root) {
+    $$('input[type=password]', root).forEach(inp => {
+      if (inp.closest('.pwbox') || inp.closest('.vt-addr')) return;
+      const w = el('div', 'pwbox'); inp.replaceWith(w); w.appendChild(inp);
+      const mk = (cls, title, icon, fn) => { const b = el('button', 'ib ' + cls); b.type = 'button'; b.title = title; b.setAttribute('aria-label', title); b.innerHTML = ic(icon, 14); b.onclick = fn; w.appendChild(b); return b; };
+      const eye = mk('eye', 'Show the password', 'eye', () => { const hide = inp.type === 'text'; inp.type = hide ? 'password' : 'text'; eye.innerHTML = ic(hide ? 'eye' : 'eyeoff', 14); eye.title = hide ? 'Show the password' : 'Hide the password'; });
+      if (!inp.classList.contains('p1')) return;
+      w.classList.add('full'); const p2 = $('.p2', root);
+      mk('cp', 'Copy the password', 'clipb', async () => { if (!inp.value) return; try { await navigator.clipboard.writeText(inp.value); toast('Copied. Keep it somewhere safe.', 'ok', 2500); } catch (_) { toast('Could not copy', 'err', 2000); } });
+      mk('dice', 'Make a strong random password', 'dice', async () => { try { const x = await api('vault/generate', { len: 20 }); inp.value = x.password; if (p2) p2.value = x.password; inp.type = 'text'; if (p2) p2.type = 'text'; eye.innerHTML = ic('eyeoff', 14); inp.dispatchEvent(new Event('input')); } catch (e) { fail(e); } });
+    });
+  },
   mins(s) { const m = Math.ceil(s / 60); return m <= 1 ? '1 min' : m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : ''); },
   strength(p) {
     let s = 0; if (p.length >= 8) s++; if (p.length >= 12) s++; if (p.length >= 16) s++;
@@ -8473,7 +8516,7 @@ const Vault = {
     return new Promise(resolve => {
       const back = el('div', 'modal-back'), m = el('div', 'modal vt-dlg'), prev = document.activeElement;
       m.innerHTML = `<h3>${esc(title)}</h3><div class="body"><p>${esc(text)}</p><input type="password" autocomplete="off" spellcheck="false" aria-label="Master password"><div class="err" role="alert"></div>${note ? `<p>${esc(note)}</p>` : ''}</div><div class="foot"><button class="v-no">Cancel</button><button class="primary v-ok">${esc(label || 'Open')}</button></div>`;
-      back.appendChild(m); document.body.appendChild(back);
+      back.appendChild(m); document.body.appendChild(back); Vault.eyeify(m);
       const pw = $('input', m), err = $('.err', m), ok = $('.v-ok', m);
       const done = v => { back.remove(); try { prev && prev.focus && prev.focus({ preventScroll: true }); } catch (_) { } resolve(v); };
       $('.v-no', m).onclick = () => done(false);
@@ -8517,9 +8560,10 @@ class VaultView {
     this.host.innerHTML = `<div class="vt"><form class="vt-auth" autocomplete="off"><h2>Create your vault</h2><p>One vault for this Kempt. Passwords and files are sealed on this computer; nothing is sent anywhere.</p>
       <label>Master password<input type="password" class="p1" autocomplete="new-password" spellcheck="false"></label><div class="vt-meter"><i></i></div><div class="vt-note sm"></div>
       <label>Repeat it<input type="password" class="p2" autocomplete="new-password" spellcheck="false"></label><div class="err" role="alert"></div>
-      <button class="primary" type="submit">Create the vault</button></form></div>`;
+      <div class="vt-foot"><button class="primary" type="submit">Create the vault</button></div></form></div>`;
+    Vault.eyeify(this.host);
     const f = $('form', this.host), p1 = $('.p1', f), p2 = $('.p2', f), mt = $('.vt-meter', f), sm = $('.sm', f), err = $('.err', f);
-    p1.oninput = () => { const v = p1.value, sc = v ? Vault.strength(v) : 0; mt.className = 'vt-meter m' + sc; $('i', mt).style.width = v ? sc * 33.4 + '%' : '0'; sm.textContent = !v ? 'At least 8 characters. A few words with a number is easy to remember and hard to guess.' : sc === 1 ? 'Weak: make it longer.' : sc === 2 ? 'Fair.' : 'Strong.'; };
+    p1.oninput = () => { const v = p1.value, sc = v ? Vault.strength(v) : 0; mt.className = 'vt-meter m' + sc; $('i', mt).style.width = v ? sc * 33.4 + '%' : '0'; sm.textContent = !v ? 'At least 8 characters. Or press the dice for a strong random one, and keep it safe.' : sc === 1 ? 'Weak: make it longer.' : sc === 2 ? 'Fair.' : 'Strong.'; };
     p1.oninput();
     f.onsubmit = async e => {
       e.preventDefault(); err.textContent = '';
@@ -8530,7 +8574,7 @@ class VaultView {
   }
   drawRecovery() {
     this.host.innerHTML = `<div class="vt"><div class="vt-auth"><h2>Save your recovery key</h2><p>If you forget the master password this key is the only way back in. It is shown once. Write it down or print it, and keep it somewhere safe.</p>
-      <div class="vt-rec" aria-label="Recovery key">${esc(this.recovery || '')}</div><label class="ck"><input type="checkbox" class="sv"> I saved the recovery key</label><button class="primary go" disabled>Open the vault</button></div></div>`;
+      <div class="vt-rec" aria-label="Recovery key">${esc(this.recovery || '')}</div><label class="ck"><input type="checkbox" class="sv"> I saved the recovery key</label><div class="vt-foot"><button class="primary go" disabled>Open the vault</button></div></div></div>`;
     const sv = $('.sv', this.host), go = $('.go', this.host); sv.onchange = () => { go.disabled = !sv.checked; };
     go.onclick = () => { this.recovery = ''; this.step = ''; this.render(); };
   }
@@ -8539,7 +8583,8 @@ class VaultView {
     this.host.innerHTML = `<div class="vt"><form class="vt-auth" autocomplete="off"><h2>${rec ? 'Use the recovery key' : 'Unlock the vault'}</h2>
       ${rec ? `<p>Enter the recovery key and choose a new master password.</p><label>Recovery key<input type="password" class="rk" spellcheck="false" autocomplete="off"></label><label>New master password<input type="password" class="pw" autocomplete="new-password" spellcheck="false"></label>`
         : `<label>Master password<input type="password" class="pw" autocomplete="current-password" spellcheck="false"></label>`}
-      <div class="err" role="alert"></div><button class="primary" type="submit">${rec ? 'Set the new password' : 'Unlock'}</button><button type="button" class="lnk">${rec ? 'Back' : 'Forgot the password? Use the recovery key'}</button></form></div>`;
+      <div class="err" role="alert"></div><div class="vt-foot"><button class="primary" type="submit">${rec ? 'Set the new password' : 'Unlock'}</button><button type="button" class="lnk">${rec ? 'Back' : 'Forgot the password? Use the recovery key'}</button></div></form></div>`;
+    Vault.eyeify(this.host);
     const f = $('form', this.host), pw = $('.pw', f), err = $('.err', f);
     $('.lnk', f).onclick = () => { this.step = rec ? '' : 'forgot'; this.drawUnlock(); };
     f.onsubmit = async e => {
@@ -8553,19 +8598,24 @@ class VaultView {
   drawTab() {
     const logins = this.items.filter(i => i.kind === 'login'), files = this.items.filter(i => i.kind === 'file');
     const tags = [...new Set(this.items.flatMap(i => i.tags || []))].sort();
-    this.host.innerHTML = `<div class="vt"><div class="vt-main"><aside class="vt-side"><div class="sbs">${ic('search', 13)}<input type="search" class="q" placeholder="Search" aria-label="Search the vault" spellcheck="false"></div>
-        <h5>Show</h5><button class="f" data-f="all">All<small>${this.items.length}</small></button><button class="f" data-f="login">Logins<small>${logins.length}</small></button><button class="f" data-f="file">Files<small>${files.length}</small></button>
-        ${tags.length ? '<h5>Tags</h5>' + tags.map(t => `<button class="f tg" data-t="${esc(t)}">${esc(t)}</button>`).join('') : ''}
-        <div class="lk"><span class="vt-lk"></span><button class="flat v-lock" title="Lock the vault now">${ic('vault', 14)} Lock</button></div></aside>
-      <div class="vt-list"><div class="vt-acts"><button class="primary v-new">${ic('plus', 14)} Login</button><button class="v-file">${ic('plus', 14)} File</button></div><div class="vt-items"></div></div>
+    this.host.innerHTML = `<div class="vt"><div class="vt-main"><div class="vt-list"><div class="sbs">${ic('search', 13)}<input type="search" class="q" placeholder="Search" aria-label="Search the vault" spellcheck="false"></div>
+        <div class="vt-chips"></div>
+        <div class="vt-acts"><button class="primary v-new">${ic('plus', 14)} Login</button><button class="v-file">${ic('plus', 14)} File</button></div><div class="vt-items"></div>
+        <div class="vt-ft"><span class="vt-lk"></span><button class="flat v-lock" title="Lock the vault now">${ic('vault', 14)} Lock</button></div></div>
       <div class="vt-det"></div></div></div>`;
     const q = $('.q', this.host); q.value = this.q; q.oninput = () => { this.q = q.value; this.drawItems(); };
-    $$('.f', this.host).forEach(b => b.onclick = () => { if (b.dataset.t) this.tag = this.tag === b.dataset.t ? '' : b.dataset.t; else { this.f = b.dataset.f; this.tag = ''; } this.mark(); this.drawItems(); });
+    this.fillChips();
     $('.v-lock', this.host).onclick = async () => { await api('vault/lock', {}); Vault.refreshAll(); };
     $('.v-new', this.host).onclick = () => this.edit({ kind: 'login', name: '', user: '', tags: [], scopes: [{ id: '', addr: '', pw: '' }] }, true);
     $('.v-file', this.host).onclick = () => this.addFile();
     this.mark(); this.drawItems(); this.clock();
     if (this.sel && this.items.find(i => i.id === this.sel)) this.edit(this.items.find(i => i.id === this.sel)); else this.detail();
+  }
+  fillChips() {
+    const logins = this.items.filter(i => i.kind === 'login'), files = this.items.filter(i => i.kind === 'file'), tags = [...new Set(this.items.flatMap(i => i.tags || []))].sort();
+    $('.vt-chips', this.host).innerHTML = `<button class="f" data-f="all">All<small>${this.items.length}</small></button><button class="f" data-f="login">Logins<small>${logins.length}</small></button><button class="f" data-f="file">Files<small>${files.length}</small></button>${tags.map(t => `<button class="f tg" data-t="${esc(t)}">${esc(t)}</button>`).join('')}`;
+    $$('.f', this.host).forEach(b => b.onclick = () => { if (b.dataset.t) this.tag = this.tag === b.dataset.t ? '' : b.dataset.t; else { this.f = b.dataset.f; this.tag = ''; } this.mark(); this.drawItems(); });
+    this.mark();
   }
   mark() { $$('.f', this.host).forEach(b => b.classList.toggle('on', b.dataset.t ? b.dataset.t === this.tag : (!this.tag && b.dataset.f === this.f))); }
   shown() {
@@ -8577,7 +8627,7 @@ class VaultView {
     if (!v.length) { box.innerHTML = `<div class="vt-empty">${this.items.length ? 'Nothing matches.' : 'The vault is empty. Add a login or a file.'}</div>`; return; }
     for (const i of v) {
       const b = el('button', 'vt-row' + (i.id === this.sel ? ' on' : ''));
-      b.innerHTML = `<b>${esc(i.name)}</b><span>${i.kind === 'file' ? esc(this.size(i.file && i.file.size)) : esc(i.user || '—')}</span><em>${i.kind === 'file' ? 'file' : (i.scopes || []).length + ' address' + ((i.scopes || []).length === 1 ? '' : 'es')}</em>`;
+      b.innerHTML = `<i class="bd">${esc(([...(i.name || '?')][0] || '?').toUpperCase())}</i><b>${esc(i.name)}</b><span>${i.kind === 'file' ? esc(this.size(i.file && i.file.size)) : esc(i.user || '—')}</span><em>${i.kind === 'file' ? 'file' : (i.scopes || []).length + ' address' + ((i.scopes || []).length === 1 ? '' : 'es')}</em>`;
       b.onclick = () => this.edit(i); box.appendChild(b);
     }
   }
@@ -8587,42 +8637,66 @@ class VaultView {
     this.sel = isNew ? null : it.id; this.drawItems(); const d = $('.vt-det', this.host); $('.vt-main', this.host).classList.add('has-sel');
     if (it.kind === 'file') {
       d.innerHTML = `<div class="vt-card"><h3>${esc(it.name)}</h3><div class="vt-note">${esc(this.size(it.file && it.file.size))} · sealed in the vault. It is opened only after you enter the master password.</div>
-        <div class="vt-acts"><button class="primary x-save">Save a copy…</button><span class="sp"></span><button class="x-del">Delete</button></div></div>`;
+        <div class="vt-foot"><button class="primary x-save">Save a copy…</button><span class="sp"></span><button class="x-del">Delete</button></div></div>`;
       $('.x-save', d).onclick = guard(async () => { if (!await Vault.confirm('open this file')) return; const dir = await pickFile(null, 'Save a copy into which folder?', false, true); if (!dir) return; try { await api('vault/exportfile', { id: it.id, path: dir.replace(/[\\/]$/, '') + (dir.includes('\\') && !dir.includes('/') ? '\\' : '/') + it.name }); toast('Saved in ' + dir, 'ok'); } catch (e) { fail(e); } });
       $('.x-del', d).onclick = guard(() => this.del(it)); return;
     }
     const dr = JSON.parse(JSON.stringify(it)); if (!dr.scopes.length) dr.scopes = [{ id: '', addr: '', pw: '' }];
-    d.innerHTML = `<div class="vt-card"><h3>${isNew ? 'New login' : esc(it.name)}</h3>
-      <label>Name<input type="text" class="x-name" spellcheck="false" placeholder="GitHub"></label>
+    const more = !isNew && (dr.scopes.length > 1 || (dr.tags || []).length);
+    d.innerHTML = `<div class="vt-card"><div class="vt-hd2"><h3>${isNew ? 'New login' : esc(it.name)}</h3><span class="vt-st" role="status"></span></div>
       <label>User name<input type="text" class="x-user" spellcheck="false" autocomplete="off"></label>
-      <label>Tags (separate with commas)<input type="text" class="x-tags" spellcheck="false" placeholder="Work, Home"></label>
-      <div class="vt-note">Addresses: each one has its own password. The most specific address that fits a page is used first.</div>
-      <div class="x-sc"></div><div class="vt-acts"><button class="x-add">${ic('plus', 14)} Add an address</button></div>
-      <div class="vt-try"><span>Try an address</span><input type="text" class="x-try" spellcheck="false" placeholder="https://github.com/me/project"><span class="x-res"></span></div>
-      <div class="vt-acts"><button class="primary x-ok">Save</button><span class="sp"></span>${isNew ? '' : '<button class="x-del">Delete</button>'}</div></div>`;
+      <div class="x-sc"></div>
+      <details class="vt-more"${more ? ' open' : ''}><summary>More: name, tags, other addresses</summary><div class="vt-mb">
+        <label>Name<input type="text" class="x-name" spellcheck="false" placeholder="Filled in from the site"></label>
+        <label>Tags (separate with commas)<input type="text" class="x-tags" spellcheck="false" placeholder="Work, Home"></label>
+        <div class="vt-note">Other addresses have their own password. The most specific address that fits a page is used first.</div>
+        <div class="x-sc2"></div><div class="vt-acts"><button class="x-add">${ic('plus', 14)} Add another address</button></div>
+        <div class="vt-try"><span>Try an address</span><input type="text" class="x-try" spellcheck="false" placeholder="https://github.com/me/project"><span class="x-res"></span></div>
+      </div></details>
+      <div class="vt-foot"><button class="primary x-ok">Save</button><span class="sp"></span>${isNew ? '' : '<button class="x-del">Delete</button>'}</div></div>`;
     const q = x => $(x, d); q('.x-name').value = dr.name; q('.x-user').value = dr.user || ''; q('.x-tags').value = (dr.tags || []).join(', ');
-    const sc = q('.x-sc'), pwOf = new Map();
-    const row = s => {
-      const r = el('div', 'vt-addr'); r.dataset.id = s.id || '';
-      r.innerHTML = `<input type="text" class="a" spellcheck="false" placeholder="github.com/me" aria-label="Address"><input type="password" class="p" autocomplete="new-password" aria-label="Password" placeholder="${s.id ? '••••••••' : 'Password'}"><span class="vt-acts"><button class="ib s-show" title="Show the password" aria-label="Show the password">${ic('eye', 14)}</button><button class="ib s-cp" title="Copy the password" aria-label="Copy the password">${ic('clipb', 14)}</button><button class="ib s-gen" title="Make a strong password" aria-label="Make a strong password">${ic('key', 14)}</button><button class="ib s-rm" title="Remove this address" aria-label="Remove this address">✕</button></span>`;
-      $('.a', r).value = s.addr || ''; $('.p', r).value = s.pw || '';
-      $('.s-show', r).onclick = guard(async () => { const p = $('.p', r); if (p.type === 'text') { p.type = 'password'; return; } if (!s.id) { p.type = 'text'; return; } if (!await Vault.confirm('show this password')) return; try { const x = await api('vault/reveal', { id: it.id, scope: s.id }); p.value = x.password; p.type = 'text'; } catch (e) { fail(e); } });
+    const sc = q('.x-sc'), sc2 = q('.x-sc2'), st = q('.vt-st');
+    const say = (t, bad) => { st.textContent = t; st.className = 'vt-st' + (bad ? ' bad' : ''); };
+    const row = (s, i) => {
+      const r = el('div', 'vt-addr'); r.dataset.id = s.id || ''; r._s = s;
+      r.innerHTML = `<label>Site<input type="text" class="a" spellcheck="false" placeholder="github.com/me" aria-label="Address"></label><label>Password<span class="pwbox full"><input type="password" class="p" autocomplete="new-password" aria-label="Password" placeholder="${s.id ? '••••••••' : 'Password'}"><button type="button" class="ib dice s-gen" title="Make a strong password" aria-label="Make a strong password">${ic('dice', 14)}</button><button type="button" class="ib cp s-cp" title="Copy the password" aria-label="Copy the password">${ic('clipb', 14)}</button><button type="button" class="ib eye s-show" title="Show the password" aria-label="Show the password">${ic('eye', 14)}</button></span></label>${i ? `<button type="button" class="ib s-rm" title="Remove this address" aria-label="Remove this address">✕</button>` : ''}`;
+      const a = $('.a', r); a.value = s.addr || ''; $('.p', r).value = s.pw || '';
+      a.onchange = () => { a.value = a.value.trim().replace(/^[a-z][a-z0-9+.-]*:\/\//i, '').replace(/\/+$/, ''); };
+      $('.s-show', r).onclick = guard(async () => { const p = $('.p', r); if (p.type === 'text') { p.type = 'password'; return; } if (!s.id || p.value) { p.type = 'text'; return; } if (!await Vault.confirm('show this password')) return; try { const x = await api('vault/reveal', { id: it.id, scope: s.id }); p.value = x.password; p.type = 'text'; } catch (e) { fail(e); } });
       $('.s-cp', r).onclick = guard(async () => { if (!s.id) { toast('Save it first', 'info', 1800); return; } if (!await Vault.confirm('copy this password')) return; try { const x = await api('vault/copy', { id: it.id, scope: s.id }); toast(x.clearIn ? `Copied. It clears in ${x.clearIn} s.` : 'Copied', 'ok', 2500); } catch (e) { fail(e); } });
-      $('.s-gen', r).onclick = guard(async () => { const x = await api('vault/generate', { len: 20 }); const p = $('.p', r); p.value = x.password; p.type = 'text'; });
-      $('.s-rm', r).onclick = () => { if (sc.children.length > 1) r.remove(); else toast('A login needs at least one address', 'info', 2000); };
-      sc.appendChild(r);
+      $('.s-gen', r).onclick = guard(async () => { const x = await api('vault/generate', { len: 20 }); const p = $('.p', r); p.value = x.password; p.type = 'text'; p.dispatchEvent(new Event('change', { bubbles: true })); });
+      const rm = $('.s-rm', r); if (rm) rm.onclick = () => { r.remove(); persist(false); };
+      (i ? sc2 : sc).appendChild(r);
     };
-    dr.scopes.forEach(row); q('.x-add').onclick = () => { row({ id: '', addr: '', pw: '' }); $$('.a', sc).pop().focus(); };
+    dr.scopes.forEach(row); q('.x-add').onclick = () => { row({ id: '', addr: '', pw: '' }, 1); $$('.a', sc2).pop().focus(); };
     const tr = q('.x-try'), res = q('.x-res');
     tr.oninput = guard(async () => { if (!tr.value.trim()) { res.textContent = ''; return; } try { const r = await api('vault/find', { url: tr.value }); const m = (r.matches || []).filter(x => x.id === it.id)[0]; res.innerHTML = m ? `uses <b>${esc(m.addr)}</b>` : (r.matches || []).length ? 'another login fits' : 'no login fits'; } catch (e) { res.textContent = ''; } });
-    q('.x-ok').onclick = guard(async () => {
-      const scopes = $$('.vt-addr', sc).map(r => ({ id: r.dataset.id, addr: $('.a', r).value, pw: $('.p', r).value })), name = q('.x-name').value.trim();
-      if (!name) { toast('Give it a name', 'err', 2500); q('.x-name').focus(); return; }
-      if (scopes.some(s => s.pw) && !await Vault.confirm('save a password')) return;
-      try { const r = await api('vault/save', { id: it.id || '', name, user: q('.x-user').value, tags: q('.x-tags').value.split(','), scopes }); this.sel = r.id; toast('Saved', 'ok', 1500); await this.render(); } catch (e) { if (e.message === 'needs-confirm') toast('Enter the master password again', 'err'); else fail(e); }
-    });
+    // saving: the name comes from the site when it is left empty, and a login saves itself when a field is left
+    const autoName = a => { const h = a.replace(/^[a-z][a-z0-9+.-]*:\/\//i, '').split(/[\/?#]/)[0].replace(/^www\./i, '').split('.'); const w = h.length > 1 ? h[h.length - 2] : h[0]; return w ? w[0].toUpperCase() + w.slice(1) : ''; };
+    let busy = false;
+    const persist = async loud => {
+      if (busy) return;
+      const rows = $$('.vt-addr', d).filter((r, i) => !i || $('.a', r).value.trim() || $('.p', r).value);
+      const scopes = rows.map(r => ({ id: r.dataset.id, addr: $('.a', r).value.trim(), pw: $('.p', r).value }));
+      if (!scopes[0].addr) { if (loud) say('Type the site address first.', true); return; }
+      if (!it.id && !scopes[0].pw) { if (loud) say('Type a password, or press the dice.', true); return; }
+      const name = q('.x-name').value.trim() || autoName(scopes[0].addr);
+      if (!name) { if (loud) say('Give it a name.', true); return; }
+      if (scopes.some(s => s.pw) && !await Vault.confirm('save a password')) { say('Not saved: the master password was not entered.', true); return; }
+      busy = true; say('Saving…');
+      try {
+        const r = await api('vault/save', { id: it.id || '', name, user: q('.x-user').value, tags: q('.x-tags').value.split(','), scopes });
+        it.id = r.id; this.sel = r.id; it.name = r.name;
+        rows.forEach((x, i) => { const sid = (r.scopes[i] || {}).id || ''; x.dataset.id = sid; x._s.id = sid; const p = $('.p', x); p.value = ''; p.type = 'password'; p.placeholder = '••••••••'; });
+        if (!q('.x-name').value.trim()) q('.x-name').placeholder = r.name;
+        d.querySelector('h3').textContent = r.name; say('Saved');
+        this.items = await api('vault/list', { q: '' }); this.drawItems(); this.fillChips();
+      } catch (e) { say(e.message === 'needs-confirm' ? 'Enter the master password again.' : e.message, true); } finally { busy = false; }
+    };
+    q('.x-ok').onclick = guard(() => persist(true));
+    d.onchange = e => { if (!e.target.closest('.x-try')) persist(false); };
     const dl = q('.x-del'); if (dl) dl.onclick = guard(() => this.del(it));
-    q(isNew ? '.x-name' : '.x-user').focus();
+    q(isNew ? '.a' : '.x-user').focus();
   }
   async del(it) {
     const ok = await modal('Delete from the vault', `<p>Delete “${esc(it.name)}”? This cannot be undone.</p>`, [{ label: 'Cancel', value: false }, { label: 'Delete', primary: true, value: true }]);
@@ -9205,7 +9279,7 @@ function applyTabs(list) {
     if (t.kind === 'doc') { if (Tabs.list.some(x => x.kind === 'doc' && x.info && (x.info.id === t.info.id || (t.info.path && !t.info.dropped && !x.info.dropped && x.info.path === t.info.path && !(x.dirty && x.dirty()))))) continue;   // never two tabs for one document (the startup list, a restore and a hand-over can all name it)
       Tabs.add(new DocTab(t.info, !!t.minified)); if (!t.info.dropped) rememberRecent(t.info.path, false); }
     else if (t.kind === 'diff') Tabs.add(new DiffTab(t.sid, t.state));
-    else if (t.kind === 'media') { if (!Tabs.list.some(x => x.kind === 'media' && x.path === t.path)) { Tabs.add(new MediaTab(t.path)); rememberRecent(t.path); } }
+    else if (t.kind === 'media') { if (!Tabs.list.some(x => (x.kind === 'media' || x.kind === 'pdf') && x.path === t.path)) { if (/\.pdf$/i.test(t.path)) openPdf(t.path).catch(() => Tabs.add(new MediaTab(t.path))); else Tabs.add(new MediaTab(t.path)); rememberRecent(t.path); } }
   }
 }
 async function restoreWorkspace(n = 0) {

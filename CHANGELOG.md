@@ -5,6 +5,26 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- **Field heights**: number fields in the PDF dialogs were squeezed to 18 px next to 30 px drop-downs; they are all 30 px now. The Split dialog's ranges line no longer wraps. Settings drop-downs, the notes search and menu rows use the same 30 px.
+
+### Added
+- **PDF: Redact, Compare, picture watermark**: black boxes that remove the text under them for good (the page becomes a picture); compare the text of two PDFs side by side; a picture can be the watermark.
+
+### Changed
+- **PDF toolbar** is one row of icons with their names on hover (the turn icons no longer look like undo).
+- **Vault**: a login is a site, a user name and a password; the name, tags and other addresses are folded under "More". The name comes from the site, pasted addresses are tidied, and a login saves itself when a field is left. Password boxes show eye, copy and dice inside the box, so nothing runs out of the card.
+- **Same size everywhere**: single-line fields and buttons share one height, and cards and dialogs end in the same darker bottom bar.
+
+### Changed
+- **Vault look**: one list beside one detail card (the extra left menu is gone: search, All / Logins / Files and tag chips sit above the list; entries have letter badges). Every password box has an eye; the Create box also has a copy button and a dice that fills both boxes with a strong random password.
+
+### Added
+- **PDF tab**: a `.pdf` opens in its own tab with its pages on the left. Turn, delete, reorder, crop, extract, split and merge pages; add text, highlights, pen, shapes, arrows, a cover box and pictures; watermark, page numbers, details, a smaller file and an open password; pictures in and pictures out; copy or save the text. It works on a copy: Undo steps back, Save writes `name (edited).pdf` and never changes the original. Not included: scanned-page text, forms, safe blacking-out.
+
+### Changed
+- README: the Windows setup program (`Kempt-Setup.exe`) is its own option under Quick install, with Download, Run, Start and Remove steps.
+
 ## [0.2.84] - 2026-12-28
 
 ### Fixed
