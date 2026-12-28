@@ -9,6 +9,8 @@ def check(name, cond, detail=""):
     else: FAIL += 1; print(f"  FAIL  {name}  {str(detail)[:300]}")
 cfg = tempfile.mkdtemp(); os.environ["KEMPT_CONFIG_DIR"] = cfg
 d = tempfile.mkdtemp(); f = os.path.join(d, "secret-notes.txt"); open(f, "w").write("line one\nline two\n")
+from reportlab.pdfgen import canvas
+pf = os.path.join(d, "contract.pdf"); c = canvas.Canvas(pf); c.drawString(72, 700, "Vault PDF text"); c.showPage(); c.save()
 with sync_playwright() as pw:
     br = pw.chromium.launch(); g = Gui([]); errs = []
     pg = br.new_page(viewport={"width": 1300, "height": 800}, color_scheme="dark"); pg.set_default_timeout(15000)
@@ -25,6 +27,12 @@ with sync_playwright() as pw:
     pg.evaluate("actions.vault()"); pg.wait_for_selector(".vt-row"); pg.click(".vt-row"); pg.wait_for_selector(".vt-card .vt-x"); pg.click(".vt-card .vt-x"); pg.wait_for_timeout(300)
     check("the X closes the card", pg.locator(".vt-card").count() == 0 and pg.locator(".vt-det .vt-empty").count() == 1)
     pg.evaluate("actions.vault()"); pg.wait_for_selector(".vt-row"); pg.click(".vt-row"); pg.wait_for_selector(".vt-card .vt-x"); pg.click(".vt-card .vt-x")
+    pg.evaluate(f"api('vault/addfile', {{ path: {pf!r} }})"); pg.wait_for_timeout(800)
+    pg.evaluate("actions.vault()"); pg.wait_for_selector(".vt-row"); pg.locator(".vt-row", has_text="contract.pdf").click(); pg.wait_for_selector(".vt-card .x-open"); pg.click(".vt-card .x-open"); pg.wait_for_timeout(3500)
+    kinds = pg.evaluate("Tabs.list.map(t => t.kind + ':' + (t.name || ''))")
+    check("a PDF from the vault opens in a PDF tab", "pdf:contract.pdf" in kinds, kinds)
+    check("the PDF tab shows its page", pg.evaluate("document.querySelectorAll('.pd-pg canvas').length") >= 1)
+    pg.evaluate("actions.vault()"); pg.wait_for_selector(".vt-row"); pg.locator(".vt-row", has_text="secret-notes").click(); pg.wait_for_timeout(300)
     st = pg.evaluate("api('vault/status', {})"); check("the vault is unlocked while a window is open", st["locked"] is False, st)
     pg.close(); import time; time.sleep(30)
     pg2 = br.new_page(viewport={"width": 1300, "height": 800}); pg2.goto(g.url); pg2.wait_for_timeout(1500)

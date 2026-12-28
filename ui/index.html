@@ -290,7 +290,7 @@ textarea.cell-edit:focus, textarea.cell-edit:focus-visible { outline:none; borde
 
 /* ───────────── overlays ───────────── */
 .modal-back { position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:100; display:flex; align-items:flex-start; justify-content:center; padding-top:8vh; }
-.modal { background:var(--bg2); border:1px solid var(--border); border-radius:8px; box-shadow:var(--shadow); width:min(760px,94vw); max-height:80vh; display:flex; flex-direction:column; }
+.modal { background:var(--bg2); border:1px solid var(--border); border-radius:8px; box-shadow:var(--shadow); width:min(520px,94vw); max-height:80vh; display:flex; flex-direction:column; }
 .modal h3 { margin:0; padding:12px 16px 4px; font-size:15px; }
 .modal .body { padding:8px 16px; overflow:auto; }
 .modal .foot { display:flex; justify-content:flex-end; gap:8px; padding:10px 16px; border-top:1px solid var(--border); }
@@ -1376,12 +1376,13 @@ html[data-no~="notes"] #btn-notes { display: none !important; }
 html[data-no~="cal"] #btn-cal { display: none !important; }
 html[data-no~="clock"] #btn-clock { display: none !important; }
 html[data-no~="decode"] #btn-decode, html[data-no~="redact"] #btn-redact, html[data-no~="folders"] #btn-folders, html[data-no~="shot"] #btn-shot, html[data-no~="shot"] .w-shot, html[data-no~="shot"] .b-mark, html[data-no~="clip"] #btn-clip { display: none !important; }
-.modal.wide { width:min(840px,94vw); }
+.modal.wide { width:min(760px,94vw); }
 .gp-pop { position:fixed; z-index:400; width:300px; padding:12px 14px; border-radius:12px; background:var(--bg2); border:1px solid var(--border); box-shadow:0 16px 40px rgba(0,0,0,.3); font-size:12.5px; display:grid; gap:10px; animation:shpop .12s ease-out; }
 .gp-pop .gp-t { font-weight:600; font-size:13px; overflow-wrap:anywhere; } .gp-pop .gp-r { display:flex; align-items:center; justify-content:space-between; gap:8px; color:var(--fg); }
 .gp-pop .seg { display:inline-flex; padding:2px; border-radius:8px; background:var(--bg); border:1px solid var(--border); } .gp-pop .seg button { min-width:26px; height:22px; padding:0 6px; border:0; background:transparent; border-radius:6px; font-size:12px; color:var(--fg-dim); }
 .gp-pop .seg button.on { background:var(--accent); color:var(--accent-fg); } .gp-pop .gp-inv { justify-content:flex-start; cursor:pointer; }
 .gp-pop .gp-f { display:flex; align-items:center; gap:8px; } .gp-pop .gp-h { flex:1; color:var(--fg-dim); }
+.cmpr { display:flex; gap:8px; } .cmpr input { flex:1; min-width:0; } .cmpr button { flex:none; }
 .modal.compact { width:min(440px, 92vw); } .modal.compact h3:empty { display:none; } .modal.compact .body { padding:20px 20px 16px; }
 .modal-back:has(> .modal.compact) { align-items:center; padding-top:0; }
 .modal.compact .foot { gap:8px; padding:12px 16px; }
@@ -6229,7 +6230,7 @@ const actions = {
     const saved = prefs.get('redactRules', {}), p = t.info.path || '', sep = p.includes('\\') && !p.includes('/') ? '\\' : '/';
     const nm = t.info.name, dot = nm.lastIndexOf('.'), stem = dot > 0 ? nm.slice(0, dot) : nm, ext = dot > 0 ? nm.slice(dot) : '';
     const outDef = (p ? p.slice(0, p.lastIndexOf(sep) + 1) : '~/') + stem + '.redacted' + ext, big = (t.info.size || 0) > 200 * 1048576;
-    modal('Redact a copy of ' + nm, `<p style="margin:0 0 6px;color:var(--fg-dim);font-size:12.5px">Makes a copy with private data replaced by labels such as [EMAIL] or [IP]. The original file is not changed. Works on the text as it is in Kempt now.</p>
+    modal('Redact a copy of ' + nm, `<p style="margin:0 0 6px;color:var(--fg-dim);font-size:12.5px">Replaces private data with labels such as [EMAIL] or [IP], in a copy. The original is not changed.</p>
       <div class="rd-list">${RULES.map(([k, n]) => `<label><input type="checkbox" data-r="${k}" ${saved[k] === false ? '' : 'checked'}> <span>${esc(n)}</span></label>`).join('')}</div>
       <label>Also mask these words or patterns (one per line; wrap a regular expression in /slashes/)</label>
       <textarea id="rd-custom" rows="3" spellcheck="false" style="width:100%;font-family:var(--mono)" placeholder="Project Falcon&#10;/acct-\\d{4}/">${esc(prefs.get('redactCustom', ''))}</textarea>
@@ -6295,7 +6296,7 @@ const actions = {
     const t = Tabs.active; if (!t || t.kind !== 'doc') return toast('Open a JSON file first.', 'info');
     await t.ready();
     const others = Tabs.list.filter(x => x.kind === 'doc' && x !== t);
-    modal('Check against a JSON schema', `<p class="sc-p">Checks <b>${esc(t.info.name || 'this file')}</b> against a JSON Schema (drafts 4, 7 and 2020-12). A JSON Lines file is checked line by line.</p>
+    modal('Check against a JSON schema', `<p class="sc-p">Checks <b>${esc(t.info.name || 'this file')}</b> against a JSON Schema.</p>
       <details class="sc-what"><summary>What is a schema?</summary><p>A schema is a second JSON file that describes what your data must look like: which keys are required, what type each value is, allowed ranges. Kempt then lists every place where this file breaks those rules, with its line. It is how you check that an export or an API answer has the shape a program expects.</p>
         <p>Example schema: <code>{"type": "array", "items": {"type": "object", "required": ["id", "name"], "properties": {"id": {"type": "number"}}}}</code> (a list of records, each with an id number and a name).</p><p>Pick the tab or file that holds the <b>schema</b>, not the data you are checking. No schema yet? Paste one below.</p></details>
       <div class="sc-src"><label>Schema from</label><select id="sc-sel"><option value="">(choose)</option>${others.map(x => `<option value="t${x.info.id}">Open tab: ${esc(x.info.name || 'untitled')}</option>`).join('')}<option value="file">A file on disk…</option><option value="paste">Paste it here</option></select>
@@ -6326,15 +6327,15 @@ const actions = {
     const t = Tabs.active; if (!t || t.kind !== 'doc') return toast('Open a file first.', 'info');
     await t.ready();
     const nm = (t.info.name || '').toLowerCase(), isCsv = /\.(csv|tsv|tab)$/.test(nm), isJl = /\.(jsonl|ndjson)$/.test(nm);
-    const opts = [['json-csv', 'JSON list → CSV table', !isCsv && !isJl, 'For a spreadsheet. Nested data becomes columns like address.city; lists stay as JSON text in their cell.'],
-      ['json-jsonl', 'JSON list → JSON Lines (one value per line)', false, 'One record per line, no brackets or commas between them. Logs, streaming and big-data tools read it line by line, and it can be cut or appended to without breaking.'],
-      ['csv-json', 'CSV table → JSON list of records', isCsv, 'Each row becomes an object named by the header row.'],
-      ['jsonl-json', 'JSON Lines → one JSON list', isJl, 'Puts the lines into one list so any JSON tool can open it.']];
-    modal('Convert', `<p class="sc-p">Makes a converted copy of <b>${esc(t.info.name || 'this file')}</b> in a new tab. The original is not changed.</p>
+    const opts = [['json-csv', 'JSON list → CSV table', !isCsv && !isJl, 'For a spreadsheet. Nested data becomes columns like address.city.'],
+      ['json-jsonl', 'JSON list → JSON Lines', false, 'One record per line, for logs and streaming tools.'],
+      ['csv-json', 'CSV table → JSON list of records', isCsv, 'Each row becomes an object, named by the header row.'],
+      ['jsonl-json', 'JSON Lines → one JSON list', isJl, 'Puts the lines into one list.']];
+    modal('Convert', `<p class="sc-p">Converts <b>${esc(t.info.name || 'this file')}</b> into a new tab.</p>
       ${opts.map(([k, l, on, h]) => `<label class="cv-o"><input type="radio" name="cv" value="${k}" ${on ? 'checked' : ''}> ${l}<small class="cv-h">${h}</small></label>`).join('')}
       <div class="cv-x"><label>Separator <select id="cv-d"><option value="">Automatic</option><option value=",">Comma ,</option><option value=";">Semicolon ;</option><option value="tab">Tab</option><option value="|">Bar |</option></select></label>
       <label id="cv-i"><input type="checkbox" checked> Turn numbers, true / false and empty cells into JSON values</label>
-      <label id="cv-n"><input type="checkbox" checked> Rebuild nested data: a column named <code>address.city</code> goes back inside <code>address</code>, and a cell holding a list or object as JSON text becomes a real list or object</label></div>
+      <label id="cv-n"><input type="checkbox" checked> Rebuild nested data (a column <code>address.city</code> goes back inside <code>address</code>)</label></div>
       <div id="cv-out"></div>`, [{ label: 'Cancel', value: null }, { label: 'Convert', primary: true, value: () => 'go' }]);
     const m = lastModal(); const radios = $$('input[name=cv]', m);
     const sync = () => { const k = (radios.find(r => r.checked) || {}).value || ''; $('#cv-d', m).parentNode.style.display = /csv/.test(k) ? '' : 'none'; $('#cv-i', m).style.display = k === 'csv-json' ? '' : 'none'; $('#cv-n', m).style.display = k === 'csv-json' ? '' : 'none'; };
@@ -6391,10 +6392,10 @@ const actions = {
     if (!Features.on('compare')) return;
     const cur = Tabs.active && Tabs.active.kind === 'doc' ? Tabs.active.info.path || '' : '';
     const res = await modal('Compare two files', `
-      <label>Left file</label><div class="row2"><input type="text" id="cl" list="cmp-recent" value="${esc(prefL || cur)}" placeholder="Path of the first file" spellcheck="false"><button id="bl">Browse…</button></div>
-      <label>Right file</label><div class="row2"><input type="text" id="cr" list="cmp-recent" value="${esc(prefR || '')}" placeholder="Path of the second file" spellcheck="false"><button id="br">Browse…</button></div>
+      <label>Left file</label><div class="cmpr"><input type="text" id="cl" list="cmp-recent" value="${esc(prefL || cur)}" placeholder="Path of the first file" spellcheck="false"><button id="bl">Browse…</button></div>
+      <label>Right file</label><div class="cmpr"><input type="text" id="cr" list="cmp-recent" value="${esc(prefR || '')}" placeholder="Path of the second file" spellcheck="false"><button id="br">Browse…</button></div>
       <datalist id="cmp-recent">${prefs.get('recent', []).map(p => `<option value="${esc(p)}">`).join('')}</datalist>
-      <p style="color:var(--fg-dim);font-size:12px">JSON files are compared by structure when small, line by line otherwise. In the result, use the arrow buttons to copy any change from one side to the other, then save.</p>`,
+      <p style="color:var(--fg-dim);font-size:12px">Small JSON files are compared by structure, others line by line.</p>`,
       [{ label: 'Cancel', value: null }, { label: 'Compare', primary: true, value: m => [$('#cl', m).value.trim(), $('#cr', m).value.trim()] }]
       .map(b => b), { focus: '#bl' });
     if (!res) return; const [l, r] = res; if (!l || !r) return toast('Choose two files', 'info');
@@ -6925,9 +6926,9 @@ const HOL = {
   },
 };
 /** a PDF opens in its own tab (view, pages, marks); the code for it is loaded the first time one is opened */
-async function openPdf(path) {
+async function openPdf(path, vaultData) {
   if (!window.PdfTab) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/kempt-pdf.js'; s.onload = ok; s.onerror = () => no(new Error('The PDF tab could not be loaded.')); document.head.appendChild(s); });
-  Tabs.add(new PdfTab(path));
+  Tabs.add(new PdfTab(path, vaultData));
 }
 class MediaTab {
   constructor(path) {
@@ -8639,7 +8640,8 @@ class VaultView {
     const mime = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', bmp: 'image/bmp' }[(x.name.split('.').pop() || '').toLowerCase()];
     if (x.text != null) { const r = await api('file/new', { dir: '', name: x.name, memory: true, text: x.text }).catch(e => { fail(e); return null; }); if (r) Tabs.add(new DocTab(r.info, false, { edit: true })); return; }
     if (mime && x.b64) { try { const img = new Image(); img.src = 'data:' + mime + ';base64,' + x.b64; await img.decode(); Tabs.add(new ShotTab(img, x.name)); } catch (_) { toast('That picture could not be shown. Use Save to… instead.', 'err', 4000); } return; }
-    toast('Kempt shows pictures and text files here. Use Save to… for this kind of file.', 'info', 5000);
+    if (x.b64 && /\.pdf$/i.test(x.name)) { await openPdf(x.name, x.b64); return; }
+    toast('Kempt shows pictures, text and PDF files here. Use Save to… for this kind of file.', 'info', 5000);
   }
   edit(it, isNew) { this.edit0(it, isNew); const c = $('.vt-card', this.host); if (!c) return; const b = el('button', 'ib vt-x'); b.type = 'button'; b.title = 'Close'; b.setAttribute('aria-label', 'Close'); b.innerHTML = ic('x', 14); b.onclick = () => { this.sel = null; this.drawItems(); this.detail(); }; c.appendChild(b); }
   edit0(it, isNew) {

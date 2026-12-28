@@ -5,6 +5,15 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Vault PDFs**: a PDF in the vault opens in a PDF tab with **Open**; Save puts a copy in the folder you choose.
+
+### Changed
+- **Dialogs**: three widths (small, normal, wide) instead of one very wide one, and the long explanations are one short line.
+
+### Fixed
+- **Compare two files**: the Browse buttons are no longer cut off.
+
 ## [0.2.86] - 2026-12-28
 
 ### Fixed

@@ -453,6 +453,10 @@ fn with<R>(id: &str, g: impl FnOnce(&mut Session) -> Result<R, String>) -> Resul
     let sess = m.get_mut(id).ok_or("This PDF is no longer open here. Open it again.")?;
     g(sess)
 }
+/// a file that came from the vault has no folder of its own: results must not be written beside it (they would vanish with the tab)
+fn vault_guard(sess: &Session) -> Result<(), String> {
+    if sess.src.starts_with(sess.dir.path()) { Err("This file came from the vault. Use Save to put a copy in a folder you choose.".into()) } else { Ok(()) }
+}
 fn current(sess: &Session) -> &Path { sess.vers.last().map(|p| p.as_path()).unwrap_or(sess.src.as_path()) }
 fn push_version(sess: &mut Session, d: &mut Document) -> Result<(), String> {
     sess.next += 1;
@@ -537,10 +541,15 @@ fn image_page(d: &mut Document, it: &Value, size: Option<(f64, f64)>) -> Result<
 pub fn api(name: &str, p: &Value) -> Result<Value, String> {
     match name {
         "pdf/open" => {
-            let src = crate::server::expand_path(s(p, "path"));
+            let dir = tempfile::Builder::new().prefix("kempt-pdf-").tempdir().map_err(e)?;
+            // a file from the vault arrives as bytes: it is put in the session folder (removed when the tab closes) and is never saved over
+            let src = if !s(p, "data").is_empty() {
+                let b = crate::shot::unb64(s(p, "data")).ok_or("That file could not be read.")?;
+                let nm = Path::new(s(p, "name")).file_name().map(|x| x.to_string_lossy().to_string()).filter(|x| !x.is_empty()).unwrap_or_else(|| "document.pdf".into());
+                let at = dir.path().join(nm); std::fs::write(&at, b).map_err(e)?; at
+            } else { crate::server::expand_path(s(p, "path")) };
             let d = load_file(&src, s(p, "password"))?;
             let _ = d;
-            let dir = tempfile::Builder::new().prefix("kempt-pdf-").tempdir().map_err(e)?;
             let mut rnd = [0u8; 8]; getrandom::fill(&mut rnd).map_err(|_| "no random numbers".to_string())?;
             let id: String = rnd.iter().map(|b| format!("{b:02x}")).collect();
             // the working copy is always unprotected (a password was needed only to read it)
@@ -691,6 +700,7 @@ pub fn api(name: &str, p: &Value) -> Result<Value, String> {
             Ok(json!({"path": out.to_string_lossy()}))
         }),
         "pdf/export" => with(s(p, "id"), |sess| {
+            vault_guard(sess)?;
             // pages to a new file (extract) or every range to its own file (split)
             let d = Document::load(current(sess)).map_err(e)?;
             let total = d.get_pages().len() as u32;
@@ -712,6 +722,7 @@ pub fn api(name: &str, p: &Value) -> Result<Value, String> {
             Ok(json!({"files": made}))
         }),
         "pdf/saveimages" => with(s(p, "id"), |sess| {
+            vault_guard(sess)?;
             // pages drawn by the page as PNG pictures (base64), saved next to the original, never over a file
             let mut made = Vec::new();
             for it in p.get("images").and_then(|v| v.as_array()).cloned().unwrap_or_default() {
@@ -725,6 +736,7 @@ pub fn api(name: &str, p: &Value) -> Result<Value, String> {
             Ok(json!({"files": made}))
         }),
         "pdf/savetext" => with(s(p, "id"), |sess| {
+            vault_guard(sess)?;
             let text = s(p, "text"); if text.trim().is_empty() { return Err("This PDF has no text (it may be a scan).".into()); }
             let stem = sess.src.file_stem().map(|x| x.to_string_lossy().to_string()).unwrap_or_else(|| "document".into());
             let dir = sess.src.parent().map(|x| x.to_path_buf()).unwrap_or_default();
@@ -901,6 +913,19 @@ mod tests {
         assert!(call("pdf/saveimages", json!({"id": id, "images": [{"page": 1, "data": "AAAA"}]})).is_err());
         let a1 = call("pdf/savetext", json!({"id": id, "text": "hello"})).unwrap(); let a2 = call("pdf/savetext", json!({"id": id, "text": "hello"})).unwrap();
         assert_ne!(a1["path"], a2["path"]); assert!(call("pdf/savetext", json!({"id": id, "text": "  "})).is_err());
+    }
+    #[test]
+    fn a_file_from_the_vault_opens_from_bytes() {
+        let t = tempfile::tempdir().unwrap();
+        let src = write(&mut sample(2, 0), t.path(), "a.pdf");
+        let b = base64_of(&std::fs::read(&src).unwrap());
+        let st = call("pdf/open", json!({"name": "from vault.pdf", "data": b})).unwrap();
+        assert_eq!(st["pages"], 2);
+        let id = st["id"].as_str().unwrap().to_string();
+        assert!(call("pdf/export", json!({"id": id, "mode": "extract", "ranges": "1"})).is_err());
+        let out = t.path().join("copy.pdf");
+        let r = call("pdf/save", json!({"id": id, "path": out.to_str().unwrap()})).unwrap();
+        assert!(Path::new(r["path"].as_str().unwrap()).exists());
     }
     fn base64_of(b: &[u8]) -> String {
         const A: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";

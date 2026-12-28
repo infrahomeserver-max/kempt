@@ -61,7 +61,7 @@
 .pd-foot .sp { flex:1; }
 .pd-foot .wait { color:var(--warn); }
 .pd-msg { margin:80px auto; max-width:420px; text-align:center; color:var(--fg-dim); }
-.modal.pd-dlg { width:460px; max-width:94vw; } .pd-dlg .body { display:flex; flex-direction:column; gap:12px; } .pd-dlg .body .body { padding:0; overflow:visible; }
+.modal.pd-dlg { width:min(440px,94vw); } .pd-dlg .body { display:flex; flex-direction:column; gap:12px; } .pd-dlg .body .body { padding:0; overflow:visible; }
 .pd-dlg label { display:flex; flex-direction:column; gap:4px; font-size:12.5px; color:var(--fg-dim); }
 .pd-dlg label.r input[type=number] { width:80px; } .pd-dlg label.r input[type=text] { flex:1; width:auto; min-width:0; } .pd-dlg label.r { white-space:nowrap; flex-direction:row; align-items:center; gap:8px; color:var(--fg); font-size:13px; }
 .pd-dlg input[type=text], .pd-dlg input[type=number], .pd-dlg input[type=password], .pd-dlg select { height:var(--h); min-height:var(--h); flex:none; width:100%; box-sizing:border-box; font:inherit; font-size:13px; color:var(--fg); background:var(--bg); border:1px solid var(--border); border-radius:6px; padding:0 10px; width:100%; }
@@ -88,8 +88,8 @@
     ['arrow', 'arrowt', 'Arrow'], ['line', 'linet', 'Line'], ['cover', 'cover', 'White box (paints over; the text underneath stays in the file)'], ['redact', 'redact', 'Redact box (black; use the Redact button to remove the text under it for good)'], ['image', 'pict', 'Picture or signature']];
 
   class PdfTab {
-    constructor(path) {
-      this.kind = 'pdf'; this.path = path; this.name = baseName(path); this.icon = FI.ic(path, 14);
+    constructor(path, vaultData) {
+      this.vaultData = vaultData || null; this.kind = 'pdf'; this.path = path; this.name = baseName(path); this.icon = FI.ic(path, 14);
       this.id = null; this.s = null; this.doc = null; this.scale = 1; this.fit = true; this.ver = 0; this.savedVer = 0; this.cur = 1; this.sel = new Set([1]); this.marks = []; this.msel = -1;
       this.tool = null; this.opt = { color: '#d92b2b', hcolor: '#ffe14d', width: 2, size: 16 }; this.texts = {}; this.hits = ''; this.hitPages = []; this.dead = false;
       this.panel = el('div', 'panel'); this.panel.innerHTML = `<div class="pd" tabindex="0"><div class="pd-msg">Opening ${esc(this.name)}…</div></div>`;
@@ -104,11 +104,11 @@
 
     async open(password) {
       try {
-        const r = await api('pdf/open', { path: this.path, password });
+        const r = await api('pdf/open', this.vaultData ? { name: this.name, data: this.vaultData, password } : { path: this.path, password });
         this.id = r.id; this.s = r; this.ver = r.version; this.savedVer = r.version; this.build(); await this.reload(true);
       } catch (e) {
         if (e.message === 'password') {
-          const pw = await modal('This PDF has a password', `<div class="pd-dlg"><div class="body"><p>${esc(this.name)} is protected. Enter the password to open it. The file itself is not changed.</p><input type="password" class="pw" autocomplete="off" aria-label="Password"></div></div>`, [{ label: 'Cancel', value: null }, { label: 'Open', primary: true, value: m => m.querySelector('.pw').value }], { cls: 'pd-dlg' });
+          const pw = await modal('This PDF has a password', `<div class="pd-dlg"><div class="body"><p>${esc(this.name)} is protected. Enter its password.</p><input type="password" class="pw" autocomplete="off" aria-label="Password"></div></div>`, [{ label: 'Cancel', value: null }, { label: 'Open', primary: true, value: m => m.querySelector('.pw').value }], { cls: 'pd-dlg' });
           if (pw) return this.open(pw);
           this.root.innerHTML = `<div class="pd-msg">This PDF needs its password to open.<br><br><button class="pw-again primary">Enter the password</button></div>`; this.root.querySelector('.pw-again').onclick = () => this.open('');
         } else this.root.innerHTML = `<div class="pd-msg">${esc(e.message)}</div>`;
@@ -359,7 +359,8 @@
     async save() {
       if (!await this.flush()) return;
       try {
-        const r = await api('pdf/save', { id: this.id }); this.savedVer = this.ver; this.savedProt = true;
+        let to = ''; if (this.vaultData) { to = await saveDialog(this.name.replace(/\.pdf$/i, '') + ' (edited).pdf', prefs.get('dir', ''), 'Save a copy'); if (!to) return; }
+        const r = await api('pdf/save', to ? { id: this.id, path: to } : { id: this.id }); this.savedVer = this.ver; this.savedProt = true;
         toast(`Saved a new file: ${baseName(r.path)}`, 'ok', 6000); this.savedPath = r.path;
         const bt = $('#toasts .toast:last-child'); void bt;
         if (!this.s.protect) { if (await modal('Saved', `<p>${esc(r.path)}</p>`, [{ label: 'Close', value: false }, { label: 'Open it', primary: true, value: true }], { cls: 'compact', sev: 'info', label: 'Saved' })) actions.openPath(r.path); }
@@ -369,7 +370,7 @@
       return modal(title, `<div class="pd-dlg"><div class="body">${body}</div></div>`, [{ label: 'Cancel', value: null }, { label: okLabel, primary: true, value: m => getter(m) }], { cls: 'pd-dlg' });
     }
     async dlgExtract(T) {
-      const v = await this.dlg('Extract pages', `<p>Saves the pages you choose as a new PDF next to this file. This PDF stays as it is.</p><label>Pages<input type="text" class="rg" value="${esc(this.spec(T))}" spellcheck="false" placeholder="1-3, 5"></label>`, 'Extract', m => m.querySelector('.rg').value);
+      const v = await this.dlg('Extract pages', `<p>Saves the chosen pages as a new PDF next to this file.</p><label>Pages<input type="text" class="rg" value="${esc(this.spec(T))}" spellcheck="false" placeholder="1-3, 5"></label>`, 'Extract', m => m.querySelector('.rg').value);
       if (!v) return; try { const r = await api('pdf/export', { id: this.id, mode: 'extract', ranges: v }); toast(`Saved ${baseName(r.files[0])}`, 'ok'); actions.openPath(r.files[0]); } catch (e) { fail(e); }
     }
     async dlgSplit() {
@@ -397,7 +398,7 @@
       return { rgb: b64(rgb), alpha: b64(al), iw: w, ih: h, url: c.toDataURL('image/png') };
     }
     async dlgPics() {
-      const r = await this.fileDialog({ title: 'Add pictures as pages', intro: 'Each picture becomes a page. PNG, JPG, GIF, WEBP or BMP.', pick: 'Add a picture', re: /\.(png|jpe?g|gif|webp|bmp)$/i, ok: 'Add pages', extra: '<label>Put them<select class="wh"><option value="end">after the last page</option><option value="start">before the first page</option></select></label>', get: m => ({ where: m.querySelector('.wh').value }) });
+      const r = await this.fileDialog({ title: 'Add pictures as pages', intro: 'Each picture becomes a page.', pick: 'Add a picture', re: /\.(png|jpe?g|gif|webp|bmp)$/i, ok: 'Add pages', extra: '<label>Put them<select class="wh"><option value="end">after the last page</option><option value="start">before the first page</option></select></label>', get: m => ({ where: m.querySelector('.wh').value }) });
       if (!r) return; const items = []; try { for (const f of r.files) { const im = await this.readImage(f); items.push({ rgb: im.rgb, alpha: im.alpha, iw: im.iw, ih: im.ih }); } } catch (_) { toast('A picture could not be read.', 'err'); return; }
       return this.op({ op: 'imgpages', items, where: r.v.where });
     }
@@ -451,7 +452,7 @@
       try { const r = await api('pdf/savetext', { id: this.id, text: out.join('\n\n') }); toast(`Saved ${baseName(r.path)}`, 'ok'); actions.openPath(r.path); } catch (e) { fail(e); }
     }
     async dlgCrop(T) {
-      const v = await this.dlg('Crop pages', `<p>Trim this much from each edge. Nothing is deleted from the file: the page just shows less.</p><div class="row2"><label>Top (mm)<input type="number" class="ct" value="10" min="0"></label><label>Bottom (mm)<input type="number" class="cb" value="10" min="0"></label></div><div class="row2"><label>Left (mm)<input type="number" class="cl" value="10" min="0"></label><label>Right (mm)<input type="number" class="cr" value="10" min="0"></label></div><label>Pages<select class="pg"><option value="all">All pages</option>${T.length < this.s.pages ? `<option value="sel"${T.length ? ' selected' : ''}>Selected pages (${esc(this.spec(T))})</option>` : ''}</select></label>`, 'Crop', m => { const k = 72 / 25.4; return { top: +m.querySelector('.ct').value * k, bottom: +m.querySelector('.cb').value * k, left: +m.querySelector('.cl').value * k, right: +m.querySelector('.cr').value * k, pages: m.querySelector('.pg').value === 'sel' ? T : [] }; });
+      const v = await this.dlg('Crop pages', `<p>Trim this much from each edge. Nothing is deleted.</p><div class="row2"><label>Top (mm)<input type="number" class="ct" value="10" min="0"></label><label>Bottom (mm)<input type="number" class="cb" value="10" min="0"></label></div><div class="row2"><label>Left (mm)<input type="number" class="cl" value="10" min="0"></label><label>Right (mm)<input type="number" class="cr" value="10" min="0"></label></div><label>Pages<select class="pg"><option value="all">All pages</option>${T.length < this.s.pages ? `<option value="sel"${T.length ? ' selected' : ''}>Selected pages (${esc(this.spec(T))})</option>` : ''}</select></label>`, 'Crop', m => { const k = 72 / 25.4; return { top: +m.querySelector('.ct').value * k, bottom: +m.querySelector('.cb').value * k, left: +m.querySelector('.cl').value * k, right: +m.querySelector('.cr').value * k, pages: m.querySelector('.pg').value === 'sel' ? T : [] }; });
       if (v) await this.op({ op: 'crop', ...v });
     }
     async dlgWatermark(T) {
@@ -478,7 +479,7 @@
       if (!v) return; if (v.clear) await this.op({ op: 'meta_clear' }); else await this.op({ op: 'meta', title: v.title, author: v.author, subject: v.subject, keywords: v.keywords });
     }
     async dlgPassword() {
-      const v = await this.dlg('Password', `<p>${this.s.protect ? 'A password is set for the next save.' : 'The password is put on the file when you save. Leave it empty to save without one.'}</p><label>Password to open the file<input type="password" class="pw" autocomplete="new-password" value=""></label>`, 'Set', m => m.querySelector('.pw').value);
+      const v = await this.dlg('Password', `<p>${this.s.protect ? 'A password is set for the next save.' : 'Set when you save. Leave empty for none.'}</p><label>Password to open the file<input type="password" class="pw" autocomplete="new-password" value=""></label>`, 'Set', m => m.querySelector('.pw').value);
       if (v === null) return; try { this.s = await api('pdf/op', { id: this.id, op: 'protect', user: v }); this.savedProt = false; this.foot(); toast(v ? 'The password will be set when you save.' : 'Saves will have no password.', 'ok'); } catch (e) { fail(e); }
     }
     async pageText(n) { if (this.texts[n] === undefined) { const pg = await this.doc.getPage(n), tc = await pg.getTextContent(); this.texts[n] = tc.items.map(i => i.str + (i.hasEOL ? '\n' : '')).join(' '); } return this.texts[n]; }
