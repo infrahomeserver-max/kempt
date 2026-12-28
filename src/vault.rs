@@ -734,6 +734,15 @@ fn add_file(path: &str, cfg: &Cfg) -> Result<Value, String> {
     Ok(public_item(&item))
 }
 
+fn read_file(id: &str, cfg: &Cfg) -> Result<(String, Vec<u8>), String> {
+    let ks = need_secret(cfg)?;
+    let name = with(|s| s.idx.as_ref().and_then(|i| items_of(i).into_iter().find(|it| it["id"] == id && it["kind"] == "file"))).ok_or("That file is gone.")?["name"].as_str().unwrap_or("file").to_string();
+    let blob = std::fs::read(dir().join("f").join(format!("{id}.bin"))).map_err(|_| "The sealed file is missing.".to_string())?;
+    let pt = open(&ks, format!("file:{id}").as_bytes(), &blob).ok_or("That file could not be opened.")?;
+    used_secret();
+    Ok((name, pt))
+}
+
 fn export_file(id: &str, path: &str, cfg: &Cfg) -> Result<(), String> {
     let ks = need_secret(cfg)?;
     let known = with(|s| s.idx.as_ref().and_then(|i| items_of(i).into_iter().find(|it| it["id"] == id && it["kind"] == "file"))).is_some();
@@ -819,6 +828,11 @@ pub fn api(name: &str, p: &Value, cfg: &Cfg) -> Result<Value, String> {
             Ok(Value::Null)
         }
         "vault/addfile" => add_file(&s(p, "path"), cfg),
+        "vault/readfile" => read_file(&s(p, "id"), cfg).and_then(|(name, b)| {
+            if b.len() > (64 << 20) { return Err("That file is larger than 64 MB.".to_string()); }
+            let text = if !b.contains(&0) { String::from_utf8(b.clone()).ok() } else { None };
+            Ok(json!({"name": name, "text": text, "b64": if text.is_none() { Some(crate::shot::b64(&b)) } else { None }}))
+        }),
         "vault/exportfile" => export_file(&s(p, "id"), &s(p, "path"), cfg).map(|_| Value::Null),
         "vault/generate" => Ok(json!({"password": generate(p["len"].as_u64().unwrap_or(20) as usize, p["symbols"] != false)})),
         "vault/cfg" => Ok(json!({"lockMin": cfg.lock_min, "askMin": cfg.ask_min, "clearS": cfg.clear_s, "maxMb": cfg.max_mb})),

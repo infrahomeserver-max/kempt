@@ -5,6 +5,18 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- **Vault card X**: the close button on a vault card is the same small size as the other close buttons.
+
+### Added
+- **Vault files open in Kempt**: a file in the vault has **Open** (text and pictures show in a Kempt tab, nothing written to disk) and **Save to…**; an **X** closes the card.
+
+### Changed
+- **The vault locks when every Kempt window is closed**: opening Kempt again asks for the master password.
+
+### Fixed
+- **Copy from a PDF**: drag over the text of a page to select it, then copy it (the layer for marks was covering the text).
+
 ## [0.2.85] - 2026-12-28
 
 ### Fixed

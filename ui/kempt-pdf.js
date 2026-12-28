@@ -51,7 +51,7 @@
 .pd-pg .textLayer :is(span,br) { color:transparent; position:absolute; white-space:pre; cursor:text; transform-origin:0% 0%; }
 .pd-pg .textLayer span.hit { background:rgba(255,214,0,.55); border-radius:2px; }
 .pd-pg .textLayer ::selection { background:rgba(40,120,255,.35); }
-.pd-pg svg.ov { position:absolute; inset:0; width:100%; height:100%; }
+.pd-pg svg.ov { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; } .pd-pg svg.ov [data-m] { pointer-events:auto; } .pd-pg.tool svg.ov { pointer-events:auto; }
 .pd-pg.tool .textLayer { pointer-events:none; }
 .pd-pg.tool svg.ov { cursor:crosshair; }
 .pd-pg svg.ov [data-m] { cursor:pointer; }
@@ -84,7 +84,7 @@
     return `${Math.round(w * 25.4 / 72)} × ${Math.round(h * 25.4 / 72)} mm`;
   };
   const u8b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
-  const TOOLS = [['sel', 'cursor', 'Select a mark (Delete removes it)'], ['text', 'textt', 'Text'], ['highlight', 'hl', 'Highlight'], ['draw', 'pent', 'Draw'], ['rect', 'rrectt', 'Rectangle'], ['ellipse', 'ellt', 'Ellipse'],
+  const TOOLS = [['sel', 'cursor', 'Select (drag over text to copy it; click a mark, Delete removes it)'], ['text', 'textt', 'Text'], ['highlight', 'hl', 'Highlight'], ['draw', 'pent', 'Draw'], ['rect', 'rrectt', 'Rectangle'], ['ellipse', 'ellt', 'Ellipse'],
     ['arrow', 'arrowt', 'Arrow'], ['line', 'linet', 'Line'], ['cover', 'cover', 'White box (paints over; the text underneath stays in the file)'], ['redact', 'redact', 'Redact box (black; use the Redact button to remove the text under it for good)'], ['image', 'pict', 'Picture or signature']];
 
   class PdfTab {

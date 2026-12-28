@@ -2855,6 +2855,26 @@ pub fn run(o: GuiOpts) -> Result<()> {
         let a = app.clone();
         std::thread::spawn(move || reminder_loop(a));
     }
+    {   // every window closed (and none came back within about 6 s, so a reload does not count): the vault locks, and asks for the master password again
+        let a = app.clone();
+        std::thread::spawn(move || {
+            let (mut had, mut empty) = (false, 0u32);
+            loop {
+                std::thread::sleep(Duration::from_secs(3));
+                let open = a.pages.lock().map(|g| g.values().any(|v| v.0 > Instant::now())).unwrap_or(true);
+                if open {
+                    had = true;
+                    empty = 0;
+                } else if had {
+                    empty += 1;
+                    if empty >= 2 {
+                        crate::vault::lock();
+                        had = false;
+                    }
+                }
+            }
+        });
+    }
     crate::clip::start(app.clip.clone());
     if std::env::var_os("KEMPT_NO_TRAY").is_none() {
         crate::service::start_tray(url.clone(), app.own_window, app.clip.clone());
