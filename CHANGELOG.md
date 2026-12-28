@@ -6,6 +6,9 @@ versioning: [SemVer](https://semver.org/).
 ## [Unreleased]
 
 ### Fixed
+- **Test setup**: the automatic tests now install the libraries the PDF test needs, and two older tests were adjusted to the new PDF tab and the 30 px buttons.
+
+### Fixed
 - **Field heights**: number fields in the PDF dialogs were squeezed to 18 px next to 30 px drop-downs; they are all 30 px now. The Split dialog's ranges line no longer wraps. Settings drop-downs, the notes search and menu rows use the same 30 px.
 
 ### Added

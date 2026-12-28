@@ -56,7 +56,7 @@ with sync_playwright() as pw:
     check("Save as has its own title and suggests a new name", pg.inner_text("#modals .modal h3") == "Save as" and pg.input_value("#nf-name") == "notes-2.txt", (pg.inner_text("#modals .modal h3"), pg.input_value("#nf-name")))
     pg.fill("#nf-name", "notes.txt"); pg.keyboard.press("Enter"); pg.wait_for_selector("#modals .modal.compact")
     mb = pg.locator("#modals .modal.compact"); bb = mb.bounding_box()
-    check("Replace is a compact alert with the file name", "Replace “notes.txt”?" in mb.inner_text() and bb["height"] < 190, (mb.inner_text(), bb))
+    check("Replace is a compact alert with the file name", "Replace “notes.txt”?" in mb.inner_text() and bb["height"] < 200, (mb.inner_text(), bb))
     mb.locator(".foot button", has_text="Cancel").click(); pg.wait_for_selector("#nf-name"); pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
     # pasted Markdown in an unsaved text file becomes untitled.md and gets the preview button
     pg.evaluate("actions.newFile()"); pg.wait_for_function("() => Tabs.active && Tabs.active.ce && !Tabs.active.info.path"); pg.wait_for_timeout(300)

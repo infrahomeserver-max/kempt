@@ -15,7 +15,7 @@ with sync_playwright() as pw:
     def check(name, ok):
         res.append(ok); print(("  ok    " if ok else "  FAIL  ") + name)
     kinds = pg.evaluate("Tabs.list.map(t => t.kind + ':' + (t.info ? t.info.name : ''))")
-    check("a PDF given at start opens in the viewer, not as raw text", any(k.startswith("media:") for k in kinds))
+    check("a PDF given at start opens in the viewer, not as raw text", any(k.startswith(("media:", "pdf:")) for k in kinds))
     check("a Word file given at start opens as its text", pg.evaluate("Tabs.list.some(t => t.info && t.info.name.startsWith('s.docx'))"))
     pg.evaluate("Tabs.activate(Tabs.list.find(t => t.info && t.info.name.startsWith('s.docx')))"); pg.wait_for_timeout(400)
     txt = pg.evaluate("(async () => (await api('doc/text', {id: Tabs.active.info.id})).text)()")
