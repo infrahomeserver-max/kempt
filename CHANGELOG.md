@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.87] - 2026-12-28
+
 ### Added
 - **Vault PDFs**: a PDF in the vault opens in a PDF tab with **Open**; Save puts a copy in the folder you choose.
 
