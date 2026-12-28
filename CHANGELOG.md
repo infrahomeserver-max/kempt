@@ -6,6 +6,9 @@ versioning: [SemVer](https://semver.org/).
 ## [Unreleased]
 
 ### Fixed
+- **Test folders**: the PDF and vault tests no longer write to a folder that only exists on the author's computer.
+
+### Fixed
 - **Test setup**: the automatic tests now install the libraries the PDF test needs, and two older tests were adjusted to the new PDF tab and the 30 px buttons.
 
 ### Fixed

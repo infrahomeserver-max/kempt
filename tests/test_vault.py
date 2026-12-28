@@ -35,7 +35,6 @@ with sync_playwright() as pw:
     check("a recovery key is shown", len(rec.replace("-", "")) == 32, rec)
     check("Open is disabled until the key is saved", pg.locator(".vt-auth .go").is_disabled())
     pg.check(".vt-auth .sv"); pg.click(".vt-auth .go"); pg.wait_for_selector(".vt-main")
-    pg.screenshot(path="/tmp/kt/vm/vault_empty.png")
     # a login with three addresses
     pg.click(".v-new"); pg.wait_for_selector(".vt-addr .a")
     check("a login shows only a site, a user name and a password at first", not pg.locator(".x-name").is_visible() and pg.locator(".vt-addr .p").is_visible())
@@ -59,7 +58,6 @@ with sync_playwright() as pw:
     check("a stored password is not in the page", "repo-pw" not in pg.content())
     pg.locator(".vt-addr .s-show").nth(1).click(); pg.wait_for_timeout(500)
     check("Show gives the password after the confirmation", pg.locator(".vt-addr .p").nth(1).input_value() == "repo-pw", pg.locator(".vt-addr .p").nth(1).input_value())
-    pg.screenshot(path="/tmp/kt/vm/vault_tab.png")
     # nothing readable on disk
     raw = open(os.path.join(cfg, "vault", "vault.json")).read()
     check("nothing is readable on disk", not any(w in raw for w in ["repo-pw", "site-pw", "GitHub", "github", "correct horse"]))
@@ -69,7 +67,6 @@ with sync_playwright() as pw:
     pg.fill(".cpop .q", "https://github.com/me/kempt/pulls"); pg.wait_for_timeout(600)
     first = pg.locator(".cpop .vt-pr").first.inner_text()
     check("the most specific address is first", "github.com/me/kempt" in first and "page" in first.lower() or "section" in first.lower(), first)
-    pg.screenshot(path="/tmp/kt/vm/vault_pop.png")
     pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
     # lock and unlock
     pg.click(".v-lock"); pg.wait_for_selector(".panel .vt-auth .pw")
@@ -83,7 +80,6 @@ with sync_playwright() as pw:
           [pg.input_value(x) for x in ("#set-vlock", "#set-vask", "#set-vclr", "#set-vmax")])
     pg.fill("#set-vlock", "15"); pg.press("#set-vlock", "Tab"); pg.wait_for_timeout(300)
     check("a changed time is kept", pg.evaluate("prefs.get('vaultLock')") == 15)
-    pg.screenshot(path="/tmp/kt/vm/vault_settings.png")
     pg.keyboard.press("Escape")
     # the Features switch hides it
     pg.evaluate("Features.set('vault', false)"); pg.wait_for_timeout(200)
