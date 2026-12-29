@@ -31,7 +31,6 @@ impl Default for Options {
 #[derive(Clone, Copy, PartialEq)]
 enum Kind {
     Plain,        // the whole match is replaced
-    KeepTwo,      // keep groups 1 and 2, replace group 3
     KeepOne,      // keep group 1, replace the rest
     Card,         // only if it passes the Luhn check
     Ipv4,         // not part of a longer dotted number (1.2.3.4.5 is a version)
@@ -88,7 +87,7 @@ impl Redactor {
                 if names.len() >= 100 {
                     return Err("At most 100 key names.".into());
                 }
-                names.push(regex::escape(k));
+                names.push(regex::escape(k).replace(r"\*", r"[A-Za-z0-9_.\-]*"));
             }
             if !names.is_empty() {
                 let pat = format!(
@@ -111,9 +110,10 @@ impl Redactor {
         add(
             o.secrets,
             "passwords and secrets (password=…, token: …)",
-            r#"(?i)\b(password|passwd|pwd|passphrase|secret|token|api[_\-]?key|apikey|access[_\-]?key|private[_\-]?key|client[_\-]?secret|auth)(["']?\s*[:=]\s*["']?)([^\s"',;&})\]]+)"#,
+            // the key may have words around the keyword (EMAIL_HOST_PASSWORD, db.pass, api-secret-2); a quoted value is taken whole, spaces included
+            r#"(?i)((?:^|[^A-Za-z0-9_.\-])["']?(?:[a-z0-9]+[_.\-])*(?:password|passwd|pwd|pass|passphrase|secret|token|api[_\-]?key|apikey|access[_\-]?key|private[_\-]?key|client[_\-]?secret|auth)(?:[_.\-][a-z0-9]+)*["']?[ \t]*[:=][ \t]*)("(?:[^"\\]|\\.)*"|'[^']*'|[^\s,;&{}\[\]()"']+)"#,
             "[SECRET]",
-            Kind::KeepTwo,
+            Kind::KeyVal,
         );
         add(o.keys, "cloud and service keys", r"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b|\bgh[pousr]_[A-Za-z0-9]{36,}\b|\bxox[baprs]-[A-Za-z0-9\-]{10,}\b|\bAIza[0-9A-Za-z_\-]{35}\b|-----BEGIN [A-Z ]*PRIVATE KEY-----", "[KEY]", Kind::Plain);
         add(o.email, "email addresses", r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}", "[EMAIL]", Kind::Plain);
@@ -207,7 +207,7 @@ impl Redactor {
                         let pre = c.get(1).map_or(&b""[..], |m| m.as_bytes());
                         let val = c.get(2).map_or(&b""[..], |m| m.as_bytes());
                         let inner = if val.len() >= 2 && (val[0] == b'"' || val[0] == b'\'') { &val[1..val.len() - 1] } else { val };
-                        if inner.starts_with(b"[REDACTED]") {
+                        if inner.starts_with(r.label.as_bytes()) {
                             return whole.to_vec();   // already masked: running twice changes nothing
                         }
                         n += 1;
@@ -217,17 +217,6 @@ impl Redactor {
                         v.extend_from_slice(q);
                         v.extend_from_slice(r.label.as_bytes());
                         v.extend_from_slice(q);
-                        v
-                    }
-                    Kind::KeepTwo => {
-                        // an already-masked value stays as it is (running twice changes nothing)
-                        if c.get(3).is_some_and(|m| m.as_bytes().starts_with(b"[")) {
-                            return whole.to_vec();
-                        }
-                        n += 1;
-                        let mut v = c.get(1).map_or(vec![], |m| m.as_bytes().to_vec());
-                        v.extend_from_slice(c.get(2).map_or(&b""[..], |m| m.as_bytes()));
-                        v.extend_from_slice(r.label.as_bytes());
                         v
                     }
                 }
@@ -311,6 +300,23 @@ mod tests {
             assert_eq!(all(s), s, "{s}");
         }
         assert_eq!(all("999.1.1.1"), "999.1.1.1");
+    }
+
+    #[test]
+    fn secrets_in_longer_key_names() {
+        let s = |t: &str| all(t);
+        assert_eq!(s("EMAIL_HOST_PASSWORD = 'hunter2 with space'"), "EMAIL_HOST_PASSWORD = '[SECRET]'");
+        assert_eq!(s("export DB_PASS=abc123"), "export DB_PASS=[SECRET]");
+        assert_eq!(s(r#""EMAIL_HOST_PASSWORD": "json-secret","#), r#""EMAIL_HOST_PASSWORD": "[SECRET]","#);
+        assert_eq!(s("my.api-secret-2: swordfish"), "my.api-secret-2: [SECRET]");
+        assert_eq!(s(r#"{"token": 12345, "x": 1}"#), r#"{"token": "[SECRET]", "x": 1}"#);
+        // other words that only contain the letters stay
+        assert_eq!(s("bypass=1 passenger=2 tokens=3 author=Ann"), "bypass=1 passenger=2 tokens=3 author=Ann");
+        // twice changes nothing
+        let once = s("EMAIL_HOST_PASSWORD='a b'"); assert_eq!(s(&once), once);
+        // a * in a key name matches any letters
+        let o = Options { key_values: vec!["*_PASSWORD".into(), "DB_*".into()], ..Options::default() };
+        assert_eq!(run(&o, "MAIL_PASSWORD=1 DB_HOST=x OTHER=2").0, "MAIL_PASSWORD=[REDACTED] DB_HOST=[REDACTED] OTHER=2");
     }
 
     #[test]

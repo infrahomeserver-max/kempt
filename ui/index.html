@@ -6234,8 +6234,8 @@ const actions = {
       <div class="rd-list">${RULES.map(([k, n]) => `<label><input type="checkbox" data-r="${k}" ${saved[k] === false ? '' : 'checked'}> <span>${esc(n)}</span></label>`).join('')}</div>
       <label>Also mask these words or patterns (one per line; wrap a regular expression in /slashes/)</label>
       <textarea id="rd-custom" rows="3" spellcheck="false" style="width:100%;font-family:var(--mono)" placeholder="Project Falcon&#10;/acct-\\d{4}/">${esc(prefs.get('redactCustom', ''))}</textarea>
-      <label style="display:block;margin-top:8px">Mask the <b>values</b> of these keys (one name per line). Their keys stay; only what follows is replaced. Works for JSON <code>"name": "Ann"</code>, YAML <code>name: Ann</code> and <code>name=Ann</code></label>
-      <textarea id="rd-keys" rows="2" spellcheck="false" style="width:100%;font-family:var(--mono)" placeholder="name&#10;email&#10;phone">${esc(prefs.get('redactKeys', ''))}</textarea>
+      <label style="display:block;margin-top:8px">Mask the <b>values</b> of these keys (one name per line; <code>*</code> matches any letters, like <code>*_PASSWORD</code>). The key stays, only its value is replaced. Works for <code>"name": "Ann"</code>, <code>name: Ann</code> and <code>name=Ann</code></label>
+      <textarea id="rd-keys" rows="2" spellcheck="false" style="width:100%;font-family:var(--mono)" placeholder="EMAIL_HOST_PASSWORD&#10;*_SECRET&#10;phone">${esc(prefs.get('redactKeys', ''))}</textarea>
       <div style="margin:10px 0 4px"><label style="display:flex;gap:6px;align-items:center"><input type="radio" name="rd-to" value="tab" ${big ? '' : 'checked'}> Open the masked copy in a new tab</label>
       <label style="display:flex;gap:6px;align-items:center;margin-top:4px"><input type="radio" name="rd-to" value="file" ${big ? 'checked' : ''}> Save it straight to a file${big ? ' (recommended: this file is big)' : ''}:</label>
       <input type="text" id="rd-out" value="${esc(outDef)}" spellcheck="false" style="width:100%;margin-top:4px"></div>

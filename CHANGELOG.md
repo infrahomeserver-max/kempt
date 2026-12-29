@@ -5,6 +5,12 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- **Redact secrets**: the "Passwords and secrets" rule now catches names with words around the keyword, such as `EMAIL_HOST_PASSWORD`, `DB_PASS` or `my.api-secret-2`, and masks a quoted value whole, spaces included.
+
+### Added
+- **Key names with \***: in "Mask the values of these keys", a `*` matches any letters (`*_PASSWORD`, `DB_*`).
+
 ## [0.2.87] - 2026-12-28
 
 ### Added
