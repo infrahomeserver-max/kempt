@@ -392,7 +392,7 @@ The installer can add prettier and ruff privately inside Kempt's folder if you a
 
 # Part B: Use it
 
-Order: [Start](#start-the-interface) → [Welcome screen](#the-welcome-screen) → [Tabs](#several-files-at-once-tabs) → [Find](#find-and-replace-one-button-ctrlf--ctrlh) → [Log tools](#log-tools-the--button-in-the-find-box) → [Fix](#fix) → [Format](#format) → [Compare](#compare) → [Quick compare](#paste--compare-no-file-needed) → [Tables](#table-view-csv-tsv-and-other-delimited-files) → [Viewers](#viewers-markdown-html-and-a-json-tree) → [Edit](#new-file-editing-spreadsheet-files-and-syntax-colours) → [World clock](#world-clock) → [Checklist](#checklist-notes-and-reminders) → [Background](#running-in-the-background-reminders-tray-icon-own-window)
+Order: [Start](#start-the-interface) → [Welcome screen](#the-welcome-screen) → [Tabs](#several-files-at-once-tabs) → [Find](#find-and-replace-one-button-ctrlf--ctrlh) → [Log tools](#log-tools-the--button-in-the-find-box) → [Fix](#fix) → [Format](#format) → [Compare](#compare) → [Quick compare](#quick-compare-no-file-needed) → [Tables](#table-view-csv-tsv-and-other-delimited-files) → [Viewers](#viewers-markdown-html-and-a-json-tree) → [Edit](#new-file-editing-spreadsheet-files-and-syntax-colours) → [World clock](#world-clock) → [Checklist](#checklist-notes-and-reminders) → [Background](#running-in-the-background-reminders-tray-icon-own-window)
 
 ## Start the interface
 

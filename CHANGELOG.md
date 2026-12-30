@@ -5,6 +5,9 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- **README link to Quick compare**: the contents line pointed at the old section name.
+
 ### Added
 - **Find everywhere**: the find bar has a new globe button (Alt+Shift+F). It searches every open tab and, if you choose, a folder, including the text of document, spreadsheet and PDF files (the vault is never searched). The matches are listed beside the file; the arrows, Enter and F3 walk through them, opening each file at its match.
 
