@@ -1,6 +1,6 @@
 """Find everywhere: one search over the open tabs and a folder (text, documents, spreadsheets, PDF), walked through with the find bar."""
 import os, sys, tempfile, zipfile
-sys.path.insert(0, "/home/claude/kempt/tests")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ui_common import *
 os.environ["KEMPT_CONFIG_DIR"] = tempfile.mkdtemp()
 d = tempfile.mkdtemp()
@@ -25,6 +25,7 @@ from reportlab.pdfgen import canvas
 pdf = os.path.join(d, "c.pdf"); cv = canvas.Canvas(pdf); cv.drawString(72, 700, "Page one"); cv.showPage(); cv.drawString(72, 700, "Total of invoice 2024 due"); cv.save()
 with sync_playwright() as pw:
     br = pw.chromium.launch(); g = Gui([]); pg = br.new_context(viewport={"width": 1300, "height": 800}).new_page(); pg.set_default_timeout(8000)
+    errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto(g.url); pg.wait_for_timeout(1500)
     res = []
     def check(name, ok):
@@ -73,7 +74,20 @@ with sync_playwright() as pw:
     pg.evaluate("GF.w.root.querySelector('.re').click()"); pg.wait_for_timeout(300)
     pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
     check("Esc closes the Everywhere line and its list", pg.evaluate("!document.querySelector('#gf-panel') && !document.querySelector('#main.gf-on')"))
-    check("the ordinary find bar still works after that", True)
-    pg.evaluate("window.__e = []; window.addEventListener('error', e => window.__e.push(e.message))")
+    pg.evaluate("Tabs.activate(Tabs.list.find(t => t.info && t.info.name === 'a.txt'))"); pg.wait_for_timeout(400)
+    pg.keyboard.press("Control+f"); pg.wait_for_timeout(300); pg.keyboard.press("Control+a"); pg.keyboard.type("Invoice 2024"); pg.wait_for_timeout(500); pg.keyboard.press("Enter"); pg.wait_for_timeout(600)
+    check("the ordinary find works after that, in this file only, without the list", cnt().endswith("of 4") and not pg.evaluate("!!document.querySelector('#gf-panel')"))
+    # a second document with the same name in another folder must be found and opened, not mistaken for the open one
+    d2 = tempfile.mkdtemp(); import shutil
+    with zipfile.ZipFile(dx) as z0, zipfile.ZipFile(os.path.join(d2, "memo.docx"), "w") as z1:
+        for n in z0.namelist(): z1.writestr(n, z0.read(n).replace(b"invoice 2024 today", b"invoice 2024 OTHERCOPY"))
+    pg.keyboard.press("Alt+Shift+F"); pg.wait_for_timeout(300); pg.keyboard.press("Control+a"); pg.keyboard.type("othercopy")
+    pg.evaluate(f"prefs.set('gfFolder', {d2!r}); GF.w.glSync(); GF.run(true)"); pg.wait_for_timeout(1500)
+    check("a document in the folder with the name of an open one is still found", rows() == 1)
+    n1 = pg.evaluate("Tabs.list.length"); pg.keyboard.press("Enter"); pg.wait_for_timeout(2000)
+    check("and the step opens that file, not the open one with the same name", pg.evaluate("Tabs.list.length") == n1 + 1 and pg.evaluate(f"Tabs.active.srcPath") == os.path.join(d2, "memo.docx"))
+    pg.evaluate("GF.run(true)"); pg.wait_for_timeout(1200); check("now that it is open it is listed once", rows() == 1)
+    check("no script errors in the whole run", not errs)
+    if errs: print(errs)
     br.close()
 bad = len([x for x in res if not x]); print(f"{len(res) - bad}/{len(res)}"); sys.exit(1 if bad else 0)

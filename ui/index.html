@@ -452,7 +452,8 @@ button.primary kbd { background:rgba(255,255,255,.18); border-color:rgba(255,255
 .find .tools { display:inline-flex; align-items:center; gap:2px; } .find .tools[hidden] { display:none; }
 .find .fsep { display:block; width:1px; height:16px; background:var(--border); margin:0 3px; flex:none; }
 .find .fnav .flat, .find .tl .act { width:28px; min-width:28px; height:28px; padding:0; border:0; border-radius:6px; background:transparent; color:var(--fg-dim); display:inline-flex; align-items:center; justify-content:center; font-size:14px; transition:width .12s, min-width .12s; }
-.find .tl-gl .gl-f { max-width:220px; overflow:hidden; text-overflow:ellipsis; }
+.find .tl-gl { flex-wrap:wrap; }
+.find .tl-gl .gl-f { max-width:160px; overflow:hidden; text-overflow:ellipsis; }
 .find .tl-gl .gl-f[hidden], .find .tl-gl .gl-ch[hidden] { display:none; }
 #gf-panel { position:absolute; left:0; top:0; bottom:0; width:270px; display:flex; flex-direction:column; background:var(--bg2); border-right:1px solid var(--border); z-index:3; font-size:12px; }
 #main.gf-on > .panel { left:270px; }
@@ -2644,11 +2645,11 @@ const GF = {
   on(w) {
     this.w = w;
     if (this.active) return;
-    this.active = true; this.panel = el('div'); this.panel.id = 'gf-panel'; $('#main').appendChild(this.panel); $('#main').classList.add('gf-on');
+    this.active = true; this.panel = el('div'); this.panel.id = 'gf-panel'; this.panel.setAttribute('role', 'region'); this.panel.setAttribute('aria-label', 'Find everywhere: matches'); $('#main').appendChild(this.panel); $('#main').classList.add('gf-on');
     this.run(true);
   },
   stop() { const w = this.w; if (w && w.tool === 'gl') w.openTool(null); else this.off(); },
-  off() { this.active = false; this.w = null; this.hits = []; this.i = -1; this.key = ''; this.seq++; this.gseq++; if (this.panel) { this.panel.remove(); this.panel = null; } $('#main').classList.remove('gf-on'); },
+  off() { clearTimeout(this.tm); this.active = false; this.w = null; this.hits = []; this.i = -1; this.key = ''; this.seq++; this.gseq++; if (this.panel) { this.panel.remove(); this.panel = null; } $('#main').classList.remove('gf-on'); },
   /** another tab came to the front: its own find bar takes over with the same words, so the list and the counter stay */
   attach(tab) {
     const w = tab && tab.find; if (!this.active || !w || !(w instanceof FindWidget) || w === this.w) return;
@@ -2661,6 +2662,8 @@ const GF = {
     if (o && o !== w) { o.tool = null; for (const r of o.root.querySelectorAll('.tl')) r.hidden = true; for (const b of o.root.querySelectorAll('.tool[data-t]')) { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); } }
     this.count();
   },
+  /** typing: wait for a pause, so a long folder search is not started again for every letter */
+  runSoon() { clearTimeout(this.tm); this.tm = setTimeout(() => this.run(), 350); },
   async run(force) {
     const w = this.w; if (!w) return;
     const spec = w.spec(), scope = this.scope(), folder = scope === 'folder' ? this.folder() : '';
@@ -2670,10 +2673,10 @@ const GF = {
     this.render(true);
     try {
       const ids = Tabs.list.filter(t => t.kind === 'doc' && t.info && t.info.id != null).map(t => t.info.id);
-      const names = Tabs.list.filter(t => t.kind === 'doc' && t.info && !t.info.path).map(t => { const n = t.info.name; return n.replace(/ \(text\)$/, '').replace(/^.* \((.+)\)$/, '$1'); });
-      const r = await api('find/all', { spec, ids, folder, names });
+      const sources = Tabs.list.filter(t => t.kind === 'doc' && t.srcPath).map(t => { const b = t.srcPath.split(/[\\/]/).pop(), n = t.info.name, z = ` (${b})`; return n.endsWith(z) ? t.srcPath + '\u0001' + n.slice(0, -z.length) : t.srcPath; });
+      const r = await api('find/all', { spec, ids, folder, sources });
       if (my !== this.seq) return;
-      this.hits = r.hits; this.files = r.files; this.trunc = r.truncated; this.i = -1;
+      this.hits = r.hits; this.files = r.files; this.trunc = r.truncated; this.skipped = r.skipped || 0; this.i = -1;
     } catch (e) { if (my !== this.seq) return; this.hits = []; this.files = 0; this.i = -1; this.render(); w.setCount(e.message.replace(/^invalid pattern: /, ''), true); return; }
     this.render(); this.count();
   },
@@ -2686,7 +2689,7 @@ const GF = {
   render(busy) {
     const p = this.panel; if (!p) return; p.innerHTML = '';
     const h = el('div', 'gf-h'); const n = this.hits.length;
-    h.textContent = ''; const ht = el('span', 'gf-t'); h.appendChild(ht); ht.textContent = busy ? 'Searching…' : !this.w || !this.w.spec() ? 'Type what to look for' : !n ? 'Nothing found' : `${n}${this.trunc ? '+' : ''} match${n === 1 ? '' : 'es'} in ${this.files} file${this.files === 1 ? '' : 's'}${this.trunc ? ' (showing the first ones)' : ''}`;
+    h.textContent = ''; const ht = el('span', 'gf-t'); ht.setAttribute('aria-live', 'polite'); h.appendChild(ht); ht.textContent = busy ? 'Searching…' : !this.w || !this.w.spec() ? 'Type what to look for' : !n ? 'Nothing found' : `${n}${this.trunc ? '+' : ''} match${n === 1 ? '' : 'es'} in ${this.files} file${this.files === 1 ? '' : 's'}${this.trunc ? ' (showing the first ones)' : ''}`; if (!busy && this.skipped && this.w && this.w.spec()) ht.textContent += ` · ${this.skipped} too big to search`;
     const nb = el('span', 'gf-nav'); nb.innerHTML = `<button class="flat" title="Previous match (Shift+F3)" aria-label="Previous match">↑</button><button class="flat" title="Next match (F3)" aria-label="Next match">↓</button><button class="flat" title="Close Find everywhere" aria-label="Close Find everywhere">${FBI.x}</button>`;
     const [bp, bn, bx] = nb.children; bp.onclick = () => this.step(-1); bn.onclick = () => this.step(1); bx.onclick = () => this.stop(); h.appendChild(nb);
     p.appendChild(h); if (busy) return;
@@ -2700,7 +2703,9 @@ const GF = {
       const t = el('span'); let at = 0; const tx = x.text || '';
       for (const [a, z] of x.spans || []) { if (a < at) continue; t.append(tx.slice(at, a)); const m = el('mark'); m.textContent = tx.slice(a, z); t.appendChild(m); at = z; }
       t.append(tx.slice(at)); r.appendChild(t);
+      r.tabIndex = 0; r.setAttribute('role', 'button');
       r.onclick = () => { this.i = idx; this.mark(); this.count(); this.go(x); };
+      r.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); r.onclick(); } };
       list.appendChild(r);
     });
     this.mark();
@@ -2719,8 +2724,8 @@ const GF = {
     const L = Tabs.list;
     if (h.doc != null) return L.find(t => t.kind === 'doc' && t.info && t.info.id === h.doc);
     if (h.page != null) return L.find(t => t.kind === 'pdf' && t.path === h.path);
-    const nm = t => (t.kind === 'doc' && t.info && t.info.name) || '';   // a Word file shows as "name (text)", a sheet as "Sheet (book.xlsx)"; they have no path of their own
-    return (h.sheet && L.find(t => nm(t) === `${h.sheet} (${h.name})`)) || L.find(t => t.kind === 'doc' && t.info && (t.info.path === h.path || nm(t) === h.name + ' (text)' || nm(t).endsWith(` (${h.name})`)));
+    if (h.sheet) return L.find(t => t.kind === 'doc' && t.srcPath === h.path && t.info.name === `${h.sheet} (${h.name})`);   // a document or a sheet has no path of its own: the tab knows which file it came from
+    return L.find(t => t.kind === 'doc' && t.info && (t.info.path === h.path || t.srcPath === h.path));
   },
   async go(h) {
     const my = ++this.gseq;
@@ -3050,7 +3055,7 @@ class FindWidget {
   changed() {
     this.renderChips(); this.q.classList.remove('bad'); this.hint.hidden = true;
     this.cb.onChange(this.spec());
-    if (this.tool === 'gl') GF.run();
+    if (this.tool === 'gl') GF.runSoon();
     this.updateHint(true);   // the count shown now belongs to the old query: only the regex tip is certain
   }
   /** the words of the query when it is searched as separate words (not regex, not one phrase) */
@@ -6498,10 +6503,10 @@ const actions = {
     if (/\.pdf$/i.test(path)) { const ex2 = Tabs.list.find(t => t.kind === 'pdf' && t.path === path); if (ex2) { Tabs.activate(ex2); return; } try { await openPdf(path); } catch (e) { fail(e); Tabs.add(new MediaTab(path)); } rememberRecent(path); return; }
     if (/\.(png|jpe?g|gif|webp|bmp|ico|svg|avif)$/i.test(path)) { Tabs.add(new MediaTab(path)); rememberRecent(path); return; }
     const r = await api('open', { path, as: how && how !== 'auto' ? (how.startsWith('table') ? 'table' : how) : (prefs.get('astext', false) ? 'text' : 'auto') }).catch(e => { fail(e); return null; }); if (!r) return;
-    const t = new DocTab(r.info, r.minified, how && how.startsWith('table') && how.length > 5 ? { delim: how.slice(5) } : null); Tabs.add(t); if (r.info.path) rememberRecent(r.info.path);
+    const t = new DocTab(r.info, r.minified, how && how.startsWith('table') && how.length > 5 ? { delim: how.slice(5) } : null); if (r.office || r.book) t.srcPath = path; Tabs.add(t); if (r.info.path) rememberRecent(r.info.path);
     if (r.office) toast(`${r.office.what}: showing its text only (no formatting, pictures or charts). Read-only; Save As keeps a copy.`);
     if (r.book) {
-      for (const i of r.also || []) Tabs.add(new DocTab(i, false));
+      for (const i of r.also || []) { const o = new DocTab(i, false); o.srcPath = path; Tabs.add(o); }
       Tabs.activate(t);
       const b = r.book; toast(`spreadsheet workbook: ${b.sheets} sheet${b.sheets === 1 ? '' : 's'}, one tab each${b.shown < b.sheets ? ` (first ${b.shown} shown)` : ''}. Values as spreadsheet shows them (formulas show their last result). Save writes CSV.`, 'info', 7000);
     }

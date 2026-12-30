@@ -5,6 +5,9 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- **Find everywhere, hardened**: a named pipe in the folder no longer makes the search wait forever; a small document that unpacks to a huge one is left out instead of filling the memory (opening one with a forged size is refused); a file with more than 200 matches is marked with a `+`; the highlight is right after an emoji; a document or sheet with the same name as an open one is found and opened. Typing waits for a short pause before searching, and the results list works from the keyboard.
+
 ## [0.2.89] - 2026-12-30
 
 ### Fixed

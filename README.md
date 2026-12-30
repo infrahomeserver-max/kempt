@@ -429,7 +429,7 @@ match, and both can be undone. In regex mode, `$1` groups work.
 - Toggles: **Aa** match case, **ab** whole word, **.\*** regular expression, **“ ”** one phrase.
 - Every keyword has its own colour in the text, in the chips under the box, and as ticks on the right-edge ruler.
 - `Enter`, `Shift+Enter` or `F3` step through matches ("3 of 120 lines"). Double-click any word to highlight all of its occurrences.
-- **Find everywhere (the globe button, Alt+Shift+F):** searches every open tab at once, or, with **Tabs + folder**, a folder too (nested folders, documents, spreadsheets and PDFs included; hidden folders, `node_modules` and `target` are skipped; the vault is never searched). The matches are listed beside the file, grouped by file. The arrows, `Enter` and `F3` walk through them and open each file in its own tab at the match; clicking a line does the same. The globe button or `Esc` goes back to searching one file.
+- **Find everywhere (the globe button, Alt+Shift+F):** searches every open tab at once, or, with **Tabs + folder**, a folder too (nested folders, documents, spreadsheets and PDFs included; hidden folders, `node_modules` and `target` are skipped; files over 64 MB and documents that unpack to more than 256 MB are left out; the vault itself is never searched). At most 200 matches per file and 1000 in all are listed; a `+` in the counter says there are more. The matches are listed beside the file, grouped by file. The arrows, `Enter` and `F3` walk through them and open each file in its own tab at the match; clicking a line does the same. The globe button or `Esc` goes back to searching one file.
 
 ## Log tools (the ⏱ button in the Find box)
 

@@ -1667,7 +1667,7 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
             if m.is_empty() {
                 return Ok(json!({"hits": [], "files": 0, "truncated": false}));
             }
-            let mut out = crate::findall::Out { hits: Vec::new(), files: std::collections::HashSet::new(), truncated: false };
+            let mut out = crate::findall::Out::new();
             let mut open_paths = std::collections::HashSet::new();
             let ids: Vec<u64> = p.get("ids").and_then(|v| v.as_array()).map(|a| a.iter().filter_map(|x| x.as_u64()).collect()).unwrap_or_default();
             for id in ids {
@@ -1690,11 +1690,12 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
                     return bad("That folder does not exist.");
                 }
                 if !out.truncated {
-                    let names: std::collections::HashSet<String> = p.get("names").and_then(|v| v.as_array()).map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect()).unwrap_or_default();
-                    crate::findall::folder_hits(&mut out, &m, dir, &open_paths, &names);
+                    // documents and sheets have no path of their own when they are open: the page tells where they came from
+                    open_paths.extend(p.get("sources").and_then(|v| v.as_array()).into_iter().flatten().filter_map(|x| x.as_str().map(String::from)));
+                    crate::findall::folder_hits(&mut out, &m, dir, &open_paths);
                 }
             }
-            Ok(json!({"hits": out.hits, "files": out.files.len(), "truncated": out.truncated}))
+            Ok(json!({"hits": out.hits, "files": out.files.len(), "truncated": out.truncated || out.capped, "skipped": out.skipped}))
         }
 
         // ---- find

@@ -13,11 +13,29 @@ const MAX_FILES: usize = 4000;
 const MAX_DEPTH: usize = 8;
 const TIME: Duration = Duration::from_secs(8);
 const MAX_SIZE: u64 = 64 << 20;
+const MAX_PAGE: usize = 32 << 20; // one page of a PDF, unpacked
+const MAX_XML: u64 = 256 << 20; // a document or workbook larger than this once unpacked is left out
 
 pub struct Out {
     pub hits: Vec<Value>,
     pub files: HashSet<String>,
+    /// the search stopped early (number of matches, files or time)
     pub truncated: bool,
+    /// some file has more matches than are listed
+    pub capped: bool,
+    /// files that were left out because they are too big
+    pub skipped: usize,
+}
+
+impl Out {
+    pub fn new() -> Self {
+        Out { hits: Vec::new(), files: HashSet::new(), truncated: false, capped: false, skipped: 0 }
+    }
+}
+
+/// the page counts text in UTF-16 units (an emoji is two)
+fn u16len(s: &str) -> usize {
+    s.encode_utf16().count()
 }
 
 /// the matching part of a long line, with the match spans relative to the text that is returned
@@ -34,7 +52,7 @@ fn snippet(m: &Matcher, line: &[u8]) -> (String, Vec<[usize; 2]>) {
         to += 1;
     }
     let text = s[from..to].to_string();
-    let spans = r.iter().filter(|x| x.start >= from && x.end <= to).take(20).map(|x| [text[..x.start - from].chars().count(), text[..x.end - from].chars().count()]).collect();
+    let spans = r.iter().filter(|x| x.start >= from && x.end <= to).take(20).map(|x| [u16len(&text[..x.start - from]), u16len(&text[..x.end - from])]).collect();
     (text, spans)
 }
 
@@ -60,13 +78,14 @@ pub fn scan_lines<'a>(out: &mut Out, m: &Matcher, file: &Value, lines: impl Iter
     let mut n = 0;
     for (i, l) in lines {
         if m.line_matches(l) {
+            if n >= PER_FILE {
+                out.capped = true;
+                return;
+            }
             if !push(out, m, file.clone(), l, label(i)) {
                 return;
             }
             n += 1;
-            if n >= PER_FILE {
-                return;
-            }
         }
     }
 }
@@ -79,26 +98,41 @@ fn skip_dir(name: &str) -> bool {
     name.starts_with('.') || matches!(name, "node_modules" | "target" | "__pycache__" | "venv" | "site-packages")
 }
 
-fn file_hits(out: &mut Out, m: &Matcher, path: &Path) {
+fn file_hits(out: &mut Out, m: &Matcher, path: &Path, skip: &HashSet<String>, t0: Instant) {
     let name = path.file_name().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
     let lower = name.to_ascii_lowercase();
     let pstr = path.to_string_lossy().to_string();
     let file = json!({"path": pstr, "name": name});
+    // every kind of file is limited in size (a huge file would use the whole time budget), and the budget is watched inside the loops
+    let Ok(meta) = std::fs::metadata(path) else { return };
+    if meta.len() > MAX_SIZE {
+        out.skipped += 1;
+        return;
+    }
+    if (lower.ends_with(".xlsx") || lower.ends_with(".xlsm") || crate::office::is_office(&lower)) && crate::xlsx::Zip::open(path).is_ok_and(|z| z.xml_size() > MAX_XML) {
+        out.skipped += 1;
+        return;
+    }
     if lower.ends_with(".pdf") {
-        let Ok(d) = lopdf::Document::load(path) else { return };
+        let Ok(d) = lopdf::Document::load_with_options(path, lopdf::LoadOptions::with_max_decompressed_size(MAX_PAGE)) else { return };
         let pages: Vec<u32> = d.get_pages().keys().copied().collect();
         let mut n = 0;
         for pg in pages.iter().take(2000) {
-            let Ok(t) = d.extract_text(&[*pg]) else { continue };
+            if t0.elapsed() > TIME {
+                out.truncated = true;
+                return;
+            }
+            let Ok(t) = d.extract_text_with_limit(&[*pg], MAX_PAGE) else { continue };
             for l in t.lines() {
                 if m.line_matches(l.as_bytes()) {
+                    if n >= PER_FILE {
+                        out.capped = true;
+                        return;
+                    }
                     if !push(out, m, file.clone(), l.as_bytes(), json!({"page": pg, "label": format!("p{pg}")})) {
                         return;
                     }
                     n += 1;
-                    if n >= PER_FILE {
-                        return;
-                    }
                 }
             }
         }
@@ -108,6 +142,13 @@ fn file_hits(out: &mut Out, m: &Matcher, path: &Path) {
         let Ok(mut b) = crate::xlsx::Book::open(path) else { return };
         for si in 0..b.names.len().min(50) {
             let sheet_name = b.names[si].0.clone();
+            if skip.contains(&format!("{pstr}\u{1}{sheet_name}")) {
+                continue; // this sheet is open in a tab and was searched there
+            }
+            if t0.elapsed() > TIME {
+                out.truncated = true;
+                return;
+            }
             let Ok(s) = b.sheet(si) else { continue };
             let lines = s.csv.split(|&c| c == b'\n').enumerate();
             let sn = sheet_name.clone();
@@ -123,8 +164,7 @@ fn file_hits(out: &mut Out, m: &Matcher, path: &Path) {
         scan_lines(out, m, &file, text.split('\n').enumerate().map(|(i, l)| (i, l.as_bytes())), &|i| json!({"line": i, "label": format!("{}", i + 1)}));
         return;
     }
-    let Ok(meta) = std::fs::metadata(path) else { return };
-    if meta.len() > MAX_SIZE || meta.len() == 0 {
+    if meta.len() == 0 {
         return;
     }
     let Ok(buf) = std::fs::read(path) else { return };
@@ -134,9 +174,9 @@ fn file_hits(out: &mut Out, m: &Matcher, path: &Path) {
     scan_lines(out, m, &file, buf.split(|&c| c == b'\n').enumerate(), &|i| json!({"line": i, "label": format!("{}", i + 1)}));
 }
 
-/// every file of `dir` (and the folders in it), except those in `skip` (open, searched already) and, directly in `dir`, those named in `skip_names`
-/// (word-processor and spreadsheet files are open under a name without their path)
-pub fn folder_hits(out: &mut Out, m: &Matcher, dir: &Path, skip: &HashSet<String>, skip_names: &HashSet<String>) {
+/// every file of `dir` (and the folders in it), except what is open and was searched already: `skip` holds full paths, and path + U+0001 + sheet name for
+/// one sheet of a workbook
+pub fn folder_hits(out: &mut Out, m: &Matcher, dir: &Path, skip: &HashSet<String>) {
     let t0 = Instant::now();
     let mut seen = 0usize;
     let mut stack = vec![(dir.to_path_buf(), 0usize)];
@@ -158,7 +198,8 @@ pub fn folder_hits(out: &mut Out, m: &Matcher, dir: &Path, skip: &HashSet<String
                 }
                 continue;
             }
-            if nm.starts_with('.') || skip.contains(&p.to_string_lossy().to_string()) || (depth == 0 && skip_names.contains(&nm)) {
+            // only regular files: opening a named pipe would wait forever
+            if !ft.is_file() || nm.starts_with('.') || skip.contains(&p.to_string_lossy().to_string()) {
                 continue;
             }
             seen += 1;
@@ -166,7 +207,7 @@ pub fn folder_hits(out: &mut Out, m: &Matcher, dir: &Path, skip: &HashSet<String
                 out.truncated = true;
                 return;
             }
-            file_hits(out, m, &p);
+            file_hits(out, m, &p, skip, t0);
             if out.truncated {
                 return;
             }
@@ -190,11 +231,47 @@ mod tests {
         std::fs::create_dir(d.path().join(".git")).unwrap();
         std::fs::write(d.path().join(".git/c.txt"), "invoice 2024").unwrap();
         let m = Matcher::parse(&json!({"q": "invoice 2024", "phrase": true})).unwrap();
-        let mut out = Out { hits: vec![], files: HashSet::new(), truncated: false };
-        folder_hits(&mut out, &m, d.path(), &HashSet::new(), &HashSet::new());
+        let mut out = Out::new();
+        folder_hits(&mut out, &m, d.path(), &HashSet::new());
         let names: Vec<&str> = out.hits.iter().map(|h| h["name"].as_str().unwrap()).collect();
         assert_eq!(names, vec!["a.txt", "b.log"]);
         assert_eq!(out.hits[0]["line"], 1);
         assert_eq!(out.hits[0]["spans"][0], json!([0, 12]));
+    }
+
+    #[test]
+    fn spans_count_utf16_and_long_files_are_marked() {
+        let d = tempfile::tempdir().unwrap();
+        std::fs::write(d.path().join("e.txt"), "\u{1F600}\u{1F600} needle x\n").unwrap();
+        std::fs::write(d.path().join("many.txt"), "needle\n".repeat(PER_FILE)).unwrap();
+        let m = Matcher::parse(&json!({"q": "needle"})).unwrap();
+        let mut out = Out::new();
+        folder_hits(&mut out, &m, d.path(), &HashSet::new());
+        assert_eq!(out.hits[0]["spans"][0], json!([5, 11]));
+        assert!(!out.capped); // exactly as many as fit
+        std::fs::write(d.path().join("many.txt"), "needle\n".repeat(PER_FILE + 1)).unwrap();
+        let mut out = Out::new();
+        folder_hits(&mut out, &m, d.path(), &HashSet::new());
+        assert!(out.capped && !out.truncated);
+        assert_eq!(out.hits.len(), PER_FILE + 1);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_named_pipe_does_not_hang_the_search() {
+        let d = tempfile::tempdir().unwrap();
+        for n in ["a.pdf", "b.docx", "c.xlsx", "d.txt"] {
+            assert!(std::process::Command::new("mkfifo").arg(d.path().join(n)).status().unwrap().success());
+        }
+        std::fs::write(d.path().join("z.txt"), "needle\n").unwrap();
+        let m = Matcher::parse(&json!({"q": "needle"})).unwrap();
+        let p = d.path().to_path_buf();
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let mut out = Out::new();
+            folder_hits(&mut out, &m, &p, &HashSet::new());
+            tx.send(out.hits.len()).ok();
+        });
+        assert_eq!(rx.recv_timeout(Duration::from_secs(5)).expect("the search hangs on a pipe"), 1);
     }
 }

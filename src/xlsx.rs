@@ -80,6 +80,11 @@ impl Zip {
         self.entries.keys().cloned().collect()
     }
 
+    /// how large all the XML parts are once unpacked (pictures are not read, so they do not count)
+    pub fn xml_size(&self) -> u64 {
+        self.entries.iter().filter(|(n, _)| n.ends_with(".xml") || n.ends_with(".bin")).map(|(_, e)| e.usize_).sum()
+    }
+
     pub fn has(&self, name: &str) -> bool {
         self.entries.contains_key(name)
     }
@@ -99,6 +104,7 @@ impl Zip {
         let skip = u16le(&h, 26) as i64 + u16le(&h, 28) as i64;
         self.f.seek(SeekFrom::Current(skip))?;
         let src = (&mut self.f).take(csize);
+        let cap = usize_ + 1; // never unpack more than the file says it holds: a forged size must not fill the memory
         let mut out = Vec::with_capacity(usize_.min(1 << 28) as usize);
         match method {
             0 => {
@@ -106,9 +112,12 @@ impl Zip {
                 s.read_to_end(&mut out)?;
             }
             8 => {
-                DeflateDecoder::new(src).read_to_end(&mut out).with_context(|| format!("cannot unpack {name}"))?;
+                DeflateDecoder::new(src).take(cap).read_to_end(&mut out).with_context(|| format!("cannot unpack {name}"))?;
             }
             m => bail!("unsupported compression method {m} in {name}"),
+        }
+        if out.len() as u64 > usize_ {
+            bail!("damaged ZIP entry {name} (it is larger than it says)");
         }
         Ok(out)
     }
