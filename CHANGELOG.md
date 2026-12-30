@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.89] - 2026-12-30
+
 ### Fixed
 - **README link to Quick compare**: the contents line pointed at the old section name.
 
