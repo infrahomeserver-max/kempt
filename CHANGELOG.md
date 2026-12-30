@@ -5,6 +5,9 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- **Releases no longer wait for an Apple Silicon machine**: version 0.2.90 was never published because GitHub had none free. The package for Macs with an Apple chip is now compiled on an Intel Mac machine. This version contains everything that was meant for 0.2.90.
+
 ## [0.2.90] - 2026-12-30
 
 ### Fixed
