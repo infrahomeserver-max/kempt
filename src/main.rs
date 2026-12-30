@@ -9,6 +9,7 @@ mod desk;
 mod dircmp;
 mod docs;
 mod external;
+mod findall;
 mod fmtcmd;
 mod folds;
 mod index;

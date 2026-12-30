@@ -1661,6 +1661,42 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
             Ok(json!({"info": info_json(&doc.info()), "matched": hit.len(), "total": n, "src": d.id, "max_line": n}))
         }
 
+        // ---- find everywhere: the open files, and (when asked) the files of a folder
+        "find/all" => {
+            let m = Matcher::parse(p.get("spec").unwrap_or(&Value::Null))?;
+            if m.is_empty() {
+                return Ok(json!({"hits": [], "files": 0, "truncated": false}));
+            }
+            let mut out = crate::findall::Out { hits: Vec::new(), files: std::collections::HashSet::new(), truncated: false };
+            let mut open_paths = std::collections::HashSet::new();
+            let ids: Vec<u64> = p.get("ids").and_then(|v| v.as_array()).map(|a| a.iter().filter_map(|x| x.as_u64()).collect()).unwrap_or_default();
+            for id in ids {
+                let Some(d) = app.docs.lock().unwrap().get(&id).cloned() else { continue };
+                let info = d.info();
+                if let Some(pa) = &info.path {
+                    open_paths.insert(pa.clone());
+                }
+                let c = d.current();
+                let n = c.count();
+                let file = json!({"doc": info.id, "path": info.path, "name": info.name});
+                crate::findall::scan_lines(&mut out, &m, &file, (0..n).map(|i| (i, c.line(i))), &|i| json!({"line": i, "label": format!("{}", i + 1)}));
+                if out.truncated {
+                    break;
+                }
+            }
+            if let Some(f) = gs(p, "folder").filter(|f| !f.is_empty()) {
+                let dir = std::path::Path::new(f);
+                if !dir.is_dir() {
+                    return bad("That folder does not exist.");
+                }
+                if !out.truncated {
+                    let names: std::collections::HashSet<String> = p.get("names").and_then(|v| v.as_array()).map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect()).unwrap_or_default();
+                    crate::findall::folder_hits(&mut out, &m, dir, &open_paths, &names);
+                }
+            }
+            Ok(json!({"hits": out.hits, "files": out.files.len(), "truncated": out.truncated}))
+        }
+
         // ---- find
         "search/start" => {
             let d = app.doc(p)?;

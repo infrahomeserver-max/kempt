@@ -452,6 +452,23 @@ button.primary kbd { background:rgba(255,255,255,.18); border-color:rgba(255,255
 .find .tools { display:inline-flex; align-items:center; gap:2px; } .find .tools[hidden] { display:none; }
 .find .fsep { display:block; width:1px; height:16px; background:var(--border); margin:0 3px; flex:none; }
 .find .fnav .flat, .find .tl .act { width:28px; min-width:28px; height:28px; padding:0; border:0; border-radius:6px; background:transparent; color:var(--fg-dim); display:inline-flex; align-items:center; justify-content:center; font-size:14px; transition:width .12s, min-width .12s; }
+.find .tl-gl .gl-f { max-width:220px; overflow:hidden; text-overflow:ellipsis; }
+.find .tl-gl .gl-f[hidden], .find .tl-gl .gl-ch[hidden] { display:none; }
+#gf-panel { position:absolute; left:0; top:0; bottom:0; width:270px; display:flex; flex-direction:column; background:var(--bg2); border-right:1px solid var(--border); z-index:3; font-size:12px; }
+#main.gf-on > .panel { left:270px; }
+#gf-panel .gf-h { display:flex; align-items:center; gap:4px; padding:5px 6px 5px 12px; min-height:38px; color:var(--fg-dim); border-bottom:1px solid var(--border); flex:none; }
+#gf-panel .gf-nav { margin-left:auto; display:inline-flex; flex:none; }
+#gf-panel .gf-nav .flat { width:28px; height:28px; padding:0; border:0; border-radius:6px; background:transparent; color:var(--fg-dim); display:inline-flex; align-items:center; justify-content:center; }
+#gf-panel .gf-nav .flat:hover { background:var(--bg3); color:var(--fg); }
+#gf-panel .gf-l { flex:1; overflow:auto; }
+#gf-panel .gf-f { padding:7px 12px; color:var(--fg); background:var(--bg3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; position:sticky; top:0; }
+#gf-panel .gf-r { display:flex; gap:10px; padding:5px 12px; color:var(--fg-dim); white-space:nowrap; cursor:pointer; }
+#gf-panel .gf-r:hover { background:var(--bg-hover); }
+#gf-panel .gf-r.cur { background:color-mix(in srgb, var(--accent) 18%, transparent); color:var(--fg); }
+#gf-panel .gf-r b { flex:none; min-width:30px; font-weight:400; opacity:.7; }
+#gf-panel .gf-r span { overflow:hidden; text-overflow:ellipsis; }
+#gf-panel mark { background:color-mix(in srgb, var(--accent) 30%, transparent); color:var(--fg); border-radius:3px; padding:0 2px; }
+@media (max-width:720px) { #gf-panel { width:190px; } #main.gf-on > .panel { left:190px; } }
 .find .fnav .flat:hover { background:var(--bg3); color:var(--fg); }
 .find .fnav .tool.on { background:color-mix(in srgb, var(--accent) 22%, transparent); color:var(--accent); }
 .find .fnav .flat svg, .find .tl .act svg, .find .tli svg { width:16px; height:16px; }
@@ -1651,7 +1668,7 @@ button, .wl, .wl *, .wc .tt, .wc .sc2, .wc .cc, .wc .fh, .wc .rows .lab, .kp, .m
       <button id="btn-clip" role="menuitem" title="Clipboard history (Alt+Shift+H)" aria-label="Clipboard history"><i data-ic="clipb"></i><span class="tl">Clipboard history</span><kbd class="tk" data-k="clip"></kbd></button>
       <button id="btn-shot" role="menuitem" title="Screenshot and markup (Alt+Shift+S)" aria-label="Screenshot"><i data-ic="camera"></i><span class="tl">Screenshot</span><kbd class="tk" data-k="shot"></kbd></button>
       <div class="tgrp" role="presentation">Compare</div>
-      <button id="btn-paste" role="menuitem" title="Paste &amp; compare (Alt+P)" aria-label="Paste and compare"><i data-ic="columns"></i><span class="tl">Paste &amp; compare</span><kbd class="tk" data-k="paste"></kbd></button>
+      <button id="btn-paste" role="menuitem" title="Quick compare (Alt+P)" aria-label="Quick compare"><i data-ic="columns"></i><span class="tl">Quick compare</span><kbd class="tk" data-k="paste"></kbd></button>
       <button id="btn-folders" role="menuitem" title="Compare folders" aria-label="Compare folders"><i data-ic="folder"></i><span class="tl">Compare folders</span></button>
       <div class="tgrp" role="presentation">Decode</div>
       <button id="btn-decode" role="menuitem" title="Decode text" aria-label="Decode"><i data-ic="hash"></i><span class="tl">Decode…</span></button>
@@ -1835,7 +1852,7 @@ const prefs = {
 // Lite mode: the person ticks which parts of Kempt they use; everything is on by default. Hidden parts are removed from the menus,
 // welcome screen and shortcuts, and parts that are off are not started (no checklist / calendar loading, no timers).
 const Features = {
-  ALL: [['files', 'Open and edit files', 'Open, New, recent files, drag and drop'], ['compare', 'Compare', 'Compare two files or tabs'], ['paste', 'Paste & compare', 'Paste text without a file'],
+  ALL: [['files', 'Open and edit files', 'Open, New, recent files, drag and drop'], ['compare', 'Compare', 'Compare two files or tabs'], ['paste', 'Quick compare', 'Paste text without a file'],
     ['notes', 'Checklist & notes', 'Reminders'], ['cal', 'Calendar', ''], ['clock', 'World clock', ''], ['vault', 'Vault', 'Logins and files sealed with a master password'],
     ['decode', 'Decode', 'base64, JWT, URL, hex, timestamps'], ['redact', 'Redact a copy', 'Mask private data before sharing'], ['query', 'JSON query', 'Filter JSON with a path'], ['schema', 'JSON schema', 'Check JSON against a schema'], ['convert', 'Convert', 'JSON, CSV and JSON Lines'], ['folders', 'Compare folders', 'Two folders side by side'], ['shot', 'Screenshot and picture markup', 'Capture the screen, draw on it, hide secrets'], ['clip', 'Clipboard history', 'Keeps what you copy (text) so you can find and reuse it; off until you switch it on']],
   off() { const f = prefs.get('features', {}); return this.ALL.map(a => a[0]).filter(k => f[k] === false); },
@@ -1888,7 +1905,7 @@ const KEYS = {
     ['find', 'Find', 'Find', 'Ctrl+F'], ['replace', 'Find', 'Replace', 'Ctrl+H'], ['addsel', 'Find', 'Add selected word to Find', 'Ctrl+E'], ['next', 'Find', 'Next match', 'F3'], ['goto', 'Find', 'Go to line', 'Ctrl+G'],
     ['open', 'File', 'Open', 'Ctrl+O'], ['new', 'File', 'New file', 'Alt+N'], ['save', 'File', 'Save', 'Ctrl+S'], ['saveas', 'File', 'Save as', 'Ctrl+Shift+S'], ['format', 'File', 'Format', 'Ctrl+Shift+F'],
     ['view', 'View', 'Rendered view', 'Alt+V'], ['live', 'View', 'Live preview beside the editor (HTML, Markdown)', 'Alt+Shift+V'], ['table', 'View', 'Table view', 'Alt+T'], ['grep', 'Find', 'Only the matching lines, in a new tab (like grep)', 'Alt+G'],
-    ['notes', 'Panels', 'Checklist', 'Alt+J'], ['cal', 'Panels', 'Calendar', 'Alt+L'], ['clock', 'Panels', 'World clock', 'Alt+K'], ['paste', 'Panels', 'Paste & compare', 'Alt+P'], ['shot', 'Panels', 'Screenshot', 'Alt+Shift+S'], ['clip', 'Panels', 'Clipboard history', 'Alt+Shift+H'], ['vault', 'Panels', 'Vault (quick pick)', 'Alt+Shift+K'], ['help', 'Panels', 'Help', 'F1'],
+    ['notes', 'Panels', 'Checklist', 'Alt+J'], ['cal', 'Panels', 'Calendar', 'Alt+L'], ['clock', 'Panels', 'World clock', 'Alt+K'], ['paste', 'Panels', 'Quick compare', 'Alt+P'], ['shot', 'Panels', 'Screenshot', 'Alt+Shift+S'], ['clip', 'Panels', 'Clipboard history', 'Alt+Shift+H'], ['vault', 'Panels', 'Vault (quick pick)', 'Alt+Shift+K'], ['help', 'Panels', 'Help', 'F1'],
     ['wrap', 'View', 'Wrap current line', 'Alt+Z'], ['tabn', 'Tabs', 'Next tab', 'Ctrl+PageDown'], ['tabp', 'Tabs', 'Previous tab', 'Ctrl+PageUp'], ['tabx', 'Tabs', 'Close tab', 'Alt+W'], ['tabxa', 'Tabs', 'Close all tabs (asks once about unsaved changes)', 'Alt+Shift+W'], ['tabre', 'Tabs', 'Reopen the last closed file', 'Alt+Shift+T'],
   ],
   draft: null,   // Settings → Keys: the changes waiting for Save
@@ -2609,6 +2626,7 @@ const FBI = (() => {
     check: s('<path d="M3.5 8.5l3 3 6-7"/>'),
     search: s('<circle cx="7" cy="7" r="4.3"/><path d="M10.2 10.2l3.3 3.3"/>'),
     x: s('<path d="M4 4l8 8M12 4l-8 8"/>'),
+    globe: s('<circle cx="8" cy="8" r="5.6"/><path d="M2.4 8h11.2M8 2.4c2 2 2 9.2 0 11.2M8 2.4c-2 2-2 9.2 0 11.2"/>'),
   };
 })();
 /* the built-in log levels: what each one searches for, and its colour */
@@ -2617,6 +2635,113 @@ const FB_LEVELS = [
   { n: 'Debug', l: 'DEBUG', c: 'lv-d' }, { n: 'Trace', l: 'TRACE', c: 'lv-t' },
 ];
 const SAVED_MAX = 200, LEVELS_MAX = 30;
+/* Find everywhere: one search over the open tabs (and a folder), shown as a list beside the file; the find bar's arrows, Enter and F3 walk through it */
+const GF = {
+  active: false, w: null, hits: [], files: 0, trunc: false, i: -1, key: '', seq: 0, gseq: 0, panel: null,
+  folder() { const d = prefs.get('gfFolder', ''); if (d) return d; const t = Tabs.active; const p = t && (t.info && t.info.path || t.path); return p ? p.replace(/[\\/][^\\/]*$/, '') : ''; },
+  scope() { return prefs.get('gfScope', 'tabs'); },
+  sync(w) { if (w.tool === 'gl') { w.glSync(); this.on(w); } else if (this.w === w) this.off(); },
+  on(w) {
+    this.w = w;
+    if (this.active) return;
+    this.active = true; this.panel = el('div'); this.panel.id = 'gf-panel'; $('#main').appendChild(this.panel); $('#main').classList.add('gf-on');
+    this.run(true);
+  },
+  stop() { const w = this.w; if (w && w.tool === 'gl') w.openTool(null); else this.off(); },
+  off() { this.active = false; this.w = null; this.hits = []; this.i = -1; this.key = ''; this.seq++; this.gseq++; if (this.panel) { this.panel.remove(); this.panel = null; } $('#main').classList.remove('gf-on'); },
+  /** another tab came to the front: its own find bar takes over with the same words, so the list and the counter stay */
+  attach(tab) {
+    const w = tab && tab.find; if (!this.active || !w || !(w instanceof FindWidget) || w === this.w) return;
+    const o = this.w; this.w = w;
+    w.q.value = o.q.value; w.st = { ...o.st }; w.mode.value = o.mode.value;
+    for (const [k, key] of [['case', 'case'], ['word', 'word'], ['re', 'regex'], ['ph', 'phrase']]) w.root.querySelector('.' + k).classList.toggle('on', !!w.st[key]);
+    w.root.hidden = false; if (w.placeBar) w.placeBar(); w.showX && w.showX(); w.renderChips();
+    w.tool = null; w.openTool('gl', true);
+    w.cb.onChange(w.spec());
+    if (o && o !== w) { o.tool = null; for (const r of o.root.querySelectorAll('.tl')) r.hidden = true; for (const b of o.root.querySelectorAll('.tool[data-t]')) { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); } }
+    this.count();
+  },
+  async run(force) {
+    const w = this.w; if (!w) return;
+    const spec = w.spec(), scope = this.scope(), folder = scope === 'folder' ? this.folder() : '';
+    const key = JSON.stringify([spec, scope, folder]); if (!force && key === this.key) return; this.key = key;
+    const my = ++this.seq;
+    if (!spec) { this.hits = []; this.files = 0; this.trunc = false; this.i = -1; this.render(); this.count(); return; }
+    this.render(true);
+    try {
+      const ids = Tabs.list.filter(t => t.kind === 'doc' && t.info && t.info.id != null).map(t => t.info.id);
+      const names = Tabs.list.filter(t => t.kind === 'doc' && t.info && !t.info.path).map(t => { const n = t.info.name; return n.replace(/ \(text\)$/, '').replace(/^.* \((.+)\)$/, '$1'); });
+      const r = await api('find/all', { spec, ids, folder, names });
+      if (my !== this.seq) return;
+      this.hits = r.hits; this.files = r.files; this.trunc = r.truncated; this.i = -1;
+    } catch (e) { if (my !== this.seq) return; this.hits = []; this.files = 0; this.i = -1; this.render(); w.setCount(e.message.replace(/^invalid pattern: /, ''), true); return; }
+    this.render(); this.count();
+  },
+  count() {
+    const w = this.w; if (!w) return; const n = this.hits.length, f = this.files;
+    w.cnt.classList.remove('err'); w.q.classList.remove('bad');
+    w.cnt.textContent = !w.spec() ? '' : !n ? 'No results' : (this.i >= 0 ? `${this.i + 1} of ${n}${this.trunc ? '+' : ''} · ${f} file${f === 1 ? '' : 's'}` : `${n}${this.trunc ? '+' : ''} in ${f} file${f === 1 ? '' : 's'}`);
+    if (w.spec() && !n) { w.cnt.classList.add('err'); }
+  },
+  render(busy) {
+    const p = this.panel; if (!p) return; p.innerHTML = '';
+    const h = el('div', 'gf-h'); const n = this.hits.length;
+    h.textContent = ''; const ht = el('span', 'gf-t'); h.appendChild(ht); ht.textContent = busy ? 'Searching…' : !this.w || !this.w.spec() ? 'Type what to look for' : !n ? 'Nothing found' : `${n}${this.trunc ? '+' : ''} match${n === 1 ? '' : 'es'} in ${this.files} file${this.files === 1 ? '' : 's'}${this.trunc ? ' (showing the first ones)' : ''}`;
+    const nb = el('span', 'gf-nav'); nb.innerHTML = `<button class="flat" title="Previous match (Shift+F3)" aria-label="Previous match">↑</button><button class="flat" title="Next match (F3)" aria-label="Next match">↓</button><button class="flat" title="Close Find everywhere" aria-label="Close Find everywhere">${FBI.x}</button>`;
+    const [bp, bn, bx] = nb.children; bp.onclick = () => this.step(-1); bn.onclick = () => this.step(1); bx.onclick = () => this.stop(); h.appendChild(nb);
+    p.appendChild(h); if (busy) return;
+    const list = el('div', 'gf-l'); p.appendChild(list);
+    let last = null;
+    this.hits.forEach((x, idx) => {
+      const k = (x.doc != null ? 'd' + x.doc : x.path) + '|' + (x.sheet || '');
+      if (k !== last) { last = k; let c = 0; for (let j = idx; j < this.hits.length; j++) { const y = this.hits[j]; if (((y.doc != null ? 'd' + y.doc : y.path) + '|' + (y.sheet || '')) !== k) break; c++; } const f = el('div', 'gf-f'); f.textContent = x.name + (x.sheet ? ' · ' + x.sheet : '') + ' · ' + c; f.title = x.path || x.name; list.appendChild(f); }
+      const r = el('div', 'gf-r'); r.dataset.i = idx; r.title = x.path || x.name;
+      const b = el('b'); b.textContent = x.page != null ? 'p' + x.page : (x.label || '').replace(/^.* /, ''); r.appendChild(b);
+      const t = el('span'); let at = 0; const tx = x.text || '';
+      for (const [a, z] of x.spans || []) { if (a < at) continue; t.append(tx.slice(at, a)); const m = el('mark'); m.textContent = tx.slice(a, z); t.appendChild(m); at = z; }
+      t.append(tx.slice(at)); r.appendChild(t);
+      r.onclick = () => { this.i = idx; this.mark(); this.count(); this.go(x); };
+      list.appendChild(r);
+    });
+    this.mark();
+  },
+  mark() { if (!this.panel) return; for (const r of this.panel.querySelectorAll('.gf-r')) r.classList.toggle('cur', +r.dataset.i === this.i); const c = this.panel.querySelector('.gf-r.cur'); if (c) c.scrollIntoView({ block: 'nearest' }); },
+  step(dir) {
+    const n = this.hits.length; if (!n) { if (this.w) this.w.setCount(this.w.spec() ? 'No results' : '', !!this.w.spec()); return; }
+    this.i = this.i < 0 ? (dir > 0 ? 0 : n - 1) : (this.i + dir + n) % n;
+    this.mark(); this.count(); return this.go(this.hits[this.i]);
+  },
+  onKey(e) {   // F3 / Shift+F3 walk on, in any tab (a PDF tab has no find bar of its own)
+    if (!this.active || e.key !== 'F3' || e.ctrlKey || e.altKey || e.metaKey) return false;
+    e.preventDefault(); e.stopPropagation(); this.step(e.shiftKey ? -1 : 1); return true;
+  },
+  tabFor(h) {
+    const L = Tabs.list;
+    if (h.doc != null) return L.find(t => t.kind === 'doc' && t.info && t.info.id === h.doc);
+    if (h.page != null) return L.find(t => t.kind === 'pdf' && t.path === h.path);
+    const nm = t => (t.kind === 'doc' && t.info && t.info.name) || '';   // a Word file shows as "name (text)", a sheet as "Sheet (book.xlsx)"; they have no path of their own
+    return (h.sheet && L.find(t => nm(t) === `${h.sheet} (${h.name})`)) || L.find(t => t.kind === 'doc' && t.info && (t.info.path === h.path || nm(t) === h.name + ' (text)' || nm(t).endsWith(` (${h.name})`)));
+  },
+  async go(h) {
+    const my = ++this.gseq;
+    let tab = this.tabFor(h);
+    if (!tab && h.path) { try { await actions.openPath(h.path); } catch (e) { fail(e); return; } tab = this.tabFor(h); }
+    if (!tab || my !== this.gseq) { if (!tab) toast('Could not open ' + h.name + '.', 'warn'); return; }
+    if (Tabs.active !== tab) Tabs.activate(tab);
+    if (tab.kind === 'pdf') {   // a PDF that was just opened lays out its pages a moment later: wait for the page, go there, and once more after the layout settled
+      for (let k = 0; k < 25; k++) { const pg = tab.main && tab.main.querySelector(`.pd-pg[data-n="${h.page}"]`); if (pg && (h.page === 1 || pg.offsetTop > 20)) break; await sleep(150); if (my !== this.gseq) return; }
+      for (let k = 0; k < 12 && my === this.gseq; k++) { const pg = tab.main && tab.main.querySelector(`.pd-pg[data-n="${h.page}"]`); if (!tab.main) { await sleep(300); continue; } if (!pg || Math.abs(tab.main.scrollTop - (pg.offsetTop - 12)) > 40) tab.goto(h.page); await sleep(300); }
+      return;
+    }
+    if (tab.kind !== 'doc' || h.line == null) return;
+    if (tab.mode === 'table' || tab.mode === 'view') await tab.setMode('text');
+    await sleep(80); if (my !== this.gseq) return;
+    const jump = () => { if (tab.mode === 'edit' && tab.ce) tab.ce.goto(h.line); else tab.jump(h.line); };
+    jump(); await sleep(700); if (my !== this.gseq) return; jump();
+    if (this.w) this.w.q.focus();
+  },
+};
+document.addEventListener('keydown', e => GF.onKey(e), true);
 class FindWidget {
   constructor(host, { replace = false, sides = false, pane = null, place = null, onChange, onStep, onReplace, onReplaceAll, onClose, onTime, onRange, onOverview, onGrep, count, isLog }) {
     this.cb = { onChange, onStep, onReplace, onReplaceAll, onClose, onTime, onRange, onOverview, onGrep, count, isLog }; this.hasReplace = replace;
@@ -2637,7 +2762,7 @@ class FindWidget {
           <button class="flat prev" title="Previous match (Shift+Enter)" aria-label="Previous match">↑</button>
           <button class="flat next" title="Next match (Enter)" aria-label="Next match">↓</button>
           <i class="fsep"></i>
-          <span class="tools">${replace ? tool('rep', 'chev', FBI.replace, 'Replace (Ctrl+H)') : ''}${tool('grp', 'grp', FBI.filter, 'Show only the lines that match, in a new tab (Alt+G)')}${tool('sv', 'svm', FBI.bookmark, 'Saved searches')}</span>
+          <span class="tools">${replace ? tool('rep', 'chev', FBI.replace, 'Replace (Ctrl+H)') : ''}${tool('gl', 'glb', FBI.globe, 'Search every open file, and a folder if you like, in one go (Alt+Shift+F)')}${tool('grp', 'grp', FBI.filter, 'Show only the lines that match, in a new tab (Alt+G)')}${tool('sv', 'svm', FBI.bookmark, 'Saved searches')}</span>
           <span class="tools ltools" hidden><i class="fsep"></i>${tool('lv', 'lvb', FBI.levels, 'Log levels')}${tool('gt', 'gtt', FBI.clock, 'Go to a time')}${tool('rg', 'rgt', FBI.range, 'Extract a time range to a new tab')}<button class="flat tool lgo" title="Overview: errors and warnings over time, and the messages that repeat the most" aria-label="Overview">${FBI.chart}</button></span>
           <i class="fsep"></i>
           <button class="flat x" title="Close the find bar (Esc)" aria-label="Close the find bar">${FBI.x}</button></span>
@@ -2648,6 +2773,11 @@ class FindWidget {
           <span class="fbox"><input type="text" class="rep" placeholder="Replace with (regex: $1 for groups)" spellcheck="false" aria-label="Replace"></span>
           <button class="flat act rep1" title="Replace this one (Enter)" aria-label="Replace this one">${FBI.replace}</button>
           <button class="act primary repall" title="Replace all (Ctrl+Enter)" aria-label="Replace all">${FBI.replaceAll}</button>
+        </div>
+        <div class="r tl tl-gl" data-t="gl" hidden><i class="tli">${FBI.globe}</i>
+          <span class="seg gl-sc" role="group" aria-label="Where to search"><button data-v="tabs" class="on" title="Every file that is open in a tab">Open tabs</button><button data-v="folder" title="The open tabs and every file in a folder, including documents, spreadsheets and PDFs">Tabs + folder</button></span>
+          <span class="tlk gl-f"></span>
+          <button class="flat act gl-ch" title="Choose the folder to search" aria-label="Choose the folder to search">${ic('folder', 15)}</button>
         </div>
         <div class="r tl tl-grp" data-t="grp" hidden><i class="tli">${FBI.filter}</i>
           <span class="seg gp-inv" role="group" aria-label="Which lines"><button data-v="0" class="on">With</button><button data-v="1">Without</button></span>
@@ -2704,7 +2834,7 @@ class FindWidget {
     this.root.addEventListener('mousedown', e => { const b = e.target.closest('button'); if (b && e.button === 0) e.preventDefault(); });
     // one rule for every tool: its icon opens its own line under the search box (one at a time), the icon again or Esc closes it
     for (const b of this.root.querySelectorAll('.tool[data-t]')) b.addEventListener('click', () => this.openTool(b.dataset.t));
-    this.initGrep(q); this.initSaved(q); this.initLog(q);
+    this.initGrep(q); this.initSaved(q); this.initLog(q); this.initGlobal(q);
     if (!onGrep) q('.grp').hidden = true;
     this.initMove(this.root, q('.rsz'), q('.rsz-e'), q('.rsz-w'));
     if (pane && place) {   // compare: one bar per file, sitting over its own side; the place is not remembered
@@ -2735,6 +2865,7 @@ class FindWidget {
     this.tool = t || null;
     for (const r of this.root.querySelectorAll('.tl')) r.hidden = r !== row;
     for (const b of this.root.querySelectorAll('.tool[data-t]')) { const on = b.dataset.t === this.tool; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
+    GF.sync(this);
     if (!row) return;
     const first = { rep: '.rep', grp: '.gp-go', sv: '.svq', lv: null, gt: '.gt', rg: '.rf' }[t];
     if (t === 'grp') this.grepCount();
@@ -2745,6 +2876,13 @@ class FindWidget {
   }
   async tryit(f) { try { if (!$('#sb-msg').classList.contains('busy')) sbMsg(''); await f(); } catch (e) { sbMsg(e.message, 'err'); } }
   /** the filter line: the lines with (or without) the search, with some lines around each, in a new tab */
+  /** Find everywhere: the icon opens this line (where to search); the results sit in a list beside the file and the arrows walk through them */
+  initGlobal(q) {
+    const seg = q('.gl-sc'), f = q('.gl-f'), ch = q('.gl-ch');
+    this.glSync = () => { const sc = prefs.get('gfScope', 'tabs'); for (const b of seg.children) b.classList.toggle('on', b.dataset.v === sc); f.hidden = ch.hidden = sc !== 'folder'; const d = GF.folder(); f.textContent = d ? d.split(/[\\/]/).filter(Boolean).pop() || d : 'no folder yet'; f.title = d; };
+    seg.onclick = e => { const b = e.target.closest('button'); if (!b) return; prefs.set('gfScope', b.dataset.v); this.glSync(); GF.run(true); this.q.focus(); };
+    ch.onclick = guard(async () => { const d = await pickFile(GF.folder() || null, 'Folder to search', false, true); if (d) { prefs.set('gfFolder', d); this.glSync(); GF.run(true); } });
+  }
   initGrep(q) {
     const inv = q('.gp-inv'), n = q('.gp-n');
     const setN = v => { v = Math.max(0, Math.min(20, parseInt(v, 10) || 0)); n.value = String(v); prefs.set('grepCtx', v); };
@@ -2908,10 +3046,11 @@ class FindWidget {
   /** Ctrl+E: add another word to what is already being searched */
   addWord(w) { w = (w || '').trim(); if (!w || /\n/.test(w) || w.length > 100) return false; this.root.hidden = false; let cur = this.q.value.trim(); if (this.st.phrase && /\s/.test(cur) && !/^"/.test(cur)) cur = '"' + cur + '"'; this.q.value = cur && !this.st.regex ? cur + ' ' + (/\s/.test(w) ? '"' + w + '"' : w) : w; this.st.phrase = false; this.root.querySelector('.ph').classList.remove('on'); this.changed(); this.q.focus(); return true; }
   showReplace(on) { if (!this.hasReplace) return; if (on) this.openTool('rep', true); else if (this.tool === 'rep') this.openTool(null); }
-  close() { this.root.hidden = true; this.cb.onChange(null); this.cb.onClose && this.cb.onClose(); }
+  close() { if (GF.w === this) GF.off(); this.tool = null; this.root.hidden = true; this.cb.onChange(null); this.cb.onClose && this.cb.onClose(); }
   changed() {
     this.renderChips(); this.q.classList.remove('bad'); this.hint.hidden = true;
     this.cb.onChange(this.spec());
+    if (this.tool === 'gl') GF.run();
     this.updateHint(true);   // the count shown now belongs to the old query: only the regex tip is certain
   }
   /** the words of the query when it is searched as separate words (not regex, not one phrase) */
@@ -2945,7 +3084,7 @@ class FindWidget {
     h.innerHTML = ''; h.hidden = !tips.length;
     for (const [t, a] of tips.slice(0, 2)) { const d = el('div', 'tip'); d.append(t + ' '); const b = el('button', 'hb'); b.textContent = a.label; b.onclick = a.f; d.appendChild(b); h.appendChild(d); }
   }
-  setCount(text, err) { this.cnt.textContent = text; this.cnt.classList.toggle('err', !!err); this.q.classList.toggle('bad', !!err); this.updateHint(); if (this.tool === 'grp') this.grepCount(); }
+  setCount(text, err) { if (this.tool === 'gl' && GF.active && GF.w === this && !err && text) return; this.cnt.textContent = text; this.cnt.classList.toggle('err', !!err); this.q.classList.toggle('bad', !!err); this.updateHint(); if (this.tool === 'grp') this.grepCount(); }
   focus() { this.q.focus(); this.q.select(); }
 }
 
@@ -3009,7 +3148,7 @@ const Closed = {
   drop(e) { prefs.set('closed', this.list().filter(x => !this.same(x, e))); },
   /** the ones that are not open right now, newest first */
   avail() { return this.list().filter(e => !Tabs.list.some(t => e.path ? t.kind === 'doc' && t.info.path === e.path : t.kind === e.k)).slice(0, 9); },
-  label(e) { return e.path ? e.name || e.path.split(/[\\/]/).pop() : ({ notes: 'Checklist & notes', cal: 'Calendar', clock: 'World clock', paste: 'Paste & compare', folders: 'Compare folders', clip: 'Clipboard history' }[e.k] || e.name || e.k); },
+  label(e) { return e.path ? e.name || e.path.split(/[\\/]/).pop() : ({ notes: 'Checklist & notes', cal: 'Calendar', clock: 'World clock', paste: 'Quick compare', folders: 'Compare folders', clip: 'Clipboard history' }[e.k] || e.name || e.k); },
   async reopen(e) {
     this.drop(e);
     if (e.path) { await actions.openPath(e.path); return; }
@@ -3161,6 +3300,7 @@ const Tabs = {
     this.active = tab;
     for (const t of this.list) t.panel.classList.toggle('show', t === tab);
     tab && tab.onShow && tab.onShow(); this.renderBar(); this.updateWelcome();
+    if (GF.active) GF.attach(tab);
     document.title = tab ? tab.title() + ' — Kempt' : 'Kempt';
   },
   // JSON query, schema, convert and redact work on the open file, so they only appear when a file is open (Decode works on pasted text)
@@ -4662,6 +4802,7 @@ class DocTab {
     } catch (e) { if (my === this._sg) { this.find.setCount(e.message.replace(/^invalid pattern: /, ''), true); } }
   }
   async step(dir, silent, from, stay) {
+    if (silent === undefined && GF.active && GF.w === this.find && this.find.tool === 'gl') return GF.step(dir);
     if (this.mode === 'edit' && this.ce) return this.edStep(dir);
     if (this.mode === 'table') return this.tv.findStep(dir);
     if (!this.job) { if (this.find.root.hidden) this.openFind(false); return; }
@@ -4809,6 +4950,7 @@ class DocTab {
     if (this.mode === 'text' && !inText0 && c && !e.shiftKey && k === 'a') { this.allSel = true; this.scroller.root.classList.add('allsel'); setStatus(null, `all ${fmtNum(this.info.lines)} lines selected · Ctrl+C copies them`); return true; }
     if (this.mode === 'text' && !inText0 && c && !e.shiftKey && k === 'c' && this.csel) { guard(() => this.copySel())(); return true; }
     if (this.mode === 'text' && !inText0 && c && !e.shiftKey && k === 'c' && this.allSel) { guard(() => this.copyAll())(); return true; }
+    if (e.altKey && e.shiftKey && !c && k === 'f') { this.openFind(false).then(() => this.find.openTool('gl', true)).catch(fail); return true; }
     if (c && k === 'f') { this.openFind(false).catch(fail); return true; }
     if (c && k === 'h') { this.openFind(true).catch(fail); return true; }
     if (c && !e.shiftKey && k === 'e') { this.openFind(false, true).catch(fail); return true; }
@@ -7545,7 +7687,7 @@ class ShotTab {
     this.edited = false; Tabs.renderBar && Tabs.renderBar(); toast('Saved ' + fname + ' (in your downloads folder)', 'ok', 3500);
   }
 }
-/* ---- Paste & compare: two panels for pasted text; Beautify (JSON/XML, repairs broken JSON) and Compare, nothing is written to a file ---- */
+/* ---- Quick compare: two panels for pasted text; Beautify (JSON/XML, repairs broken JSON) and Compare, nothing is written to a file ---- */
 // replace the whole text of a box in a way the browser records as an edit, so Ctrl+Z (and the Undo button) bring the old text back
 function setBoxText(ta, text) {
   ta.focus(); ta.select();
@@ -7589,7 +7731,7 @@ class PasteTab {
     q('.b-cmp').onclick = guard(() => this.compare());
     this.stat('left'); this.stat('right');
   }
-  title() { return 'Paste & compare'; }
+  title() { return 'Quick compare'; }
   onShow() { const e = !this.ta.left.value ? this.ta.left : this.ta.right; e.focus(); }
   indent() { return this.ind === 'tab' ? 'tab' : Number(this.ind) || 2; }
   stat(k) {
@@ -9468,7 +9610,7 @@ const Tour = {
       b: ['Every change can be undone with Ctrl+Z', 'Edit in place, then Save or Save As', 'SQL, CSS, HTML, YAML, TOML and Markdown format built in; Python, shell, C and more use free helper tools'] },
     { ic: '▦', sc: '', t: 'Tables and JSON', p: 'CSV and spreadsheet open as tables you can edit, filter and sort. JSON opens as a tree you can search by word or by path.',
       b: ['Double-click a cell to change it; nothing is saved until you save', 'Filters can match all conditions (and) or any (or)', 'In the JSON tree, type address.street to jump to that key, even inside lists'] },
-    { ic: '⇄', sc: '<div class="sc sc4"><div class="pn l"><u></u><u></u><u class="d"></u><u></u></div><span class="ar">›</span><div class="pn r"><u></u><u></u><u class="d"></u><u></u></div></div>', t: 'Compare', p: 'Compare two files, or Ctrl+click two open tabs. Paste & compare (Alt+P) works on text you paste, with no file at all.',
+    { ic: '⇄', sc: '<div class="sc sc4"><div class="pn l"><u></u><u></u><u class="d"></u><u></u></div><span class="ar">›</span><div class="pn r"><u></u><u></u><u class="d"></u><u></u></div></div>', t: 'Compare', p: 'Compare two files, or Ctrl+click two open tabs. Quick compare (Alt+P) works on text you paste, with no file at all.',
       b: ['Changes are highlighted word by word', 'Copy a change from one side to the other', 'Beautify first, so only real differences show'] },
     { ic: '🧰', sc: '<div class="sc sc5"><div class="cd c1">✓</div><div class="cd c2">📅</div><div class="cd c3">🕐</div></div>', t: 'More in the toolbar', p: 'A private checklist with reminders (stored encrypted), a calendar with a meeting finder, and a world clock with a time converter.',
       b: ['Checklist & notes, Calendar and World clock open as tabs', 'Reminders can pop up as desktop notifications', 'None of them slow down opening files'] },
@@ -9591,7 +9733,7 @@ const Guide = {
       { sel: () => $('#btn-help'), t: 'What is built in', p: 'Nothing to install for <b>JSON, XML, SQL, CSS, SCSS, Less, HTML, YAML, TOML and Markdown</b>. Python, shell, C, Go, Rust and more use free helper tools; <b>Help, Formats</b> shows which Kempt found on this computer. A file with a syntax error is refused, never damaged.' },
     ] },
     { id: 'compare', ic: 'swap', t: 'Compare two files', d: 'Side by side, copy changes across, undo.', before: () => Guide.sample('a'), steps: [
-      { sel: () => Guide.Q('.b-cmp'), t: 'Start a compare', p: '<b>Compare with…</b> picks another file. You can also Ctrl+click two tabs, or use <b>Paste & compare</b> (<kbd>Alt+P</kbd>) on text you paste.', run: async () => { const a = await Guide.sample('a'), b = await Guide.sample('b'); await actions.newDiff({ id: a.info.id }, { id: b.info.id }); }, runLabel: 'Compare two samples' },
+      { sel: () => Guide.Q('.b-cmp'), t: 'Start a compare', p: '<b>Compare with…</b> picks another file. You can also Ctrl+click two tabs, or use <b>Quick compare</b> (<kbd>Alt+P</kbd>) on text you paste.', run: async () => { const a = await Guide.sample('a'), b = await Guide.sample('b'); await actions.newDiff({ id: a.info.id }, { id: b.info.id }); }, runLabel: 'Compare two samples' },
       { sel: null, t: 'Read the differences', p: 'Changed lines are marked, down to the word. <kbd>F7</kbd> goes to the next change. <b>›</b> copies one line to the other side and <b>»</b> a whole block.' },
       { sel: null, t: 'Edit and undo', p: 'Click a line to edit it. <kbd>Ctrl+Z</kbd> and <kbd>Ctrl+Y</kbd> undo and redo copies and edits. <b>Save</b> writes the right-hand file.' },
     ] },

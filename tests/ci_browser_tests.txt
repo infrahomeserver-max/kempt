@@ -92,3 +92,4 @@ tests/test_clock_v4.py
 tests/test_checklist_v3.py
 tests/test_about_install.py
 tests/test_tab_close.py
+tests/test_global_find.py
