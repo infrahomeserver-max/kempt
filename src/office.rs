@@ -9,14 +9,22 @@ pub fn is_office(lower: &str) -> bool {
     [".docx", ".docm", ".dotx", ".odt", ".ott", ".pptx", ".pptm", ".ppsx", ".odp", ".ods"].iter().any(|e| lower.ends_with(e))
 }
 
+pub fn is_book(lower: &str) -> bool {
+    [".xlsx", ".xlsm", ".xltx", ".xltm", ".xlsb"].iter().any(|e| lower.ends_with(e))
+}
+
 pub fn is_legacy(lower: &str) -> bool {
     [".doc", ".ppt", ".xls", ".numbers", ".pages", ".key"].iter().any(|e| lower.ends_with(e))
 }
 
 /// the plain text of the document; one paragraph per line, table cells separated by tabs
 pub fn extract(path: &Path) -> Result<(String, &'static str)> {
-    let lower = path.to_string_lossy().to_ascii_lowercase();
-    let mut z = Zip::open(path)?;
+    extract_zip(Zip::open(path)?, &path.to_string_lossy())
+}
+
+/// the same from an open ZIP; the name decides which kind of document it is
+pub fn extract_zip(mut z: Zip, name: &str) -> Result<(String, &'static str)> {
+    let lower = name.to_ascii_lowercase();
     if [".docx", ".docm", ".dotx"].iter().any(|e| lower.ends_with(e)) {
         let xml = String::from_utf8_lossy(&z.read("word/document.xml")?).into_owned();
         return Ok((walk(&xml, Kind::Word), "Word document"));

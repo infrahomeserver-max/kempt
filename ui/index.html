@@ -8783,12 +8783,18 @@ class VaultView {
   detail() { $('.vt-det', this.host).innerHTML = '<div class="vt-empty">Pick an entry, or add a new one.</div>'; $('.vt-main', this.host).classList.remove('has-sel'); }
   async openIn(it) {
     if (!await Vault.confirm('open this file')) return;
+    if (/\.(xls[xmb]|xlt[xm]|doc[xm]|dotx|od[tps]|ott|ppt[xm]|ppsx)$/i.test(it.name)) {   // a document (its text) or a workbook (one table for each sheet)
+      const r = await api('vault/opendoc', { id: it.id }).catch(e => { fail(e); return null; }); if (!r) return;
+      const t = new DocTab(r.info, false); Tabs.add(t); for (const i of r.also || []) Tabs.add(new DocTab(i, false)); if ((r.also || []).length) Tabs.activate(t);
+      toast(r.book ? 'Values only, one tab for each sheet. The file in the vault does not change.' : 'Text only, without formatting or pictures. The file in the vault does not change.', 'info', 4500); return;
+    }
     const x = await api('vault/readfile', { id: it.id }).catch(e => { fail(e); return null; }); if (!x) return;
     const mime = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', bmp: 'image/bmp' }[(x.name.split('.').pop() || '').toLowerCase()];
     if (x.text != null) { const r = await api('file/new', { dir: '', name: x.name, memory: true, text: x.text }).catch(e => { fail(e); return null; }); if (r) Tabs.add(new DocTab(r.info, false, { edit: true })); return; }
     if (mime && x.b64) { try { const img = new Image(); img.src = 'data:' + mime + ';base64,' + x.b64; await img.decode(); Tabs.add(new ShotTab(img, x.name)); } catch (_) { toast('That picture could not be shown. Use Save to… instead.', 'err', 4000); } return; }
     if (x.b64 && /\.pdf$/i.test(x.name)) { await openPdf(x.name, x.b64); return; }
-    toast('Kempt shows pictures, text and PDF files here. Use Save to… for this kind of file.', 'info', 5000);
+    if (/\.(doc|xls|ppt|pages|numbers|key)$/i.test(x.name)) { toast('Kempt cannot show this older or closed format. Use Save to… and open it in its own program.', 'info', 5000); return; }
+    toast('Kempt shows documents, spreadsheets, PDFs, pictures and text here. Use Save to… for this kind of file.', 'info', 5000);
   }
   edit(it, isNew) { this.edit0(it, isNew); const c = $('.vt-card', this.host); if (!c) return; const b = el('button', 'ib vt-x'); b.type = 'button'; b.title = 'Close'; b.setAttribute('aria-label', 'Close'); b.innerHTML = ic('x', 14); b.onclick = () => { this.sel = null; this.drawItems(); this.detail(); }; c.appendChild(b); }
   edit0(it, isNew) {

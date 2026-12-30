@@ -465,8 +465,11 @@ impl App {
     /// a spreadsheet workbook: every worksheet becomes its own table document (read-only source, Save As writes CSV)
     fn open_book(&self, path: &str) -> ApiResult {
         let pb = expand(path.trim());
-        let mut book = crate::xlsx::Book::open(&pb)?;
         let file = pb.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+        self.book_docs(crate::xlsx::Book::open(&pb)?, file)
+    }
+
+    fn book_docs(&self, mut book: crate::xlsx::Book, file: String) -> ApiResult {
         let total = book.names.len();
         let mut infos = Vec::new();
         for i in 0..total.min(50) {
@@ -486,8 +489,35 @@ impl App {
     /// a Word / OpenDocument / PowerPoint file: its text, read-only
     fn open_office(&self, path: &str) -> ApiResult {
         let pb = expand(path.trim());
-        let (text, what) = crate::office::extract(&pb)?;
         let file = pb.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+        self.office_doc(crate::office::extract(&pb)?, file)
+    }
+
+    /// a document or workbook that is sealed in the vault: unsealed in memory, read, and shown like any other. The unsealed file has no name on the disk
+    /// (it is a temporary file that is already deleted), and it never goes through the page.
+    fn open_sealed(&self, id: &str) -> ApiResult {
+        let bad = |msg: String| ApiError { status: 400, msg };
+        let (name, bytes) = crate::vault::read_file(id, &crate::vault::Cfg::of(&self.store.get())).map_err(bad)?;
+        let lower = name.to_ascii_lowercase();
+        if !crate::office::is_book(&lower) && !crate::office::is_office(&lower) {
+            return Err(bad("Kempt cannot show this kind of file. Use Save to… instead.".into()));
+        }
+        use std::io::Write as _;
+        let mut f = tempfile::tempfile().map_err(|e| ApiError { status: 500, msg: e.to_string() })?;
+        f.write_all(&bytes).and_then(|_| f.flush()).map_err(|e| ApiError { status: 500, msg: e.to_string() })?;
+        drop(bytes);
+        let z = crate::xlsx::Zip::from_file(f).map_err(|_| bad("This file is damaged or is not really a document of its kind. Use Save to… to get it as it is.".into()))?;
+        if z.xml_size() > (256 << 20) {
+            return Err(bad("This file is too large to show here once it is unpacked. Use Save to… instead.".into()));
+        }
+        if crate::office::is_book(&lower) {
+            self.book_docs(crate::xlsx::Book::from_zip(z)?, name)
+        } else {
+            self.office_doc(crate::office::extract_zip(z, &name)?, name)
+        }
+    }
+
+    fn office_doc(&self, (text, what): (String, &'static str), file: String) -> ApiResult {
         let mut f = tempfile::tempfile().map_err(|e| ApiError { status: 500, msg: e.to_string() })?;
         use std::io::Write as _;
         f.write_all(text.as_bytes()).map_err(|e| ApiError { status: 500, msg: e.to_string() })?;
@@ -893,6 +923,7 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
         // ---- settings that survive restarts (a small JSON file; see state.rs)
         "state/get" => Ok(app.store.get()),
         n if n.starts_with("pdf/") => crate::pdf::api(n, p).map_err(|e| ApiError { status: 400, msg: e }),
+        "vault/opendoc" => app.open_sealed(gs(p, "id").unwrap_or("")),
         n if n.starts_with("vault/") => crate::vault::api(n, p, &crate::vault::Cfg::of(&app.store.get())).map_err(|e| ApiError { status: 400, msg: e }),
         n if n.starts_with("clip/") => crate::clip::api(&app.clip, n, p).map_err(|e| ApiError { status: 400, msg: e }),
         n if n.starts_with("desk/") => crate::desk::api(&app.store, n, p).map_err(|e| ApiError { status: 400, msg: e }),

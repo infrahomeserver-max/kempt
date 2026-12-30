@@ -94,3 +94,4 @@ tests/test_about_install.py
 tests/test_tab_close.py
 tests/test_global_find.py
 tests/test_find_all_api.py
+tests/test_vault_docs.py

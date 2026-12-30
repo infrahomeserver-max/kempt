@@ -38,7 +38,11 @@ fn u32le(b: &[u8], i: usize) -> u32 {
 
 impl Zip {
     pub fn open(path: &Path) -> Result<Zip> {
-        let mut f = File::open(path).with_context(|| format!("cannot open {}", path.display()))?;
+        Zip::from_file(File::open(path).with_context(|| format!("cannot open {}", path.display()))?)
+    }
+
+    /// from a file that is open already (it may have no name, such as one that was just unsealed)
+    pub fn from_file(mut f: File) -> Result<Zip> {
         let len = f.metadata()?.len();
         let tail = len.min(66_000);
         f.seek(SeekFrom::Start(len - tail))?;
@@ -587,7 +591,10 @@ impl Book {
 
 impl Book {
     pub fn open(path: &Path) -> Result<Book> {
-        let mut zip = Zip::open(path)?;
+        Book::from_zip(Zip::open(path)?)
+    }
+
+    pub fn from_zip(mut zip: Zip) -> Result<Book> {
         if !zip.has("xl/workbook.xml") && zip.has("xl/workbook.bin") {
             return Book::open_bin(zip);
         }

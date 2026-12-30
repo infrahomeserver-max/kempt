@@ -5,6 +5,9 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Vault: documents and spreadsheets open in Kempt**: a document shows its text, a workbook one table for each sheet. The file in the vault does not change, and no readable copy is left on the disk. *Save to…* still gives back the original file.
+
 ## [0.2.91] - 2026-12-31
 
 ### Fixed

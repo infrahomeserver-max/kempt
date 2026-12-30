@@ -734,7 +734,8 @@ fn add_file(path: &str, cfg: &Cfg) -> Result<Value, String> {
     Ok(public_item(&item))
 }
 
-fn read_file(id: &str, cfg: &Cfg) -> Result<(String, Vec<u8>), String> {
+/// the name and the content of a sealed file; asks for the master password first, as every secret does
+pub fn read_file(id: &str, cfg: &Cfg) -> Result<(String, Vec<u8>), String> {
     let ks = need_secret(cfg)?;
     let name = with(|s| s.idx.as_ref().and_then(|i| items_of(i).into_iter().find(|it| it["id"] == id && it["kind"] == "file"))).ok_or("That file is gone.")?["name"].as_str().unwrap_or("file").to_string();
     let blob = std::fs::read(dir().join("f").join(format!("{id}.bin"))).map_err(|_| "The sealed file is missing.".to_string())?;

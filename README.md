@@ -629,6 +629,7 @@ Everything works on a copy. **Undo** steps back through every change, and **Save
 | **Create it** | Choose a master password, or press the dice for a strong random one (the eye shows what is typed, the clipboard button copies it). Kempt shows a **recovery key** once: write it down, it is the only way back if you forget the password. |
 | **Unlock it** | One password box. The list (names, user names, addresses, file names) opens. It locks by itself after **1 hour** of no use (Settings → Vault). |
 | **Use a password** | Showing or copying a password, or opening a file, asks for the master password again. It then stays open for **5 minutes** (also a setting). |
+| **Open a file** | Text, pictures and PDFs open in their own tab. Documents (.docx, .odt, .pptx and the like) show their text, and workbooks (.xlsx, .xlsm, .xlsb) one table for each sheet, without changing the file in the vault. **Save to…** gives back the original file. |
 | **Copy** | A copied password leaves the clipboard after **30 seconds**, when the vault locks, and when Kempt closes. It is never kept in the clipboard history. |
 
 **Several addresses for one user name.** A login has one user name and any number of addresses, each with its own password, for example `github.com/me/project`, `github.com/me` and `github.com`. The most specific address that fits the page is used first; the others that also fit follow. *Try an address* shows which one a page would use.
