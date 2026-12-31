@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.93] - 2026-12-31
+
 ### Added
 - **Tray icon: a small window when Kempt is closed** (Linux): a click (a double-click on GNOME and Ubuntu) shows today's events, the checklist (items can be ticked off right there), your clocks and *Open Kempt*. A second click, a click elsewhere or Esc closes it. With a Kempt window open the click brings it to the front, as before.
 
