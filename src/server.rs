@@ -925,6 +925,17 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
         n if n.starts_with("pdf/") => crate::pdf::api(n, p).map_err(|e| ApiError { status: 400, msg: e }),
         "vault/opendoc" => app.open_sealed(gs(p, "id").unwrap_or("")),
         n if n.starts_with("vault/") => crate::vault::api(n, p, &crate::vault::Cfg::of(&app.store.get())).map_err(|e| ApiError { status: 400, msg: e }),
+        "tray/closed" => {
+            if gb(p, "away").unwrap_or(false) {
+                crate::service::today_went_away();
+            }
+            crate::clip::api(&app.clip, "clip/popclose", &Value::Null).map_err(|e| ApiError { status: 400, msg: e })
+        }
+        // the small window of the tray icon: "Open Kempt"
+        "tray/open" => {
+            crate::service::tray_open("", &format!("http://127.0.0.1:{}/?t={}", app.port, app.token), app.own_window);
+            Ok(Value::Null)
+        }
         n if n.starts_with("clip/") => crate::clip::api(&app.clip, n, p).map_err(|e| ApiError { status: 400, msg: e }),
         n if n.starts_with("desk/") => crate::desk::api(&app.store, n, p).map_err(|e| ApiError { status: 400, msg: e }),
         "notes/get" => {
@@ -2945,7 +2956,9 @@ pub fn run(o: GuiOpts) -> Result<()> {
     }
     crate::clip::start(app.clip.clone());
     if std::env::var_os("KEMPT_NO_TRAY").is_none() {
-        crate::service::start_tray(url.clone(), app.own_window, app.clip.clone());
+        let a = app.clone();
+        let page_open = Box::new(move || a.pages.lock().map(|g| g.values().any(|v| v.0 > Instant::now())).unwrap_or(true));
+        crate::service::start_tray(url.clone(), app.own_window, app.clip.clone(), page_open);
     }
 
     let server = Arc::new(server);

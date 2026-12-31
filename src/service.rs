@@ -550,6 +550,14 @@ pub fn open_popup(url: &str, x: i32, y: i32, w: i32, h: i32) -> bool {
     spawn_quiet(c)
 }
 
+/// does this command line (from /proc) have the argument `arg` or, with `starts`, one that begins with it? Newer Chrome rewrites its own command
+/// line as one text with spaces between the arguments, so both a zero byte and a space end an argument.
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+fn cmd_has(cmd: &[u8], arg: &str, starts: bool) -> bool {
+    let (a, end) = (arg.as_bytes(), |b: Option<&u8>| matches!(b, None | Some(0) | Some(b' ')));
+    !a.is_empty() && cmd.windows(a.len()).enumerate().any(|(i, w)| w == a && end(if i == 0 { None } else { cmd.get(i - 1) }) && (starts || end(cmd.get(i + a.len()))))
+}
+
 #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 fn popup_dirs() -> Vec<PathBuf> {
     let mut v = vec![crate::plat::config_dir().join("popup-browser")];
@@ -575,8 +583,7 @@ fn close_profile(dirs: Vec<PathBuf>) -> bool {
                 continue;
             }
             let Ok(cmd) = std::fs::read(e.path().join("cmdline")) else { continue };
-            let args: Vec<String> = cmd.split(|b| *b == 0).map(|a| String::from_utf8_lossy(a).to_string()).collect();
-            if args.iter().any(|a| marks.contains(a)) && args.iter().any(|a| a.starts_with("--app=")) {
+            if marks.iter().any(|m| cmd_has(&cmd, m, false)) && cmd_has(&cmd, "--app=", true) {
                 let _ = Command::new("kill").args(["-TERM", &pid]).stdout(Stdio::null()).stderr(Stdio::null()).status();
                 closed = true;
             }
@@ -708,10 +715,55 @@ pub fn retire_hidden(i: &Instance) {
     }
 }
 
+/// is the small window with this address part (such as `popup=today`) open right now?
+#[cfg(target_os = "linux")]
+fn popup_shows(part: &str) -> bool {
+    let marks: Vec<String> = popup_dirs().iter().map(|d| format!("--user-data-dir={}", d.display())).collect();
+    let Ok(rd) = std::fs::read_dir("/proc") else { return false };
+    rd.flatten().any(|e| {
+        let Ok(cmd) = std::fs::read(e.path().join("cmdline")) else { return false };
+        marks.iter().any(|m| cmd_has(&cmd, m, false)) && cmd_has(&cmd, "--app=", true) && String::from_utf8_lossy(&cmd).contains(part)
+    })
+}
+
+/// where a small window goes: centred on the click, below it when the panel is at the top of the screen and above it when it is at the bottom
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+fn popup_place((x, y): (i32, i32), (sw, sh): (i32, i32), (w, h): (i32, i32)) -> (i32, i32) {
+    let py = if y > sh / 2 { y - h - 24 } else { y + 24 };
+    ((x - w / 2).clamp(8, (sw - w - 8).max(8)), py.clamp(8, (sh - h - 8).max(8)))
+}
+
+/// when the small window last closed because the person clicked somewhere else. A click on the tray icon is also "somewhere else": the window closes,
+/// and that same click must not open it again.
+static TODAY_AWAY: std::sync::Mutex<Option<std::time::Instant>> = std::sync::Mutex::new(None);
+
+pub fn today_went_away() {
+    if let Ok(mut g) = TODAY_AWAY.lock() {
+        *g = Some(std::time::Instant::now());
+    }
+}
+
+/// a click on the tray icon while no Kempt window is open: today's events, the checklist and the clock in a small window. A second click closes it.
+#[cfg(target_os = "linux")]
+fn today_popup(url: &str, own: bool) {
+    if popup_shows("popup=today") {
+        close_popup();
+        return;
+    }
+    if TODAY_AWAY.lock().is_ok_and(|g| g.is_some_and(|t| t.elapsed() < Duration::from_millis(900))) {
+        return;
+    }
+    let (w, h) = (380, 600);
+    let (_, x, y, sw, sh) = crate::clip::where_you_are().unwrap_or((0, 1900, 0, 1920, 1080));
+    let (px, py) = popup_place((x, y), (sw, sh), (w, h));
+    if !open_popup(&format!("{url}&popup=today"), px, py, w, h) {
+        tray_open("", url, own); // no browser that can show a small window: open Kempt, as before
+    }
+}
+
 /// The tray's "Open": the same as starting `kempt gui` again. The tab that is already open comes to the front (and shows the view asked for);
 /// a new tab is opened only when none is open. Falls back to opening one directly if this program cannot be started.
-#[cfg(target_os = "linux")]
-fn tray_open(suffix: &str, url: &str, own: bool) {
+pub fn tray_open(suffix: &str, url: &str, own: bool) {
     let mut c = Command::new(std::env::current_exe().unwrap_or_else(|_| "kempt".into()));
     c.arg("gui");
     if let Some(v) = suffix.strip_prefix("&view=") {
@@ -1024,7 +1076,7 @@ pub fn tray_wants_dark_glyph() -> bool {
 }
 
 #[cfg(target_os = "linux")]
-pub fn start_tray(url: String, own_window: bool, clip: std::sync::Arc<crate::state::Store>) {
+pub fn start_tray(url: String, own_window: bool, clip: std::sync::Arc<crate::state::Store>, page_open: Box<dyn Fn() -> bool + Send + Sync>) {
     use ksni::blocking::TrayMethods;
     struct Tray {
         url: String,
@@ -1033,6 +1085,7 @@ pub fn start_tray(url: String, own_window: bool, clip: std::sync::Arc<crate::sta
         on: bool,
         recent: Vec<(String, String)>,
         win: u8,
+        page_open: Box<dyn Fn() -> bool + Send + Sync>,
     }
     impl Tray {
         fn refresh(&mut self) {
@@ -1055,7 +1108,12 @@ pub fn start_tray(url: String, own_window: bool, clip: std::sync::Arc<crate::sta
             vec![ksni::Icon { width: 32, height: 32, data: tray_mono_argb(tray_wants_dark_glyph()) }]
         }
         fn activate(&mut self, _x: i32, _y: i32, _token: Option<String>) {
-            tray_open("", &self.url, self.own);
+            if self.win != 0 || (self.page_open)() {
+                tray_open("", &self.url, self.own);
+                return;
+            }
+            let (url, own) = (self.url.clone(), self.own);
+            std::thread::spawn(move || today_popup(&url, own));
         }
         fn menu(&self) -> Vec<ksni::MenuItem<Self>> {
             use ksni::menu::*;
@@ -1136,7 +1194,7 @@ pub fn start_tray(url: String, own_window: bool, clip: std::sync::Arc<crate::sta
     }
     std::thread::spawn(move || {
         // no tray host on this desktop (or no session bus)? then there is simply no icon
-        let mut t = Tray { url, own: own_window, clip, on: false, recent: Vec::new(), win: 0 };
+        let mut t = Tray { url, own: own_window, clip, on: false, recent: Vec::new(), win: 0, page_open };
         t.refresh();
         if let Ok(h) = t.spawn() {
             // keep the clipboard submenu current: refresh whenever the history or its settings change
@@ -1170,7 +1228,7 @@ pub fn start_tray(url: String, own_window: bool, clip: std::sync::Arc<crate::sta
 }
 
 #[cfg(not(target_os = "linux"))]
-pub fn start_tray(_url: String, _own_window: bool, _clip: std::sync::Arc<crate::state::Store>) {}
+pub fn start_tray(_url: String, _own_window: bool, _clip: std::sync::Arc<crate::state::Store>, _page_open: Box<dyn Fn() -> bool + Send + Sync>) {}
 
 #[cfg(test)]
 mod tests {
@@ -1634,6 +1692,28 @@ mod installer_arg_tests {
 #[cfg(test)]
 mod raise_tests {
     use super::{pick_kempt_window, pick_own_window};
+    #[test]
+    fn a_browser_is_recognised_by_its_command_line() {
+        let has = |c: &[u8], a| super::cmd_has(c, a, false);
+        let m = "--user-data-dir=/home/a b/.config/kempt/popup-browser";
+        assert!(has(b"/usr/bin/chrome\0--user-data-dir=/home/a b/.config/kempt/popup-browser\0--app=http://x\0", m)); // separate arguments
+        assert!(has(b"/usr/bin/chrome --user-data-dir=/home/a b/.config/kempt/popup-browser --app=http://x", m)); // one text (newer Chrome)
+        assert!(has(b"chrome --user-data-dir=/home/a b/.config/kempt/popup-browser", m));
+        assert!(!has(b"chrome --user-data-dir=/home/a b/.config/kempt/popup-browser2 --app=http://x", m)); // another profile
+        assert!(!has(b"chrome x--user-data-dir=/home/a b/.config/kempt/popup-browser", m));
+        assert!(super::cmd_has(b"chrome --app=http://x", "--app=", true) && !super::cmd_has(b"chrome --no-app=1", "--app=", true));
+        assert!(!has(b"", m));
+    }
+
+    #[test]
+    fn the_tray_popup_stays_on_the_screen() {
+        let p = |x, y| super::popup_place((x, y), (1920, 1080), (360, 480));
+        assert_eq!(p(1900, 12), (1552, 36)); // panel at the top, icon at the right end
+        assert_eq!(p(960, 1070), (780, 566)); // panel at the bottom: above the click
+        assert_eq!(p(0, 0), (8, 24));
+        assert_eq!(super::popup_place((10, 10), (300, 200), (360, 480)), (8, 8)); // a screen smaller than the window
+    }
+
     #[test]
     fn picks_the_browser_window_with_kempt_in_the_title() {
         let l = "0x01e00003  0 N/A                   nix Desktop\n\

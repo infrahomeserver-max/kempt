@@ -5,6 +5,12 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Tray icon: a small window when Kempt is closed** (Linux): a click (a double-click on GNOME and Ubuntu) shows today's events, the checklist (items can be ticked off right there), your clocks and *Open Kempt*. A second click, a click elsewhere or Esc closes it. With a Kempt window open the click brings it to the front, as before.
+
+### Fixed
+- **Small windows and newer Chrome**: Kempt could not recognise its own windows with newer Chrome versions, so *Close Kempt window* in the tray menu, and closing the clipboard and vault windows from outside, could do nothing.
+
 ## [0.2.92] - 2026-12-31
 
 ### Added

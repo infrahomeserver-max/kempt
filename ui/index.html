@@ -1001,6 +1001,12 @@ html[data-no~="vault"] #btn-vault { display:none !important; }
 .s-wide { width:240px; max-width:100%; }
 .kb-set { min-width:130px; font-family:inherit; text-align:center; } .kb-set.on { border-color:var(--accent); } .kb-set.rec { background:var(--accent); color:var(--accent-fg); }
 .popwin body > *:not(.cpop):not(#toasts):not(.modal-back) { display:none !important; } .popwin .cpop { inset:0; top:0; right:0; width:auto; height:auto; border:0; border-radius:0; box-shadow:none; } .popwin .cpop .c-set, .popwin .cpop .c-clear, .popwin .cpop .con, .popwin .cpop .c-pause, .popwin .cpop [data-a=mark], .popwin .cpop [data-a=ins] { display:none; }
+.td-h { display:flex; align-items:center; gap:8px; padding:10px 14px; border-bottom:1px solid var(--border); font-size:15px; } .td-h .td-d { font-size:13px; color:var(--fg-dim); } .td-h .sp { flex:1; } .td-h button { font-size:13px; }
+.td-b { flex:1; min-height:0; overflow:auto; padding:2px 14px 12px; } .td-b h5 { margin:12px 0 6px; font-size:12px; font-weight:600; color:var(--fg-dim); } .td-n { font-size:13px; color:var(--fg-dim); padding:2px 0; }
+.td-r { display:flex; align-items:center; gap:10px; min-height:34px; padding:0 12px; margin-bottom:6px; border:1px solid var(--border); border-radius:6px; font-size:13px; } label.td-r { cursor:pointer; } label.td-r:hover { background:var(--bg-hover); }
+.td-r .t { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .td-r small { font-size:13px; color:var(--fg-dim); flex:none; } .td-r small.late { color:#d9534f; font-weight:600; } .td-r input { width:16px; height:16px; margin:0; accent-color:var(--accent); }
+.td-r.past { opacity:.6; } .td-r.done .t { text-decoration:line-through; color:var(--fg-dim); }
+.td-c { display:flex; flex-wrap:wrap; gap:8px; } .td-c span { display:inline-flex; gap:8px; align-items:center; height:30px; padding:0 12px; border:1px solid var(--border); border-radius:6px; font-size:13px; } .td-c i { font-style:normal; color:var(--fg-dim); }
 .cpop-h { display:flex; align-items:center; justify-content:space-between; padding:8px 10px 6px 14px; border-bottom:1px solid var(--border); font-weight:600; }
 .cpop-t { display:inline-flex; gap:7px; align-items:center; }
 .cpop-m { flex:1; min-height:0; display:flex; flex-direction:column; }
@@ -9866,7 +9872,74 @@ const Guide = {
 };
 
 // the clipboard window of `kempt clip`: pick an entry and it is pasted into the app you came from
+/* the small window of the tray icon while no Kempt window is open: today's events, the checklist and the clock */
+const Today = {
+  items: [], ticked: new Set(),
+  async run() {
+    document.title = 'Kempt today';
+    const b = this.box = el('div', 'cpop tdw'); b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', 'Today');
+    b.innerHTML = `<div class="td-h"><b>Kempt</b><span class="td-d"></span><span class="sp"></span><button class="td-open">Open Kempt</button></div><div class="td-b"></div><div class="cpop-f">Esc closes.</div>`;
+    document.body.appendChild(b);
+    $('.td-open', b).onclick = guard(async () => { await api('tray/open', {}); this.bye(); });
+    addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); this.bye(); } });
+    Popup.away(() => this.bye(true));
+    if (Features.on('cal')) { await CAL.load(); await CAL.script().catch(() => { }); }
+    if (Features.on('notes')) await this.fetch();
+    this.draw(); setInterval(() => this.clock(), 1000); $('.td-open', b).focus({ preventScroll: true });
+  },
+  bye(away) { const end = () => { try { window.close(); } catch (_) { } }; api('tray/closed', { away: !!away }).then(end, end); },
+  async fetch() { const j = await api('notes/get'); this.items = Array.isArray(j.items) ? j.items.filter(i => i && typeof i.t === 'string') : []; },
+  hm(ms) { return WC.f(WC.local(), 't', !!prefs.get('clock12', false)).format(ms); },
+  events() {
+    if (!window.KemptCalendar) return []; const a = new Date(); a.setHours(0, 0, 0, 0); const z = new Date(a); z.setDate(z.getDate() + 1); const out = [];
+    for (const ev of CAL.events) if (!ev.x) for (const o of window.KemptCalendar.occurrences(ev, +a, +z)) out.push({ s: o.s, e: o.e, t: ev.t, ad: !!ev.ad });
+    return out.sort((x, y) => (y.ad ? 1 : 0) - (x.ad ? 1 : 0) || x.s - y.s);
+  },
+  len(m) { return m < 60 ? m + ' min' : (m % 60 ? Math.floor(m / 60) + ' h ' + m % 60 + ' min' : m / 60 + ' h'); },
+  due(i) {
+    if (!i.due) return ''; const d = new Date(i.due), n = new Date(), k = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 86400000);
+    return k === 0 ? this.hm(i.due) : k === 1 ? 'Tomorrow' : k > 1 && k < 7 ? d.toLocaleDateString([], { weekday: 'short' }) : d.toLocaleDateString([], { day: 'numeric', month: 'short' });
+  },
+  async tick(id) {   // on a fresh copy, so nothing that changed in between is lost
+    await this.fetch(); const i = this.items.find(x => x.id === id); if (!i) { this.draw(); return; }
+    if (i.done) { i.done = false; delete i.dt; this.ticked.delete(id); } else { Notes.tick(i); if (i.done) this.ticked.add(id); }
+    await api('notes/set', { patch: { items: this.items } }); this.draw();
+  },
+  draw() {
+    const now = Date.now(), B = $('.td-b', this.box); B.textContent = '';
+    const head = t => { const h = el('h5'); h.textContent = t; B.appendChild(h); }, note = t => { const p = el('div', 'td-n'); p.textContent = t; B.appendChild(p); };
+    if (Features.on('cal')) {
+      head('Today'); const ev = this.events(), left = ev.filter(e => e.ad || (e.e || e.s) > now), show = (left.length ? left : ev).slice(0, 4);
+      if (!ev.length) note('No events today.');
+      for (const e of show) { const r = el('div', 'td-r' + (!e.ad && (e.e || e.s) <= now ? ' past' : '')); r.innerHTML = '<b></b><span class="t"></span><small></small>'; $('b', r).textContent = e.ad ? 'All day' : this.hm(e.s); $('.t', r).textContent = r.title = e.t; $('small', r).textContent = !e.ad && e.e > e.s ? this.len(Math.round((e.e - e.s) / 60000)) : ''; B.appendChild(r); }
+      if (left.length > show.length) note(`and ${left.length - show.length} more`);
+    }
+    if (Features.on('notes')) {
+      head('Checklist'); const all = this.items.filter(i => !i.k && (!i.done || this.ticked.has(i.id))).sort((a, b) => (a.due || Infinity) - (b.due || Infinity) || (b.s ? 1 : 0) - (a.s ? 1 : 0)), show = all.slice(0, 5);
+      if (!all.length) note('Nothing to do.');
+      for (const i of show) { const r = el('label', 'td-r' + (i.done ? ' done' : '')); r.innerHTML = '<input type="checkbox"><span class="t"></span><small></small>'; const c = $('input', r); c.checked = !!i.done; c.onchange = guard(() => this.tick(i.id)); $('.t', r).textContent = r.title = i.t; const s = $('small', r); s.textContent = this.due(i); s.classList.toggle('late', !i.done && !!i.due && i.due < now); B.appendChild(r); }
+      if (all.length > show.length) note(`and ${all.length - show.length} more`);
+    }
+    if (Features.on('clock')) {
+      head('Clock'); let z = prefs.get('zones', null); if (!Array.isArray(z) || !z.length) z = [WC.local(), 'UTC']; const w = el('div', 'td-c');
+      for (const x of z.filter(x => typeof x === 'string' && WC.ok(x)).slice(0, 6)) { const s = el('span'); s.dataset.z = x; s.innerHTML = '<i></i><b></b>'; $('i', s).textContent = WC.city(x); w.appendChild(s); }
+      B.appendChild(w);
+    }
+    this.day = new Date().toDateString(); this.clock();
+  },
+  clock() {
+    if (this.day !== new Date().toDateString()) { this.draw(); return; }   // midnight
+    const n = Date.now(), h = !!prefs.get('clock12', false); $('.td-d', this.box).textContent = new Date(n).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' });
+    for (const s of $$('.td-c span', this.box)) { const t = WC.f(s.dataset.z, 't', h).format(n), b = $('b', s); if (b.textContent !== t) b.textContent = t; }
+  },
+};
 const Popup = {
+  /** clicking anywhere else closes a small window, once it has had the focus for a moment (see run) */
+  away(bye) {
+    let since = document.hasFocus() ? Date.now() : 0;
+    addEventListener('focus', () => { if (!since) since = Date.now(); });
+    addEventListener('blur', () => setTimeout(() => { if (document.hasFocus()) return; if (!since || Date.now() - since < 900) { try { window.focus(); } catch (_) { } return; } bye(); }, 200));
+  },
   runVault() {
     document.title = 'Kempt vault'; VaultPop.open();
     const f = $('.cpop-f', VaultPop.box); f.innerHTML = 'Click a login: it is typed where you were (Linux with X11), or its password is copied. Esc closes.';
@@ -9903,6 +9976,7 @@ Pick.start();
 (async () => {
   if (POPUP === 'clip') { Popup.run(); return; }
   if (POPUP === 'vault') { Popup.runVault(); return; }
+  if (POPUP === 'today') { Today.run().catch(fail); return; }
   DeskKeys.load();
   Tabs.updateWelcome();
   setTimeout(() => Tour.maybe(), 600);
