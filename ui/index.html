@@ -9294,7 +9294,8 @@ const Welcome = {
       if (!seen.has(most[i].k)) { seen.add(most[i].k); out.push(most[i]); } i++;
       if (out.length < list.length && j >= 0 && !seen.has(most[j].k)) { seen.add(most[j].k); out.push(most[j]); } j--;
     }
-    return out.map(x => ({ ...x, fresh: x.n === 0 }));
+    const big = (Stats.get().big || {}).size >= 50 << 20;   // a huge file opened before uses were counted
+    return out.map(x => ({ ...x, fresh: x.n === 0 && !(big && fid(x.f) === 'search') }));
   },
   tipAt: new Date().getDate(),
   tipHTML() { const [w, t0, topic] = this.TIPS[this.tipAt % this.TIPS.length], t = typeof t0 === 'function' ? t0() : t0; return `<span class="where">${esc(w)}</span><span class="tt">${esc(t)}</span>${topic ? `<a href="#" class="w-show" data-topic="${topic}">Show me</a>` : ''}`; },
@@ -9523,6 +9524,10 @@ async function inboxLoop() {
         if (it.closetab) {   // the tray's "Close Kempt tab": this tab closes itself, the browser and its other tabs stay
           try { window.close(); } catch (_) { }
           setTimeout(() => { if (!window.closed) toast('Your browser does not let Kempt close its own tab here. Close it with Ctrl+W.', 'info', 9000); }, 600);
+          continue;
+        }
+        if (it.todo) {   // ticked in the tray's small window
+          const k = Notes.items.findIndex(x => x.id === it.todo.id); if (k >= 0) { Notes.items[k] = it.todo; Notes.save(); Notes.arm(); Notes.badge(); Notes.refresh(); }
           continue;
         }
         if (it.retire) {   // a newer Kempt tab opened (this one was hidden): let go so the documents move there and only one tab stays
@@ -9885,7 +9890,14 @@ const Today = {
     Popup.away(() => this.bye(true));
     if (Features.on('cal')) { await CAL.load(); await CAL.script().catch(() => { }); }
     if (Features.on('notes')) await this.fetch();
-    this.draw(); setInterval(() => this.clock(), 1000); $('.td-open', b).focus({ preventScroll: true });
+    this.draw(); this.fit(); setInterval(() => this.clock(), 1000); $('.td-open', b).focus({ preventScroll: true });
+  },
+  /** the window is as high as its content: no empty area below, and a long list scrolls. The height is kept for the next time. */
+  fit() {
+    const B = $('.td-b', this.box), last = B.lastElementChild, bar = Math.max(0, outerHeight - innerHeight); if (!last) return;
+    const need = Math.ceil($('.td-h', this.box).offsetHeight + $('.cpop-f', this.box).offsetHeight + last.getBoundingClientRect().bottom - B.getBoundingClientRect().top + B.scrollTop + 14);
+    const h = Math.min(640, Math.max(240, need + bar)); if (prefs.get('todayH', 0) !== h) prefs.set('todayH', h);
+    if (Math.abs(outerHeight - h) > 4) try { const low = screenY + outerHeight / 2 > screen.availHeight / 2 && screenY > 100, by = outerHeight - h; resizeTo(outerWidth, h); if (low) moveBy(0, by); } catch (_) { }
   },
   bye(away) { const end = () => { try { window.close(); } catch (_) { } }; api('tray/closed', { away: !!away }).then(end, end); },
   async fetch() { const j = await api('notes/get'); this.items = Array.isArray(j.items) ? j.items.filter(i => i && typeof i.t === 'string') : []; },
@@ -9903,7 +9915,7 @@ const Today = {
   async tick(id) {   // on a fresh copy, so nothing that changed in between is lost
     await this.fetch(); const i = this.items.find(x => x.id === id); if (!i) { this.draw(); return; }
     if (i.done) { i.done = false; delete i.dt; this.ticked.delete(id); } else { Notes.tick(i); if (i.done) this.ticked.add(id); }
-    await api('notes/set', { patch: { items: this.items } }); this.draw();
+    await api('notes/set', { patch: { items: this.items } }); await api('tray/ticked', { item: i }); this.draw();
   },
   draw() {
     const now = Date.now(), B = $('.td-b', this.box); B.textContent = '';

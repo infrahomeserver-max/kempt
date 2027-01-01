@@ -5,6 +5,15 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Today in the tray menu** (Linux): the small window with today's events, checklist and clocks is now the first line of the menu, because on GNOME and Ubuntu one click on the icon only opens the menu.
+
+### Changed
+- The small window is as high as what it shows, and an item ticked there is updated at once in an open Kempt window.
+
+### Fixed
+- *Open huge files* on the start page no longer says "Not tried yet" when the largest file you opened is a huge one.
+
 ## [0.2.93] - 2026-12-31
 
 ### Added

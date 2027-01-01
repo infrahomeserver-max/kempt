@@ -75,7 +75,7 @@ async def main():
         call("tray/open", {}); took = await grows(before, plog, log)
         print("Open Kempt in the small window opens Kempt after", took, "s"); ok &= took is not None and len(popups()) == 1
         call("inbox", {"touch": True, "cid": "page2", "vis": True}); call("inbox", {"bye": True, "cid": "page2"})
-        os.remove(d + "/bin/google-chrome")
+        shutil.move(d + "/bin/google-chrome", d + "/chrome.stub")
         menu_path = (await props.call_get("org.kde.StatusNotifierItem", "Menu")).value
         mi = await bus.introspect(name, menu_path); mo = bus.get_proxy_object(name, menu_path, mi)
         dm = mo.get_interface("com.canonical.dbusmenu")
@@ -84,6 +84,9 @@ async def main():
         print("menu:", labels)
         ok &= {"Take screenshot", "Open Kempt", "Checklist & reminders", "World clock", "Quit Kempt"} <= set(labels)
         ids = [c.value[0] for c in layout[2]]
+        ok &= labels[0] == "Today"; n0 = len(lines(plog))   # one click on GNOME opens only the menu: the small window is its first line
+        shutil.copy(d + "/chrome.stub", d + "/bin/google-chrome"); await dm.call_event(ids[0], "clicked", Variant("i", 0), 0); took = await grows(n0, plog)
+        print("Today in the menu opened the small window after", took, "s"); ok &= took is not None and "popup=today" in lines(plog)[-1]; os.remove(d + "/bin/google-chrome")
         await dm.call_event(ids[labels.index("Checklist & reminders")], "clicked", Variant("i", 0), 0)
         for _ in range(100):
             if lines(log)[-1].endswith("&view=notes"): break

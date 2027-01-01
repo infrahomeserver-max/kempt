@@ -135,6 +135,9 @@ with sync_playwright() as pw:
     wb = pg.evaluate("prefs.get('winBox', null)")
     check("the window size and place are recorded", isinstance(wb, dict) and (wb.get("max") or (wb.get("w", 0) > 300 and "x" in wb)), wb)
 
+    # "Not tried yet" on huge files, although the largest file on the same page is huge (opened before uses were counted)
+    huge = lambda size: pg.evaluate("(size) => { prefs.set('stats', { use: { findbar: 3 }, big: { name: 'a.log', size } }); const f = Welcome.featOrder().find(x => x.f.topic === 'search'); return f.fresh }", size)
+    check("'Not tried yet' goes away once a huge file was opened", huge(1000) is True and huge(7 << 30) is False)
     check("no page errors", not errs, errs)
     br.close(); g.stop()
 print(f"\n{PASS} passed, {FAIL} failed"); sys.exit(1 if FAIL else 0)

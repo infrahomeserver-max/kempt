@@ -925,6 +925,18 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
         n if n.starts_with("pdf/") => crate::pdf::api(n, p).map_err(|e| ApiError { status: 400, msg: e }),
         "vault/opendoc" => app.open_sealed(gs(p, "id").unwrap_or("")),
         n if n.starts_with("vault/") => crate::vault::api(n, p, &crate::vault::Cfg::of(&app.store.get())).map_err(|e| ApiError { status: 400, msg: e }),
+        // an item was ticked in the small window: every open Kempt window takes it over, or its older copy would undo the tick
+        "tray/ticked" => {
+            let it = &p["item"];
+            if !it["id"].is_string() || !it["t"].is_string() {
+                return Err(ApiError { status: 400, msg: "not a checklist item".into() });
+            }
+            let ids: Vec<String> = app.pages.lock().unwrap().iter().filter(|(_, t)| t.0 > Instant::now()).map(|(k, _)| k.clone()).collect();
+            let (m, cv) = &app.inbox;
+            m.lock().unwrap().extend(ids.into_iter().map(|id| json!({"todo": it, "to": id})));
+            cv.notify_all();
+            Ok(Value::Null)
+        }
         "tray/closed" => {
             if gb(p, "away").unwrap_or(false) {
                 crate::service::today_went_away();

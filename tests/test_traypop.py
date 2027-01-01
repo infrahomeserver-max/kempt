@@ -15,10 +15,13 @@ with sync_playwright() as pw:
     br = pw.chromium.launch(); g = Gui([]); errs = []
     ctx = br.new_context(viewport={"width": 380, "height": 600}, timezone_id="UTC", locale="en-GB")
     def page(q=""):
-        p = ctx.new_page(); p.set_default_timeout(8000); p.on("pageerror", lambda e: errs.append(str(e))); p.clock.install(time=T0); p.goto(g.url + q); p.wait_for_timeout(1200); return p
+        p = ctx.new_page(); p.add_init_script("window.__rs = []; window.resizeTo = (w, h) => window.__rs.push([w, h]); Object.defineProperty(window, 'outerHeight', { get: () => innerHeight + 30 })"); p.set_default_timeout(8000); p.on("pageerror", lambda e: errs.append(str(e))); p.clock.install(time=T0); p.goto(g.url + q); p.wait_for_timeout(1200); return p
     call = lambda p, n, b: p.evaluate("([n, b]) => api(n, b)", [n, b])
     e = page("&popup=today"); t = e.inner_text(".tdw")
     check("nothing planned: it says so, and the clock is there", "No events today." in t and "Nothing to do." in t and e.locator(".td-c span").count() >= 1, t)
+    gap = lambda p: p.evaluate("(() => { const b = document.querySelector('.td-b'), l = b.lastElementChild; return [window.__rs, b.getBoundingClientRect().bottom - l.getBoundingClientRect().bottom, prefs.get('todayH')] })()")
+    rs, below, kept = gap(e); left = below - (630 - rs[0][1]) if rs else 999
+    check("with little to show the window asks to be as high as its content, no empty area", len(rs) == 1 and rs[0][1] < 420 and 8 <= left <= 24 and kept == rs[0][1], (rs, below, left, kept))
     ev = lambda i, t, a, b, **k: dict({"id": i, "t": t, "s": a, "e": b, "c": "w"}, **k)
     evs = e.evaluate("""([a]) => a""", [[ev("e1", "Early call", ms(11, 8), ms(11, 8, 30)), ev("e2", "Standup", ms(11, 11), ms(11, 11, 30)), ev("e3", "Dentist <b>x</b>", ms(11, 16, 30), ms(11, 18)), ev("e4", "Tomorrow thing", ms(12, 9), ms(12, 10))]])
     call(e, "calendar/set", {"patch": {"events": evs}})
@@ -36,6 +39,7 @@ with sync_playwright() as pw:
     box = p.evaluate("(() => { const d = document.documentElement, b = document.querySelector('.td-b'); return [d.scrollWidth <= innerWidth, b.scrollWidth <= b.clientWidth, [...document.querySelectorAll('.td-r')].every(r => r.getBoundingClientRect().height >= 34), document.querySelector('.td-h').getBoundingClientRect().left === 0] })()")
     check("nothing sticks out sideways, a long item is cut with dots", all(box), box)
     saved = lambda: {i["id"]: i for i in call(p, "notes/get", {})["items"]}
+    check("with more to show it is higher, never above 640", gap(p)[2] > kept and gap(p)[2] <= 640, gap(p))
     p.locator("label.td-r", has_text="Send invoice").locator("input").click(); p.wait_for_timeout(500)
     check("ticking an item saves it and strikes it through", saved()["a1"]["done"] is True and p.locator("label.td-r.done").count() == 1)
     p.locator("label.td-r", has_text="Send invoice").locator("input").click(); p.wait_for_timeout(500)
@@ -46,6 +50,13 @@ with sync_playwright() as pw:
     p.locator("label.td-r", has_text="Late one").locator("input").click(); p.wait_for_timeout(500); s = saved()
     check("an item added elsewhere meanwhile is not lost", "zz" in s and s["a3"]["done"] is True and len(s) == 8, list(s))
     n0 = p.inner_text(".td-c"); p.clock.run_for(61000); p.wait_for_timeout(200); check("the clocks go on", p.inner_text(".td-c") != n0 and "15:31" in p.inner_text(".td-c"), p.inner_text(".td-c"))
+    # with Kempt open at the same time: its window takes the tick over and does not undo it with its older copy
+    m = ctx.new_page(); m.on("pageerror", lambda e: errs.append(str(e))); m.goto(g.url); m.wait_for_timeout(1500); m.evaluate("actions.notes()"); m.wait_for_timeout(500)
+    p.locator("label.td-r", has_text="Renew domain").locator("input").click(); p.wait_for_timeout(1200)
+    check("an open Kempt window shows the tick at once", m.evaluate("Notes.items.find(i => i.id === 'a2').done") is True)
+    m.evaluate("Notes.items.find(i => i.id === 'a1').t = 'Send invoice 2'; Notes.save()"); m.wait_for_timeout(1200); s2 = saved()
+    check("saving there afterwards keeps the tick, and its own change", s2["a2"]["done"] is True and s2["a1"]["t"] == "Send invoice 2", (s2["a2"], s2["a1"]))
+    bad = p.evaluate("api('tray/ticked', { item: { id: 5 } }).then(() => 'taken', () => 'refused')"); check("junk is refused", bad == "refused"); m.close()
     st = call(p, "vault/status", {}); sent = []; p.on("request", lambda r: sent.append(r.url.split("/api/")[-1]) if "/api/" in r.url else None)
     p.clock.run_for(30000); p.wait_for_timeout(300); check("the small window does not count as an open Kempt window", not any("inbox" in u for u in sent), sent)
     p.keyboard.press("Escape"); p.wait_for_timeout(400); check("Esc closes it", p.is_closed() or any("tray/closed" in u for u in sent), sent)

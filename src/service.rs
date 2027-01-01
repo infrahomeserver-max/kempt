@@ -743,7 +743,7 @@ pub fn today_went_away() {
     }
 }
 
-/// a click on the tray icon while no Kempt window is open: today's events, the checklist and the clock in a small window. A second click closes it.
+/// "Today" in the tray menu, and a click on the tray icon while no Kempt window is open: today's events, the checklist and the clock in a small window. A second click closes it.
 #[cfg(target_os = "linux")]
 fn today_popup(url: &str, own: bool) {
     if popup_shows("popup=today") {
@@ -753,7 +753,9 @@ fn today_popup(url: &str, own: bool) {
     if TODAY_AWAY.lock().is_ok_and(|g| g.is_some_and(|t| t.elapsed() < Duration::from_millis(900))) {
         return;
     }
-    let (w, h) = (380, 600);
+    // as high as what it shows needed last time (the page measures it), so it opens at the right size
+    let h = crate::state::Store::new().get()["todayH"].as_i64().unwrap_or(420).clamp(240, 640) as i32;
+    let w = 380;
     let (_, x, y, sw, sh) = crate::clip::where_you_are().unwrap_or((0, 1900, 0, 1920, 1080));
     let (px, py) = popup_place((x, y), (sw, sh), (w, h));
     if !open_popup(&format!("{url}&popup=today"), px, py, w, h) {
@@ -1133,6 +1135,8 @@ pub fn start_tray(url: String, own_window: bool, clip: std::sync::Arc<crate::sta
                 false
             };
             let mut v: Vec<ksni::MenuItem<Self>> = Vec::new();
+            // the small window of the double-click: on GNOME and Ubuntu one click on the icon only opens this menu
+            v.push(StandardItem { label: "Today".into(), activate: Box::new(|t: &mut Self, _tok: Option<String>| { let (url, own) = (t.url.clone(), t.own); std::thread::spawn(move || today_popup(&url, own)); }), ..Default::default() }.into());
             if self.on {
                 // the small clipboard window at the mouse, the same as the key: pick an entry and it is pasted where you were
                 v.push(StandardItem { label: format!("Clipboard history{}", key("clip")), activate: Box::new(move |t: &mut Self, _tok: Option<String>| { if !run_me(&["clip"]) { tray_open("&view=clip", &t.url, t.own); } }), ..Default::default() }.into());
