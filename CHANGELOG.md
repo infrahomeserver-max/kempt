@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.96] - 2027-01-01
+
 ### Added
 - **XML and HTML fold** by their tags, like JSON. JSON or XML in a `.txt` file, or in a file without an ending, folds and formats too.
 - **Query works on XML**: `..Worker[?(@.Pay > 150)].Name`. The examples in the window use the names in your file.
