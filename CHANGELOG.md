@@ -5,6 +5,8 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.94] - 2027-01-01
+
 ### Added
 - **Fold and mark while you edit**: the arrows beside `{ }` and `[ ]` blocks and the red dots (click a line number) are now always there. Folding does not move the text, and Ctrl+Z and the cursor are kept; a click in the text goes on typing, which opens the folded blocks. Dots stay on their line when lines are added or removed above.
 - **Find everywhere from a PDF**: Alt+Shift+F works while a PDF is in front.
