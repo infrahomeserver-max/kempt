@@ -2257,7 +2257,7 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
 fn fold_list(i: &DocInfo, c: &Copy) -> Vec<crate::folds::Fold> {
     let n = c.count();
     let lower = i.name.to_ascii_lowercase();
-    let by_indent = i.kind == "text" && (lower.ends_with(".py") || lower.ends_with(".yaml") || lower.ends_with(".yml"));
+    let by_indent = matches!(i.kind, "text" | "code") && (lower.ends_with(".py") || lower.ends_with(".yaml") || lower.ends_with(".yml"));
     let by_brackets = matches!(i.kind, "json" | "code");
     if n > 3_000_000 || !(by_indent || by_brackets) {
         return vec![];

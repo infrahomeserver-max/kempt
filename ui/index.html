@@ -160,11 +160,18 @@ mark.sl { background:var(--sel); color:inherit; }
 mark.cm { background:#ff9f1c; color:#111; outline:2px solid #ff9f1c; border-radius:2px; box-shadow:0 0 0 1px #111 inset; }
 .line.cur mark.cm { outline:2px solid #ff9f1c; }
 .ce { position:absolute; inset:0; display:flex; background:var(--bg); }
-.ce-g { flex:none; overflow:hidden; background:var(--bg); border-right:1px solid var(--border); position:relative; user-select:none; }
-.ce-gi { position:absolute; top:0; right:10px; text-align:right; color:var(--gutter); line-height:20px; white-space:pre; }
+.ce-g { flex:none; overflow:hidden; background:var(--bg); position:relative; user-select:none; }
+.ce-gi { position:absolute; top:0; left:0; right:0; text-align:right; color:var(--gutter); line-height:20px; white-space:pre; }
+.ce-gi .gr { position:relative; padding-right:24px; cursor:pointer; } .ce-gi .gr:hover { color:var(--fg); } .ce-gi .gr.cur { background:var(--curline); color:var(--fg); }
+.ce-bml div { position:absolute; left:0; right:0; background:color-mix(in srgb, #e5484d 14%, transparent); pointer-events:none; }
+/* a red dot on a marked line, a faint one under the pointer */
+.gr.bm::before, .vs-row.bm .ln::before, .gr:not(.bm):hover::before, .vs-row:not(.bm) .ln:hover::before { content:''; position:absolute; left:6px; top:5px; width:10px; height:10px; border-radius:50%; background:#e5484d; }
+.gr:not(.bm):hover::before, .vs-row:not(.bm) .ln:hover::before { opacity:.35; }
+.gr .fo { position:absolute; right:3px; top:2px; width:16px; height:16px; border-radius:3px; } .gr .fo::before { content:''; position:absolute; left:5px; top:4px; width:5px; height:5px; border-right:1.6px solid currentColor; border-bottom:1.6px solid currentColor; transform:rotate(45deg); }
+.gr .fo:hover { background:rgba(128,128,128,.25); color:var(--fg); } .ce.ghost { z-index:4; pointer-events:none; }
 .ce-s { flex:1; overflow:auto; position:relative; }
 .ce-in { position:relative; min-width:100%; }
-.ce-cur { position:absolute; left:0; right:0; height:20px; background:var(--curline); box-shadow:inset 2px 0 0 var(--accent); pointer-events:none; }
+.ce-cur { position:absolute; left:0; right:0; height:20px; background:var(--curline); pointer-events:none; }
 .ce-hl, .ce-ta { position:absolute; left:10px; top:0; margin:0; padding:0; border:0; font:inherit; line-height:20px; white-space:pre; tab-size:4; letter-spacing:0; }
 .ce-hl { right:0; pointer-events:none; color:var(--fg); }
 .ce-ta { background:transparent; color:transparent; caret-color:var(--fg); resize:none; outline:none; overflow:hidden; top:8px; width:calc(100% - 10px); height:calc(100% - 8px); }
@@ -262,15 +269,15 @@ textarea.cell-edit:focus, textarea.cell-edit:focus-visible { outline:none; borde
 .drow .fdot { margin:0 4px; padding:0 6px; border-radius:4px; background:rgba(128,128,128,.22); color:var(--fg-dim); cursor:pointer; font-size:.9em; } .drow .fdot:hover { color:var(--fg); }
 .drow .ln:not([data-n=""]) { cursor:pointer; } .drow .ln:not([data-n=""]):hover { color:var(--fg); }
 .drow .ln.mk { color:#e9a23b; font-weight:700; } .drow .ln.mk::before { content:'●'; color:#e5484d; font-size:9px; margin-right:4px; vertical-align:1px; }
-.vs-row.line .ln { cursor:pointer; position:relative; }
-.vs-row .fo { position:absolute; right:2px; top:50%; width:14px; height:14px; margin-top:-7px; opacity:0; cursor:pointer; border-radius:3px; }
-.vs-row .fo::before { content:''; position:absolute; left:4px; top:3px; width:5px; height:5px; border-right:1.6px solid currentColor; border-bottom:1.6px solid currentColor; transform:rotate(45deg); }
-.vs-row .fo.c::before { transform:rotate(-45deg); left:3px; top:4px; }
-.vs-row:hover .fo, .vs-root:hover .fo.c, .fo.c { opacity:.85; } .vs-row .fo:hover { background:var(--hover, rgba(128,128,128,.25)); opacity:1; }
+.vs-row.line .ln { cursor:pointer; position:relative; padding:0 24px 0 0; } .vs-row.line .tx { padding-left:10px; } .vs-row.line.cur { box-shadow:none; }
+.vs-row .fo { position:absolute; right:3px; top:2px; width:16px; height:16px; cursor:pointer; border-radius:3px; }
+.vs-row .fo::before { content:''; position:absolute; left:5px; top:4px; width:5px; height:5px; border-right:1.6px solid currentColor; border-bottom:1.6px solid currentColor; transform:rotate(45deg); }
+.vs-row .fo.c::before { transform:rotate(-45deg); left:3px; top:5px; }
+.vs-row .fo:hover { background:rgba(128,128,128,.25); }
 .vs-row .fdot { margin:0 4px; padding:0 6px; border-radius:4px; background:rgba(128,128,128,.22); color:var(--fg-dim); cursor:pointer; font-size:.9em; } .vs-row .fdot:hover { color:var(--fg); }
 .ce-i { display:inline-block; } .ig { background-image:repeating-linear-gradient(90deg, var(--guide, rgba(128,128,128,.30)) 0 1px, transparent 1px calc(var(--u) * 1ch)); background-size:calc(var(--n) * 1ch) 100%; background-repeat:no-repeat; }
 .ig.ga, .ga .ig { background-image:linear-gradient(90deg, transparent calc(var(--ak) * var(--u) * 1ch), color-mix(in srgb, var(--fg) 62%, transparent) 0 calc(var(--ak) * var(--u) * 1ch + 1.5px), transparent 0), repeating-linear-gradient(90deg, var(--guide, rgba(128,128,128,.30)) 0 1px, transparent 1px calc(var(--u) * 1ch)); background-size:calc(var(--n) * 1ch) 100%, calc(var(--n) * 1ch) 100%; }
-.tmenu.fmenu button:disabled { opacity:.45; } .tmenu.fmenu { min-width:250px; padding:4px; } .tmenu.fmenu button { display:flex !important; align-items:center; justify-content:flex-start !important; gap:14px; width:100%; height:30px; padding:0 10px !important; border:0 !important; background:transparent; color:var(--fg); text-align:left; border-radius:6px !important; } .tmenu.fmenu button:hover { background:var(--bg-hover) !important; } .tmenu.fmenu .tl { flex:1; } .tmenu.fmenu .tk { font:11px ui-monospace,monospace; color:var(--fg-dim); min-width:12px; text-align:right; } .tmenu .sepl { height:1px; background:var(--border); margin:3px 0; } .tmenu .kb { float:right; margin-left:18px; color:var(--fg-dim); font-size:11px; } .vs-row.line.bm .ln::before { content:'●'; color:#e5484d; font-size:9px; margin-right:4px; vertical-align:1px; }
+.tmenu.fmenu button:disabled { opacity:.45; } .tmenu.fmenu { min-width:250px; padding:4px; } .tmenu.fmenu button { display:flex !important; align-items:center; justify-content:flex-start !important; gap:14px; width:100%; height:30px; padding:0 10px !important; border:0 !important; background:transparent; color:var(--fg); text-align:left; border-radius:6px !important; } .tmenu.fmenu button:hover { background:var(--bg-hover) !important; } .tmenu.fmenu .tl { flex:1; } .tmenu.fmenu .tk { font:11px ui-monospace,monospace; color:var(--fg-dim); min-width:12px; text-align:right; } .tmenu .sepl { height:1px; background:var(--border); margin:3px 0; } .tmenu .kb { float:right; margin-left:18px; color:var(--fg-dim); font-size:11px; }
 .b-mk .mkn { margin-left:4px; font-size:11px; color:var(--accent); } .b-mk.on .mkn { color:inherit; font-weight:700; } .b-mk .mkn:empty { display:none; }
 .drow .cell { overflow:hidden; padding-left:4px; user-select:text; min-width:0; }
 .drow .cell > .in { display:inline-block; transform:translateX(calc(var(--hoff,0) * -1px)); }
@@ -418,7 +425,7 @@ button.primary kbd { background:rgba(255,255,255,.18); border-color:rgba(255,255
 /* editor chrome */
 .hbar { background:var(--bg2); height:24px; padding:0 12px; }
 .hbar input[type=range] { accent-color:var(--accent); height:14px; }
-.line .ln, .drow .ln { font-size:calc(var(--code-fs,12.5px) - .5px); }
+.line .ln, .drow .ln, .ce-gi { font-size:calc(var(--code-fs,12.5px) - .5px); }
 .line.cur { background:var(--curline); }
 
 /* find widget */
@@ -444,7 +451,7 @@ button.primary kbd { background:rgba(255,255,255,.18); border-color:rgba(255,255
 .find .ins .tgs { background:transparent; padding:0; gap:2px; }
 .find .ins .tg, .find .ins .mode { height:22px; min-width:24px; padding:0 4px; border:0; border-radius:4px; background:transparent; color:var(--fg-dim); font-size:12px; font-family:var(--mono); font-variant-ligatures:none; }
 .find .ins .tg:hover, .find .ins .mode:hover { background:var(--bg3); color:var(--fg); }
-.find .ins .tg.on, .find .ins .mode.all { background:color-mix(in srgb, var(--accent) 22%, transparent); color:var(--accent); font-weight:400; }
+.find .ins .tg.on, .find .ins .mode.all { background:color-mix(in srgb, var(--accent) 22%, transparent); color:var(--fg); font-weight:400; }
 .find .ins .mode.off { display:none; }
 .find .fnav { display:inline-flex; align-items:center; gap:2px; flex:none; margin-left:0; }
 .find .fnav .cnt { width:auto; min-width:44px; max-width:120px; padding:0 4px; }
@@ -453,6 +460,7 @@ button.primary kbd { background:rgba(255,255,255,.18); border-color:rgba(255,255
 .find .fsep { display:block; width:1px; height:16px; background:var(--border); margin:0 3px; flex:none; }
 .find .fnav .flat, .find .tl .act { width:28px; min-width:28px; height:28px; padding:0; border:0; border-radius:6px; background:transparent; color:var(--fg-dim); display:inline-flex; align-items:center; justify-content:center; font-size:14px; transition:width .12s, min-width .12s; }
 .find .tl-gl { flex-wrap:wrap; }
+.find.only-gl .tool:not(.glb), .find.only-gl .tgm { display:none; }
 .find .tl-gl .gl-f { max-width:160px; overflow:hidden; text-overflow:ellipsis; }
 .find .tl-gl .gl-f[hidden], .find .tl-gl .gl-ch[hidden] { display:none; }
 #gf-panel { position:absolute; left:0; top:0; bottom:0; width:270px; display:flex; flex-direction:column; background:var(--bg2); border-right:1px solid var(--border); z-index:3; font-size:12px; }
@@ -471,7 +479,7 @@ button.primary kbd { background:rgba(255,255,255,.18); border-color:rgba(255,255
 #gf-panel mark { background:color-mix(in srgb, var(--accent) 30%, transparent); color:var(--fg); border-radius:3px; padding:0 2px; }
 @media (max-width:720px) { #gf-panel { width:190px; } #main.gf-on > .panel { left:190px; } }
 .find .fnav .flat:hover { background:var(--bg3); color:var(--fg); }
-.find .fnav .tool.on { background:color-mix(in srgb, var(--accent) 22%, transparent); color:var(--accent); }
+.find .fnav .tool.on { background:color-mix(in srgb, var(--accent) 22%, transparent); color:var(--fg); }
 .find .fnav .flat svg, .find .tl .act svg, .find .tli svg { width:16px; height:16px; }
 .find .fnav .tool[hidden] { display:none; }
 .find .fnav .lgo:disabled { opacity:.5; cursor:progress; }
@@ -491,7 +499,7 @@ button.primary kbd { background:rgba(255,255,255,.18); border-color:rgba(255,255
 .find .tlc { margin-left:auto; } .find .tlc:empty { display:none; }
 .find .seg { display:inline-flex; border:1px solid var(--border); border-radius:6px; overflow:hidden; flex:none; padding:0; background:transparent; }
 .find .seg button { height:26px; padding:0 11px; border:0; border-radius:0; background:transparent; color:var(--fg-dim); font-size:12px; }
-.find .seg button.on { background:color-mix(in srgb, var(--accent) 22%, transparent); color:var(--accent); }
+.find .seg button.on { background:color-mix(in srgb, var(--accent) 22%, transparent); color:var(--fg); }
 .find .stp { display:inline-flex; align-items:center; height:28px; box-sizing:border-box; border:1px solid var(--border); border-radius:6px; background:var(--bg); box-shadow:inset 0 1px 2px rgba(0,0,0,.22); flex:none; }
 .find .stp button { width:24px; min-width:24px; height:26px; padding:0; border:0; background:transparent; color:var(--fg-dim); font-size:14px; }
 .find .stp button:hover { color:var(--fg); }
@@ -499,7 +507,7 @@ button.primary kbd { background:rgba(255,255,255,.18); border-color:rgba(255,255
 .find .crow { flex:1; min-width:0; display:flex; gap:4px; overflow:hidden; scroll-behavior:smooth; -webkit-mask-image:linear-gradient(90deg, #000 88%, transparent); mask-image:linear-gradient(90deg, #000 88%, transparent); } .find .crow[hidden] { display:none; }
 .find .crow button { flex:none; height:24px; padding:0 10px; border-radius:12px; border:1px solid var(--border); background:transparent; color:var(--fg-dim); font-size:12px; white-space:nowrap; display:inline-flex; align-items:center; gap:6px; }
 .find .crow button:hover { color:var(--fg); border-color:var(--fg-dim); }
-.find .crow button.on { background:color-mix(in srgb, var(--accent) 22%, transparent); color:var(--accent); border-color:color-mix(in srgb, var(--accent) 50%, transparent); }
+.find .crow button.on { background:color-mix(in srgb, var(--accent) 22%, transparent); color:var(--fg); border-color:color-mix(in srgb, var(--accent) 50%, transparent); }
 .find .crow-empty { font-size:12px; color:var(--fg-dim); align-self:center; white-space:nowrap; }
 .find .sbox { flex:0 1 170px; padding-left:8px; color:var(--fg-dim); } .find .sbox input { padding-left:6px !important; }
 .find .sbox svg { width:13px; height:13px; flex:none; }
@@ -1281,7 +1289,10 @@ html[data-no~="vault"] #btn-vault { display:none !important; }
 .kc-find .fh { display:grid; grid-template-columns:52px 1fr; } .kc-find .fhh { position:relative; height:14px; } .kc-find .fhh i { position:absolute; font-style:normal; font-size:9.5px; color:var(--kc-dim); transform:translateX(-30%); }
 .kc-find .fr1 { display:grid; grid-template-columns:52px 1fr; align-items:center; height:26px; } .kc-find .fl { font-size:11.5px; color:var(--kc-dim); } .kc-find .fl.today { color:var(--kc-accent); font-weight:600; }
 .kc-find .fs { position:relative; overflow:hidden; height:16px; border-radius:4px; background:repeating-linear-gradient(90deg, var(--kc-bg3) 0 calc(100%/24 - 1px), var(--kc-bg) calc(100%/24 - 1px) calc(100%/24)); } .kc-find .fs .ok { position:absolute; top:0; height:100%; min-width:4px; border:0; padding:0; border-radius:3px; background:#2ea36b; opacity:.85; cursor:pointer; } .kc-find .fs .ok:hover { opacity:1; } .kc-find .fs .part { background:#d9a23b; opacity:.7; } .kc-find .fs .sel { position:absolute; top:-2px; height:20px; border:2px solid var(--kc-meet,#9b6bff); border-radius:3px; pointer-events:none; box-sizing:border-box; min-width:5px; }
-.kc-find .fn, .kc-find .none { margin-top:8px; font-size:11px; color:var(--kc-dim); }
+.kc-find .fb { display:grid; gap:6px; } .kc-find .fbr { display:grid; grid-template-columns:86px 1fr auto; gap:2px 10px; align-items:center; width:100%; height:auto; min-height:34px; line-height:1.4; padding:7px 12px; border:1px solid var(--kc-line); border-radius:6px; background:var(--kc-bg); color:var(--kc-fg); font-size:13px; text-align:left; cursor:pointer; }
+.kc-find .fbr:hover { background:var(--kc-bg3); } .kc-find .fbr.on { border-color:var(--kc-accent); background:color-mix(in srgb, var(--kc-accent) 12%, transparent); } .kc-find .fbr b { font-weight:600; } .kc-find .fbr em { font-style:normal; font-size:12px; color:var(--ok); } .kc-find .fbr em.a { color:var(--warn); } .kc-find .fbr span { grid-column:2 / 4; font-size:12px; color:var(--kc-dim); }
+.kc-find .fw { display:flex; align-items:center; gap:8px; height:30px; margin:6px 0 2px; padding:0; border:0; background:transparent; color:var(--kc-fg); font-size:13px; cursor:pointer; } .kc-find .fw i { border:4px solid transparent; border-left-color:currentColor; border-right-width:0; } .kc-find .fw[aria-expanded=true] i { transform:rotate(90deg); }
+.kc-find .fb .none { margin:4px 0; font-size:13px; } .kc-find .fn, .kc-find .none { margin-top:8px; font-size:11px; color:var(--kc-dim); }
 
 /* help */
 .modal.help2 { width:min(860px,94vw); max-height:88vh; } .modal.help2 .body { overflow:auto; }
@@ -1546,8 +1557,7 @@ button:active:not(:disabled) { transform:translateY(1px); }
 #btn-tools::after { content:none; }
 
 /* bookmarks */
-.vs-row.bm { box-shadow:inset 3px 0 0 #e9a23b; background:color-mix(in srgb, #e9a23b 10%, transparent); }
-.vs-row.bm .ln { color:#e9a23b; font-weight:700; }
+.vs-row.bm { background:color-mix(in srgb, #e5484d 14%, transparent); }
 /* log overview */
 .modal .lo-facts { color:var(--fg-dim); font-size:12.5px; margin:-2px 0 8px; } .lo-facts .lnk { cursor:pointer; }
 .lo-legs .lo-leg { background:transparent; border:1px solid transparent; border-radius:999px; height:24px; padding:0 8px; display:inline-flex; align-items:center; gap:6px; color:var(--fg); cursor:pointer; }
@@ -2527,7 +2537,9 @@ class VScroll {
     });
     new ResizeObserver(() => this.render()).observe(root);
   }
-  height() { return this.rows.clientHeight; }
+  height() { return this.root.clientHeight; }
+  /** move the drawn rows by less than a row (the editor scrolls by pixels, this one by rows); the first scroll lets go of it */
+  setShift(d) { this.shift = d; this.rows.style.transform = d ? `translateY(${d}px)` : ''; this.rows.style.bottom = d < 0 ? d + 'px' : ''; }
   vis() { return Math.max(1, Math.floor(this.height() / this.rowH)); }
   maxTop() { return Math.max(0, this.total - this.vis()); }
   setTotal(n) { this.lines = n; this.total = n - this.hcount; this.top = Math.min(this.top, this.maxTop()); this.render(); }
@@ -2546,7 +2558,7 @@ class VScroll {
   rowOf(l) { return this.pool.find(r => r._ln === l && r.style.display !== 'none') || null; }
   scrollBy(n) { this.setTop(this.top + n); }
   /** the rows are drawn by hand, so the browser sends no scroll event: 'vscroll' says the view moved (an open edit box must not stay behind) */
-  setTop(t) { t = Math.min(Math.max(0, t), this.maxTop()); if (Math.floor(t) === Math.floor(this.top) && t === this.top) return; this.top = t; this.render(); this.root.dispatchEvent(new Event('vscroll')); }
+  setTop(t) { t = Math.min(Math.max(0, t), this.maxTop()); if (Math.floor(t) === Math.floor(this.top) && t === this.top) return; if (this.shift) this.setShift(0); this.top = t; this.render(); this.root.dispatchEvent(new Event('vscroll')); }
   scrollToRow(i, center) {
     i = this.visOf(i);
     const v = this.vis(), f = Math.floor(this.top);
@@ -2554,7 +2566,7 @@ class VScroll {
     else if (i < f) this.setTop(i); else if (i >= f + v) this.setTop(i - v + 1);
   }
   render() {
-    const first = Math.floor(this.top), n = this.vis() + 1;
+    const first = Math.floor(this.top), n = this.vis() + 2;
     while (this.pool.length < n) { const r = el('div', 'vs-row'); r.style.height = this.rowH + 'px'; r.style.top = (this.pool.length * this.rowH) + 'px'; this.rows.appendChild(r); this.pool.push(r); }
     let line = this.hid.length ? this.lineOf(first) : first, hi = 0;
     if (this.hid.length) { hi = this.hid.findIndex(h => h[0] > line); if (hi < 0) hi = this.hid.length; }
@@ -2658,7 +2670,7 @@ const GF = {
   off() { clearTimeout(this.tm); this.active = false; this.w = null; this.hits = []; this.i = -1; this.key = ''; this.seq++; this.gseq++; if (this.panel) { this.panel.remove(); this.panel = null; } $('#main').classList.remove('gf-on'); },
   /** another tab came to the front: its own find bar takes over with the same words, so the list and the counter stay */
   attach(tab) {
-    const w = tab && tab.find; if (!this.active || !w || !(w instanceof FindWidget) || w === this.w) return;
+    const w = tab && (tab.find || tab.gfw); if (!this.active || !w || !(w instanceof FindWidget) || w === this.w) return;
     const o = this.w; this.w = w;
     w.q.value = o.q.value; w.st = { ...o.st }; w.mode.value = o.mode.value;
     for (const [k, key] of [['case', 'case'], ['word', 'word'], ['re', 'regex'], ['ph', 'phrase']]) w.root.querySelector('.' + k).classList.toggle('on', !!w.st[key]);
@@ -2722,9 +2734,15 @@ const GF = {
     this.i = this.i < 0 ? (dir > 0 ? 0 : n - 1) : (this.i + dir + n) % n;
     this.mark(); this.count(); return this.go(this.hits[this.i]);
   },
-  onKey(e) {   // F3 / Shift+F3 walk on, in any tab (a PDF tab has no find bar of its own)
+  onKey(e) {
+    { const t = Tabs.active; if (e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 'f' && t && t.kind === 'pdf' && t.root) { e.preventDefault(); e.stopPropagation(); this.fromPdf(t); return true; } }   // F3 / Shift+F3 walk on, in any tab (a PDF tab has no find bar of its own)
     if (!this.active || e.key !== 'F3' || e.ctrlKey || e.altKey || e.metaKey) return false;
     e.preventDefault(); e.stopPropagation(); this.step(e.shiftKey ? -1 : 1); return true;
+  },
+  /** a PDF tab has no find bar of its own: it gets one that only does this search */
+  fromPdf(tab) {
+    const w = tab.gfw = tab.gfw || new FindWidget(tab.panel, { onChange: () => { }, onStep: d => this.step(d), onClose: () => tab.root.focus() }); w.root.classList.add('only-gl');
+    if (w.tool === 'gl') { w.q.focus(); w.q.select(); return; } w.open(false, ''); w.openTool('gl', true); w.q.focus();
   },
   tabFor(h) {
     const L = Tabs.list;
@@ -3789,6 +3807,13 @@ class CodeEditor {
     const q = s => this.root.querySelector(s);
     this.g = q('.ce-g'); this.gi = q('.ce-gi'); this.s = q('.ce-s'); this.inn = q('.ce-in'); this.hl = q('.ce-hl'); this.ta = q('.ce-ta'); this.ta.spellcheck = prefs.get('spell', false) === true; this.cur = q('.ce-cur');
     this.s.addEventListener('scroll', () => this.wrap ? this.scrollGutter() : this.paint());
+    this.fst = new Set(); this.bmL = el('div', 'ce-bml'); this.inn.insertBefore(this.bmL, this.hl);
+    // beside the text: the arrow folds a block, anywhere else puts a red dot on the line (or takes it away)
+    this.g.addEventListener('mousedown', e => {
+      const r = e.target.closest('.gr'); if (!r || e.button !== 0) return; e.preventDefault(); const l = +r.dataset.l;
+      if (e.target.closest('.fo')) this.o.onFold && this.o.onFold(l); else this.o.onMark && this.o.onMark(l);
+    });
+    this.g.addEventListener('wheel', e => { this.s.scrollTop += e.deltaMode === 1 ? e.deltaY * this.RH * 3 : e.deltaY; e.preventDefault(); }, { passive: false });
     // a click in the empty space below the last line puts the cursor at the very end of the text
     this.s.addEventListener('mousedown', e => {
       if (e.button !== 0) return;
@@ -3805,6 +3830,32 @@ class CodeEditor {
     this.ta.addEventListener('mousedown', () => setTimeout(() => this.caret(false), 0));
     new ResizeObserver(() => { this.measure(); this.size(); this.paint(); }).observe(this.s);
   }
+  /** the width beside the text: room for a dot, the line number and an arrow. The view that folds uses the same number, so nothing moves */
+  static gut(n, cw) { return Math.ceil(String(n).length * cw) + 46; }
+  gr(i, h) {
+    const m = this.o.marks && this.o.marks(), on = !!m && m.has(i), f = this.fst.has(i);
+    return `<div class="gr${on ? ' bm' : ''}${i === this.ln ? ' cur' : ''}" data-l="${i}" style="height:${h}px">${i + 1}${f ? '<i class="fo" title="Fold this block"></i>' : ''}</div>`;
+  }
+  paintMarks(a, b) {
+    const m = this.o.marks && this.o.marks(); let h = '';
+    if (m && m.size) for (const l of m) if (l >= a && l < b) h += `<div style="top:${(this.wrap && this.lt ? this.lt[l] || 0 : l * this.RH) + this.PAD}px;height:${this.wrap && this.lh ? this.lh[l] || this.RH : this.RH}px"></div>`;
+    if (this._mh !== h) { this.bmL.innerHTML = h; this._mh = h; }
+  }
+  /** lines were added or removed: where did line l go? (null = it was deleted) */
+  static moved(a, b) {
+    let p = 0, q = 0; const n = Math.min(a.length, b.length); while (p < n && a[p] === b[p]) p++;
+    while (q < n - p && a[a.length - 1 - q] === b[b.length - 1 - q]) q++;
+    const d = b.length - a.length, mid = b.length - q - p;
+    return l => l < p ? l : l >= a.length - q ? l + d : l - p < mid ? l : null;
+  }
+  follow(old) {
+    const m = this.o.marks && this.o.marks(); if (!(m && m.size) && !this.fst.size) return;
+    if (old.length === this.lines.length) return;
+    const f = CodeEditor.moved(old, this.lines), go = set => { const v = [...set].map(f).filter(x => x !== null && x < this.lines.length); set.clear(); v.forEach(x => set.add(x)); };
+    if (m) go(m); go(this.fst);
+  }
+  /** pixels from the top of the text area to line l, as it is on screen now */
+  yOf(l) { return (this.wrap && this.lt ? this.lt[l] || 0 : l * this.RH) + this.PAD - this.s.scrollTop; }
   /** Find in the editor: f = { m: matcher, cur: the hit that is selected } or null */
   setFind(f) { this.fnd = f; this.paint(); }
   fmarks(i, t) {
@@ -3816,8 +3867,8 @@ class CodeEditor {
   setLang(l) { this.lang = l; this.sv = 1; this.states = ['main']; this.paint(); }
   get value() { return this.ta.value; }
   setValue(t, keepScroll) {
-    const top = this.s.scrollTop, left = this.s.scrollLeft;
-    this.ta.value = t; this.dirty = false; this._iu = null; this.rescan(0); this.measure(); this.size(); if (!keepScroll) { this.s.scrollTop = 0; this.s.scrollLeft = 0; } this.paint();
+    const top = this.s.scrollTop, left = this.s.scrollLeft, old = this.lines;
+    this.ta.value = t; this.dirty = false; this._iu = null; this.rescan(0); this.follow(old); this.measure(); this.size(); if (!keepScroll) { this.s.scrollTop = 0; this.s.scrollLeft = 0; } this.paint();
     if (keepScroll) { this.s.scrollTop = top; this.s.scrollLeft = left; } else { this.s.scrollTop = 0; this.s.scrollLeft = 0; this.ta.setSelectionRange(0, 0); }
     this.caret(false);
   }
@@ -3843,7 +3894,7 @@ class CodeEditor {
     const kids = this.hl.children, hs = [], tops = []; let y = 0;
     for (let i = 0; i < n; i++) { const h = kids[i] ? kids[i].offsetHeight || this.RH : this.RH; tops.push(y); hs.push(h); y += h; }
     this.lt = tops; this.lh = hs;
-    this.gi.innerHTML = hs.map((h, i) => `<div style="height:${h}px">${i + 1}</div>`).join('');
+    this.gi.innerHTML = hs.map((h, i) => this.gr(i, h)).join(''); this.paintMarks(0, n);
     this.inn.style.height = Math.max(this.s.clientHeight, y + this.PAD * 2 + 20) + 'px'; this.ta.style.height = (y + 20) + 'px';
     this.scrollGutter(); this.placeCur();
   }
@@ -3853,11 +3904,11 @@ class CodeEditor {
     else { this.cur.style.top = (ln * this.RH + this.PAD) + 'px'; this.cur.style.height = ''; }
   }
   size() {
-    if (this.wrap) { this.inn.style.width = ''; this.g.style.width = (String(this.lines.length).length * this.cw + 28) + 'px'; return; }
+    if (this.wrap) { this.inn.style.width = ''; this.g.style.width = CodeEditor.gut(this.lines.length, this.cw) + 'px'; return; }
     const w = this.s.clientWidth, h = this.s.clientHeight;
     this.inn.style.width = Math.max(w, Math.ceil(this.maxLen * this.cw) + this.PAD * 2 + 40) + 'px';
     this.inn.style.height = Math.max(h, this.lines.length * this.RH + this.PAD * 2 + 20) + 'px';
-    this.g.style.width = (String(this.lines.length).length * this.cw + 28) + 'px';
+    this.g.style.width = CodeEditor.gut(this.lines.length, this.cw) + 'px';
   }
   stateAt(i) {
     if (!Syn.multi(this.lang)) return 'main';
@@ -3876,14 +3927,14 @@ class CodeEditor {
       const t = this.lines[i];
       if (t.length > 4000) { out.push(esc(t)); } else { const r = Syn.line(this.lang, t, st); st = r.state; out.push(decorate(t, this.fnd ? r.marks.concat(this.fmarks(i, t)) : r.marks)); }
       out[out.length - 1] = `<span class="ce-i${IG.attr(t, this._iu, 4, this.ag && i >= this.ag.a && i <= this.ag.b ? this.ag.k : null)}">${out[out.length - 1]}</span>`;
-      nums.push(i + 1);
+      nums.push(this.gr(i, this.RH));
     }
     this.hl.style.transform = `translateY(${first * this.RH + this.PAD}px)`; this.hl.innerHTML = out.join('\n') + '\n';
-    this.gi.style.transform = `translateY(${first * this.RH + this.PAD - top}px)`; this.gi.textContent = nums.join('\n');
+    this.gi.style.transform = `translateY(${first * this.RH + this.PAD - top}px)`; this.gi.innerHTML = nums.join(''); this.paintMarks(first, last);
   }
   onInput() {
-    const wasDirty = this.dirty; this.dirty = true;
-    this.rescan(Math.max(0, (this._sl || 0) - 1));
+    const wasDirty = this.dirty, old = this.lines; this.dirty = true;
+    this.rescan(Math.max(0, (this._sl || 0) - 1)); this.follow(old);
     if (this.wrap && !this.canWrap()) { this.setWrap(false); this.o.onWrapOff && this.o.onWrapOff(); }   // grew too big to wrap in the editor
     this.size(); this.paint(); this.caret(true);
     this.o.onChange && this.o.onChange(!wasDirty);
@@ -3891,6 +3942,7 @@ class CodeEditor {
   caret(reveal) {
     const p = this.ta.selectionEnd, ln = this.lineOf(p), v = this.ta.value, col = p - (ln ? v.lastIndexOf('\n', p - 1) + 1 : 0);
     this.ln = ln; this.col = col; this.placeCur();
+    for (const r of this.gi.children) r.classList.toggle('cur', +r.dataset.l === ln);
     { const ag = this._iu ? IG.active(k => this.lines[k], ln, this._iu, 4) : null, a = this.ag, same = (!ag && !a) || (ag && a && ag.k === a.k && ag.a === a.a && ag.b === a.b); this.ag = ag; if (!same) this.paint(); }
     if (reveal !== false && this.wrap && this.lt) {
       const t = (this.lt[ln] || 0), h = Math.min(this.lh[ln] || this.RH, this.RH * 3), s = this.s;
@@ -3995,15 +4047,19 @@ class DocTab {
       const g = this.opt.grep, row = e.target.closest('.vs-row');
       if (g && row && row._i !== undefined) {
         const l = this.cache.get(row._i), src = Tabs.list.find(x => x.info && x.info.id === g.src);
-        if (l && l.o !== null && l.o !== undefined) { if (!src) return toast(g.srcName + ' is closed', 'info'); Tabs.activate(src); (async () => { if (src.mode !== 'text') await src.setMode('viewer'); src.curLine = l.o; src.jump(l.o); })().catch(fail); return; }
+        if (l && l.o !== null && l.o !== undefined) { if (!src) return toast(g.srcName + ' is closed', 'info'); Tabs.activate(src); (async () => { if (src.mode === 'edit') { src.ce.goto(l.o); return; } if (src.mode !== 'text') await src.setMode('viewer'); src.curLine = l.o; src.jump(l.o); })().catch(fail); return; }
       }
       this.wordSelect();
     });
     this.scroller.root.addEventListener('copy', e => { if (this.csel && this._cselText != null) { e.preventDefault(); e.clipboardData.setData('text/plain', this._cselText); } });
-    this.scroller.root.addEventListener('click', e => { if (e.detail === 1) setTimeout(() => this.plainClick(), 0); });
+    this.scroller.root.addEventListener('click', e => {
+      if (e.detail === 1) setTimeout(() => this.plainClick(), 0);
+      if (e.detail > 1 || e.shiftKey || !this.canType() || this.csel || !getSelection().isCollapsed || e.target.closest('.ln, .fo, .fdot, .vs-bar, .find, button')) return;
+      const at = this.selPos(e.clientX, e.clientY); if (at) this.toEdit(at).catch(fail);   // a click in the text: go on typing there
+    });
     this.banner = q('.b-banner');
     this.mode = 'text'; this.tv = new TableView(this); q('.tv-slot').replaceWith(this.tv.root);
-    q('.b-fold').onclick = guard(async () => { const b = q('.b-fold'); if (this.mode === 'edit') await this.toViewer(); this.foldMenu(b); });
+    q('.b-fold').onclick = guard(() => this.foldMenu(q('.b-fold')));
     q('.b-mode').onclick = guard(async () => { if (this.mode === 'edit') await this.toViewer(); else if (this.mode === 'text') { await this.setMode('edit'); if (this.mode === 'edit') this.ce.ta.focus({ preventScroll: true }); } });
     q('.b-wrap').onclick = () => this.toggleWrap(); q('.wpx').onclick = () => this.toggleWrap(false); q('.wpc').onclick = () => { navigator.clipboard.writeText(q('.wpb').textContent).then(() => toast('Line copied', 'ok')).catch(() => { }); }; this.wrapPane();
     q('.b-tbl').onclick = guard(() => this.setMode(this.mode === 'table' ? 'text' : 'table'));
@@ -4029,6 +4085,7 @@ class DocTab {
   async setMode(m) {
     if (m === 'text') m = this.srcMode(); else if (m === 'viewer') m = 'text';
     if (m === this.mode) return;
+    if (this.fold1 && !this._folding) { this.fold1 = false; this.coll.clear(); this.applyFolds(); this.scroller.setShift(0); }
     if (m === 'table') Stats.use('tables'); else if (m === 'view') Stats.use(this.vkind === 'json' ? 'json' : ['md', 'html'].includes(this.vkind) ? 'html' : 'json');
     if (this.mode === 'edit') await this.commitEdit(true);
     let et = null;
@@ -4056,7 +4113,7 @@ class DocTab {
     Stats.use('html');
     this.live = !this.live;
     if (this.mode !== 'edit') { const want = this.live; await this.setMode('edit'); if (this.mode !== 'edit') { this.live = false; return; } this.live = want; }
-    this.lp.hidden = !this.live; $('.b-live', this.panel).classList.toggle('on', this.live);
+    this.lp.hidden = !this.live; $('.b-live', this.panel).classList.toggle('on', this.live); this.drawArrows();
     if (this.live) await this.updateLive(); else this.lp.innerHTML = '';
     this.ce.measure(); this.ce.size(); this.ce.paint();
   }
@@ -4099,11 +4156,14 @@ class DocTab {
       onChange: first => { if (this.live) { clearTimeout(this._lt); this._lt = setTimeout(() => this.updateLive().catch(() => {}), 450); } if (first) { this.refreshInfo(); Tabs.renderBar(); } clearTimeout(this._ak); this._ak = setTimeout(() => this.autoKind().catch(() => {}), 800); clearTimeout(this._ct); this._ct = setTimeout(() => this.commitEdit(false).catch(fail), 900); },
       onCursor: (ln, col) => { this.curLine = ln; this.updateStatus(); },
       onWrapOff: () => this.wrapPane(),
+      marks: () => this.bms, onMark: l => this.toggleBookmark(l), onFold: l => this.foldEdit(l, () => this.coll.add(l)).catch(fail),
       onEsc: () => { if (this.find.root.hidden) return false; this.find.close(); return true; },
     });
     if (!this.ce._hooked) { this.ce._hooked = true; const oc = this.ce.o.onChange; this.ce.o.onChange = f => { oc && oc(f); this.edChanged(); }; }
-    this.ce.setLang(Syn.lang(this.info.name, this.info.kind)); this.ce.setValue(text);
-    this.edChanged();
+    this.ce.setLang(Syn.lang(this.info.name, this.info.kind));
+    // the same text as before: leave the box alone, so the cursor, the scroll position and what was typed (Ctrl+Z) are kept
+    if (this.ce._hooked2 && this.ce.value === text) { this.ce.dirty = false; this.ce.measure(); this.ce.size(); this.ce.paint(); } else { this.ce._hooked2 = true; this.ce.setValue(text); }
+    this.drawArrows(); this.edChanged();
   }
   /** push typed text into the document (so Save, Format, Compare… see it) */
   async commitEdit(full) {
@@ -4112,7 +4172,7 @@ class DocTab {
     const n0 = this.info.lines;
     try { const r = await api('doc/set', { id: this.info.id, text }); this.info = r.info; this._vt = null; this.docOps = 0; this.docRedo = 0; }
     catch (e) { ce.dirty = true; throw e; }
-    if (full) await this.reload(false, true); else { this.cache.reset(n0 === this.info.lines); this.scroller.setTotal(this.info.lines); this.refreshInfo(); Tabs.renderBar(); }
+    if (full) await this.reload(false, true); else { this.cache.reset(n0 === this.info.lines); this.scroller.setTotal(this.info.lines); this.refreshInfo(); Tabs.renderBar(); this._foldP = this.loadFolds(); }
   }
   ready() { return this.commitEdit(true); }
   async docText(max) {
@@ -4191,7 +4251,8 @@ class DocTab {
   async reload(first, noSync) {
     const i = await api('info', { id: this.info.id }), same = this.info && i.lines === this.info.lines; this.info = i; this.cache.reset(same); this.scroller.setTotal(i.lines);
     if (first) this.scroller.setTop(0);
-    this.loadFolds();
+    if (this.fold1 && !this._folding) this.toEdit().catch(fail);   // Format, Fix, Undo…: the blocks changed, so nothing stays folded
+    this._foldP = this.loadFolds();
     this.refreshInfo(); Tabs.renderBar(); this.updateStatus();
     if (this.tv.meta) this.tv.open().catch(() => { });    // the text changed: rebuild the table from it
     if (this.mode === 'view') this.renderView();
@@ -4235,27 +4296,66 @@ class DocTab {
     if (Tabs.active !== this) return;
     if (this.mode === 'table') return setStatus(`${this.info.path || this.info.name}`, this.tv.statusText());
     if (this.mode === 'view') return setStatus(`${this.info.path || this.info.name}`, { md: 'Markdown preview', html: 'HTML preview', json: 'JSON tree' }[this.vkind]);
-    if (this.mode === 'edit' && this.ce) return setStatus(`${this.info.path || this.info.name}`, `Ln ${fmtNum(this.ce.ln + 1)}, Col ${fmtNum(this.ce.col + 1)} · ${fmtNum(this.ce.lines.length)} lines · editing`);
+    if (this.mode === 'edit' && this.ce) return setStatus(`${this.info.path || this.info.name}`, `Ln ${fmtNum(this.ce.ln + 1)}, Col ${fmtNum(this.ce.col + 1)} · ${fmtNum(this.ce.lines.length)} lines${this.bms && this.bms.size ? ` · ${fmtNum(this.bms.size)} bookmark${this.bms.size === 1 ? '' : 's'}` : ''} · editing`);
     if (!$('.wrapp', this.panel).hidden) this.wrapPane();
     setStatus(`${this.info.path || this.info.name}`, `Ln ${this.curLine >= 0 ? fmtNum(this.curLine + 1) : '–'} / ${fmtNum(this.info.lines)}${this.bms && this.bms.size ? ` · ${fmtNum(this.bms.size)} bookmark${this.bms.size === 1 ? '' : 's'}` : ''}`);
   }
 
   // ---- folding: collapse a { } or [ ] block (or an indented block) to one line, like an editor's fold arrows
-  foldKeys(e) { return this.mode === 'text' && !!this.folds && this.scroller.root.contains(e.target); }
+  foldKeys(e) { if (this.mode === 'edit') return !!this.folds && !!this.ce && e.target === this.ce.ta; return this.mode === 'text' && !!this.folds && this.scroller.root.contains(e.target); }
   foldOn() { return prefs.get('fcode', true) !== false && !this.opt.grep; }
   foldBtn() {
     const b = this.panel && $('.b-fold', this.panel), m = this.panel && $('.b-mode', this.panel), txt = this.mode === 'text' || this.mode === 'edit';
-    if (b) { b.hidden = false; b.disabled = !txt; b.title = this.mode === 'edit' ? 'Fold { } [ ] blocks: switches to the Read view (Ctrl+Shift+[ folds, Ctrl+Shift+] unfolds)' : 'Fold or unfold { } [ ] blocks (Ctrl+Shift+[ folds, Ctrl+Shift+] unfolds)'; }
-    if (m) { m.hidden = !txt || (this.info && this.info.size > EDIT_MAX); m.classList.toggle('on', this.mode === 'text'); m.title = this.mode === 'text' ? 'Reading view: folding and indent guides, no typing. Click to edit' : 'Editing view: type directly. Click for the Reading view (fold blocks, bookmarks)'; const l = m.querySelector('.lbl'); if (l) l.textContent = this.mode === 'text' ? 'Reading' : 'Editing'; }
+    if (b) { b.hidden = false; b.disabled = !txt; b.title = 'Fold or unfold { } [ ] blocks (Ctrl+Shift+[ folds, Ctrl+Shift+] unfolds)'; }
+    if (m) { m.hidden = !txt || (this.info && this.info.size > EDIT_MAX) || !!this.fold1 || !!this._back || (this.mode === 'edit' && !prefs.get('readonly', false));   /* only for files opened read-only: everything else has one view */ m.classList.toggle('on', this.mode === 'text'); m.title = this.mode === 'text' ? 'Reading view: folding and indent guides, no typing. Click to edit' : 'Editing view: type directly. Click for the Reading view (fold blocks, bookmarks)'; const l = m.querySelector('.lbl'); if (l) l.textContent = this.mode === 'text' ? 'Reading' : 'Editing'; }
+  }
+  // ---- one view: the editor can fold too. It is a text box, which cannot hide lines, so a folded file is drawn by the scroller, laid out exactly
+  // like the editor and put at the same pixel; a click in the text or the last arrow opened brings the text box back at the same place.
+  canType() { return this.mode === 'text' && !!(this.fold1 || (this._back && this.find.root.hidden)) && this.srcMode() === 'edit'; }
+  drawArrows() { const c = this.ce; if (!c || c.dirty) return; c.fst = new Set(this.live || !this.folds ? [] : this.folds.s); if (this.mode === 'edit') c.paint(); }
+  async foldEdit(l, act) {
+    if (this.mode !== 'edit' || !this.ce || this._folding) return; this._folding = true; let ghost = null;
+    try {
+      const ce = this.ce, ta = ce.ta; await this.commitEdit(true); await this._foldP; if (!this.folds) await this.loadFolds();
+      if (!this.folds) { toast('This file has nothing to fold.', 'info'); return; }
+      const y = ce.yOf(l), left = ce.wrap ? 0 : ce.s.scrollLeft, pos = { a: ta.selectionStart, b: ta.selectionEnd };
+      ghost = ce.root.cloneNode(true); ghost.classList.add('ghost'); ghost.setAttribute('aria-hidden', 'true');   // a still picture over the view until its rows are there: no flash
+      const at = [ce.s.scrollTop, ce.s.scrollLeft]; this.ed.appendChild(ghost); const gs = $('.ce-s', ghost); this.fold1 = true;
+      await this.setMode('viewer'); gs.scrollTop = at[0]; gs.scrollLeft = at[1];
+      this._edPos = pos; this.hoff = left; this.maxLen = Math.max(this.maxLen, ce.maxLen); act(); this.applyFolds(); this.lineAt(l, y); this.applyH();
+      const t0 = performance.now(), f = Math.floor(this.scroller.top); while (performance.now() - t0 < 800 && this.cache.get(this.scroller.lineOf(f)) === undefined) await sleep(8);
+      this.scroller.render(); this.foldBtn();
+    } finally { this._folding = false; if (ghost) ghost.remove(); }
+    if (!this.coll.size) await this.toEdit();
+  }
+  /** put line l at y pixels from the top of the view */
+  lineAt(l, y) {
+    const s = this.scroller, v = s.visOf(l), up = Math.ceil(y / s.rowH); let f = v - up, d = y - up * s.rowH;
+    if (f < 0) { f = 0; d = Math.min(8, Math.max(0, y - v * s.rowH)); }
+    s.setShift(0); s.top = Math.min(f, s.maxTop()); s.setShift(s.top === f ? d : 0); s.render();
+  }
+  /** back to typing: at = { l, c } puts the cursor there, and that line stays where it is on screen; without it the cursor is where it was */
+  async toEdit(at) {
+    if (this.srcMode() !== 'edit' || this._folding) return; this._folding = true;
+    try {
+      const s = this.scroller, l = at ? at.l : s.topLine(), row = s.rowOf(l), y = row ? row.getBoundingClientRect().top - s.root.getBoundingClientRect().top : 0, left = this.hoff, pos = this._edPos;
+      this.coll.clear(); await this.setMode('edit'); this.fold1 = false; this._back = false; if (this.mode !== 'edit') return;
+      const ce = this.ce, ta = ce.ta; s.setShift(0); this.applyFolds(); this.hoff = 0;
+      if (at) { let p = 0; for (let i = 0; i < at.l; i++) p += ce.lines[i].length + 1; p += Math.min(at.c, (ce.lines[at.l] || '').length); ta.setSelectionRange(p, p); }
+      else if (pos) ta.setSelectionRange(Math.min(pos.a, ta.value.length), Math.min(pos.b, ta.value.length));
+      ta.focus({ preventScroll: true }); ce.caret(false); ce.s.scrollTop += ce.yOf(l) - y; ce.s.scrollLeft = left; ce.paint(); this.foldBtn(); this.updateStatus();
+    } finally { this._folding = false; }
   }
   async loadFolds() {
+    if (this.fold1 && this._folding && this.folds) return;
     this.coll.clear(); this.folds = null; this._iu = null; this.scroller.setHidden([]); this.fv++; this.foldBtn();
-    if (!this.foldOn()) { this.scroller.render(); return; }
-    let r; try { r = await api('folds', { id: this.info.id }); } catch (e) { return; }
-    if (!r.ok || !r.s.length) { this.scroller.render(); return; }
+    if (!this.foldOn()) { this.scroller.render(); this.drawArrows(); return; }
+    const my = this._fl = (this._fl || 0) + 1; let r; try { r = await api('folds', { id: this.info.id }); } catch (e) { return; }
+    if (my !== this._fl) return this._foldP;   // the text changed again meanwhile
+    if (!r.ok || !r.s.length) { this.scroller.render(); this.drawArrows(); return; }
     const by = new Map(), depth = [], st = [];
     r.s.forEach((s, k) => { by.set(s, k); while (st.length && st[st.length - 1] < s) st.pop(); depth.push(st.length); st.push(r.e[k]); });
-    this.folds = { s: r.s, e: r.e, t: r.t, by, depth }; this.fv++; this.foldBtn(); this.scroller.render();
+    this.folds = { s: r.s, e: r.e, t: r.t, by, depth }; this.fv++; this.foldBtn(); this.scroller.render(); this.drawArrows();
   }
   foldAt(l) { return this.folds ? (this.folds.by.get(l) ?? -1) : -1; }
   applyFolds() {
@@ -4264,7 +4364,9 @@ class DocTab {
     if (this.curLine >= 0 && hid.some(h => this.curLine >= h[0] && this.curLine <= h[1])) this.curLine = hid.find(h => this.curLine >= h[0] && this.curLine <= h[1])[0] - 1;
     this.fv++; this.scroller.setHidden(hid); this.updateStatus();
   }
-  toggleFold(l) { if (this.foldAt(l) < 0) return; if (this.coll.has(l)) this.coll.delete(l); else this.coll.add(l); this.applyFolds(); }
+  toggleFold(l) { if (this.foldAt(l) < 0) return; if (this.coll.has(l)) this.coll.delete(l); else this.coll.add(l); const sh = this.scroller.shift; this.applyFolds(); this.unfolded(); if (sh && !this.scroller.shift) this.scroller.setShift(sh); }
+  /** nothing is folded any more: the text box is back, so typing works without a click */
+  unfolded() { if (this.fold1 && !this._folding && !this.coll.size) this.toEdit().catch(fail); }
   /** the line that starts the fold a line belongs to: the line itself, or the innermost block around it */
   foldStartFor(l) {
     const f = this.folds; if (!f) return -1; if (f.by.has(l)) return l;
@@ -4281,7 +4383,7 @@ class DocTab {
     else if (what === 'all') f.s.forEach(s => this.coll.add(s));
     else if (what === 'none') this.coll.clear();
     else if (what === 'level') { this.coll.clear(); f.s.forEach((s, k) => { if (f.depth[k] === n - 1) this.coll.add(s); }); }
-    this.applyFolds(); if (this.curLine >= 0) this.scroller.scrollToRow(this.curLine);
+    this.applyFolds(); if (this.curLine >= 0 && !this._folding) this.scroller.scrollToRow(this.curLine); this.unfolded();
   }
   foldMenu(anchor) {
     const on = prefs.get('fcode', true) !== false;
@@ -4290,15 +4392,15 @@ class DocTab {
       const a = e.target.closest('button')?.dataset.a; if (!a) return; closePopup();
       if (a === 'ig') { IG.toggle(); return; }
       if (a === 'off') { prefs.set('fcode', !on); for (const t of Tabs.list) if (t.loadFolds) t.loadFolds(); toast(on ? 'Arrows hidden. Pick the same item in the Fold menu to show them again.' : 'Arrows shown.', 'info'); return; }
-      if (a[0] === 'l' && a.length === 2) this.foldCmd('level', +a[1]); else this.foldCmd(a);
+      const go = () => { if (a[0] === 'l' && a.length === 2) this.foldCmd('level', +a[1]); else this.foldCmd(a); };
+      if (this.mode !== 'edit') go(); else if (a !== 'none' && a !== 'unfold') this.foldEdit(this.ce.ln, go).catch(fail);
     });
   }
 
   // ---- rendering
   fillRow(r, i) {
-    const t = this.opt.grep ? Math.max(this.info.lines, this.opt.grep.max) : this.info.lines, w = String(t).length;
-    const l = this.cache.get(i); r._i = i;
-    const fk = this.foldAt(i), fcl = fk >= 0 && this.coll.has(i), fw = this.folds ? 14 : 0;
+    const t = this.opt.grep ? Math.max(this.info.lines, this.opt.grep.max) : this.info.lines, l = this.cache.get(i); r._i = i;
+    const fk = this.foldAt(i), fcl = fk >= 0 && this.coll.has(i), gw = CodeEditor.gut(t, this.charW());
     // a matching-lines tab shows each line's number in the file it came from ("⋯" between groups)
     const num = l && this.opt.grep ? (l.o === null || l.o === undefined ? '⋯' : l.o + 1) : i + 1;
     // class-only changes (current line) never rewrite the DOM, so text selection survives clicks
@@ -4310,14 +4412,14 @@ class DocTab {
     const sig = i + ':' + this.cache.gen + ':' + (l ? (this.cache.fresh(i) ? 2 : 1) : 0) + ':' + this.word + ':' + t + ':' + (isCm ? 1 : 0) + ':' + (sl ? sl.join('-') : '') + ':' + this.fv + ':' + (IG.on() ? this._iu || 2 : 0);
     if (r._s === sig) return; r._s = sig;
     if (this._iu == null && l) { const u = IG.unit(k => { const x = this.cache.get(k); return x && x.t; }, Math.max(0, i - 30), 80); if (u) this._iu = u; }
-    if (!l) { r.innerHTML = `<span class="ln" style="width:${w * 8 + 22 + fw}px${fw ? ';padding-right:26px' : ''}">${this.opt.grep ? '' : i + 1}</span><span class="tx"><span class="in">…</span></span>`; r._h = null; return; }
+    if (!l) { r.innerHTML = `<span class="ln" style="width:${gw}px">${this.opt.grep ? '' : i + 1}</span><span class="tx"><span class="in">…</span></span>`; r._h = null; return; }
     let text = l.t; const marks = baseMarks(text, this.info.kind, this.info.name).concat(wordMarks(text, this.word), findMarks(l.m, isCm));
     if (sl) marks.push({ s: sl[0], e: sl[1], c: 'sl', tag: 'mark' });
     let html = decorate(text, marks);
     if (l.x) html += `<span class="more">  … (+${fmtNum(l.x - 8000)} more bytes not shown — use Format to break long lines)</span>`;
     if (fcl) html += `<span class="fdot" data-l="${i}" title="Click to expand">⋯ ${fmtNum(this.folds.e[fk] - i)} lines</span>${esc(this.folds.t[fk])}`;
     const fo = fk >= 0 ? `<i class="fo${fcl ? ' c' : ''}" data-l="${i}" title="${fcl ? 'Click to expand' : 'Click to collapse'}"></i>` : '';
-    const out = `<span class="ln" style="width:${w * 8 + 22 + fw}px${fw ? ';padding-right:26px' : ''}">${num}${fo}</span><span class="tx"><span class="in${IG.attr(text, this._iu)}">${html || ' '}</span></span>`;
+    const out = `<span class="ln" style="width:${gw}px">${num}${fo}</span><span class="tx"><span class="in${IG.attr(text, this._iu)}">${html || ' '}</span></span>`;
     if (r._h !== out) { r.innerHTML = out; r._h = out; }   // same markup: leave the DOM alone (no flash, selection kept)
   }
   // the block around the cursor line (for the stronger indent guide); recomputed when the line or the loaded text changes
@@ -4330,12 +4432,17 @@ class DocTab {
   applyH(render = true) {
     this.panel.style.setProperty('--hoff', this.hoff);
     const hr = $('.hr', this.panel); const maxc = Math.max(0, Math.min(this.maxLen, 8000) - 20);
-    hr.max = maxc; hr.hidden = hr.previousElementSibling.hidden = maxc <= 0; hr.value = Math.round(this.hoff / this.charW()); $('.hpos', this.panel).textContent = this.hoff ? `col ${Math.round(this.hoff / this.charW())}` : '';
+    hr.max = maxc; hr.hidden = hr.previousElementSibling.hidden = maxc <= 0;
+    if (this.fold1) hr.parentNode.hidden = this.mode !== 'text' || !(this.hoff > 0 || this.maxLen * this.charW() + 100 > this.scroller.root.clientWidth); hr.value = Math.round(this.hoff / this.charW()); $('.hpos', this.panel).textContent = this.hoff ? `col ${Math.round(this.hoff / this.charW())}` : '';
   }
   hscroll(d) { this.hoff = Math.max(0, this.hoff + d); this.applyH(); }
 
   // ---- interaction
   keydown(e) {
+    // typing while something is folded: the text box comes back with the cursor where it was, and the letter goes in
+    if (this.fold1 && this.canType() && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key.length === 1 || ['Enter', 'Backspace', 'Delete'].includes(e.key)) && !(e.target.closest && e.target.closest('.find'))) {
+      e.preventDefault(); const ch = e.key; this.toEdit().then(() => { if (this.mode === 'edit') { this.ce.caret(true); if (ch.length === 1) this.ce.ins(ch); } }).catch(fail); return;
+    }
     if ((e.ctrlKey || e.metaKey) && e.shiftKey && this.mode === 'text' && this.folds && (e.code === 'BracketLeft' || e.code === 'BracketRight')) { e.preventDefault(); this.foldCmd(e.code === 'BracketLeft' ? 'fold' : 'unfold'); return; }
     // Find shows the file in the read-only view; typing or deleting there used to do nothing at all. Say why, and how to edit.
     if (this._back && this.mode === 'text' && !this.find.root.hidden && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'Delete' || e.key === 'Backspace' || e.key === 'Enter' || e.key.length === 1) && !(e.target && e.target.closest && e.target.closest('.find'))) {
@@ -4374,7 +4481,8 @@ class DocTab {
       null,
       ['Find…', 'Ctrl+F', () => this.openFind(false)], ['Replace…', 'Ctrl+H', () => this.openFind(true)],
       null,
-      ['Fold blocks (Reading view)', '', async () => { await this.toViewer(); }],
+      [this.bms && this.bms.has(this.ce.ln) ? 'Remove the red dot' : 'Put a red dot on this line', 'Ctrl+F2', () => this.toggleBookmark(this.ce.ln)],
+      ['Fold here', 'Ctrl+Shift+[', () => this.foldEdit(this.ce.ln, () => this.foldCmd('fold')).catch(fail)],
       ['Spell check', ta.spellcheck ? '✓' : '', () => { const on = !ta.spellcheck; prefs.set('spell', on); for (const t of Tabs.list) if (t.ce) t.ce.ta.spellcheck = on; toast(on ? 'Spell check on: misspelled words are underlined.' : 'Spell check off.', 'info', 2500); }],
       ...extraItems(sel ? ta.value.slice(ta.selectionStart, Math.min(ta.selectionEnd, ta.selectionStart + 2000000)) : ((v, i) => { let a = i, b = i; const stop = /[\s"'<>(),;]/; while (a > 0 && !stop.test(v[a - 1])) a--; while (b < v.length && !stop.test(v[b])) b++; return v.slice(a, b); })(ta.value, ta.selectionStart)),
     ]);
@@ -4403,23 +4511,23 @@ class DocTab {
     ];
     ctxMenu(e, items);
   }
-  toggleBookmark() {
-    if (this.curLine < 0) return toast('Click a line first, then press Ctrl+F2.', 'info');
-    this.bms = this.bms || new Set(); const l = this.curLine, had = this.bms.delete(l); if (!had) this.bms.add(l);
-    this.scroller.render(); toast(had ? `Bookmark removed from line ${fmtNum(l + 1)}` : `Line ${fmtNum(l + 1)} bookmarked (${fmtNum(this.bms.size)}) · F2 next, Shift+F2 previous`, 'info');
+  toggleBookmark(at) {   // at: the line whose number was clicked (no message then, you see the dot)
+    if (at === undefined && this.curLine < 0) return toast('Click a line first, then press Ctrl+F2.', 'info');
+    this.bms = this.bms || new Set(); const l = at === undefined ? this.curLine : at, had = this.bms.delete(l); if (!had) this.bms.add(l);
+    this.scroller.render(); if (this.mode === 'edit' && this.ce) this.ce.paint(); this.updateStatus(); if (at === undefined) toast(had ? `Bookmark removed from line ${fmtNum(l + 1)}` : `Line ${fmtNum(l + 1)} bookmarked (${fmtNum(this.bms.size)}) · F2 next, Shift+F2 previous`, 'info');
   }
   stepBookmark(d) {
     const all = this.bms ? [...this.bms].sort((a, b) => a - b) : []; if (!all.length) return toast('No bookmarks yet. Ctrl+F2 marks the current line.', 'info');
     const c = this.curLine < 0 ? this.scroller.topLine() - (d > 0 ? 1 : -1) : this.curLine;
     const next = d > 0 ? (all.find(x => x > c) ?? all[0]) : ([...all].reverse().find(x => x < c) ?? all[all.length - 1]);
-    this.jump(next); const k = all.indexOf(next) + 1; toast(`Bookmark ${k} of ${all.length} · line ${fmtNum(next + 1)}`, 'info');
+    if (this.mode === 'edit' && this.ce) this.ce.goto(next); else this.jump(next); const k = all.indexOf(next) + 1; toast(`Bookmark ${k} of ${all.length} · line ${fmtNum(next + 1)}`, 'info');
   }
   rowClick(e) {
     this.clearAll();
     const fo = e.target.closest('.fo, .fdot'); if (fo) { e.preventDefault(); this.toggleFold(+fo.dataset.l); return true; }
     const row = e.target.closest('.vs-row'); if (!row || e.target.closest('.vs-bar')) return;
     const i = row._ln != null ? row._ln : Math.floor(this.scroller.top) + this.scroller.pool.indexOf(row);
-    if (i >= 0 && i < this.info.lines) { this.curLine = i; if (e.target.closest('.ln')) { this.toggleBookmark(); return; } this.scroller.render(); this.updateStatus(); }   // a click on the line number marks the line
+    if (i >= 0 && i < this.info.lines) { this.curLine = i; if (e.target.closest('.ln')) { this.toggleBookmark(i); return; } this.scroller.render(); this.updateStatus(); }   // a click on the line number marks the line
   }
   /* ---- selection that survives scrolling: (line, column) anchor + focus, drawn as marks; turned into a normal text selection when both ends are on screen */
   selSpan(i, len) {
@@ -4751,7 +4859,7 @@ class DocTab {
 
   // ---- find
   async openFind(replace, add) {
-    Stats.use('findbar');
+    Stats.use('findbar'); if (this.fold1) await this.toEdit();
     const ed = this.mode === 'edit' && !!this.ce;   // in the editor, Find works right there: the text stays editable
     let sel0 = ''; if (ed) { const t = this.ce.ta; sel0 = t.value.slice(t.selectionStart, t.selectionEnd); }
     if (!ed && this.mode === 'table' && !replace && this.tv.meta) { await this.tableFind(add); return; }   // a table keeps its view: matches are marked in the cells
@@ -4893,10 +5001,12 @@ class DocTab {
     this.afterEdit(r.info, `Fixed ${fmtNum(n)} problem${n === 1 ? '' : 's'}:\n` + keys.map(k => `• ${r.report[k]} × ${k}`).join('\n') + '\nCtrl+Z to undo.', 'ok');
   }
   async undo() {
+    if (this.fold1) await this.toEdit();
     if (this.mode === 'edit' && !(this.docOps > 0)) { this.ce.ta.focus(); document.execCommand('undo'); return; }
     await this.ready(); const r = await api('doc/undo', { id: this.info.id }); if (r.ok) { const n = this.docOps; this.afterEdit(r.info); this.docOps = Math.max(0, n - 1); this.docRedo = (this.docRedo || 0) + 1; }
   }
   async redo() {
+    if (this.fold1) await this.toEdit();
     if (this.mode === 'edit' && !(this.docRedo > 0)) { this.ce.ta.focus(); document.execCommand('redo'); return; }
     const r = await api('doc/redo', { id: this.info.id }); if (r.ok) { const n = this.docRedo; this.afterEdit(r.info); this.docRedo = Math.max(0, n - 1); }
   }
@@ -4948,6 +5058,11 @@ class DocTab {
   shortcut(e) {
     const k = e.key.toLowerCase(), c = e.ctrlKey || e.metaKey;
     const inText0 = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+    const inEd = this.mode === 'edit' && this.ce && document.activeElement === this.ce.ta;
+    if (inEd && e.key === 'F2' && !e.altKey && !e.defaultPrevented && (c || e.shiftKey || (this.bms && this.bms.size))) { if (c) this.toggleBookmark(); else this.stepBookmark(e.shiftKey ? -1 : 1); return true; }
+    if (inEd && c && e.shiftKey && e.code === 'BracketLeft') { this.foldEdit(this.ce.ln, () => this.foldCmd('fold')).catch(fail); return true; }
+    if (inEd && c && e.shiftKey && e.code === 'BracketRight') return true;
+    if (this.fold1 && this.mode === 'text' && c && (k === 'z' || k === 'y')) { const redo = k === 'y' || e.shiftKey; this.toEdit().then(() => redo ? this.redo() : this.undo()).catch(fail); return true; }
     if (e.key === 'F2' && !c && !e.altKey && !e.shiftKey && !e.defaultPrevented) { Tabs.startRename(this); return true; }
     if (c && e.shiftKey && k === 's') { guard(() => this.saveAs())(); return true; }
     if (c && e.shiftKey && k === 'f') { if (!$('.b-fmt', this.panel).disabled) guard(() => this.doFormat())(); return true; }
@@ -9206,11 +9321,14 @@ const FIND = {
   ok(on, c, t, len) { for (const z of on) { const p = WC.parts(z, t), m = (p.hour % 24) * 60 + p.minute; if (m < c.from * 60 || m + len > c.to * 60 || this.off(z, t) || this.off(z, t + len * 60000 - 1)) return false; } return true; },
   render(host, api) {
     const DAY = 86400000, local = WC.local(), r0 = api.range() || { s: Date.now(), e: Date.now() + 3600000 }; let day0 = new Date(new Date(r0.s).getFullYear(), new Date(r0.s).getMonth(), new Date(r0.s).getDate()).getTime();
+    // your other events, so a suggested time is never on top of one (the event being changed does not count)
+    const mine = () => { const K = window.KemptCalendar, out = []; if (K) for (const ev of CAL.events) if (!ev.x && !ev.ad) for (const o of K.occurrences(ev, day0, day0 + 8 * DAY)) if (!(o.s === r0.s && o.e === r0.e)) out.push(o); return out; };
     const draw = () => {
-      const c = this.cfg(), zs = this.zones(), on = zs.filter(z => !c.off.includes(z)), cur = api.range() || r0, len = Math.max(15, Math.round((cur.e - cur.s) / 60000) || 60), h12 = api.h12;
+      const busy = mine(), c = this.cfg(), zs = this.zones(), on = zs.filter(z => !c.off.includes(z)), cur = api.range() || r0, len = Math.max(15, Math.round((cur.e - cur.s) / 60000) || 60), h12 = api.h12;
       host.innerHTML = `<div class="ff"><div class="fz"></div><div class="fa"><input type="text" placeholder="Add a city or zone" aria-label="Add a zone" spellcheck="false"><div class="fsg" hidden></div></div></div>
         <div class="fo"><label>Hours <select class="a"></select> to <select class="b"></select></label><span class="sp"></span><button type="button" class="p" aria-label="Previous days">${ic('chev', 12)}</button><b class="fr"></b><button type="button" class="n" aria-label="Next days">${ic('chev', 12)}</button></div>
-        <div class="fh"><span></span><div class="fhh"></div></div><div class="fd"></div><div class="fn"></div>`;
+        <div class="fb" role="group" aria-label="Best times"></div><button type="button" class="fw" aria-expanded="${!!this.week}"><i></i>${this.week ? 'Hide' : 'Show'} the whole week</button>
+        <div class="fwk"${this.week ? '' : ' hidden'}><div class="fh"><span></span><div class="fhh"></div></div><div class="fd"></div><div class="fn"></div></div>`;
       const q = s => host.querySelector(s), fz = q('.fz');
       for (const z of zs) { const b = el('button'); b.type = 'button'; b.className = 'zc' + (c.off.includes(z) ? ' off' : ''); const ab = WC.abbr(z, Date.now()); b.innerHTML = `<span></span>${ab ? `<small>${esc(ab)}</small>` : ''}`; b.firstChild.textContent = WC.city(z); b.title = (c.off.includes(z) ? 'Include ' : 'Ignore ') + z; b.onclick = () => { const n = this.cfg(); n.off = n.off.includes(z) ? n.off.filter(a => a !== z) : [...n.off, z]; this.save(n); draw(); }; fz.appendChild(b); const extra = c.x.includes(z) && !(prefs.get('zones', []) || []).includes(z); if (extra) { const x = el('button'); x.type = 'button'; x.className = 'zx'; x.innerHTML = ic('x', 10); x.title = 'Remove ' + z; x.onclick = () => { const n = this.cfg(); n.x = n.x.filter(a => a !== z); this.save(n); draw(); }; fz.appendChild(x); } }
       const ai = q('.fa input'), sg = q('.fsg'), addz = z => { const n = this.cfg(); if (!n.x.includes(z) && !zs.includes(z)) n.x.push(z); this.save(n); draw(); };
@@ -9221,17 +9339,31 @@ const FIND = {
       q('.p').onclick = () => { day0 -= 7 * DAY; draw(); }; q('.n').onclick = () => { day0 += 7 * DAY; draw(); }; q('.p svg').style.transform = 'rotate(180deg)';
       q('.fr').textContent = new Date(day0).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + ' – ' + new Date(day0 + 6 * DAY).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
       const hh = q('.fhh'); for (let h = 0; h < 24; h += 3) { const i = el('i'); i.style.left = (h / 24 * 100) + '%'; i.textContent = h12 ? (h % 12 || 12) + (h < 12 ? 'a' : 'p') : h; hh.appendChild(i); }
-      const fd = q('.fd'), step = 15 * 60000, tf = z => WC.f(z, 't', h12);
-      if (on.length < 1) { fd.innerHTML = '<div class="none">Tick at least one zone.</div>'; return; }
+      q('.fw').onclick = () => { this.week = !this.week; draw(); q('.fw').focus(); };
+      const fd = q('.fd'), best = [], step = 15 * 60000, tf = z => WC.f(z, 't', h12);
+      if (on.length < 1) { q('.fb').innerHTML = '<div class="none">Tick at least one zone.</div>'; return; }
       for (let d = 0; d < 7; d++) {
         const d0 = new Date(day0); d0.setDate(d0.getDate() + d); const a = d0.getTime(), b = new Date(a); b.setDate(b.getDate() + 1); const t1 = b.getTime(), row = el('div', 'fr1'); row.innerHTML = `<span class="fl"></span><div class="fs"></div>`; const lab = row.firstChild; lab.textContent = d0.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric' }); if (HOL.ymd0(d0) === HOL.ymd0(new Date())) lab.classList.add('today');
         const bar = row.lastChild, runs = []; for (let t = a; t < t1; t += step) { if (t + len * 60000 > t1 + len * 60000) break; const ok = this.ok(on, c, t, len); if (ok) { const r = runs[runs.length - 1]; if (r && r.last + step === t) r.last = t; else runs.push({ first: t, last: t }); } }
         const part = []; if (on.length >= 3) for (let t = a; t < t1; t += step) { let bad = null, n = 0; for (const z of on) if (!this.ok([z], c, t, len)) { n++; bad = z; if (n > 1) break; } if (n === 1) { const r = part[part.length - 1]; if (r && r.last + step === t && r.bad === bad) r.last = t; else part.push({ first: t, last: t, bad }); } }
+        // the first time of the day that is still ahead and not taken by another event: one for everyone, else one for all but one city
+        const free = rs => { for (const r of rs) for (let t = r.first; t <= r.last; t += step) if (t >= Date.now() && !busy.some(e => e.s < t + len * 60000 && e.e > t)) return { t, bad: r.bad }; return null; };
+        const f1 = free(runs) || free(part); if (f1) best.push(f1);
         for (const r of part) { const end = r.last + len * 60000, seg = el('button'); seg.type = 'button'; seg.className = 'ok part'; seg.style.left = ((r.first - a) / (t1 - a) * 100) + '%'; seg.style.width = (Math.min(end, t1 + 9e8) - r.first) / (t1 - a) * 100 + '%'; seg.title = `Works for all except ${WC.city(r.bad)}`; seg.onclick = e => { const bx = bar.getBoundingClientRect(), t = a + (e.clientX - bx.left) / bx.width * (t1 - a); let st = Math.round(t / step) * step - Math.round(len / 2 / 15) * step; st = Math.max(r.first, Math.min(r.last, st)); api.pick(st, st + len * 60000); draw(); }; bar.appendChild(seg); }
         for (const r of runs) { const end = r.last + len * 60000, seg = el('button'); seg.type = 'button'; seg.className = 'ok'; seg.style.left = ((r.first - a) / (t1 - a) * 100) + '%'; seg.style.width = (Math.min(end, t1 + 9e8) - r.first) / (t1 - a) * 100 + '%'; seg.title = on.map(z => `${WC.city(z)}  ${tf(z).format(r.first)} – ${tf(z).format(end)}`).join('\n') + (r.last > r.first ? `\n(any ${len} min inside)` : ''); seg.onclick = e => { const bx = bar.getBoundingClientRect(), t = a + (e.clientX - bx.left) / bx.width * (t1 - a); let st = Math.round(t / step) * step - Math.round(len / 2 / 15) * step; st = Math.max(r.first, Math.min(r.last, st)); api.pick(st, st + len * 60000); draw(); }; bar.appendChild(seg); }
         const e0 = cur.s >= a && cur.s < t1 ? cur : null; if (e0) { const m = el('i'); m.className = 'sel'; m.style.left = ((e0.s - a) / (t1 - a) * 100) + '%'; m.style.width = Math.max(.6, (Math.min(e0.e, t1) - e0.s) / (t1 - a) * 100) + '%'; bar.appendChild(m); }
         fd.appendChild(row);
       }
+      const B = q('.fb'), dn = (z, t) => new Intl.DateTimeFormat(undefined, { timeZone: z, weekday: 'short' }).format(t);
+      best.sort((x, y) => (x.bad ? 1 : 0) - (y.bad ? 1 : 0) || x.t - y.t);
+      for (const o of best.slice(0, 5)) {
+        const b = el('button', 'fbr' + (cur.s === o.t ? ' on' : '')); b.type = 'button'; b.setAttribute('aria-pressed', String(cur.s === o.t)); b.innerHTML = '<b></b><b></b><em></em><span></span>';
+        const k = b.children; k[0].textContent = new Date(o.t).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }); k[1].textContent = `${tf(local).format(o.t)} – ${tf(local).format(o.t + len * 60000)}`;
+        k[2].textContent = o.bad ? 'Not ' + WC.city(o.bad) : on.length > 1 ? 'Everyone' : 'Free'; if (o.bad) k[2].className = 'a';
+        k[3].textContent = on.filter(z => z !== local).map(z => `${WC.city(z)} ${tf(z).format(o.t)}${dn(z, o.t) === dn(local, o.t) ? '' : ' ' + dn(z, o.t)}`).join(' · '); if (!k[3].textContent) k[3].remove();
+        b.onclick = () => { api.pick(o.t, o.t + len * 60000); draw(); }; B.appendChild(b);
+      }
+      if (!best.length) B.innerHTML = `<div class="none">No time this week suits ${on.length > 1 ? 'everyone' : 'these hours'}. Try another week, wider hours, or click a city to leave it out.</div>`;
       const anyGreen = fd.querySelector('.ok:not(.part)'), anyAmber = fd.querySelector('.part');
       q('.fn').textContent = (anyGreen ? '' : on.length > 1 ? `No time this week suits all ${on.length} zones. ` + (anyAmber ? 'Amber = all but one. ' : 'Untick a zone, widen the hours or try another week. ') : 'No free time this week. ') + `Green = ${len} min inside ${c.from}:00 to ${c.to}:00 for everyone` + (on.length >= 3 ? '; amber = all but one' : '') + `. Times in ${WC.city(local)}.`;
     };

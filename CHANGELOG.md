@@ -6,6 +6,18 @@ versioning: [SemVer](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **Fold and mark while you edit**: the arrows beside `{ }` and `[ ]` blocks and the red dots (click a line number) are now always there. Folding does not move the text, and Ctrl+Z and the cursor are kept; a click in the text goes on typing, which opens the folded blocks. Dots stay on their line when lines are added or removed above.
+- **Find everywhere from a PDF**: Alt+Shift+F works while a PDF is in front.
+
+### Changed
+- **One view for text files**: the button that switched between Editing and Reading is gone.
+- **Find a time** lists the best times of the week with the local time in every city; one click takes one. Times when you have another event are left out. The bars are under *Show the whole week*.
+- Selected buttons in the find bar have easier-to-read text.
+
+### Fixed
+- Python files can be folded.
+
+### Added
 - **Today in the tray menu** (Linux): the small window with today's events, checklist and clocks is now the first line of the menu, because on GNOME and Ubuntu one click on the icon only opens the menu.
 
 ### Changed

@@ -28,7 +28,7 @@ with sync_playwright() as pw:
     errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto(g.url); pg.wait_for_timeout(1500)
     res = []
-    def check(name, ok):
+    def check(name, ok, detail=''):
         res.append(ok); print(("  ok    " if ok else "  FAIL  ") + name)
     def rows(): return pg.evaluate("[...document.querySelectorAll('#gf-panel .gf-r')].length")
     def heads(): return pg.evaluate("[...document.querySelectorAll('#gf-panel .gf-f')].map(e => e.textContent.split(' · ')[0])")
@@ -87,6 +87,10 @@ with sync_playwright() as pw:
     n1 = pg.evaluate("Tabs.list.length"); pg.keyboard.press("Enter"); pg.wait_for_timeout(2000)
     check("and the step opens that file, not the open one with the same name", pg.evaluate("Tabs.list.length") == n1 + 1 and pg.evaluate(f"Tabs.active.srcPath") == os.path.join(d2, "memo.docx"))
     pg.evaluate("GF.run(true)"); pg.wait_for_timeout(1200); check("now that it is open it is listed once", rows() == 1)
+    # from a PDF, which has no find bar of its own
+    pg.evaluate("GF.stop()"); pg.wait_for_timeout(300); pg.evaluate("Tabs.activate(Tabs.list.find(t => t.kind === 'pdf'))"); pg.wait_for_timeout(500); pg.keyboard.press("Alt+Shift+F"); pg.wait_for_timeout(400); pg.keyboard.type("invoice 2024"); pg.wait_for_timeout(1500)
+    check("Alt+Shift+F works while a PDF is in front", pg.evaluate("Tabs.active.kind") == "pdf" and rows() >= 3, rows())
+    pg.keyboard.press("Enter"); pg.wait_for_timeout(1800); check("and Enter goes to the first match, the words stay in the bar", pg.evaluate("Tabs.active.kind") == "doc" and pg.evaluate("Tabs.active.find.q.value") == "invoice 2024")
     check("no script errors in the whole run", not errs)
     if errs: print(errs)
     br.close()

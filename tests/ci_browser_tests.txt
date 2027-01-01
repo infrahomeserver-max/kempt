@@ -96,3 +96,5 @@ tests/test_global_find.py
 tests/test_find_all_api.py
 tests/test_vault_docs.py
 tests/test_traypop.py
+tests/test_one_view.py
+tests/test_find_time.py

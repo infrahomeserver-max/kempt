@@ -48,7 +48,7 @@ with sync_playwright() as pw:
     check("meeting and event use different colours", len(cols) >= 2 and cols[0] != cols[1], cols)
     pg.keyboard.press("c"); pg.wait_for_selector(".kc-dlg"); pg.wait_for_timeout(200)
     check("event dialog has a Find a time tab", pg.locator(".kc-tabs button:has-text('Find a time')").count() == 1)
-    pg.click(".kc-tabs button:has-text('Find a time')"); pg.wait_for_selector(".kc-find .fr1"); pg.wait_for_timeout(300)
+    pg.click(".kc-tabs button:has-text('Find a time')"); pg.click(".kc-find .fw"); pg.wait_for_selector(".kc-find .fr1"); pg.wait_for_timeout(300)
     check("finder lists days with free-time bars", pg.locator(".kc-find .fr1").count() == 7)
     seg = pg.locator(".kc-find .fs .ok")
     if seg.count():
