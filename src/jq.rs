@@ -18,12 +18,31 @@ pub const MAX_RESULTS: usize = 2_000_000;
 const MAX_QUERY: usize = 4000;
 const MAX_NEST: usize = 64;
 
+thread_local! {
+    /// The document is XML (see xmlq.rs). One element and a list of one look the same there, so [..] works on a single element and a name goes
+    /// through a list; all values are text, so a text that is a number compares and adds up as one.
+    static XML: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+pub fn set_xml(on: bool) {
+    XML.with(|x| x.set(on));
+}
+
+fn xml() -> bool {
+    XML.with(|x| x.get())
+}
+
+fn num(v: &Value) -> Option<f64> {
+    v.as_f64().or_else(|| if xml() { v.as_str().and_then(|s| s.trim().parse().ok()).filter(|f: &f64| f.is_finite()) } else { None })
+}
+
 #[derive(Debug, Clone)]
 enum Step {
     Key(String),
     Index(i64),
     Slice(Option<i64>, Option<i64>),
     Wild,
+    Each,
     Recurse(String),
     Filter(Expr),
 }
@@ -111,6 +130,19 @@ impl<'a> P<'a> {
     fn starts(&self, t: &str) -> bool {
         self.s[self.i..].starts_with(t.as_bytes())
     }
+    /// a name after a dot; "@name" and "#text" are the attributes and the text of an XML element
+    fn name(&mut self) -> Option<String> {
+        let st = self.i;
+        if matches!(self.peek(), Some(b'@' | b'#')) {
+            self.i += 1;
+            let k = self.ident();
+            if k.is_none() {
+                self.i = st;
+            }
+            return k.map(|k| format!("{}{k}", self.s[st] as char));
+        }
+        self.ident()
+    }
     fn ident(&mut self) -> Option<String> {
         let st = self.i;
         while self.i < self.s.len() && (self.s[self.i].is_ascii_alphanumeric() || self.s[self.i] == b'_' || self.s[self.i] == b'-' || self.s[self.i] >= 0x80) {
@@ -175,7 +207,7 @@ impl<'a> P<'a> {
             match self.peek() {
                 Some(b'.') if self.starts("..") => {
                     self.i += 2;
-                    match self.ident() {
+                    match self.name() {
                         Some(k) => v.push(Step::Recurse(k)),
                         None => return self.err("a name is expected after .."),
                     }
@@ -187,7 +219,7 @@ impl<'a> P<'a> {
                         v.push(Step::Wild);
                     } else if self.peek() == Some(b'[') {
                         // ".[0]" is the same as "[0]"
-                    } else if let Some(k) = self.ident() {
+                    } else if let Some(k) = self.name() {
                         v.push(Step::Key(k));
                     } else if first && !filter_ctx {
                         // a lone "." is the whole document
@@ -202,7 +234,7 @@ impl<'a> P<'a> {
                     match self.peek() {
                         Some(b'*') => {
                             self.i += 1;
-                            v.push(Step::Wild);
+                            v.push(Step::Each);
                         }
                         Some(b'?') => {
                             self.i += 1;
@@ -477,7 +509,10 @@ fn rank(v: &Value) -> u8 {
 pub fn order(a: &Value, b: &Value) -> Ordering {
     match (a, b) {
         (Value::Number(x), Value::Number(y)) => x.as_f64().partial_cmp(&y.as_f64()).unwrap_or(Ordering::Equal),
-        (Value::String(x), Value::String(y)) => x.cmp(y),
+        (Value::String(x), Value::String(y)) => match (num(a), num(b)) {
+            (Some(p), Some(q)) => p.partial_cmp(&q).unwrap_or(Ordering::Equal),
+            _ => x.cmp(y),
+        },
         (Value::Bool(x), Value::Bool(y)) => x.cmp(y),
         (Value::Array(x), Value::Array(y)) => {
             for (p, q) in x.iter().zip(y) {
@@ -510,6 +545,14 @@ fn bound(i: Option<i64>, n: usize, default: usize) -> usize {
     }
 }
 
+/// XML: a name that leads to a list goes on with each element, unless a [..] follows that picks from the list
+fn each<'a>(rest: &[Step], x: &'a Value, out: &mut Vec<&'a Value>, limit: usize) -> Result<(), String> {
+    match x {
+        Value::Array(a) if xml() && !matches!(rest.first(), Some(Step::Each | Step::Index(_) | Step::Slice(..) | Step::Filter(_))) => a.iter().try_for_each(|y| walk(rest, y, out, limit)),
+        _ => walk(rest, x, out, limit),
+    }
+}
+
 fn walk<'a>(steps: &[Step], v: &'a Value, out: &mut Vec<&'a Value>, limit: usize) -> Result<(), String> {
     let Some((s, rest)) = steps.split_first() else {
         if out.len() >= limit {
@@ -521,7 +564,14 @@ fn walk<'a>(steps: &[Step], v: &'a Value, out: &mut Vec<&'a Value>, limit: usize
     match s {
         Step::Key(k) => {
             if let Some(x) = v.as_object().and_then(|o| o.get(k)) {
-                walk(rest, x, out, limit)?;
+                each(rest, x, out, limit)?;
+            }
+        }
+        Step::Index(0 | -1) if xml() && !v.is_array() => walk(rest, v, out, limit)?,
+        Step::Each | Step::Slice(None | Some(0), None) if xml() && !v.is_array() => walk(rest, v, out, limit)?,
+        Step::Filter(e) if xml() && !v.is_array() => {
+            if test(e, v) {
+                walk(rest, v, out, limit)?;
             }
         }
         Step::Index(i) => {
@@ -539,7 +589,7 @@ fn walk<'a>(steps: &[Step], v: &'a Value, out: &mut Vec<&'a Value>, limit: usize
                 }
             }
         }
-        Step::Wild => match v {
+        Step::Wild | Step::Each => match v {
             Value::Array(a) => {
                 for x in a {
                     walk(rest, x, out, limit)?;
@@ -558,7 +608,7 @@ fn walk<'a>(steps: &[Step], v: &'a Value, out: &mut Vec<&'a Value>, limit: usize
                     Value::Object(o) => {
                         for (key, x) in o {
                             if key == k {
-                                walk(rest, x, out, limit)?;
+                                each(rest, x, out, limit)?;
                             }
                             rec(k, rest, x, out, limit)?;
                         }
@@ -615,6 +665,11 @@ fn test(e: &Expr, at: &Value) -> bool {
         Expr::Truthy(o) => truthy(first_of(o, at).as_ref()),
         Expr::Cmp(l, op, r, re) => {
             let (Some(a), Some(b)) = (first_of(l, at), first_of(r, at)) else { return *op == Op::Ne };
+            // XML has only text: compare it as a number when the other side is one
+            let (a, b) = match (&a, &b) {
+                (Value::String(_), Value::Number(_)) if *op != Op::Re && num(&a).is_some() => (num(&a).and_then(serde_json::Number::from_f64).map_or(a, Value::Number), b),
+                _ => (a, b),
+            };
             match op {
                 Op::Eq => a == b || matches!((&a, &b), (Value::Number(x), Value::Number(y)) if x.as_f64() == y.as_f64()),
                 Op::Ne => !(a == b || matches!((&a, &b), (Value::Number(x), Value::Number(y)) if x.as_f64() == y.as_f64())),
@@ -677,7 +732,7 @@ impl Query {
                     r
                 }
                 Pipe::Sum | Pipe::Avg => {
-                    let n: Vec<f64> = r.iter().filter_map(|v| v.as_f64()).collect();
+                    let n: Vec<f64> = r.iter().filter_map(num).collect();
                     if n.is_empty() {
                         vec![]
                     } else {

@@ -36,7 +36,7 @@ with sync_playwright() as pw:
             for q in (P1, "onerror", "<", P3):
                 pg.evaluate("() => Tabs.active.openFind(false)"); pg.wait_for_timeout(200)
                 pg.locator(".find .q:visible").first.fill(q); pg.wait_for_timeout(500)
-            for lab in ("Table", "Format", "Fix"):
+            for lab in ("Table", "Format"):
                 b = pg.locator(f"button:has-text('{lab}'):visible").first
                 if b.count() and b.is_enabled():
                     try: b.click(timeout=2000); pg.wait_for_timeout(500)

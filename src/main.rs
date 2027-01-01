@@ -20,6 +20,7 @@ mod jq;
 mod jsonfmt;
 mod logstat;
 mod logtime;
+mod mend;
 mod redact;
 mod render;
 mod schema;
@@ -39,6 +40,7 @@ mod tui;
 mod vault;
 mod viewer;
 mod xmlfmt;
+mod xmlq;
 
 use clap::{Parser, Subcommand};
 use std::io::IsTerminal;

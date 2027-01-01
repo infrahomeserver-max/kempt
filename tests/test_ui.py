@@ -264,9 +264,9 @@ with sync_playwright() as pw:
         pg.wait_for_timeout(250)
     pg.wait_for_timeout(300)
     check("double-click opens the file", "broken.json" in pg.inner_text("#tabs") and "settings" in pg.inner_text(".vs-rows"))
-    pg.click(".b-fix"); pg.wait_for_selector(".toast.ok", timeout=20000); pg.wait_for_timeout(600)
+    pg.click(".b-fmt"); pg.wait_for_selector(".toast.ok", timeout=20000); pg.wait_for_timeout(600)
     toast_txt = pg.inner_text("#toasts")
-    check("Fix reports what it repaired", "Fixed" in toast_txt and "trailing commas" in toast_txt and "single-quoted" in toast_txt and "unquoted keys" in toast_txt, toast_txt)
+    check("Format reports what it repaired", "Repaired" in toast_txt and "trailing commas" in toast_txt and "single-quoted" in toast_txt and "unquoted keys" in toast_txt, toast_txt)
     shown = "\n".join(pg.inner_text(f".vs-row:visible >> nth={i}").split("\n", 1)[-1] for i in range(pg.locator(".vs-row:visible").count()))
     shown = "\n".join(re.sub(r"^\s*\d+\s", "", l) for l in pg.inner_text(".vs-rows").split("\n"))
     check("document now shows valid, formatted JSON", pg.locator(".vs-row:visible").count() >= 14 and '"name": "demo"' in pg.inner_text(".vs-rows") and '"active": true' in pg.inner_text(".vs-rows") and "null" in pg.inner_text(".vs-rows"), pg.inner_text(".vs-rows")[:300])
@@ -278,15 +278,15 @@ with sync_playwright() as pw:
         if "// settings" in pg.inner_text(".vs-rows"): break
         pg.wait_for_timeout(250)
     check("Undo restores the broken original", "// settings" in pg.inner_text(".vs-rows"))
-    pg.click(".b-fix"); pg.wait_for_selector(".toast.ok"); pg.wait_for_timeout(600)
+    pg.click(".b-fmt"); pg.wait_for_selector(".toast.ok"); pg.wait_for_timeout(600)
     pg.click(".b-save"); pg.wait_for_selector(".toast.ok >> text=Saved", timeout=20000); pg.wait_for_timeout(300)
     try:
         j = json.load(open(BROKEN)); okj = j == {"name": "demo", "tags": ["a", "b"], "active": True, "retries": None, "nested": {"a": [1, 2, 3]}}
     except Exception as e:
         okj = False; j = str(e)
     check("saved file is valid JSON with the repaired content", okj, j)
-    pg.click(".b-fix"); pg.wait_for_selector(".toast", timeout=20000); pg.wait_for_timeout(200)
-    check("Fix on valid JSON says there is nothing to fix", "Nothing to fix" in pg.inner_text("#toasts"), pg.inner_text("#toasts"))
+    pg.click(".b-fmt"); pg.wait_for_selector(".toast", timeout=20000); pg.wait_for_timeout(200)
+    check("Format on valid JSON says there is nothing to do", "Already formatted" in pg.inner_text("#toasts"), pg.inner_text("#toasts"))
     pg.context.close()
 
     mini = P("mini.json"); json.dump({"items": [{"id": i, "name": "x" * 20} for i in range(300)]}, open(mini, "w"), separators=(",", ":"))

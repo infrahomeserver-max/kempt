@@ -116,6 +116,25 @@ pub struct DocInfo {
     pub kind: &'static str,
 }
 
+/// Does a text without a telling name hold JSON or XML? Careful on purpose: a log line may start with `[2026-…]`, `[INFO]` or `<34>`.
+pub fn looks_like(b: &[u8]) -> Option<&'static str> {
+    let b = b.strip_prefix(&[0xEF, 0xBB, 0xBF]).unwrap_or(b).trim_ascii_start();
+    let b = &b[..b.len().min(400)];
+    let r = b.get(1..).unwrap_or(b"").trim_ascii_start();
+    let word = r.iter().take_while(|c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'$' | b'.' | b'-')).count();
+    let then = r[word..].trim_ascii_start().first().copied();
+    match b.first()? {
+        b'{' => (matches!(r.first(), Some(b'"' | b'\'' | b'}' | b'\\')) || (word > 0 && then == Some(b':'))).then_some("json"),
+        b'[' => (matches!(r.first(), Some(b'"' | b'{' | b'[' | b']')) || (word > 0 && then == Some(b',') && r[0] != b'-')).then_some("json"),
+        b'<' => (b.starts_with(b"<?xml") || b.starts_with(b"<!--") || b.to_ascii_lowercase().starts_with(b"<!doctype") || (b.len() > 1 && (b[1].is_ascii_alphabetic() || b[1] == b'_') && {
+            let n = b[1..].iter().take_while(|c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b':' | b'-' | b'.')).count();
+            matches!(b.get(1 + n), Some(c) if c.is_ascii_whitespace() || matches!(c, b'>' | b'/'))
+        }))
+        .then_some("xml"),
+        _ => None,
+    }
+}
+
 pub fn kind_of(name: &str) -> &'static str {
     let lower = name.to_ascii_lowercase();
     if [".csv", ".tsv", ".psv", ".tab"].iter().any(|e| lower.ends_with(e)) {
@@ -462,6 +481,39 @@ impl Doc {
         Ok(r.is_some())
     }
 
+    /// The Format button: indents, and when the text is broken JSON or XML repairs it first. Valid text only gets a new layout.
+    /// Returns whether anything changed, what was repaired and every bracket or tag that was guessed.
+    pub fn tidy(&self, indent: usize) -> Result<(bool, jsonfix::Report, Vec<crate::mend::Note>)> {
+        let lang = match fmtcmd::lang_of_path(Path::new(&self.name())).map(|l| l.0) {
+            Some(Lang::Json) => "json",
+            Some(Lang::Xml) => "xml",
+            Some(_) => return Ok((self.format(indent)?, Default::default(), vec![])),
+            None => match looks_like(self.current().bytes()) {
+                Some(l) => l,
+                None => return Ok((self.format(indent)?, Default::default(), vec![])),
+            },
+        };
+        let r = self.transform_ex(true, |cur, w| {
+            let b = cur.bytes();
+            let end = jsonfmt::ends_with_newline(b);
+            // is it valid? a first pass writes nowhere, so nothing half done has to be taken back
+            let good = if lang == "json" { jsonfmt::format(b, std::io::sink(), Some(indent)).is_ok() } else { xmlfmt::format(BufReader::new(b), std::io::sink(), Some(indent)).is_ok() };
+            let mut ek = jsonfmt::EndKeeper::new(&mut *w);
+            let rep = match (good, lang) {
+                (true, "json") => jsonfmt::format(b, &mut ek, Some(indent)).map(|_| Default::default())?,
+                (true, _) => xmlfmt::format(BufReader::new(b), &mut ek, Some(indent)).map(|_| Default::default())?,
+                (false, "json") => jsonfix::repair(b, &mut ek, Some(indent), 0)?,
+                (false, _) => xmlfmt::repair(b, &mut ek, Some(indent))?,
+            };
+            ek.finish(end)?;
+            Ok(Some(rep))
+        })?;
+        Ok(match r {
+            Some((rep, notes)) => (true, rep, notes),
+            None => (false, Default::default(), vec![]),
+        })
+    }
+
     /// Repair + format JSON or XML. Returns the report of what was fixed (empty = nothing to fix).
     pub fn fix(&self, indent: usize) -> Result<jsonfix::Report> {
         let name = self.name();
@@ -483,7 +535,7 @@ impl Doc {
             let mut ek = jsonfmt::EndKeeper::new(&mut *w);
             let rep = match lang {
                 Lang::Json => jsonfix::fix_deep(cur.bytes(), &mut ek, Some(indent))?,
-                _ => xmlfmt::format_opts(BufReader::new(cur.bytes()), &mut ek, Some(indent), true)?,
+                _ => xmlfmt::repair(cur.bytes(), &mut ek, Some(indent))?.0,
             };
             ek.finish(jsonfmt::ends_with_newline(cur.bytes()))?;
             Ok(Some(rep))
@@ -730,6 +782,32 @@ mod tests {
         assert_eq!(d.version(), v);
         assert_eq!(d.info().dirty, dirty);
         assert!(!d.format(2).unwrap());
+    }
+
+    #[test]
+    fn what_a_text_looks_like() {
+        for s in ["{\n  \"a\": 1", "{a: 1}", "[\n {", "[1, 2]", "{}", "[]", "{\\\"a\\\":1}"] {
+            assert_eq!(looks_like(s.as_bytes()), Some("json"), "{s}");
+        }
+        for s in ["<?xml version", "<a>", "<w:b x='1'>", "<!DOCTYPE html>"] {
+            assert_eq!(looks_like(s.as_bytes()), Some("xml"), "{s}");
+        }
+        for s in ["[2026-01-01 10:00:00] x", "[INFO] started", "[12] x", "<34>Oct 11", "{name} hello", "text", "", "< b", "<user@x.org> wrote"] {
+            assert_eq!(looks_like(s.as_bytes()), None, "{s}");
+        }
+    }
+
+    #[test]
+    fn tidy_repairs_only_what_is_broken() {
+        let d = doc(b"{\"b\":\"{\\\"k\\\":1}\"}", "a.json");
+        let (c, rep, n) = d.tidy(2).unwrap();
+        assert!(c && rep.is_empty() && n.is_empty());
+        assert!(String::from_utf8_lossy(d.current().bytes()).contains("\\\"k\\\""), "text in a valid file stays text");
+        assert!(!d.tidy(2).unwrap().0);
+        let d = doc(b"{\n  \"a\": [1,\n  \"b\": 2\n}\n", "x.txt");
+        let (c, rep, n) = d.tidy(2).unwrap();
+        assert!(c && !rep.is_empty() && n.len() == 1 && n[0].line == 4);
+        assert!(doc(b"hello", "x.txt").tidy(2).is_err());
     }
 
     #[test]

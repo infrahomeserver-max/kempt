@@ -570,6 +570,9 @@ button.danger:hover:not(:disabled) { background:var(--danger); border-color:var(
 .au-slot { flex:none; width:150px; display:flex; } .au-slot button { width:100%; white-space:nowrap; }
 .au-cmd { display:flex; gap:8px; align-items:center; margin:6px 0; }
 .au-cmd code { flex:1; min-width:0; white-space:normal; word-break:break-all; padding:6px 8px; background:var(--bg-2, rgba(127,127,127,.12)); border-radius:6px; font-size:12px; }
+.toast.mend { white-space:normal; width:min(440px, calc(100vw - 32px)); padding:10px 8px 10px 14px; pointer-events:auto; } .toast.mend .mh { display:flex; align-items:center; gap:10px; } .toast.mend .mh b { flex:1; font-weight:600; }
+.toast.mend .mx { width:28px; height:28px; min-width:28px; padding:0; font-size:18px; } .toast.mend .ml { max-height:216px; overflow:auto; margin:4px 0 2px -8px; } .toast.mend .ml > * { display:flex; width:100%; align-items:center; gap:12px; height:30px; padding:0 8px; text-align:left; font-size:13px; border:0; }
+.toast.mend .ml span:first-child { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .toast.mend code { font-family:var(--mono); color:var(--link); } .toast.mend .mn { color:var(--link); } .toast.mend .mf { color:var(--fg-dim); font-size:12.5px; margin-top:4px; }
 .toast .btn-link { color:var(--accent); margin:0 10px; text-decoration:underline; cursor:pointer; }
 .s-note { color:var(--fg-dim); font-size:12px; line-height:1.5; margin:8px 0; }
 .s-row { display:flex; align-items:center; gap:12px; } .s-row input[type=range] { flex:1; accent-color:var(--accent); } .s-row output { min-width:52px; text-align:right; color:var(--fg-dim); font-variant-numeric:tabular-nums; }
@@ -1871,7 +1874,7 @@ const prefs = {
 const Features = {
   ALL: [['files', 'Open and edit files', 'Open, New, recent files, drag and drop'], ['compare', 'Compare', 'Compare two files or tabs'], ['paste', 'Quick compare', 'Paste text without a file'],
     ['notes', 'Checklist & notes', 'Reminders'], ['cal', 'Calendar', ''], ['clock', 'World clock', ''], ['vault', 'Vault', 'Logins and files sealed with a master password'],
-    ['decode', 'Decode', 'base64, JWT, URL, hex, timestamps'], ['redact', 'Redact a copy', 'Mask private data before sharing'], ['query', 'JSON query', 'Filter JSON with a path'], ['schema', 'JSON schema', 'Check JSON against a schema'], ['convert', 'Convert', 'JSON, CSV and JSON Lines'], ['folders', 'Compare folders', 'Two folders side by side'], ['shot', 'Screenshot and picture markup', 'Capture the screen, draw on it, hide secrets'], ['clip', 'Clipboard history', 'Keeps what you copy (text) so you can find and reuse it; off until you switch it on']],
+    ['decode', 'Decode', 'base64, JWT, URL, hex, timestamps'], ['redact', 'Redact a copy', 'Mask private data before sharing'], ['query', 'Query', 'Filter JSON or XML with a path'], ['schema', 'JSON schema', 'Check JSON against a schema'], ['convert', 'Convert', 'JSON, CSV and JSON Lines'], ['folders', 'Compare folders', 'Two folders side by side'], ['shot', 'Screenshot and picture markup', 'Capture the screen, draw on it, hide secrets'], ['clip', 'Clipboard history', 'Keeps what you copy (text) so you can find and reuse it; off until you switch it on']],
   off() { const f = prefs.get('features', {}); return this.ALL.map(a => a[0]).filter(k => f[k] === false); },
   on(k) { return !this.off().includes(k); },
   set(k, v) { const f = { ...prefs.get('features', {}) }; if (v) delete f[k]; else f[k] = false; prefs.set('features', f); this.apply(); },
@@ -2052,15 +2055,15 @@ function openSettings() {
         </section>
         <section data-p="editor" hidden>
           ${grp('Opening files',
-            sw('set-readonly', 'Open files read-only', 'Find, Format, Fix and Replace still work.'),
+            sw('set-readonly', 'Open files read-only', 'Find, Format and Replace still work.'),
             sw('set-astext', 'Open delimited text as plain text', 'Off: delimited files open as a table.'),
             sw('set-showhid', 'Show hidden files in the Open dialog', 'Names starting with a dot.'))}
           ${grp('Viewing', sw('set-wrap', 'Wrapped-line pane for long lines', 'Alt+Z toggles it.'))}
           ${grp('Formatting',
-            rw('Indentation', 'For Format, Fix and the Tab key.', `<select id="set-indent" aria-label="Indentation"><option value="2">2 spaces</option><option value="4">4 spaces</option><option value="tab">Tab</option></select>`),
+            rw('Indentation', 'For Format and the Tab key.', `<select id="set-indent" aria-label="Indentation"><option value="2">2 spaces</option><option value="4">4 spaces</option><option value="tab">Tab</option></select>`),
             sw('set-expand', 'Expand JSON stored inside strings', 'In Format and Compare. Changes the data; Ctrl+Z undoes it.'))}
           ${grp('Right-click look-ups',
-            sw('set-spell', 'Spell check in the editor', 'Underlines misspelled words. Also in the right-click menu.'),
+            sw('set-spell', 'Spell check in the editor', 'Underlines misspelled words in text and Markdown files. Also in the right-click menu.'),
             rw('Meaning address', 'Opens in your browser when you click. Use %s for the words.', `<input type="text" id="set-lk-mean" class="s-wide" placeholder="https://…/%s" spellcheck="false" aria-label="Meaning address">`),
             rw('Translate address', 'Only the selected words are sent, and only on a click.', `<input type="text" id="set-lk-tr" class="s-wide" placeholder="https://…/%s" spellcheck="false" aria-label="Translate address">`))}
         </section>
@@ -2173,7 +2176,7 @@ function openSettings() {
   q('#set-fs-reset').onclick = () => { fs.value = 12.5; fs.oninput(); };
   const ind = q('#set-indent'); ind.value = prefs.indent;
   ind.onchange = guard(async () => { prefs.set('indent', ind.value); const t = Tabs.active; if (t && t.reindent) await t.reindent(); });
-  { const sp = q('#set-spell'); sp.checked = prefs.get('spell', false) === true; sp.onchange = () => { prefs.set('spell', sp.checked); for (const t of Tabs.list) if (t.ce) t.ce.ta.spellcheck = sp.checked; };
+  { const sp = q('#set-spell'); sp.checked = prefs.get('spell', false) === true; sp.onchange = () => { prefs.set('spell', sp.checked); for (const t of Tabs.list) if (t.spell) t.spell(); };
     for (const [id, k] of [['#set-lk-mean', 'lkMean'], ['#set-lk-tr', 'lkTr']]) { const i = q(id); i.value = prefs.get(k, '') || ''; i.onchange = () => { const v = i.value.trim(); if (v && !/^https?:\/\/\S*%s/i.test(v)) { toast('Start with https:// and put %s where the words go.', 'err', 5000); return; } prefs.set(k, v); }; } }
   for (const [id, key, def] of [['#set-vlock', 'vaultLock', 60], ['#set-vask', 'vaultAsk', 5], ['#set-vclr', 'vaultClear', 30], ['#set-vmax', 'vaultMax', 50]]) {
     const n = q(id); n.value = prefs.get(key, def); n.onchange = () => { const lo = +n.min, v = Math.max(lo, Math.min(+n.max, Math.round(+n.value) || (key === 'vaultMax' ? def : 0))); n.value = v; prefs.set(key, v); };
@@ -3210,14 +3213,16 @@ function quickBox(placeholder, hint) {
   });
 }
 /** the file's data tools (query, schema, convert, redact): a small menu under the toolbar button, only for the open file */
-function dataMenu(anchor) {
+function dataMenu(anchor, tab) {
   document.querySelectorAll('.dmenu').forEach(m => m.remove());
-  const items = [['query', 'braces', 'JSON query…', 'Filter JSON with a path'], ['schema', 'file', 'JSON schema…', 'Check JSON against a schema'], ['convert', 'swap', 'Convert…', 'JSON, CSV and JSON Lines'], ['redact', 'eyeoff', 'Redact a copy…', 'Mask private data before sharing']].filter(i => Features.on(i[0]));
+  const k = tab ? tab.info.kind : '', as = tab && tab.hint && tab.hint.as, xml = k === 'xml' || (k !== 'json' && as === 'xml'), json = k === 'json' || (k === 'text' && as === 'json');
+  const items = [['query', 'braces', 'Query…', xml ? 'Filter this XML with a path' : 'Filter JSON with a path'], !xml && ['schema', 'file', 'JSON schema…', 'Check JSON against a schema'], !xml && ['convert', 'swap', 'Convert…', 'JSON, CSV and JSON Lines'],
+    json && ['unpack', 'unfold', 'Unpack JSON in text', 'JSON that is stored as text inside a value becomes real JSON'], ['redact', 'eyeoff', 'Redact a copy…', 'Mask private data before sharing']].filter(i => i && Features.on(i[0]));
   if (!items.length) { toast('The data tools are switched off in Settings → Features.', 'info'); return; }
   const m = el('div', 'tmenu dmenu'); m.setAttribute('role', 'menu');
   const close = () => { m.remove(); document.removeEventListener('mousedown', off, true); document.removeEventListener('keydown', key, true); };
   const off = e => { if (!m.contains(e.target) && !anchor.contains(e.target)) close(); }, key = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
-  for (const [k, i, t, tip] of items) { const b = el('button'); b.id = 'dm-' + k; b.setAttribute('role', 'menuitem'); b.title = tip; b.innerHTML = `${ic(i)}<span class="tl">${t}</span>`; b.onclick = () => { close(); actions[k](); }; m.appendChild(b); }
+  for (const [k, i, t, tip] of items) { const b = el('button'); b.id = 'dm-' + k; b.setAttribute('role', 'menuitem'); b.title = tip; b.innerHTML = `${ic(i)}<span class="tl">${t}</span>`; b.onclick = () => { close(); if (k === 'unpack') tab.unpack().catch(fail); else actions[k](); }; m.appendChild(b); }
   document.body.appendChild(m); const r = anchor.getBoundingClientRect(); m.style.cssText = `position:fixed;right:auto;min-width:230px;left:${Math.max(8, Math.min(r.left, innerWidth - 250))}px;top:${r.bottom + 6}px`;
   document.addEventListener('mousedown', off, true); document.addEventListener('keydown', key, true);
 }
@@ -3235,7 +3240,7 @@ async function saveDialog(name, dir, title = 'Save file') {
       <label>Folder</label><div style="display:flex;gap:6px"><input type="text" id="nf-dir" style="flex:1" value="${esc(d)}" placeholder="folder to save it in (empty = home)" spellcheck="false"><button class="flat" id="nf-browse" title="Choose a folder">${ic('folder')}<span class="lbl">Browse…</span></button></div>
       <label>File name with extension</label><input type="text" id="nf-name" value="${esc(n)}" spellcheck="false" autocomplete="off">
       <div class="chips" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px">${exts.map(x => `<button class="flat nf-ext" data-x="${x}" title="Use .${x}">.${x}</button>`).join('')}</div>
-      <p style="color:var(--fg-dim);font-size:12px">The extension decides the colours and the tools (JSON and XML get Format and Fix, CSV gets the table view).</p>`,
+      <p style="color:var(--fg-dim);font-size:12px">The extension decides the colours and the tools (JSON and XML get Format and Query, CSV gets the table view).</p>`,
       [{ label: 'Cancel', value: null }, { label: 'Save', primary: true, value: m => [$('#nf-dir', m).value.trim(), $('#nf-name', m).value.trim()] }]);
     if (!res) return null;
     [d, n] = res;
@@ -3332,7 +3337,7 @@ const Tabs = {
     if (GF.active) GF.attach(tab);
     document.title = tab ? tab.title() + ' — Kempt' : 'Kempt';
   },
-  // JSON query, schema, convert and redact work on the open file, so they only appear when a file is open (Decode works on pasted text)
+  // Query, schema, convert and redact work on the open file, so they only appear when a file is open (Decode works on pasted text)
   async close(tab, force) {
     if (!force && unsaved(tab)) {
       if (tab._asking) return;   // a double-click or a repeating key must not stack a second question
@@ -3568,7 +3573,7 @@ class JsonTree {
       if (lines.length > 1 && lines.length <= 300000) { try { data = lines.map(l => JSON.parse(l)); label = ' · one record per line (JSON Lines)'; this.jsonl = true; } catch (e2) { data = undefined; } }
       if (data === undefined) {
         const d = el('div', 'jt-err'); d.innerHTML = `<b>This is not valid JSON.</b><br>${esc(err.message)}<br><br>`;
-        if (this.onFix) { const b = el('button', 'primary'); b.innerHTML = `${ic('wrench')} Try Fix`; b.onclick = this.onFix; d.appendChild(b); }
+        if (this.onFix) { const b = el('button', 'primary'); b.innerHTML = `${ic('wrench')} Repair it`; b.onclick = this.onFix; d.appendChild(b); }
         this.body.appendChild(d); this.data = undefined; $('.jt-info', this.host).textContent = ''; return;
       }
     }
@@ -3805,7 +3810,7 @@ class CodeEditor {
     this.root.innerHTML = `<div class="ce-g"><div class="ce-gi"></div></div><div class="ce-s" tabindex="-1"><div class="ce-in"><div class="ce-cur"></div><pre class="ce-hl" aria-hidden="true"></pre><textarea class="ce-ta" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="File text"></textarea></div></div>`;
     host.appendChild(this.root);
     const q = s => this.root.querySelector(s);
-    this.g = q('.ce-g'); this.gi = q('.ce-gi'); this.s = q('.ce-s'); this.inn = q('.ce-in'); this.hl = q('.ce-hl'); this.ta = q('.ce-ta'); this.ta.spellcheck = prefs.get('spell', false) === true; this.cur = q('.ce-cur');
+    this.g = q('.ce-g'); this.gi = q('.ce-gi'); this.s = q('.ce-s'); this.inn = q('.ce-in'); this.hl = q('.ce-hl'); this.ta = q('.ce-ta'); this.ta.spellcheck = false; this.cur = q('.ce-cur');
     this.s.addEventListener('scroll', () => this.wrap ? this.scrollGutter() : this.paint());
     this.fst = new Set(); this.bmL = el('div', 'ce-bml'); this.inn.insertBefore(this.bmL, this.hl);
     // beside the text: the arrow folds a block, anywhere else puts a red dot on the line (or takes it away)
@@ -3993,6 +3998,12 @@ class CodeEditor {
   }
 }
 
+/** 'json', 'xml' or '' for the start of a text; the same rule as looks_like in docs.rs (a log line may start with [2026-…], [INFO] or <34>) */
+function looksLike(t) {
+  t = t.replace(/^\ufeff/, '').trimStart().slice(0, 400);
+  if (/^\{\s*(["'}\\]|[\w$.-]+\s*:)/.test(t) || /^\[\s*(["{[\]]|[\w$.][\w$.-]*\s*,)/.test(t)) return 'json';
+  return /^<(\?xml|!--|!doctype|[a-z_][\w:.-]*[\s>/])/i.test(t) ? 'xml' : '';
+}
 class DocTab {
   constructor(info, minified, opt) {
     this.opt = opt || {}; this.info = info; this.kind = 'doc'; Stats.big(info); this.icon = FI.ic(info && (info.name || info.path) || '', 14); this.spec = null; this.job = null; this.curLine = -1; this.curMatch = -1; this.csel = null; this.anchor = null; this.word = ''; this.hoff = 0; this.maxLen = 0; this.matchTotal = 0;
@@ -4006,14 +4017,13 @@ class DocTab {
         <button class="b-find" title="Find &amp; replace (Ctrl+F)">${ic('search')}<span class="lbl">Find &amp; Replace</span></button>
         <span class="sep"></span>
         <button class="b-fmt" title="Format">${ic('format')}<span class="lbl">Format</span></button>
-        <button class="b-fix" title="Fix broken JSON / XML">${ic('wrench')}<span class="lbl">Fix</span></button>
         <span class="sep"></span>
         <button class="b-cmp-disk" title="Changes since last save">${ic('diskdiff')}<span class="lbl">Changes</span></button>
         <button class="b-cmp" title="Compare with another file…">${ic('columns')}<span class="lbl">Compare with…</span></button>
         <span class="sep"></span>
         <button class="b-wrap tgl" title="Wrap lines (Alt+Z)">${ic('wrap')}<span class="lbl">Wrap</span></button>
         <button class="b-mode tgl" title="" hidden>${ic('pencil')}<span class="lbl">Editing</span></button>
-        <button class="b-fold" title="Fold: collapse or expand { } [ ] blocks and indented blocks (Ctrl+Shift+[ folds, Ctrl+Shift+] unfolds)" aria-haspopup="menu">${ic('fold')}<span class="lbl">Fold</span></button>
+        <button class="b-fold" title="Fold: collapse or expand { } [ ] blocks, tags and indented blocks (Ctrl+Shift+[ folds, Ctrl+Shift+] unfolds)" aria-haspopup="menu">${ic('fold')}<span class="lbl">Fold</span></button>
         <button class="b-view tgl" title="Rendered view (Alt+V)">${ic('eye')}<span class="lbl">View</span></button><button class="b-live tgl" title="Edit with a live preview beside it (Alt+Shift+V)" hidden>${ic('livet')}<span class="lbl">Live</span></button>
         <button class="b-tbl tgl" title="Table view">${ic('table')}<span class="lbl">Table</span></button>
         <span class="sep"></span><button class="b-data" title="Data tools: query, schema, convert, redact">${ic('datatools')}<span class="lbl">Data</span></button>
@@ -4034,7 +4044,7 @@ class DocTab {
     this.folds = null; this.coll = new Set(); this.fv = 0;
     this.find = new FindWidget(this.ed, { replace: true, onChange: s => this.setSpec(s), onStep: d => this.step(d), onReplace: guard(v => this.replaceHere(v)), onReplaceAll: guard(v => this.replaceAll(v)), onTime: v => this.toViewer().then(() => this.logTime(v)), onOverview: () => this.toViewer().then(() => this.logOverview()), onGrep: (n, inv) => this.toViewer().then(() => this.grep(n, inv)).catch(fail), count: () => { if (this.mode === 'edit' && this.ce) { const t = this.ce.ta.value, hs = this.edHits || []; let n = 0, last = -1, ln = 0, pos = 0; for (const h of hs) { for (;;) { const nl = t.indexOf('\n', pos); if (nl < 0 || nl >= h.a) break; ln++; pos = nl + 1; } if (ln !== last) { n++; last = ln; } } return n || this.edLines || 0; } return this.matchTotal || 0; }, isLog: () => /\.(log|out)(\.\d+)?$/i.test(this.info.name || '') || api('log/time', { id: this.info.id, at: '' }).then(r => !!(r && r.span), () => false), onRange: (a, b) => this.toViewer().then(() => this.logRange(a, b)), onClose: () => { if (this.mode === 'edit' && this.ce) { this.ce.ta.focus({ preventScroll: true }); return; } this.scroller.root.focus({ preventScroll: true }); if (this._back) { this._back = false; this.setMode('edit').then(() => { const p = this._edPos; if (p && this.ce) { this.ce.ta.setSelectionRange(p.a, p.b); this.ce.s.scrollTop = p.top; this.ce.caret(false); this.ce.paint(); } }).catch(fail); } } });
     q('.b-find').onclick = guard(() => this.openFind(true));
-    q('.b-fmt').onclick = guard(() => this.doFormat()); q('.b-fix').onclick = guard(() => this.doFix()); q('.b-data').onclick = () => dataMenu(q('.b-data'));
+    q('.b-fmt').onclick = guard(() => this.doFormat()); q('.b-data').onclick = () => dataMenu(q('.b-data'), this);
     q('.b-undo').onclick = guard(() => this.undo()); q('.b-redo').onclick = guard(() => this.redo());
     q('.b-save').onclick = guard(() => this.save()); q('.b-saveas').onclick = guard(() => this.saveAs());
     q('.b-cmp-disk').onclick = guard(() => actions.compareDisk(this)); q('.b-cmp').onclick = guard(() => actions.compareWith(this));
@@ -4090,7 +4100,7 @@ class DocTab {
     if (this.mode === 'edit') await this.commitEdit(true);
     let et = null;
     if (m === 'edit') {
-      if (this.info.size > EDIT_MAX) { toast(`This file is ${fmtSize(this.info.size)}. Editing by typing works up to ${fmtSize(EDIT_MAX)}; bigger files keep Find & Replace, Format and Fix.`, 'info', 6000); return; }
+      if (this.info.size > EDIT_MAX) { toast(`This file is ${fmtSize(this.info.size)}. Editing by typing works up to ${fmtSize(EDIT_MAX)}; bigger files keep Find & Replace and Format.`, 'info', 6000); return; }
       et = await this.docText();
     }
     if (m === 'table' && !this.tv.meta) await this.tv.open();
@@ -4160,7 +4170,7 @@ class DocTab {
       onEsc: () => { if (this.find.root.hidden) return false; this.find.close(); return true; },
     });
     if (!this.ce._hooked) { this.ce._hooked = true; const oc = this.ce.o.onChange; this.ce.o.onChange = f => { oc && oc(f); this.edChanged(); }; }
-    this.ce.setLang(Syn.lang(this.info.name, this.info.kind));
+    this.ce.setLang(Syn.lang(this.info.name, this.info.kind)); this.spell();
     // the same text as before: leave the box alone, so the cursor, the scroll position and what was typed (Ctrl+Z) are kept
     if (this.ce._hooked2 && this.ce.value === text) { this.ce.dirty = false; this.ce.measure(); this.ce.size(); this.ce.paint(); } else { this.ce._hooked2 = true; this.ce.setValue(text); }
     this.drawArrows(); this.edChanged();
@@ -4183,7 +4193,7 @@ class DocTab {
     const rv = this.rv; this._vt = this._vt && this._vt.ver === this.info.version ? this._vt : null;
     try {
       if (this.vkind === 'json') {
-        if (!this.jt) this.jt = new JsonTree(rv, () => this.docText(), () => this.doFix().catch(fail), async (text, path) => {
+        if (!this.jt) this.jt = new JsonTree(rv, () => this.docText(), () => this.doFormat().catch(fail), async (text, path) => {
           const r = await api('doc/set', { id: this.info.id, text });
           this.docOps = (this.docOps || 0) + 1; this.docRedo = 0; this.info = r.info; this._vt = null; this._jtAt = path;
           this.refreshInfo(); Tabs.renderBar(); await this.jt.reloadAt(path);
@@ -4234,7 +4244,8 @@ class DocTab {
     if (this.ce && this.ce.dirty) return;
     if (i.version !== this.info.version || i.lines !== this.info.lines || i.dirty !== this.info.dirty) { await this.reload(false); }
   }
-  dispose() { if (!this.opt.shared) api('doc/close', { id: this.info.id }).catch(() => { }); }
+  onHide() { this.guessed(); }
+  dispose() { this.guessed(); if (!this.opt.shared) api('doc/close', { id: this.info.id }).catch(() => { }); }
 
   showBanner(msg, actions_) {
     this.banner.hidden = false; this.banner.innerHTML = `<span>${esc(msg)}</span>`;
@@ -4251,12 +4262,12 @@ class DocTab {
   async reload(first, noSync) {
     const i = await api('info', { id: this.info.id }), same = this.info && i.lines === this.info.lines; this.info = i; this.cache.reset(same); this.scroller.setTotal(i.lines);
     if (first) this.scroller.setTop(0);
-    if (this.fold1 && !this._folding) this.toEdit().catch(fail);   // Format, Fix, Undo…: the blocks changed, so nothing stays folded
+    if (this.fold1 && !this._folding) this.toEdit().catch(fail);   // Format, Undo…: the blocks changed, so nothing stays folded
     this._foldP = this.loadFolds();
     this.refreshInfo(); Tabs.renderBar(); this.updateStatus();
     if (this.tv.meta) this.tv.open().catch(() => { });    // the text changed: rebuild the table from it
     if (this.mode === 'view') this.renderView();
-    if (this.mode === 'edit' && this.ce && !noSync && !this.ce.dirty) { this._vt = null; this.docText().then(t => this.ce.setValue(t, true)).catch(() => { }); }
+    if (this.mode === 'edit' && this.ce && !noSync && !this.ce.dirty) { this._vt = null; this.docText().then(t => { this.ce.setValue(t, true); this.drawArrows(); }).catch(() => { }); }   // the arrows may be here before the text
     if (this.spec) this.startSearch(false); else this.paintRuler();
   }
   toggleWrap(on) { prefs.set('wrap', on === undefined ? !prefs.get('wrap', false) : on); for (const t of Tabs.list) if (t.wrapPane) t.wrapPane(); }
@@ -4276,21 +4287,23 @@ class DocTab {
     try {
       const r = await api('lines', { id: this.info.id, from: 0, count: 40 }), L = r.lines.map(l => l.t).filter(t => t.trim()); let tab = false, fix = false;
       if (L.length >= 2) for (const d of ['\t', ',', ';', '|']) { const n = L.map(t => t.split(d).length - 1); if (n[0] >= 1 && n.filter(x => x === n[0]).length >= Math.ceil(L.length * 0.8)) { tab = true; break; } }
-      const f = (L[0] || '').trim()[0]; fix = f === '{' || f === '[' || f === '<';
-      this.hint = { table: tab, fix }; this.refreshInfo();
+      const f = looksLike(L.slice(0, 3).join('\n')); fix = !!f;
+      this.hint = { table: tab, fix, as: f }; this.refreshInfo(); this.spell();
     } catch (_) { this.hint = { table: true, fix: true }; }
   }
+  /** spell check is for writing: in code, data and settings files nearly every word would be underlined */
+  writing() { const i = this.info; return this.vkind === 'md' || (i.kind === 'text' && !(this.hint && this.hint.fix) && !/\.(ya?ml|toml|ini|conf|cfg|env|properties|log|csv|tsv|lock)$/i.test(i.name || '')); }
+  spell() { if (this.ce) this.ce.ta.spellcheck = prefs.get('spell', false) === true && this.writing(); }
   refreshInfo() {
     const i = this.info, q = s => $(s, this.panel);
     q('.info').innerHTML = `${esc(i.kind === 'table' ? 'DELIMITED' : this.vkind === 'md' ? 'MARKDOWN' : this.vkind === 'html' ? 'HTML' : i.kind.toUpperCase())} · ${fmtNum(i.lines)} lines · ${fmtSize(i.size)}${i.dirty && !this.opt.grep ? ' · <span class="dirty">unsaved changes</span>' : this.opt.grep ? ' · matching lines' : ''}`;
     const ed = this.mode === 'edit'; q('.b-undo').disabled = !ed && !i.can_undo; q('.b-redo').disabled = !ed && !i.can_redo;
     q('.b-save').disabled = !i.dirty && !!i.path && !(this.ce && this.ce.dirty); q('.b-cmp-disk').disabled = !i.path || !i.dirty;
     if (this._pv !== i.version) { this._pv = i.version; this.probe(); }
-    const h = this.hint || {}; q('.b-fix').disabled = !(i.kind === 'json' || i.kind === 'xml' || (i.kind === 'text' && h.fix));
-    q('.b-fix').title = q('.b-fix').disabled ? 'Fix repairs broken JSON or XML. This file does not look like either.' : 'Fix broken JSON / XML';
+    const h = this.hint || {};
     q('.b-tbl').disabled = !(i.kind === 'table' || h.table); q('.b-tbl').title = q('.b-tbl').disabled ? 'Table view needs columns: a CSV, TSV or spreadsheet file, or text separated by tabs, commas, semicolons or |. Alt+T forces it.' : 'Table view';
-    q('.b-fmt').disabled = i.kind === 'text' || i.kind === 'table';
-    q('.b-fmt').title = i.kind === 'text' || i.kind === 'table' ? 'No formatter for this file type' : 'Format';
+    const no = (i.kind === 'text' && !h.fix) || i.kind === 'table', mend = i.kind === 'json' || i.kind === 'xml' || (i.kind === 'text' && !!h.fix);
+    q('.b-fmt').disabled = no; q('.b-fmt').title = no ? 'No formatter for this file type' : mend ? 'Format: indents the file, and repairs it if it is broken (Ctrl+Shift+F)' : 'Format (Ctrl+Shift+F)';
   }
   updateStatus() {
     if (Tabs.active !== this) return;
@@ -4306,7 +4319,7 @@ class DocTab {
   foldOn() { return prefs.get('fcode', true) !== false && !this.opt.grep; }
   foldBtn() {
     const b = this.panel && $('.b-fold', this.panel), m = this.panel && $('.b-mode', this.panel), txt = this.mode === 'text' || this.mode === 'edit';
-    if (b) { b.hidden = false; b.disabled = !txt; b.title = 'Fold or unfold { } [ ] blocks (Ctrl+Shift+[ folds, Ctrl+Shift+] unfolds)'; }
+    if (b) { b.hidden = false; b.disabled = !txt; b.title = 'Fold or unfold blocks and tags (Ctrl+Shift+[ folds, Ctrl+Shift+] unfolds)'; }
     if (m) { m.hidden = !txt || (this.info && this.info.size > EDIT_MAX) || !!this.fold1 || !!this._back || (this.mode === 'edit' && !prefs.get('readonly', false));   /* only for files opened read-only: everything else has one view */ m.classList.toggle('on', this.mode === 'text'); m.title = this.mode === 'text' ? 'Reading view: folding and indent guides, no typing. Click to edit' : 'Editing view: type directly. Click for the Reading view (fold blocks, bookmarks)'; const l = m.querySelector('.lbl'); if (l) l.textContent = this.mode === 'text' ? 'Reading' : 'Editing'; }
   }
   // ---- one view: the editor can fold too. It is a text box, which cannot hide lines, so a folded file is drawn by the scroller, laid out exactly
@@ -4317,7 +4330,7 @@ class DocTab {
     if (this.mode !== 'edit' || !this.ce || this._folding) return; this._folding = true; let ghost = null;
     try {
       const ce = this.ce, ta = ce.ta; await this.commitEdit(true); await this._foldP; if (!this.folds) await this.loadFolds();
-      if (!this.folds) { toast('This file has nothing to fold.', 'info'); return; }
+      if (!this.folds) { toast(this.noFold(), 'info'); return; }
       const y = ce.yOf(l), left = ce.wrap ? 0 : ce.s.scrollLeft, pos = { a: ta.selectionStart, b: ta.selectionEnd };
       ghost = ce.root.cloneNode(true); ghost.classList.add('ghost'); ghost.setAttribute('aria-hidden', 'true');   // a still picture over the view until its rows are there: no flash
       const at = [ce.s.scrollTop, ce.s.scrollLeft]; this.ed.appendChild(ghost); const gs = $('.ce-s', ghost); this.fold1 = true;
@@ -4357,6 +4370,7 @@ class DocTab {
     r.s.forEach((s, k) => { by.set(s, k); while (st.length && st[st.length - 1] < s) st.pop(); depth.push(st.length); st.push(r.e[k]); });
     this.folds = { s: r.s, e: r.e, t: r.t, by, depth }; this.fv++; this.foldBtn(); this.scroller.render(); this.drawArrows();
   }
+  noFold() { return this.info.lines <= 3 && !$('.b-fmt', this.panel).disabled ? 'Everything is on one line. Press Format first, then the blocks can be folded.' : 'This file has nothing to fold.'; }
   foldAt(l) { return this.folds ? (this.folds.by.get(l) ?? -1) : -1; }
   applyFolds() {
     const f = this.folds, hid = []; let end = -1;
@@ -4376,7 +4390,7 @@ class DocTab {
   }
   reveal(l) { let ch = false; if (this.folds) for (const s of [...this.coll]) { const k = this.folds.by.get(s); if (k !== undefined && s < l && l <= this.folds.e[k]) { this.coll.delete(s); ch = true; } } if (ch) this.applyFolds(); }
   foldCmd(what, n) {
-    const f = this.folds; if (!f) return toast('This file has nothing to fold.', 'info');
+    const f = this.folds; if (!f) return toast(this.noFold(), 'info');
     const cur = this.curLine >= 0 ? this.curLine : this.scroller.topLine();
     if (what === 'fold') { const s = this.foldStartFor(cur); if (s < 0) return; this.coll.add(s); this.curLine = s; }
     else if (what === 'unfold') { const s = this.foldStartFor(cur); if (s >= 0 && this.coll.has(s)) this.coll.delete(s); else this.reveal(cur); }
@@ -4483,7 +4497,7 @@ class DocTab {
       null,
       [this.bms && this.bms.has(this.ce.ln) ? 'Remove the red dot' : 'Put a red dot on this line', 'Ctrl+F2', () => this.toggleBookmark(this.ce.ln)],
       ['Fold here', 'Ctrl+Shift+[', () => this.foldEdit(this.ce.ln, () => this.foldCmd('fold')).catch(fail)],
-      ['Spell check', ta.spellcheck ? '✓' : '', () => { const on = !ta.spellcheck; prefs.set('spell', on); for (const t of Tabs.list) if (t.ce) t.ce.ta.spellcheck = on; toast(on ? 'Spell check on: misspelled words are underlined.' : 'Spell check off.', 'info', 2500); }],
+      ...(this.writing() ? [['Spell check', ta.spellcheck ? '✓' : '', () => { const on = !ta.spellcheck; prefs.set('spell', on); for (const t of Tabs.list) if (t.spell) t.spell(); toast(on ? 'Spell check on: misspelled words are underlined.' : 'Spell check off.', 'info', 2500); }]] : []),
       ...extraItems(sel ? ta.value.slice(ta.selectionStart, Math.min(ta.selectionEnd, ta.selectionStart + 2000000)) : ((v, i) => { let a = i, b = i; const stop = /[\s"'<>(),;]/; while (a > 0 && !stop.test(v[a - 1])) a--; while (b < v.length && !stop.test(v[b])) b++; return v.slice(a, b); })(ta.value, ta.selectionStart)),
     ]);
   }
@@ -4981,27 +4995,42 @@ class DocTab {
     await this.startSearch(false); await this.step(1, true, line);
   }
   indent() { const v = prefs.indent; return v === 'tab' ? 'tab' : +v; }
-  async reindent() { if (this.info.kind === 'json' || this.info.kind === 'xml') await this.doFormat(); }
-  async doFormat() {
-    Stats.use('format');
+  async reindent() { if (this.info.kind === 'json' || this.info.kind === 'xml') await this.doFormat(true); }
+  /** Format: indents; broken JSON or XML is repaired first and every guessed bracket is listed. `plain`: only indent (an error when it is broken) */
+  async doFormat(plain) {
+    Stats.use('format'); this.guessed();
     await this.ready();
-    const r = await api('doc/format', { id: this.info.id, indent: this.indent() });
+    const r = await api('doc/format', { id: this.info.id, indent: this.indent(), repair: plain !== true });
     this.banner.hidden = true;
-    this.afterEdit(r.info, r.changed ? `Formatted (${prefs.indent === 'tab' ? 'Tab' : prefs.indent + ' spaces'}).  Ctrl+Z to undo.` : 'Already formatted with this indentation.', r.changed ? 'ok' : 'info');
+    const rep = r.report || {}, keys = Object.keys(rep), n = keys.reduce((a, k) => a + rep[k], 0), g = r.notes || { list: [], count: 0 };
+    if (!keys.length) return this.afterEdit(r.info, r.changed ? `Formatted (${prefs.indent === 'tab' ? 'Tab' : prefs.indent + ' spaces'}).  Ctrl+Z to undo.` : 'Already formatted with this indentation.', r.changed ? 'ok' : 'info');
+    Stats.bump('fixed');
+    if (!g.count) return this.afterEdit(r.info, `Repaired ${fmtNum(n)} problem${n === 1 ? '' : 's'}:\n` + keys.map(k => `• ${fmtNum(rep[k])} × ${k}`).join('\n') + '\nCtrl+Z to undo.', 'ok');
+    this.afterEdit(r.info); this.guessed(g, keys.filter(k => !/bracket|auto-closed|closing tags/.test(k)).map(k => `${fmtNum(rep[k])} × ${k}`));
   }
-  async doFix() {
-    Stats.use('json');
-    await this.ready();
-    const r = await api('doc/fix', { id: this.info.id, indent: this.indent() });
-    if (Object.keys(r.report || {}).length) Stats.bump('fixed');
-    const keys = Object.keys(r.report);
+  /** the card that lists the brackets and tags Format guessed; a click goes to the line. It stays until it is closed, the change is undone or the tab is left */
+  guessed(g, more) {
+    if (this._gs) { this._gs.remove(); this._gs = null; } if (!g) return;
+    const c = this._gs = el('div', 'toast ok mend'), tag = g.list.some(x => x.what[0] === '<'), one = g.count === 1;
+    c.setAttribute('role', 'status');
+    const say = x => x.act === 'added' ? `Added <code>${esc(x.what)}</code>` : x.act === 'removed' ? `Removed an extra <code>${esc(x.what)}</code>` : `Changed <code>${esc(x.was)}</code> to <code>${esc(x.what)}</code>`;
+    c.innerHTML = `<div class="mh"><b>Repaired. Please check ${one ? 'this guess' : `these ${fmtNum(g.count)} guesses`}</b><button class="flat mx" aria-label="Close" title="Close">×</button></div>
+      <div class="ml">${g.list.map(x => x.line ? `<button class="flat" data-l="${x.line}" title="Go to this line"><span>${say(x)}</span><span class="mn">line ${fmtNum(x.line)}</span></button>` : `<div>${say(x)}</div>`).join('')}</div>
+      ${g.count > g.list.length ? `<div class="mf">and ${fmtNum(g.count - g.list.length)} more</div>` : ''}${more.length ? `<div class="mf">Also: ${esc(more.join(', '))}</div>` : ''}<div class="mf">Ctrl+Z undoes the repair. Nothing is saved until you save.</div>`;
+    c.onclick = e => { if (e.target.closest('.mx')) return this.guessed(); const b = e.target.closest('[data-l]'); if (b) this.goLine(+b.dataset.l).catch(fail); };
+    $('#toasts').appendChild(c);
+  }
+  async goLine(n) { if (this.fold1) await this.toEdit(); if (this.mode !== 'edit' && this.mode !== 'text') await this.setMode('text'); if (this.mode === 'edit' && this.ce) this.ce.goto(n - 1); else { this.curLine = n - 1; this.jump(n - 1); } }
+  /** {+ menu, JSON only: JSON that is stored as text inside a value becomes real JSON */
+  async unpack() {
+    await this.ready(); this.guessed();
+    const r = await api('doc/fix', { id: this.info.id, indent: this.indent() }), k = (r.report || {})['embedded JSON text expanded'] || 0, u = (r.report || {})['escaped JSON text unescaped'] || 0;
     this.banner.hidden = true;
-    if (!keys.length) return this.afterEdit(r.info, r.changed ? 'Looks valid — formatted it.  Ctrl+Z to undo.' : 'Nothing to fix — this is already valid and formatted.', 'info');
-    const n = keys.reduce((a, k) => a + r.report[k], 0);
-    this.afterEdit(r.info, `Fixed ${fmtNum(n)} problem${n === 1 ? '' : 's'}:\n` + keys.map(k => `• ${r.report[k]} × ${k}`).join('\n') + '\nCtrl+Z to undo.', 'ok');
+    if (!k && !u) return this.afterEdit(r.info, 'No value in this file holds JSON as text.', 'info');
+    this.afterEdit(r.info, `Unpacked ${fmtNum(k + u)} value${k + u === 1 ? '' : 's'}.  Ctrl+Z to undo.`, 'ok');
   }
   async undo() {
-    if (this.fold1) await this.toEdit();
+    this.guessed(); if (this.fold1) await this.toEdit();
     if (this.mode === 'edit' && !(this.docOps > 0)) { this.ce.ta.focus(); document.execCommand('undo'); return; }
     await this.ready(); const r = await api('doc/undo', { id: this.info.id }); if (r.ok) { const n = this.docOps; this.afterEdit(r.info); this.docOps = Math.max(0, n - 1); this.docRedo = (this.docRedo || 0) + 1; }
   }
@@ -5083,14 +5112,14 @@ class DocTab {
     if (c && k === 'g') { if (this.mode === 'table') this.tv.goto(); else if (this.mode === 'view') this.setMode('text').then(() => this.goto()); else this.goto(); return true; }
     if (c && k === 's') { guard(() => this.save())(); return true; }
     if (e.key === 'F3') { this.step(e.shiftKey ? -1 : 1).catch(fail); return true; }
-    // in the editor: undo what was typed here first; when that is used up (for example the change came from Compare, Format or Fix), undo the file's own last change
+    // in the editor: undo what was typed here first; when that is used up (for example the change came from Compare or Format), undo the file's own last change
     if (c && (k === 'z' || k === 'y') && this.mode === 'edit' && this.ce && document.activeElement === this.ce.ta) {
       const redo = k === 'y' || e.shiftKey, ta = this.ce.ta, before = ta.value;
       guard(async () => {
         document.execCommand(redo ? 'redo' : 'undo');
         if (ta.value !== before) return;
         await this.ready(); const r = await api(redo ? 'doc/redo' : 'doc/undo', { id: this.info.id });
-        if (r.ok) this.afterEdit(r.info); else toast(redo ? 'Nothing to redo.' : 'Nothing to undo.', 'info', 1500);
+        this.guessed(); if (r.ok) this.afterEdit(r.info); else toast(redo ? 'Nothing to redo.' : 'Nothing to undo.', 'info', 1500);
       })(); return true;
     }
     const inText = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
@@ -6526,12 +6555,23 @@ const actions = {
       } finally { go.disabled = false; $('#rd-wait', m).textContent = ''; }
     });
   },
+  /** queries that fit this file, from its own element names */
+  xmlExamples(t) {
+    const n = {}, loc = x => x.replace(/^.*:/, ''); for (const m of t.matchAll(/<([A-Za-z_][\w:.-]*)/g)) n[loc(m[1])] = (n[loc(m[1])] || 0) + 1;
+    const ok = x => x && /^[\w-]+$/.test(x), leaf = [...t.matchAll(/<([A-Za-z_][\w:.-]*)[^<>]*>([^<>\s][^<>]{0,30})<\//g)].map(m => [loc(m[1]), m[2]]).filter(m => ok(m[0]));
+    const box = [...t.matchAll(/<([A-Za-z_][\w:.-]*)(?:\s[^<>]*)?>\s*<([A-Za-z_][\w:.-]*)([^<>]*)>([^<>\s][^<>"\\]{0,30})<\//g)].map(m => [loc(m[1]), loc(m[2]), m[4].trim(), !!m[3].trim()]).filter(m => ok(m[0]) && ok(m[1])).sort((a, b) => n[b[0]] - n[a[0]])[0];
+    const at = [...t.matchAll(/<([A-Za-z_][\w:.-]*)\s+(?!xmlns)([\w:.-]+)=/g)].map(m => [loc(m[1]), loc(m[2])]).filter(m => ok(m[0]) && ok(m[1]))[0], out = [];
+    if (box) out.push(`..${box[0]}`, `..${box[0]} | count`, `..${box[0]}[0]`);
+    if (leaf[0]) out.push(`..${leaf[0][0]}`); if (box) out.push(`..${box[0]}[?(@.${box[1]}${box[3] ? '.#text' : ''} == "${box[2]}")]`); if (at) out.push(`..${at[0]}.@${at[1]}`);
+    return [...new Set(out.length ? out : ['.'])];
+  },
   async query() {
     if (!Features.on('query')) return;
-    const t = Tabs.active; if (!t || t.kind !== 'doc') return toast('Open a JSON file first.', 'info');
+    const t = Tabs.active; if (!t || t.kind !== 'doc') return toast('Open a JSON or XML file first.', 'info');
     await t.ready();
-    const EX = ['.', '.items[*].name', '.items[?(@.price > 10)]', '..id', '.items[0:5]', '.items[*].price | sum'];
-    modal('JSON query', `<div style="display:flex;gap:6px"><input type="text" id="jq-q" style="flex:1;font-family:var(--mono)" spellcheck="false" autocomplete="off" placeholder=".items[?(@.price > 10)].name"><button class="primary" id="jq-run">Run</button></div>
+    const xml = t.info.kind === 'xml' || (t.info.kind !== 'json' && t.hint && t.hint.as === 'xml'), H = xml ? 'xqHist' : 'jqHist', LAST = xml ? 'xqLast' : 'jqLast';
+    const EX = xml ? this.xmlExamples((await api('lines', { id: t.info.id, from: 0, count: 500 })).lines.map(l => l.t).join('\n')) : ['.', '.items[*].name', '.items[?(@.price > 10)]', '..id', '.items[0:5]', '.items[*].price | sum'];
+    modal(xml ? 'Query this XML' : 'Query this JSON', `<div style="display:flex;gap:6px"><input type="text" id="jq-q" style="flex:1;font-family:var(--mono)" spellcheck="false" autocomplete="off" placeholder="${esc(xml ? EX[0] || '..Name' : '.items[?(@.price > 10)].name')}"><button class="primary" id="jq-run">Run</button></div>
       <div class="jq-ex" id="jq-ex"></div>
       <div id="jq-out"></div>
       <div style="display:flex;gap:8px;margin-top:8px"><button id="jq-open" disabled>Open all results in a new tab</button></div>
@@ -6539,16 +6579,16 @@ const actions = {
         <p><code>.a.b[0]</code> keys and positions (negative counts from the end) · <code>[*]</code> every element · <code>[1:3]</code> a slice · <code>..name</code> that key at any depth · <code>["odd key"]</code></p>
         <p><code>[?(@.price &gt; 10 &amp;&amp; @.name =~ "^b")]</code> keep matching elements: <code>== != &lt; &lt;= &gt; &gt;= =~</code> (regex) <code>&amp;&amp; || !</code> and <code>length(@.tags)</code>; <code>@.key</code> alone means “has a value”.</p>
         <p><code>| count | length | keys | first | last | unique | sort | sum | min | max | avg | flatten</code> work on the list of results.</p>
-        <p>A JSON file up to 48 MB is read whole. A JSON Lines file (one JSON value per line, e.g. a log) can be any size: the query runs on every line.</p></details>`, [{ label: 'Close', value: null }]);
+${xml ? '<p><b>In XML:</b> an element is a key, an attribute is <code>@name</code> and the text beside it is <code>#text</code>. Leave out the prefix: <code>wd:Worker</code> is <code>Worker</code>. The results are shown as JSON. Files up to 48 MB.</p>' : '<p>A JSON file up to 48 MB is read whole. A JSON Lines file (one JSON value per line, e.g. a log) can be any size: the query runs on every line.</p>'}</details>`, [{ label: 'Close', value: null }]);
     const m = lastModal(); m.classList.add('wide'); const q = $('#jq-q', m), out = $('#jq-out', m), ex = $('#jq-ex', m), op = $('#jq-open', m);
-    const hist = prefs.get('jqHist', []);
+    const hist = prefs.get(H, []);
     const chips = [...hist.slice(0, 6), ...EX.filter(x => !hist.includes(x))].slice(0, 9);
     ex.innerHTML = chips.map(x => `<button class="flat" data-x="${esc(x)}">${esc(x)}</button>`).join(''); ex.querySelectorAll('button').forEach(b => b.onclick = () => { q.value = b.dataset.x; run(); });
     let last = '';
     const run = guard(async () => {
       const v = q.value.trim(); if (!v) return; op.disabled = true; out.innerHTML = '<div class="dc-none">Running…</div>';
       let r; try { r = await api('json/query', { id: t.info.id, q: v }); } catch (e) { out.innerHTML = `<div class="rd-res">${esc(e.message)}</div>`; return; }
-      last = v; prefs.set('jqHist', [v, ...hist.filter(x => x !== v)].slice(0, 12));
+      last = v; prefs.set(H, [v, ...hist.filter(x => x !== v)].slice(0, 12));
       const n = r.count; op.disabled = n === 0;
       const rows = r.preview.map((x, i) => `<div class="jq-row">${r.lines && r.lines[i] ? `<span class="ln" data-l="${r.lines[i]}" title="Go to this line">line ${fmtNum(r.lines[i])}</span>` : ''}<code>${esc(x)}</code></div>`).join('');
       out.innerHTML = `<div class="jq-res"><div class="jq-sum">${n === 0 ? 'No matches' : `${fmtNum(n)} result${n === 1 ? '' : 's'}${r.truncated ? ' (first 50 shown)' : ''}`}${r.mode === 'lines' ? ` · read line by line${r.skipped ? ', ' + fmtNum(r.skipped) + ' line' + (r.skipped === 1 ? '' : 's') + ' skipped (not JSON)' : ''}` : ''}</div>${rows}</div>`;
@@ -6556,8 +6596,8 @@ const actions = {
     });
     $('#jq-run', m).onclick = run; q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); run(); } });
     op.onclick = guard(async () => { const r = await api('json/query', { id: t.info.id, q: last || q.value.trim(), open: true }); if (r.info) { Tabs.add(new DocTab(r.info, false)); toast(`Opened ${fmtNum(r.count)} result${r.count === 1 ? '' : 's'} in a new tab`, 'ok'); $('.foot button', m).click(); } });
-    q.value = prefs.get('jqLast', ''); q.focus(); q.select();
-    q.addEventListener('change', () => prefs.set('jqLast', q.value));
+    q.value = prefs.get(LAST, ''); q.focus(); q.select();
+    q.addEventListener('change', () => prefs.set(LAST, q.value));
   },
   async schema() {
     if (!Features.on('schema')) return;
@@ -6683,7 +6723,7 @@ const actions = {
   help() {
     const feat = [
       ['Find & Replace', 'Spaces separate words: <code>error timeout</code> finds either (OR) or both on a line (AND, pick in the box). Quote a phrase: <code>"connection timeout"</code>. <code>-debug</code> excludes. A pasted phrase is searched as one phrase.'],
-      ['Fix & Format', 'Fix repairs broken JSON/XML in one click. Format re-indents JSON, XML, SQL, CSS, HTML, YAML, TOML and Markdown with nothing installed, and more languages with optional helper tools (Settings sets the indent).'],
+      ['Format and repair', 'Format repairs broken JSON and XML (and lists what it guessed), and re-indents JSON, XML, SQL, CSS, HTML, YAML, TOML and Markdown with nothing installed, and more languages with optional helper tools (Settings sets the indent).'],
       ['Compare', 'Side by side. <b>›</b> <b>‹</b> copy a line, <b>»</b> <b>«</b> a block, <kbd>F7</kbd> next change.'],
       ['Tables', 'CSV, TSV, spreadsheet and delimited text open as tables: double-click a cell to edit it, filter (and / or), sort, find duplicates, column stats.'],
       ['Viewers', 'Markdown and HTML open rendered. JSON has a collapsible tree; search a word, or a path such as address.street.'],
@@ -6701,7 +6741,7 @@ const actions = {
       <section data-p="keys"><div class="hp-top"><small>Click a key to change it. Esc cancels.</small><button type="button" class="hp-reset">Reset all</button></div><div class="hp-cols"></div>
         <h4>Fixed</h4><div class="hp-fixed">${fixed.map(([k, d]) => `<span>${esc(d)}</span><span><kbd>${esc(k)}</kbd></span>`).join('')}</div></section>
       <section data-p="feat" hidden><div class="hp-feat">${feat.map(([t, d]) => `<div><b>${esc(t)}</b><p>${d}</p></div>`).join('')}</div></section>
-      <section data-p="fmt" hidden><p class="hp-note">Format and Fix work on the file you have open. Built-in formats need nothing installed. For the others, a ✓ marks a tool found on this computer; if it is missing, run its install command. Fix repairs broken JSON and XML.</p><div class="hp-fmt"><b>Tool</b><b>Formats</b><b>Install</b>${langs.map(([t, l, i]) => `<span class="tl" data-t="${esc(t)}">${esc(t)}</span><span>${esc(l)}</span><code>${esc(i)}</code>`).join('')}</div></section>
+      <section data-p="fmt" hidden><p class="hp-note">Format works on the file you have open. Built-in formats need nothing installed. For the others, a ✓ marks a tool found on this computer; if it is missing, run its install command. Broken JSON and XML are repaired too.</p><div class="hp-fmt"><b>Tool</b><b>Formats</b><b>Install</b>${langs.map(([t, l, i]) => `<span class="tl" data-t="${esc(t)}">${esc(t)}</span><span>${esc(l)}</span><code>${esc(i)}</code>`).join('')}</div></section>
       <section data-p="cli" hidden><div class="hp-cli">${cmds.map(([c, d]) => `<code>${esc(c)}</code><span>${esc(d)}</span>`).join('')}</div></section>`;
     modal('Help', body, [{ label: 'Interactive guide', value: () => { setTimeout(() => Guide.open(), 50); return true; } }, { label: 'Introduction', value: () => { setTimeout(() => Tour.open(), 50); return true; } }, { label: 'Close', primary: true, value: true }]);
     const m = $('#modals .modal:last-child'); if (!m) return; m.classList.add('help2');
@@ -9397,7 +9437,7 @@ const Welcome = {
     ['In the find bar', 'Press Alt+G to keep only the lines that match, like grep.', 'findbar'],
     ['On the tab bar', 'Ctrl+click two tabs, then Compare, to see what differs.', 'compare'],
     ['On a tab', 'Right-click a tab to compare it with another, rename it or close others.', 'screen'],
-    ['In a JSON file', 'Fix repairs broken JSON in one click; in the tree, double-click a value to change it.', 'json'],
+    ['In a JSON file', 'Format also repairs broken JSON; in the tree, double-click a value to change it.', 'json'],
     ['In a log file', 'Log, then Overview: which errors repeat and where they come from.', 'logs'],
     ['Anywhere in Kempt', () => `${DeskKeys.hint('clip')} shows everything you copied, in other apps too.`, 'clip'],
   ],
@@ -9760,7 +9800,7 @@ const Tour = {
       b: ['Recent and pinned files are on the welcome screen', 'Ctrl+Tab switches tabs, Ctrl+W closes one', '.gz, spreadsheet and CSV files open as readable tables'] },
     { ic: '🔍', sc: '<div class="sc sc2"><div class="box"><span class="typed">error</span></div><span class="ln l1"></span><span class="ln l2"></span><span class="ln l3"></span><span class="ln l4"></span><span class="hit h3"></span><span class="hit h1"></span><span class="hit h2"></span><div class="rul"><i></i><i></i><i></i></div></div>', t: 'Find what matters', p: 'Press Ctrl+F and type. Several words search at once and each gets its own colour; the ruler on the right shows where the matches are.',
       b: ['Enter / Shift+Enter step through matches, F3 too', 'OR, AND, exclude (-word) and "exact phrase"', 'Ctrl+H replaces; Ctrl+G jumps to a line'] },
-    { ic: '🛠', sc: '<div class="sc sc3"><div class="sweep"></div><code class="bad">{\'a\': 1,}</code><code class="good">{"a": 1}</code></div>', t: 'Fix and format', p: 'Format indents JSON or XML. Fix repairs broken JSON (single quotes, comments, trailing commas, missing brackets) and tells you what it changed.',
+    { ic: '🛠', sc: '<div class="sc sc3"><div class="sweep"></div><code class="bad">{\'a\': 1,}</code><code class="good">{"a": 1}</code></div>', t: 'Format and repair', p: 'Format indents JSON or XML. If the file is broken (single quotes, comments, trailing commas, missing brackets or tags) it repairs it and tells you what it changed.',
       b: ['Every change can be undone with Ctrl+Z', 'Edit in place, then Save or Save As', 'SQL, CSS, HTML, YAML, TOML and Markdown format built in; Python, shell, C and more use free helper tools'] },
     { ic: '▦', sc: '', t: 'Tables and JSON', p: 'CSV and spreadsheet open as tables you can edit, filter and sort. JSON opens as a tree you can search by word or by path.',
       b: ['Double-click a cell to change it; nothing is saved until you save', 'Filters can match all conditions (and) or any (or)', 'In the JSON tree, type address.street to jump to that key, even inside lists'] },
@@ -9841,7 +9881,7 @@ const Guide = {
       { sel: () => $('.brand'), t: 'Kempt and its version', p: 'The small number under the name is the version. Click it to open About, where you can check for updates.' },
       { sel: () => { const a = $('#tabs'), n = $('#btn-new'); if (!a) return null; return { isConnected: a.isConnected, getBoundingClientRect: () => { const x = a.getBoundingClientRect(), y = n ? n.getBoundingClientRect() : x; const l = Math.min(x.left, y.left), r = Math.max(x.right, y.right, l + 240), t = Math.min(x.top, y.top), b = Math.max(x.bottom, y.bottom); return { left: l, right: r, top: t, bottom: b, width: r - l, height: b - t }; } }; }, t: 'Every file is a tab', p: 'Ctrl+Tab switches tabs, Ctrl+W closes one, and Ctrl+click on two tabs compares them. Closed tabs can be brought back from the tab menu.' },
       { sel: () => $('#btn-open'), t: 'Open a file', p: 'Click here or press <kbd>Ctrl+O</kbd>. You can also drag a file onto the window. In the Open dialog you can sort by name, size, date or type, and paste a full path.' },
-      { sel: () => $('#btn-tools'), t: 'Tools', p: 'The extras live here: the <b>Panels</b> (clock, calendar, checklist), <b>Compare</b> and <b>Decode</b>. Tools that work on a file (JSON query, schema, convert, redact) are on that file\'s own toolbar, behind the <b>{ }</b> button.', run: () => $('#btn-tools').click(), runLabel: 'Open the menu' },
+      { sel: () => $('#btn-tools'), t: 'Tools', p: 'The extras live here: the <b>Panels</b> (clock, calendar, checklist), <b>Compare</b> and <b>Decode</b>. Tools that work on a file (query, schema, convert, redact) are on that file\'s own toolbar, behind the <b>{ }</b> button.', run: () => $('#btn-tools').click(), runLabel: 'Open the menu' },
       { sel: () => $('#btn-help'), t: 'Help', p: 'Shortcuts (click a key to change it), the feature list, which formats work and the terminal commands. This guide is here too.' },
       { sel: () => $('#btn-settings'), t: 'Settings', p: 'Themes, fonts, date formats, the editor, and <b>Features</b> to switch off what you do not use. Updates are under <b>About</b>.' },
     ] },
@@ -9879,7 +9919,7 @@ const Guide = {
       { sel: () => Guide.Q('.b-view'), t: 'See JSON as a tree', p: 'The View button shows a collapsible tree. Click a row to fold or open it.', run: async () => { await Guide.doc().setMode('view'); }, runLabel: 'Show the tree' },
       { sel: () => Guide.Q('.jt-q'), t: 'Search keys, values and paths', p: 'Type a word to search keys and values, or a path. <code>items.sku</code> finds that key at any depth, also inside lists. <code>customer.address.city=paris</code> checks the value too. <code>$.items[1].qty</code> is an exact path.',
         before: async () => { const t = Guide.doc(); if (t && !Guide.Q('.jt-q')) await t.setMode('view'); }, run: async () => { const i = Guide.Q('.jt-q'); if (i) { i.focus(); i.value = 'items.sku'; i.dispatchEvent(new Event('input', { bubbles: true })); } }, runLabel: 'Search items.sku' },
-      { sel: () => Guide.Q('.b-fix'), t: 'Fix broken JSON', p: 'This sample has single quotes, a trailing comma and a comment. <b>Fix</b> repairs it and says what it changed; <kbd>Ctrl+Z</kbd> undoes it.', before: () => Guide.sample('broken'), run: () => Guide.click('.b-fix', Guide.doc().panel), runLabel: 'Fix it' },
+      { sel: () => Guide.Q('.b-fmt'), t: 'Repair broken JSON', p: 'This sample has single quotes, a trailing comma and a comment. <b>Format</b> repairs it and says what it changed; <kbd>Ctrl+Z</kbd> undoes it.', before: () => Guide.sample('broken'), run: () => Guide.click('.b-fmt', Guide.doc().panel), runLabel: 'Repair it' },
       { sel: () => Guide.Q('.b-fmt'), t: 'Format', p: '<b>Format</b> re-indents the file (the indent is in Settings, Editor). It works on files of any size.', run: () => Guide.click('.b-fmt', Guide.doc().panel), runLabel: 'Format it' },
     ] },
     { id: 'format', ic: 'format', t: 'Format any file', d: 'SQL, CSS, HTML, YAML, TOML and Markdown are built in.', before: () => Guide.sample('sql'), steps: [

@@ -5,6 +5,21 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **XML and HTML fold** by their tags, like JSON. JSON or XML in a `.txt` file, or in a file without an ending, folds and formats too.
+- **Query works on XML**: `..Worker[?(@.Pay > 150)].Name`. The examples in the window use the names in your file.
+- **Unpack JSON in text** in the { } menu turns JSON that is stored as text inside a value into real JSON.
+
+### Changed
+- **One Format button**: it indents, and repairs the file first if it is broken. The Fix button is gone. A valid file only gets a new layout.
+- **Missing, extra and wrong brackets or tags** are put where the indentation says they belong, in JSON and XML. Every guess is listed with its line; a click goes there, and Ctrl+Z undoes it all.
+- Spell check is for text and Markdown files only; it no longer underlines tags and code.
+- The { } menu of an XML file leaves out the tools that are only for JSON.
+
+### Fixed
+- After Format, some of the fold arrows could be missing.
+- Repairing a feed no longer turns `<link>` elements that have text into empty ones.
+
 ## [0.2.95] - 2027-01-01
 
 ### Fixed

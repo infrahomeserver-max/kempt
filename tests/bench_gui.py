@@ -87,7 +87,7 @@ with sync_playwright() as pw:
     pg.wait_for_selector(".banner:visible"); print("      banner:", pg.inner_text(".banner")[:80])
     t0 = time.time(); pg.click(".b-fmt"); pg.wait_for_selector(".toast.ok", timeout=120000); pg.wait_for_function("() => parseInt(document.querySelector('.toolbar .info').textContent.match(/([\\d,]+) lines/)[1].replace(/,/g,'')) > 1000000", timeout=60000); T("Format -> millions of lines", t0, pg.inner_text(".toolbar .info"))
     t0 = time.time(); pg.click(".b-undo"); pg.wait_for_timeout(300); T("Undo", t0)
-    t0 = time.time(); pg.click(".b-fix"); pg.wait_for_selector(".toast >> text=/Fix|Nothing|Looks/", timeout=120000); T("Fix (repair + format) on 250 MB", t0, pg.inner_text("#toasts").split("\n")[0][:60])
+    t0 = time.time(); pg.click(".b-fmt"); pg.wait_for_selector(".toast >> text=/Format|Already|Repaired/", timeout=120000); T("Fix (repair + format) on 250 MB", t0, pg.inner_text("#toasts").split("\n")[0][:60])
     pg.click(".vs-rows"); pg.keyboard.press("Control+End"); pg.wait_for_timeout(600)
     print(f"      server anon peak {pk.max:.0f} MB")
     pk.stop = True; ctx.close(); g.stop()

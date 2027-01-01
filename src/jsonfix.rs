@@ -569,6 +569,12 @@ pub fn fix<R: Read, W: Write>(r: R, w: W, indent: Option<usize>) -> Result<Repor
 /// Like `fix`, and also: a document that is itself escaped JSON text (`{\"a\":1}` or `"{\"a\":1}"`) is unescaped first, and a
 /// string value that holds a JSON object or array (up to 3 levels deep) becomes real nested structure.
 pub fn fix_deep(bytes: &[u8], w: impl Write, indent: Option<usize>) -> Result<Report> {
+    repair(bytes, w, indent, 3).map(|r| r.0)
+}
+
+/// The whole repair of a document: brackets first (see mend.rs), then everything else, then the layout. `expand` is how many levels of JSON
+/// text inside string values become real structure (0 = leave the values alone). Also returns every bracket that was guessed.
+pub fn repair(bytes: &[u8], mut w: impl Write, indent: Option<usize>, expand: u8) -> Result<(Report, Vec<crate::mend::Note>)> {
     let mut rep = Report::new();
     let mut cur: std::borrow::Cow<[u8]> = std::borrow::Cow::Borrowed(bytes);
     for _ in 0..2 {
@@ -580,11 +586,29 @@ pub fn fix_deep(bytes: &[u8], w: impl Write, indent: Option<usize>) -> Result<Re
             None => break,
         }
     }
-    let more = fix_with(&cur[..], w, indent, 3)?;
+    let mut notes = Vec::new();
+    let more = match crate::mend::json(&cur) {
+        Some((text, mut n)) => {
+            let mut out = Vec::with_capacity(text.len() * 2);
+            match fix_with(&text[..], &mut out, indent, expand) {
+                Ok(more) => {
+                    crate::mend::place(&mut n, &text, &out, false);
+                    for x in &n {
+                        bump(&mut rep, if x.act == crate::mend::Act::Removed { "stray closing brackets removed" } else { "missing/mismatched closing brackets fixed" });
+                    }
+                    w.write_all(&out)?;
+                    notes = n;
+                    more
+                }
+                Err(_) => fix_with(&cur[..], w, indent, expand)?,
+            }
+        }
+        None => fix_with(&cur[..], w, indent, expand)?,
+    };
     for (k, v) in more {
         *rep.entry(k).or_insert(0) += v;
     }
-    Ok(rep)
+    Ok((rep, notes))
 }
 
 /// Text that is the *inside* of a JSON string (backslash before every quote), or a whole quoted JSON string whose text is a

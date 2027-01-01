@@ -23,7 +23,7 @@ with sync_playwright() as pw:
     pg.evaluate("document.getElementById('btn-tools').click()"); pg.wait_for_timeout(150)
     check("Tools menu lists clock, calendar, paste & compare, checklist, clipboard history, Compare folders and Decode", pg.locator(".tmenu button").count() == 9)
     check("Table disabled for prose", pg.evaluate("document.querySelector('.b-tbl').disabled"))
-    check("Fix disabled for prose", pg.evaluate("document.querySelector('.b-fix').disabled"))
+    check("Format disabled for prose, and no Fix button", pg.evaluate("document.querySelector('.b-fmt').disabled && !document.querySelector('.b-fix')"))
     pg.evaluate(f"actions.openPath({os.path.join(d,'t.txt')!r})"); pg.wait_for_timeout(900)
     check("Table enabled for tab-delimited txt", not pg.evaluate("document.querySelector('.panel.show .b-tbl').disabled"))
     check("single Compare button", pg.locator(".panel.show .b-cmp").count() == 1)

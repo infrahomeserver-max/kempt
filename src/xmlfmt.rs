@@ -156,6 +156,26 @@ pub fn format<R: BufRead, W: Write>(r: R, w: W, indent: Option<usize>) -> Result
     format_opts(r, w, indent, false).map(|_| ())
 }
 
+/// Repair + format: closing tags first (see mend.rs), then the rest. Also returns every tag that was guessed.
+pub fn repair<W: Write>(bytes: &[u8], mut w: W, indent: Option<usize>) -> Result<(crate::jsonfix::Report, Vec<crate::mend::Note>)> {
+    let closed = crate::mend::closed_names(bytes);
+    let Some((text, mut notes)) = crate::mend::xml(bytes) else {
+        return format_known(bytes, w, indent, true, &closed).map(|r| (r, vec![]));
+    };
+    let mut out = Vec::with_capacity(text.len() * 2);
+    let mut rep = format_known(&text[..], &mut out, indent, true, &closed)?;
+    crate::mend::place(&mut notes, &text, &out, true);
+    for n in &notes {
+        bump(&mut rep, match n.act {
+            crate::mend::Act::Added => "unclosed elements auto-closed",
+            crate::mend::Act::Removed => "stray closing tags dropped",
+            crate::mend::Act::Changed => "wrong closing tags corrected",
+        });
+    }
+    w.write_all(&out)?;
+    Ok((rep, notes))
+}
+
 fn bump(rep: &mut crate::jsonfix::Report, k: &'static str) {
     *rep.entry(k).or_insert(0) += 1;
 }
@@ -195,7 +215,7 @@ const VOID: [&str; 14] = ["br", "hr", "img", "input", "meta", "link", "area", "b
 
 /// Lenient start-tag cleanup: quote bare attribute values, give valueless attributes a value,
 /// self-close HTML void elements. Returns the repaired tag.
-fn fix_start_tag(tag: &[u8], rep: &mut crate::jsonfix::Report) -> Vec<u8> {
+fn fix_start_tag(tag: &[u8], rep: &mut crate::jsonfix::Report, closed: &std::collections::HashSet<Vec<u8>>) -> Vec<u8> {
     let self_closed = tag.ends_with(b"/>");
     let end = if self_closed { tag.len() - 2 } else { tag.len() - 1 };
     let body = &tag[1..end];
@@ -275,7 +295,7 @@ fn fix_start_tag(tag: &[u8], rep: &mut crate::jsonfix::Report) -> Vec<u8> {
         }
     }
     let lname = String::from_utf8_lossy(&body[..name_end]).to_ascii_lowercase();
-    if self_closed || VOID.contains(&lname.as_str()) {
+    if self_closed || (VOID.contains(&lname.as_str()) && !closed.contains(&body[..name_end])) {
         if !self_closed {
             bump(rep, "void elements self-closed (<br> -> <br/>)");
             changed = true;
@@ -316,7 +336,12 @@ fn read_markup<R: BufRead>(r: &mut R, tag_start: u64) -> Result<Vec<u8>> {
 }
 
 /// Format XML. With `lenient`, repairs problems instead of failing and reports what it fixed.
-pub fn format_opts<R: BufRead, W: Write>(mut r: R, w: W, indent: Option<usize>, lenient: bool) -> Result<crate::jsonfix::Report> {
+pub fn format_opts<R: BufRead, W: Write>(r: R, w: W, indent: Option<usize>, lenient: bool) -> Result<crate::jsonfix::Report> {
+    format_known(r, w, indent, lenient, &std::collections::HashSet::new())
+}
+
+/// `closed`: web page tags such as `link` that this text closes itself, so they are not empty here
+fn format_known<R: BufRead, W: Write>(mut r: R, w: W, indent: Option<usize>, lenient: bool, closed: &std::collections::HashSet<Vec<u8>>) -> Result<crate::jsonfix::Report> {
     let mut rep = crate::jsonfix::Report::new();
     let mut o = Out { w, indent, frames: Vec::new(), at_start: true, spaces: vec![b' '; 256], tabs: vec![b'\t'; 256] };
     let mut buf: Vec<u8> = Vec::new();
@@ -403,13 +428,13 @@ pub fn format_opts<R: BufRead, W: Write>(mut r: R, w: W, indent: Option<usize>, 
             close_top(&mut o, &tag)?;
         } else if tag.ends_with(b"/>") {
             if lenient {
-                let t = fix_start_tag(&tag, &mut rep);
+                let t = fix_start_tag(&tag, &mut rep, closed);
                 o.block_item(&t)?;
             } else {
                 o.block_item(&tag)?;
             }
         } else {
-            let t = if lenient { fix_start_tag(&tag, &mut rep) } else { tag.clone() };
+            let t = if lenient { fix_start_tag(&tag, &mut rep, closed) } else { tag.clone() };
             if t.ends_with(b"/>") {
                 o.block_item(&t)?;
             } else {

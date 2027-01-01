@@ -115,7 +115,7 @@ with sync_playwright() as pw:
     g = Gui([P("t.json")]); pg = new_page(g.url); pg.wait_for_selector(".panel.show")
     pg.wait_for_selector(".panel.show .ce-ta")
     pg.click(".ce-ta"); pg.keyboard.press("Control+End"); pg.keyboard.type(",}")   # break the json by typing
-    pg.click(".b-fix"); pg.wait_for_selector(".toast")
+    pg.click(".b-fmt"); pg.wait_for_selector(".toast")
     pg.wait_for_function if False else None
     pg.wait_for_timeout(500)
     v = pg.eval_on_selector(".ce-ta", "t => t.value")

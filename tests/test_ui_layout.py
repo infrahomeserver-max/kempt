@@ -29,7 +29,7 @@ MEASURE = """() => {
   return { bars: out, page: { sw: r.scrollWidth, cw: r.clientWidth, sh: r.scrollHeight, ch: r.clientHeight }, status: (document.querySelector('#statusbar, .statusbar') || {}).offsetHeight || 0 };
 }"""
 ORDER = {
-  "file": ["b-save", "b-saveas", "b-copy", "|", "b-undo", "b-redo", "|", "b-find", "|", "b-fmt", "b-fix", "|", "b-cmp-disk", "b-cmp", "|", "b-view", "b-tbl"],
+  "file": ["b-save", "b-saveas", "b-copy", "|", "b-undo", "b-redo", "|", "b-find", "|", "b-fmt", "|", "b-cmp-disk", "b-cmp", "|", "b-view", "b-tbl"],
   "diff": ["b-prev", "b-next", "|", "tgl", "tgl", "tgl", "tgl", "|", "b-find", "b-swap", "|", "b-allr", "b-alll", "b-undo", "|", "b-sl", "b-sr", "b-cl", "b-cr"],
 }
 ORDER_JS = """() => { const b = document.querySelector('.panel.show .toolbar'); return [...b.children].filter(c => !c.hidden && !c.classList.contains('sp') && !c.classList.contains('info') && !c.classList.contains('chg')).map(c => c.classList.contains('sep') ? '|' : c.className.split(' ')[0]); }"""

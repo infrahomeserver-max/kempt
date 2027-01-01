@@ -17,11 +17,11 @@ with sync_playwright() as pw:
     check("the Tools menu no longer holds the file tools", pg.locator("#btn-query, #btn-schema, #btn-convert, #btn-redact").count() == 0 and pg.locator("#btn-decode").count() == 1)
     pg.evaluate(f"actions.openPath({f!r})"); pg.wait_for_timeout(1500)
     pg.click(".panel.show .b-data"); pg.wait_for_selector(".dmenu")
-    check("the file's toolbar offers query, schema, convert, redact", pg.locator(".dmenu button").count() == 4 and all(pg.locator("#dm-" + k).count() == 1 for k in ("query", "schema", "convert", "redact")))
+    check("the file's toolbar offers query, schema, convert, redact", pg.locator(".dmenu button").count() == 5 and all(pg.locator("#dm-" + k).count() == 1 for k in ("query", "schema", "convert", "unpack", "redact")))
     pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
     check("Esc closes it", pg.locator(".dmenu").count() == 0)
     pg.evaluate("Features.set('redact', false)"); pg.click(".panel.show .b-data"); pg.wait_for_selector(".dmenu")
-    check("a feature switched off is left out", pg.locator("#dm-redact").count() == 0 and pg.locator(".dmenu button").count() == 3)
+    check("a feature switched off is left out", pg.locator("#dm-redact").count() == 0 and pg.locator(".dmenu button").count() == 4)
     pg.keyboard.press("Escape"); pg.evaluate("Features.set('redact', true)")
     bg = lambda t: (pg.evaluate(f"document.documentElement.dataset.theme='{t}'"), pg.wait_for_timeout(150), pg.evaluate("getComputedStyle(document.body).backgroundColor"))[2]
     check("dark is the logo navy", bg("dark") == "rgb(15, 24, 36)")

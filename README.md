@@ -11,7 +11,7 @@ One small program (a 4 to 5 MB download, about 12 MB on disk) · works offline �
 
 | | | |
 |---|---|---|
-| **Open huge files**<br>A 325 MB log shows its first rows in about 0.2 s | **Find**<br>Several words at once (AND / OR), exact phrases, regex, only the matching lines | **Fix and format**<br>Repair broken JSON and XML in one click; pretty-print any size |
+| **Open huge files**<br>A 325 MB log shows its first rows in about 0.2 s | **Find**<br>Several words at once (AND / OR), exact phrases, regex, only the matching lines | **Format and repair**<br>One button: indents any size, and repairs broken JSON and XML |
 | **Compare**<br>Two files side by side, copy any changed line, undo, save | **More built in**<br>Tables, Markdown / HTML / JSON-tree views, pictures and PDFs, world clock, calendar, checklist | **Private**<br>Everything stays on your computer; the interface works offline |
 
 Kempt has a graphical interface in your browser (`kempt gui`), a terminal viewer and a command line for scripts and CI.
@@ -21,10 +21,7 @@ Kempt has a graphical interface in your browser (`kempt gui`), a terminal viewer
 ```mermaid
 flowchart LR
     A([Open a file]) --> B[Find and filter]
-    B --> C{Broken?}
-    C -- yes --> D[Fix]
-    C -- no --> E[Format]
-    D --> E
+    B --> E[Format, repairs if broken]
     E --> F[Compare]
     F --> G([Save])
 ```
@@ -337,7 +334,7 @@ kempt gui --no-open            # only print the address (use this over SSH)
 0. The first time you start Kempt (and only if it has no recent files yet) a short **introduction** (seven steps: what Kempt is, opening files, find, fix and format, compare, the toolbar tools, settings) is shown. Use the arrow keys or Next, Skip it any time, and open it again from **Settings → About → Show the introduction**, the **Introduction** button in Help, or *Take the tour* on the welcome screen.
 1. Your browser opens at an address like `http://127.0.0.1:41873/?t=…`. The long `t=` value is a private key for this session; only your browser tab knows it.
 2. Press **Open** (or drag a file in) and pick a file. Huge files open in a fraction of a second.
-3. Try **Find** (Ctrl+F), **Fix** for broken JSON/XML, **Format**, **Compare**, and the clock and checklist buttons at the top. Press the **?** (Help) button for all shortcuts.
+3. Try **Find** (Ctrl+F), **Format** (it also repairs broken JSON/XML), **Compare**, and the clock and checklist buttons at the top. Press the **?** (Help) button for all shortcuts.
 4. Nothing is written to your file until you press **Save**.
 5. Open *Settings* (gear) to choose theme, browser, and (optionally) update checks.
 
@@ -373,7 +370,7 @@ Which systems and versions each download works on is in the table in [section 1]
 
 ## 7. Optional formatters for other languages
 
-**Nothing here is needed** for JSON, JSONL, XML, logs, viewing, find, replace, Fix and compare. These are built in too: SQL, CSS, SCSS, Less, HTML, YAML, TOML and Markdown.
+**Nothing here is needed** for JSON, JSONL, XML, logs, viewing, find, replace, format and compare. These are built in too: SQL, CSS, SCSS, Less, HTML, YAML, TOML and Markdown.
 
 Only these languages use a separate tool. Kempt finds them if they are installed, and never installs them for you:
 
@@ -392,7 +389,7 @@ The installer can add prettier and ruff privately inside Kempt's folder if you a
 
 # Part B: Use it
 
-Order: [Start](#start-the-interface) → [Welcome screen](#the-welcome-screen) → [Tabs](#several-files-at-once-tabs) → [Find](#find-and-replace-one-button-ctrlf--ctrlh) → [Log tools](#log-tools-the--button-in-the-find-box) → [Fix](#fix) → [Format](#format) → [Compare](#compare) → [Quick compare](#quick-compare-no-file-needed) → [Tables](#table-view-csv-tsv-and-other-delimited-files) → [Viewers](#viewers-markdown-html-and-a-json-tree) → [Edit](#new-file-editing-spreadsheet-files-and-syntax-colours) → [World clock](#world-clock) → [Checklist](#checklist-notes-and-reminders) → [Background](#running-in-the-background-reminders-tray-icon-own-window)
+Order: [Start](#start-the-interface) → [Welcome screen](#the-welcome-screen) → [Tabs](#several-files-at-once-tabs) → [Find](#find-and-replace-one-button-ctrlf--ctrlh) → [Log tools](#log-tools-the--button-in-the-find-box) → [Format and repair](#format-and-repair) → [Compare](#compare) → [Quick compare](#quick-compare-no-file-needed) → [Tables](#table-view-csv-tsv-and-other-delimited-files) → [Viewers](#viewers-markdown-html-and-a-json-tree) → [Edit](#new-file-editing-spreadsheet-files-and-syntax-colours) → [World clock](#world-clock) → [Checklist](#checklist-notes-and-reminders) → [Background](#running-in-the-background-reminders-tray-icon-own-window)
 
 ## Start the interface
 
@@ -445,24 +442,29 @@ Recognised timestamps: `2026-11-27 10:30:15`, `2026-11-27T10:30:15.123Z`, `[2026
 
 </details>
 
-## Fix
+## Format and repair
 
-Repairs broken **JSON**: trailing, missing or extra commas; single quotes; unquoted keys or values; `//` and
-`/* */` comments; `True`, `False`, `None`, `NaN`, `undefined`; hex and `+5` / `.5` numbers; raw newlines in
-strings; mismatched, missing or stray brackets; unterminated strings. For **XML** it repairs unclosed or
-mismatched tags, stray `&`, unquoted or valueless attributes, and `<br>`-style void tags. It tells you exactly
-what it fixed, and Undo reverts it.
+One button does both. **Format** (Ctrl+Shift+F) indents JSON and XML at any size, and other languages through their tools. A valid file
+only gets a new layout. A **broken JSON or XML** file is repaired first. Indentation comes from Settings. From the command line:
+`kempt format --indent 4 f.json` or `--indent tab` (the command line never repairs; it reports the error).
 
-**Escaped and nested JSON.** Text that is full of backslash-quotes (`{\"a\":1}`, or a whole quoted string such as
-`"{\"a\":1}"`) is unescaped first. A string value that itself contains a JSON object or array (common in API
-logs, e.g. `"X_RESPONSE": "{\"status\":…}"`) is opened as real nested structure, up to three levels deep. Strings that
-only look like JSON but are not valid are left alone. Note that this changes such a string into structure, so check the
-report line ("embedded JSON text expanded") if you need the file to keep the original strings; Undo reverts it.
+**What it repairs in JSON:** trailing, missing or extra commas; single quotes; unquoted keys or values; `//` and `/* */` comments
+(they are removed); `True`, `False`, `None`, `NaN`, `undefined`; hex and `+5` / `.5` numbers; raw newlines in strings; missing, extra or
+wrong brackets; unterminated strings. **In XML:** missing, extra or misspelled closing tags, stray `&`, unquoted or valueless
+attributes, and `<br>`-style void tags.
 
-## Format
+**Missing brackets and tags.** Kempt uses the indentation and what comes next to decide where a bracket belongs, and lists every guess
+("Added } · line 5"). Click one to go to its line. Ctrl+Z undoes the whole repair. In a file on one line there is no indentation to go
+by, so look at the list with more care. Files over 32 MB are repaired without this look at the whole file.
 
-Pretty-prints JSON and XML at any size, and other languages through their tools. Indentation comes from
-Settings. From the command line: `kempt format --indent 4 f.json` or `--indent tab`.
+**JSON inside text.** A value such as `"{\"status\":…}"` stays text when you press Format. **Unpack JSON in text** in the **{ }** menu opens it
+as real structure, up to three levels deep. Text that only looks like JSON is left alone; Undo reverts it.
+
+**Query.** The **{ }** menu also has **Query…** for JSON and XML. In XML an element is a key, an attribute is `@name` and the text
+beside it is `#text`; leave out the prefix (`wd:Worker` is `Worker`). Example: `..Worker[?(@.Pay > 150)].Name`.
+
+**Folding.** The arrows beside the line numbers fold `{ }` and `[ ]` blocks, XML and HTML elements, and indented blocks. JSON or XML in a
+`.txt` file, or in a file without an ending, folds too.
 
 ## Compare
 
@@ -560,10 +562,10 @@ The **eye** icon in the toolbar (or **Alt+V**) switches a file between its sourc
 - **JSON** opens as text first (large files stay instant); the eye icon turns it into a collapsible **tree**: counts
   next to every object and array (`{8}`, `[500]`), arrays shown 200 items at a time, *expand all* / *collapse all*, and a
   search box that steps through matching keys and values and opens the path to each. Click a key to copy its path
-  (`$.nested.deep.k[2]`), double-click a value to copy it. Invalid JSON gets an explanation and a **Try Fix** button;
+  (`$.nested.deep.k[2]`), double-click a value to copy it. Invalid JSON gets an explanation and a **Repair it** button;
   JSON Lines files show as a list of records. The viewers load the whole file, so they are limited to 16 MB; larger
   files stay in the text view. Numbers beyond 15–16 significant digits lose precision in the tree (the text view is exact).
-- Viewers update after Format, Fix or Replace, and Find switches back to the source automatically.
+- Viewers update after Format or Replace, and Find switches back to the source automatically.
 
 **Emoji and Unicode.** Emoji, accents, CJK and right-to-left text display and can be found: searching for `😀` highlights
 exactly that character, JSON `\ud83d\ude00` escapes show as 😀, and long lines are cut on a character boundary, never in
@@ -579,9 +581,9 @@ column counter is approximate on lines that contain them.
 <summary><b>Editing and other file types</b></summary>
 
 - **New** (top bar, **Alt+N**) creates a file with the name and extension you choose, in a folder you type or pick with **Browse…**, (quick buttons for `.txt .md .json .xml .csv .html .js .py .sh .log .yaml .sql`) in a folder of your choice, and opens it ready to type in. JSON, XML, HTML, shell and Python files get a small starter. An existing file is never overwritten. **Start without saving** keeps the new file only in memory: nothing is written until you press **Ctrl+S** and choose a place (closing it asks first); **Create file now** writes it straight away.
-- **Files are always editable.** Every file up to **2 MB** opens ready to type in; there is no Edit button to press. You get line numbers, colours as you type, **Tab / Shift+Tab** to indent a line or a block, **Enter** keeps the indentation (and adds one level after `{ [ ( :`), **Ctrl+/** comments or uncomments lines, **Ctrl+D** duplicates a line, and **Ctrl+Z / Ctrl+Y** undo and redo (including a Format or Fix). Your typing reaches the document a moment after you stop (and immediately before Save, Format, Fix, Compare or a view switch), so everything always sees it. **Find & Replace** switches to the search view and returns to the editor when you press Esc. Larger files open in the read-only viewer (Find & Replace, Format and Fix still work). Settings ▸ Formatting ▸ *Open files read-only* turns typing off if you prefer to browse safely. Line endings (LF / CRLF) and a byte-order mark are preserved. CSV / TSV and spreadsheet sheets open as tables; the table icon switches them to the text editor.
+- **Files are always editable.** Every file up to **2 MB** opens ready to type in; there is no Edit button to press. You get line numbers, colours as you type, **Tab / Shift+Tab** to indent a line or a block, **Enter** keeps the indentation (and adds one level after `{ [ ( :`), **Ctrl+/** comments or uncomments lines, **Ctrl+D** duplicates a line, and **Ctrl+Z / Ctrl+Y** undo and redo (including a Format). Your typing reaches the document a moment after you stop (and immediately before Save, Format, Fix, Compare or a view switch), so everything always sees it. **Find & Replace** switches to the search view and returns to the editor when you press Esc. Larger files open in the read-only viewer (Find & Replace, Format and Fix still work). Settings ▸ Formatting ▸ *Open files read-only* turns typing off if you prefer to browse safely. Line endings (LF / CRLF) and a byte-order mark are preserved. CSV / TSV and spreadsheet sheets open as tables; the table icon switches them to the text editor.
 - **Long lines.** The **Wrap** button (**Alt+Z**) shows the current line wrapped in a pane under the editor, with a Copy button, so you can read a very long line without scrolling sideways. The editor itself keeps one row per line so huge files stay fast. The status bar shows how many lines and characters are selected.
-- **Table and Fix** are enabled only where they apply: Table for CSV, TSV, spreadsheet and text split by tabs, commas, semicolons or `|` (Alt+T forces it); Fix for JSON and XML.
+- **Table and Format** are enabled only where they apply: Table for CSV, TSV, spreadsheet and text split by tabs, commas, semicolons or `|` (Alt+T forces it); Format for file types it knows, and for JSON or XML in a text file.
 - **Copy** (the copy icon next to Save, or **Ctrl+Shift+C**) puts the whole file on the clipboard, or just the selected text if you have selected some.
 - **In a comparison** every line is editable: click a line on either side, retype it and press Enter (Esc cancels); the comparison updates at once and the **Save L / Save R** buttons write the files. The **copy L / copy R** buttons copy a whole side to the clipboard, and the arrow buttons still copy changes across.
 - **JSON stored inside strings** (for example `"parameters": "{\"format\":\"%Y\"}"`): with *Settings ▸ Editor ▸ Expand JSON stored inside strings* on, **Format** and **Compare** show it as normal indented JSON (any depth). Only text that is valid JSON is expanded. This changes the data (a string becomes an object), so it is off by default and Ctrl+Z undoes it. On the command line: `kempt fmt --expand-embedded file.json`.
@@ -686,7 +688,7 @@ Order: [Settings](#settings-gear-icon-top-right) → [Saved settings](#saved-set
 
 The **Search settings** box at the top finds a setting on any page.
 - **Appearance:** theme (System, Dark, Light, Colour-blind safe), code font size, **code font** (built-in JetBrains Mono or your system's monospace font), **accent colour** (eight choices) and the World clock colour season.
-- **Editor:** indentation for Format and Fix (2 spaces, 4 spaces or Tab; changing it re-indents the JSON or XML file you have open), opening files read-only, opening delimited .txt/.csv as plain text, expanding JSON stored inside strings, the wrapped-line pane for long lines, and showing hidden files in the Open dialog.
+- **Editor:** indentation for Format (2 spaces, 4 spaces or Tab; changing it re-indents the JSON or XML file you have open), opening files read-only, opening delimited .txt/.csv as plain text, expanding JSON stored inside strings, the wrapped-line pane for long lines, and showing hidden files in the Open dialog.
 - **Calendar & tools:** first day of the week, **date format** (YYYY/MM/DD by default; ten others), 12- or 24-hour clock, the working hours the meeting finder uses, the World clock colour season, the reminder sound (with a Test button) and the checklist sort order and whether ticked items show.
 - **Features (lite mode):** everything is on by default. Switch off what you do not use (open and edit files, Compare, Quick compare, Checklist & notes, Calendar, World clock) and it disappears from the menus, welcome screen and shortcuts and is not started; for example *Just the clock* makes Kempt open straight into the world clock. The presets *Everything*, *Files only*, *Just the clock*, *Clock + calendar* and *Checklist only* set the switches in one click.
 - **General:** **Keep the same address between runs** (on by default: old links in the browser history and bookmarks open again after a restart), start Kempt in the background at login, which browser Kempt opens in, and its own-window mode.
@@ -834,7 +836,7 @@ Measured in a real browser on a 2-core sandbox, warm cache:
 | Undo | same | 0.06 s |
 | Save atomically | 325 MB | 0.85 s |
 | Format a one-line JSON into 31 M lines | 250 MB to 519 MB | 3.4 s |
-| Fix (repair and format) | 250 MB | 5.4 s |
+| Repair and format | 250 MB | 5.4 s |
 | Open a comparison of two logs | 2 × 325 MB | 0.19 s |
 | Next change (F7) | same | 11–30 ms |
 | Copy one line across and re-diff | same | 1.3 s |

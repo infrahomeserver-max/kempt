@@ -624,6 +624,13 @@ fn beautify_raw(text: &[u8], indent: usize) -> std::result::Result<(Vec<u8>, &'s
     }
 }
 
+/// the first 200 brackets or tags that were guessed, and how many there are in all
+fn notes_json(n: &[crate::mend::Note]) -> Value {
+    use crate::mend::Act;
+    let list: Vec<Value> = n.iter().take(200).map(|x| json!({"act": match x.act { Act::Added => "added", Act::Removed => "removed", Act::Changed => "changed" }, "what": x.what, "was": x.was, "line": x.line})).collect();
+    json!({"list": list, "count": n.len()})
+}
+
 fn report_json(r: &crate::jsonfix::Report) -> Value {
     Value::Object(r.iter().map(|(k, v)| (k.to_string(), json!(v))).collect())
 }
@@ -1453,6 +1460,8 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
                 return bad("Type a query, for example  .items[*].name  or  .items[?(@.price > 10)]");
             }
             let query = crate::jq::parse(qs).map_err(|e| ApiError { status: 400, msg: e })?;
+            let is_xml = d.info().kind == "xml" || (d.info().kind != "json" && crate::docs::looks_like(d.current().bytes()) == Some("xml"));
+            crate::jq::set_xml(is_xml);
             let open = gb(p, "open") == Some(true);
             let c = d.current();
             let bytes = c.bytes();
@@ -1463,7 +1472,12 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
             let mut at: Vec<usize> = Vec::new();
             let mut skipped = 0usize;
             let mode;
-            let whole = if bytes.len() <= WHOLE_MAX { Some(serde_json::from_slice::<serde_json::Value>(bytes)) } else { None };
+            if is_xml && bytes.len() > WHOLE_MAX {
+                return bad("This XML file is bigger than 48 MB, so it cannot be queried without using too much memory. Use Find.");
+            }
+            let whole = if is_xml {
+                Some(Ok(crate::xmlq::parse(bytes).map_err(|e| ApiError { status: 400, msg: format!("This XML is not complete: {e}. Press Format to repair it, or use Find.") })?))
+            } else if bytes.len() <= WHOLE_MAX { Some(serde_json::from_slice::<serde_json::Value>(bytes)) } else { None };
             match whole {
                 Some(Ok(v)) => {
                     mode = "document";
@@ -1509,7 +1523,7 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
                             Some(Err(e)) => format!(" ({e})"),
                             _ => " (it is bigger than 48 MB and its lines are not JSON)".into(),
                         };
-                        return bad(format!("This is not valid JSON{why}. Fix it first (the Fix button) or use Find."));
+                        return bad(format!("This is not valid JSON{why}. Press Format to repair it, or use Find."));
                     }
                 }
             }
@@ -1819,6 +1833,11 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
         }
         "doc/format" => {
             let d = app.doc(p)?;
+            // the Format button: a broken JSON or XML file is repaired first, and every guess is listed. Without `repair` such a file is an error.
+            if gb(p, "repair") == Some(true) {
+                let (changed, rep, notes) = d.tidy(indent_of(p))?;
+                return Ok(json!({"changed": changed, "report": report_json(&rep), "notes": notes_json(&notes), "info": info_json(&d.info())}));
+            }
             let changed = d.format(indent_of(p))?;
             Ok(json!({"changed": changed, "info": info_json(&d.info())}))
         }
@@ -2253,17 +2272,21 @@ fn api(app: &Arc<App>, name: &str, p: &Value) -> ApiResult {
 // ───────────────────────────── HTTP plumbing ─────────────────────────────
 
 /// which side a compare search is limited to: 0 both, 1 left, 2 right
-/// the foldable blocks of a document: brackets for JSON and code, indentation for Python and YAML, nothing for other files
+/// the foldable blocks of a document: brackets for JSON and code, tags for XML and HTML, indentation for Python and YAML. A plain text
+/// file (or one without an ending) that holds JSON or XML counts as that; nothing for other files
 fn fold_list(i: &DocInfo, c: &Copy) -> Vec<crate::folds::Fold> {
     let n = c.count();
     let lower = i.name.to_ascii_lowercase();
     let by_indent = matches!(i.kind, "text" | "code") && (lower.ends_with(".py") || lower.ends_with(".yaml") || lower.ends_with(".yml"));
-    let by_brackets = matches!(i.kind, "json" | "code");
-    if n > 3_000_000 || !(by_indent || by_brackets) {
+    let html = [".html", ".htm", ".xhtml", ".vue"].iter().any(|e| lower.ends_with(e));
+    let looks = if i.kind == "text" && !by_indent { crate::docs::looks_like(c.bytes()) } else { None };
+    let by_tags = i.kind == "xml" || (i.kind == "code" && html) || looks == Some("xml");
+    let by_brackets = matches!(i.kind, "json" | "code") || looks == Some("json");
+    if n > 3_000_000 || !(by_indent || by_brackets || by_tags) {
         return vec![];
     }
     let get = |k: usize| c.line(k).to_vec();
-    if by_indent { crate::folds::indents(n, get) } else { crate::folds::brackets(n, get, i.kind == "code") }
+    if by_tags { crate::folds::tags(n, get, html) } else if by_indent { crate::folds::indents(n, get) } else { crate::folds::brackets(n, get, i.kind == "code") }
 }
 
 fn side_of(p: &Value) -> u8 {

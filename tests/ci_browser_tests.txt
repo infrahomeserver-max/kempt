@@ -99,3 +99,5 @@ tests/test_traypop.py
 tests/test_one_view.py
 tests/test_find_time.py
 tests/test_release_wait.py
+tests/test_repair.py
+tests/test_xml_format.py

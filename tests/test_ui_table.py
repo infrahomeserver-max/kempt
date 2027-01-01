@@ -275,7 +275,7 @@ with sync_playwright() as pw:
     # doc + compare toolbars
     pg.locator("#tabs .tab").nth(0).click(); pg.click(".panel.show .b-tbl"); pg.wait_for_timeout(300)
     order = pg.eval_on_selector_all(".panel.show .toolbar > button", "els => els.map(e => e.className.split(' ')[0])")
-    check("toolbar order: file | edit | find | transform | compare | view", order == ["b-save", "b-saveas", "b-copy", "b-undo", "b-redo", "b-find", "b-fmt", "b-fix", "b-cmp-disk", "b-cmp", "b-wrap", "b-view", "b-tbl"], order)
+    check("toolbar order: file | edit | find | transform | compare | view", order == ["b-save", "b-saveas", "b-copy", "b-undo", "b-redo", "b-find", "b-fmt", "b-cmp-disk", "b-cmp", "b-wrap", "b-view", "b-tbl"], order)
     check("document toolbar is icon-only too", all(t == "" for t in pg.eval_on_selector_all(".panel.show .toolbar > button:not([hidden])", "els => els.map(e => e.innerText.trim())")))
     errs = [e for e in pg.errors if "400 (Bad Request)" not in e]   # the 400 is the deliberate bad-number filter
     check("no JS errors", not errs, errs)
