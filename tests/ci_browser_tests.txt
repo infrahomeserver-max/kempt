@@ -98,3 +98,4 @@ tests/test_vault_docs.py
 tests/test_traypop.py
 tests/test_one_view.py
 tests/test_find_time.py
+tests/test_release_wait.py

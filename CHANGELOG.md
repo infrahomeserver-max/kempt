@@ -5,6 +5,9 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- **Making a release** (for maintainers): `scripts/release.sh` keeps asking when the connection to GitHub drops and no longer says "released" without an answer. The Release workflow uses the current versions of its GitHub actions.
+
 ## [0.2.94] - 2027-01-01
 
 ### Added

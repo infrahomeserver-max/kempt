@@ -166,8 +166,19 @@ PY
   (( any == 0 )) && { RERUNS=$((RERUNS + 1)); say "GitHub had a hiccup (no runner / cancelled), not a real failure: rerunning the failed jobs (try $RERUNS of 2)"; sleep 15; }
   return $any
 }
+# a dropped connection is not an answer: ask again every 20 seconds, for up to 30 minutes in a row, before giving up.
+# If GitHub never answered at all (gh is not signed in), three tries are enough.
+MISSES=0; GH_SEEN=0
+gh_retry() { # $1 = start time for the progress line; returns 1 when asking again makes no sense
+  command -v gh >/dev/null || return 1
+  MISSES=$((MISSES + 1)); (( MISSES <= (GH_SEEN ? 90 : 3) )) || return 1
+  (( MISSES > 1 )) || { ui_live_end 2>/dev/null || true; say "no answer from GitHub; still trying (the work there goes on)"; }
+  ui_wait 20 "no answer from GitHub, trying again" "" "" "$1"
+}
 wait_ci() { # $1 = commit
-  local st; st=$(ci_state "$1")
+  local st w0=$SECONDS; st=$(ci_state "$1")
+  while [[ $st == unknown && ${CI_OK:-} != 1 ]] && gh_retry "$w0"; do st=$(ci_state "$1"); done
+  [[ $st == unknown ]] || { MISSES=0; GH_SEEN=1; }
   case "$st" in
     success) ui_ok "CI and Security audit are green on ${C_Y}${1:0:7}${C_0}"; return 0 ;;
     failure) if infra_rerun "$1"; then wait_ci "$1"; return; fi
@@ -206,15 +217,18 @@ wait_release() { # $1 = commit
   local st waited=0 t0=$SECONDS P
   ui_info "the Release workflow builds and publishes $TAG on all platforms (10 to 20 minutes; Ctrl+C is safe, then: scripts/release.sh --resume)"
   while :; do
-    st=$(rel_state "$1")
+    st=$(rel_state "$1"); [[ $st == unknown ]] || { MISSES=0; GH_SEEN=1; }
     case "$st" in
       success) ui_finished "$TAG is published on GitHub" $(( SECONDS - t0 )); return 0 ;;
-      unknown) say "cannot check GitHub from here; see the Actions page"; return 0 ;;
+      unknown) gh_retry "$t0" && continue
+               die "could not find out whether $TAG was published: no answer from GitHub. It may well be out. When you are online again, run:
+    scripts/release.sh --resume
+It only looks (and reruns a job that got no machine); it does not release anything twice." ;;
       none) (( waited > 300 )) && die "no Release workflow started for $TAG after 5 minutes. See the Actions page."; ui_wait 20 "waiting for the Release workflow to start" "" "" "$t0"; waited=$((waited + 20)) ;;
       running) P=$(gh_progress "$1" Release); ui_wait 20 "building packages" "${P%%|*}" "${P#*|}" "$t0" ;;
       failure*)
         local id=${st#failure }
-        local j; j=$(gh run view "$id" --json jobs 2>/dev/null) || die "the Release workflow failed (run $id): gh run view $id"
+        local j; j=$(gh run view "$id" --json jobs 2>/dev/null) || { gh_retry "$t0" && continue; die "the Release workflow failed (run $id): gh run view $id"; }
         if python3 - "$j" <<'PY'
 import json, sys
 jobs = json.loads(sys.argv[1])["jobs"]

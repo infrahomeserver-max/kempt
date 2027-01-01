@@ -93,7 +93,7 @@ jobs:
             & powershell -NoProfile -ExecutionPolicy Bypass -File "$dir\uninstall.ps1" -Yes
             if (Test-Path "$dir\kempt.exe") { throw 'the uninstaller left kempt.exe behind' }
           } catch { Remove-Item Kempt-Setup.exe -Force -ErrorAction SilentlyContinue; throw }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: "${{ matrix.name }}"
           path: |
@@ -109,7 +109,7 @@ jobs:
     permissions: { contents: write }
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with: { path: dist, merge-multiple: true }   # each build job uploads differently named files, so nothing overwrites anything
       - name: Installer script
         run: bash -n packaging/install.sh && cp packaging/install.sh dist/install.sh && cp packaging/install.ps1 dist/install.ps1
@@ -125,7 +125,7 @@ jobs:
         run: |
           cd dist && sha256sum -c SHA256SUMS
           for d in *.deb; do dpkg-deb --fsys-tarfile "$d" | tar -t >/dev/null && dpkg-deb -I "$d" >/dev/null && dpkg-deb -c "$d" | grep -q " ./usr/lib/kempt/kempt-update$" && dpkg-deb -c "$d" | grep -q "polkit-1/actions/io.github.infrahomeservermax.kempt.update.policy" && echo "ok $d"; done
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           generate_release_notes: true
           files: |
@@ -150,7 +150,7 @@ jobs:
       TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with: { path: dist, merge-multiple: true }
       - name: apt repository
         if: env.APT_KEY != ''
